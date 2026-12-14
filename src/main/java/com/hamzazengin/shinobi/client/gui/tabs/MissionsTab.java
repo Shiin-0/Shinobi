@@ -97,6 +97,7 @@ public class MissionsTab implements NinjaMenuTab {
                             context.closeScreen();
                         }).bounds(boxX + context.boxWidth() - 92, boxY + 32, 80, 20).build();
                 acceptBtn.active = m.canAccept(playerRank);
+                acceptBtn.visible = false;
                 this.missionAcceptButtons.add(acceptBtn);
                 context.addWidget(acceptBtn);
             }

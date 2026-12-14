@@ -28,6 +28,8 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
     private static final float MAX_TOTAL_FALL_REDUCTION = 0.90F;
     private static final float MAX_TOTAL_KNOCKBACK_RESISTANCE = 0.85F;
     private static final float MAX_TOTAL_JUTSU_REDUCTION = 0.60F;
+    private static final float MAX_TOTAL_MOVEMENT_SPEED_BONUS = 0.50F;
+    private static final float MAX_TOTAL_STEALTH_SPEED_BONUS = 0.50F;
 
     private static final EquipmentSlot[] ACCESSORY_SLOTS = {
             EquipmentSlot.HEAD,
@@ -256,7 +258,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
                 total += armor.getMovementSpeedBonus();
             }
         }
-        return total;
+        return Math.min(total, MAX_TOTAL_MOVEMENT_SPEED_BONUS);
     }
 
     public static float getTotalStealthSpeedBonus(@Nullable Player player) {
@@ -270,7 +272,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
                 total += armor.getStealthSpeedBonus();
             }
         }
-        return total;
+        return Math.min(total, MAX_TOTAL_STEALTH_SPEED_BONUS);
     }
 
     public static boolean hasAnbuStealthSynergy(@Nullable Player player) {

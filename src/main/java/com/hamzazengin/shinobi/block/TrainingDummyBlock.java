@@ -355,7 +355,7 @@ public class TrainingDummyBlock extends RotatableDecorativeBlock {
 
         emitHitEffects(serverLevel, pos, state, null, crit);
         player.sendOverlayMessage(Component.translatable("block.shinobi.training_dummy.hit_melee",
-                String.format("%.1f", dmg))
+                String.format(java.util.Locale.ROOT, "%.1f", dmg))
                 .withStyle(crit ? ChatFormatting.GOLD : ChatFormatting.YELLOW));
     }
 
@@ -411,11 +411,11 @@ public class TrainingDummyBlock extends RotatableDecorativeBlock {
                 ChakraElement element = jutsuProj.getElement();
                 String elementLabel = element != null ? element.name() : "NONE";
                 player.sendOverlayMessage(Component.translatable("block.shinobi.training_dummy.hit_jutsu",
-                        String.format("%.1f", estDamage), elementLabel)
+                        String.format(java.util.Locale.ROOT, "%.1f", estDamage), elementLabel)
                         .withStyle(ChatFormatting.GREEN));
             } else {
                 player.sendOverlayMessage(Component.translatable("block.shinobi.training_dummy.hit_melee",
-                        String.format("%.1f", estDamage))
+                        String.format(java.util.Locale.ROOT, "%.1f", estDamage))
                         .withStyle(ChatFormatting.YELLOW));
             }
         }

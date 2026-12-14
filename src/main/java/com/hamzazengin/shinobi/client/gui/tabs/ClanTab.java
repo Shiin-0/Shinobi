@@ -81,6 +81,7 @@ public class ClanTab implements NinjaMenuTab {
         int cardGap = 3;
         int boxX = centerX - boxWidth / 2;
 
+        final java.util.List<Button> clanButtons = new java.util.ArrayList<>();
         for (int i = startIndex; i < endIndex; i++) {
             final DeferredHolder<Clan, ? extends Clan> clanEntry = clans.get(i);
             final Identifier clanLoc = clanEntry.getId();
@@ -102,7 +103,9 @@ public class ClanTab implements NinjaMenuTab {
                             label,
                             b -> {
                                 if (!ninjaData.isClanLocked()) {
-                                    b.active = false;
+                                    for (Button btn : clanButtons) {
+                                        btn.active = false;
+                                    }
                                     ClientPacketDistributor.sendToServer(new ServerSelectClanPacket(clanLoc));
                                 }
                             })
@@ -110,6 +113,7 @@ public class ClanTab implements NinjaMenuTab {
                     .build();
 
             clanBtn.active = !isLocked && !isCurrentClan;
+            clanButtons.add(clanBtn);
             context.addWidget(clanBtn);
         }
 
