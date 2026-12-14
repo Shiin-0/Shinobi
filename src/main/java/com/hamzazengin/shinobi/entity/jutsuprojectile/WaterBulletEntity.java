@@ -396,4 +396,13 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
         this.setDamage(input.getFloatOr("Damage", 12.0F));
         this.setDragon(input.getBooleanOr("IsDragon", false));
     }
+
+    @Override
+    public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+        if (this.level() instanceof ServerLevel serverLevel
+                && com.hamzazengin.shinobi.events.JutsuLightManager.hasActiveLights()) {
+            com.hamzazengin.shinobi.events.JutsuLightManager.removeLight(serverLevel, this.getUUID());
+        }
+        super.remove(reason);
+    }
 }

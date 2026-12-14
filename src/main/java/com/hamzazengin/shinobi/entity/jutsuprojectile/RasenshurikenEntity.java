@@ -424,4 +424,13 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
     protected boolean shouldBurn() {
         return false;
     }
+
+    @Override
+    public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+        if (this.level() instanceof ServerLevel serverLevel
+                && com.hamzazengin.shinobi.events.JutsuLightManager.hasActiveLights()) {
+            com.hamzazengin.shinobi.events.JutsuLightManager.removeLight(serverLevel, this.getUUID());
+        }
+        super.remove(reason);
+    }
 }

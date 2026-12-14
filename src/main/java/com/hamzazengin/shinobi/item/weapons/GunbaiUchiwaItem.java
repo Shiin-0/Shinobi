@@ -79,6 +79,9 @@ public class GunbaiUchiwaItem extends Item {
     public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         super.hurtEnemy(stack, target, attacker);
         if (!attacker.level().isClientSide() && attacker.level() instanceof ServerLevel serverLevel) {
+            if (target == attacker || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(target, attacker)) {
+                return;
+            }
             Vec3 look = attacker.getLookAngle();
             JutsuCombatHelper.applyVelocity(target, new Vec3(look.x * 0.90D, 0.30D, look.z * 0.90D), false);
 
@@ -136,7 +139,10 @@ public class GunbaiUchiwaItem extends Item {
             for (Projectile proj : projectiles) {
                 if (proj instanceof FireballJutsuEntity fireball && fireball.getOwner() == player) {
                     ElementalInteractionHandler.boostFireballWithWind(fireball);
-                } else if (proj.getOwner() != player) {
+                } else if (proj.getOwner() != player
+                        && proj.getDeltaMovement().lengthSqr() >= 1.0E-4D
+                        && (proj.getOwner() == null
+                        || !com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(proj.getOwner(), player))) {
                     proj.setOwner(player);
                     proj.setDeltaMovement(computeReflectVelocity(look, proj.getDeltaMovement()));
                     proj.needsSync = true;

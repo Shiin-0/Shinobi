@@ -142,7 +142,8 @@ public final class ShadowCloneGoals {
             int i = owner.getLastHurtByMobTimestamp();
             return i != this.timestamp
                     && this.canAttack(this.ownerLastHurtBy, TargetingConditions.DEFAULT)
-                    && !this.ownerLastHurtBy.getUUID().equals(owner.getUUID());
+                    && !this.ownerLastHurtBy.getUUID().equals(owner.getUUID())
+                    && !ShadowCloneEntity.areAllies(this.clone, this.ownerLastHurtBy);
         }
 
         @Override
@@ -182,7 +183,8 @@ public final class ShadowCloneGoals {
             int i = owner.getLastHurtMobTimestamp();
             return i != this.timestamp
                     && this.canAttack(this.ownerLastHurt, TargetingConditions.DEFAULT)
-                    && !this.ownerLastHurt.getUUID().equals(owner.getUUID());
+                    && !this.ownerLastHurt.getUUID().equals(owner.getUUID())
+                    && !ShadowCloneEntity.areAllies(this.clone, this.ownerLastHurt);
         }
 
         @Override
@@ -212,7 +214,9 @@ public final class ShadowCloneGoals {
             if (this.clone.getUnlockedCloneJutsus().isEmpty()) return false;
             if (this.clone.getCloneJutsuCooldown() > 0) return false;
             LivingEntity target = this.clone.getTarget();
-            return target != null && target.isAlive() && this.clone.hasLineOfSight(target);
+            return target != null && target.isAlive() && !target.isSpectator()
+                    && !ShadowCloneEntity.areAllies(this.clone, target)
+                    && this.clone.hasLineOfSight(target);
         }
 
         @Override
@@ -230,14 +234,18 @@ public final class ShadowCloneGoals {
                 else if (("rasengan".equals(path) || "chidori".equals(path)) && dist <= 4.5D) candidates.add(id);
             }
 
-            if (candidates.isEmpty()) return;
+            if (candidates.isEmpty()) {
+                this.clone.setCloneJutsuCooldown(10);
+                return;
+            }
 
             Identifier chosen = candidates.get(this.clone.getRandom().nextInt(candidates.size()));
             this.clone.getLookControl().setLookAt(target, 30.0F, 30.0F);
             this.clone.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             serverLevel.playSound(null, this.clone.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.PLAYERS, 0.9F, 1.1F);
 
-            Vec3 dir = target.getEyePosition().subtract(this.clone.getEyePosition()).normalize();
+            Vec3 diff = target.getEyePosition().subtract(this.clone.getEyePosition());
+            Vec3 dir = diff.lengthSqr() > 1.0E-5D ? diff.normalize() : this.clone.getLookAngle();
             String path = chosen.getPath();
 
             if ("fireball".equals(path)) {
