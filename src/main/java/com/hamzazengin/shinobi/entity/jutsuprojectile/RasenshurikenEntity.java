@@ -151,17 +151,19 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
                     baseDmg = com.hamzazengin.shinobi.abilities.NarutoAbilities.RASENSHURIKEN.get().getDamage();
                 }
 
-                // Spiral wind dome particles
-                for (int i = 0; i < 12; i++) {
-                    double angle = (vt * 0.45) + (i * Math.PI / 6.0);
-                    double r = 1.5 + (i % 3) * 1.4;
-                    double px = this.getX() + Math.cos(angle) * r;
-                    double pz = this.getZ() + Math.sin(angle) * r;
-                    double py = this.getY() + (this.random.nextDouble() - 0.3) * 2.5;
-                    serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, px, py, pz, 1, 0.1, 0.1, 0.1, 0.0,
-                            net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                    serverLevel.sendParticles(ParticleTypes.CLOUD, px, py, pz, 2, 0.15, 0.15, 0.15, 0.02,
-                            net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                // Spiral wind dome particles (throttled to every 2 ticks, 6 points)
+                if (vt % 2 == 0) {
+                    for (int i = 0; i < 6; i++) {
+                        double angle = (vt * 0.45) + (i * Math.PI / 3.0);
+                        double r = 1.5 + (i % 3) * 1.4;
+                        double px = this.getX() + Math.cos(angle) * r;
+                        double pz = this.getZ() + Math.sin(angle) * r;
+                        double py = this.getY() + (this.random.nextDouble() - 0.3) * 2.5;
+                        serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, px, py, pz, 1, 0.1, 0.1, 0.1, 0.0,
+                                net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                        serverLevel.sendParticles(ParticleTypes.CLOUD, px, py, pz, 2, 0.15, 0.15, 0.15, 0.02,
+                                net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                    }
                 }
 
                 // Multi-hit cellular wind blades & pull towards vortex center
