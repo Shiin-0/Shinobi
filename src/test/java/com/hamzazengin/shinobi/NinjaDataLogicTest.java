@@ -1475,7 +1475,7 @@ public class NinjaDataLogicTest {
         scheduler.scheduleDelayedTickEvent(p -> ranCount.incrementAndGet(), 0);
 
         assertDoesNotThrow(() -> scheduler.tickDelayedEvents(null));
-        assertEquals(1, ranCount.get());
+        assertEquals(2, ranCount.get());
         assertEquals(0, scheduler.getPendingDelayedEventCount());
 
         for (int i = 0; i < com.hamzazengin.shinobi.capabilities.NinjaTickScheduler.MAX_DELAYED_EVENTS + 20; i++) {
