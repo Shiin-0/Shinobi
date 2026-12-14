@@ -2,6 +2,7 @@ package com.hamzazengin.shinobi.item.weapons;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
+import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
 import net.minecraft.ChatFormatting;
@@ -42,6 +43,9 @@ public class SamehadaItem extends Item {
     public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         super.hurtEnemy(stack, target, attacker);
         if (!attacker.level().isClientSide() && attacker instanceof Player player) {
+            if (target == attacker || ShadowCloneEntity.areAllies(target, attacker)) {
+                return;
+            }
             var attackerData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             if (target instanceof Player targetPlayer) {
                 var targetData = targetPlayer.getData(NinjaCapabilityHandler.NINJA_DATA);
@@ -85,13 +89,19 @@ public class SamehadaItem extends Item {
 
         if (!level.isClientSide()) {
             var ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-            if (ninjaData.getChakra() >= 12.0f) {
-                ninjaData.useChakra(12.0f, 25);
-                player.getCooldowns().addCooldown(stack, 200);
-                player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 1));
-                player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0));
-                level.playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.2f, 0.7f);
+            boolean isCreative = player.getAbilities().instabuild;
+            if (!isCreative && ninjaData.getChakra() < 12.0f) {
+                player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughchakra",
+                        Component.translatable(this.getDescriptionId()).withStyle(ChatFormatting.BLUE)));
+                return InteractionResult.PASS;
             }
+            if (!isCreative) {
+                ninjaData.useChakra(12.0f, 25);
+            }
+            player.getCooldowns().addCooldown(stack, 200);
+            player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 100, 1));
+            player.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 100, 0));
+            level.playSound(null, player.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.PLAYERS, 1.2f, 0.7f);
             return InteractionResult.SUCCESS_SERVER;
         }
         return InteractionResult.SUCCESS;

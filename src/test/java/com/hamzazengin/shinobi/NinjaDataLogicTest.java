@@ -1459,4 +1459,29 @@ public class NinjaDataLogicTest {
                     "Hand-seal pitches must be strictly increasing at index " + i);
         }
     }
+
+    @Test
+    @DisplayName("Verify NinjaTickScheduler handles re-entrant clearDelayedEvents and enforces MAX_DELAYED_EVENTS cap")
+    public void testNinjaTickSchedulerReEntrantClearAndCap() {
+        com.hamzazengin.shinobi.capabilities.NinjaTickScheduler scheduler =
+                new com.hamzazengin.shinobi.capabilities.NinjaTickScheduler();
+        java.util.concurrent.atomic.AtomicInteger ranCount = new java.util.concurrent.atomic.AtomicInteger();
+
+        scheduler.scheduleDelayedTickEvent(p -> ranCount.incrementAndGet(), 0);
+        scheduler.scheduleDelayedTickEvent(p -> {
+            ranCount.incrementAndGet();
+            scheduler.clearDelayedEvents();
+        }, 0);
+        scheduler.scheduleDelayedTickEvent(p -> ranCount.incrementAndGet(), 0);
+
+        assertDoesNotThrow(() -> scheduler.tickDelayedEvents(null));
+        assertEquals(2, ranCount.get());
+        assertEquals(0, scheduler.getPendingDelayedEventCount());
+
+        for (int i = 0; i < com.hamzazengin.shinobi.capabilities.NinjaTickScheduler.MAX_DELAYED_EVENTS + 20; i++) {
+            scheduler.scheduleDelayedTickEvent(p -> {}, 10);
+        }
+        assertEquals(com.hamzazengin.shinobi.capabilities.NinjaTickScheduler.MAX_DELAYED_EVENTS,
+                scheduler.getPendingDelayedEventCount());
+    }
 }

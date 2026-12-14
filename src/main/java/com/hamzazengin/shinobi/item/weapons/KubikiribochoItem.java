@@ -104,7 +104,9 @@ public class KubikiribochoItem extends Item {
                         Component.translatable(this.getDescriptionId()).withStyle(ChatFormatting.RED)));
                 return InteractionResult.PASS;
             }
-            ninjaData.useStamina(CLEAVE_STAMINA_COST, 30);
+            if (!player.getAbilities().instabuild) {
+                ninjaData.useStamina(CLEAVE_STAMINA_COST, 30);
+            }
             player.getCooldowns().addCooldown(stack, 120);
 
             Vec3 look = player.getLookAngle();
@@ -146,9 +148,11 @@ public class KubikiribochoItem extends Item {
                 target.hurtServer(serverLevel, player.damageSources().playerAttack(player), CLEAVE_DAMAGE);
                 target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 60, 0));
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 0));
-                applyBloodRepair(stack, false);
             }
 
+            if (hitAny) {
+                applyBloodRepair(stack, false);
+            }
             if (player instanceof ServerPlayer serverPlayer && hitAny) {
                 PacketDistributor.sendToPlayer(serverPlayer, new ClientCameraShakePacket(0.32F, 5));
             }

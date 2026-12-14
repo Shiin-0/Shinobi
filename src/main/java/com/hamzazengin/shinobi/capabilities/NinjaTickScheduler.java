@@ -12,11 +12,13 @@ import java.util.function.Consumer;
  */
 public class NinjaTickScheduler {
 
+    public static final int MAX_DELAYED_EVENTS = 256;
+
     private final ArrayList<DelayedPlayerTickEvent> delayedTickEvents = new ArrayList<>();
     private final HashMap<String, CooldownTickEvent> cooldownTickEvents = new HashMap<>();
 
     public void scheduleDelayedTickEvent(Consumer<Player> consumer, int tickDelay) {
-        if (consumer == null) {
+        if (consumer == null || this.delayedTickEvents.size() >= MAX_DELAYED_EVENTS) {
             return;
         }
         this.delayedTickEvents.add(new DelayedPlayerTickEvent(consumer, tickDelay));
@@ -58,6 +60,10 @@ public class NinjaTickScheduler {
         // Zero-allocation delayed tick execution: iterate backwards to safely remove and run
         if (!this.delayedTickEvents.isEmpty()) {
             for (int i = this.delayedTickEvents.size() - 1; i >= 0; i--) {
+                if (i >= this.delayedTickEvents.size()) {
+                    i = this.delayedTickEvents.size();
+                    continue;
+                }
                 DelayedPlayerTickEvent event = this.delayedTickEvents.get(i);
                 event.tick();
                 if (event.shouldRun()) {
