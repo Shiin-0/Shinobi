@@ -62,9 +62,10 @@ public final class MissionLogic {
     }
 
     public static void setMissionProgress(NinjaData data, int progress) {
+        if (data == null) return;
         int clamped = Math.max(0, progress);
         MissionDefinition active = MissionDataManager.get(data.getActiveMissionId());
-        if (active != null && clamped >= active.targetCount()) {
+        if (active != null && active.targetCount() > 0 && clamped >= active.targetCount()) {
             data.setRawMissionProgress(active.targetCount());
             data.setMissionStatus(NinjaMission.MissionStatus.COMPLETED.name());
         } else {
@@ -73,7 +74,7 @@ public final class MissionLogic {
     }
 
     public static boolean acceptMission(NinjaData data, NinjaMission mission) {
-        if (mission == null) return false;
+        if (data == null || mission == null) return false;
         MissionDefinition def = MissionDataManager.get(mission.getId());
         return acceptMission(data, def != null ? def : MissionDefinition.fromLegacy(mission));
     }
@@ -87,13 +88,14 @@ public final class MissionLogic {
     }
 
     public static boolean incrementMissionProgress(NinjaData data, int amount) {
+        if (data == null) return false;
         MissionDefinition active = MissionDataManager.get(data.getActiveMissionId());
         if (active == null || NinjaMission.MissionStatus.fromString(data.getMissionStatus()) != NinjaMission.MissionStatus.IN_PROGRESS) {
             return false;
         }
         int next = Math.min(active.targetCount(), data.getMissionProgress() + Math.max(0, amount));
         data.setRawMissionProgress(next);
-        if (next >= active.targetCount()) {
+        if (active.targetCount() > 0 && next >= active.targetCount()) {
             data.setMissionStatus(NinjaMission.MissionStatus.COMPLETED.name());
             return true;
         }
@@ -101,6 +103,7 @@ public final class MissionLogic {
     }
 
     public static void abandonMission(NinjaData data) {
+        if (data == null) return;
         data.setActiveMissionId("");
         data.setRawMissionProgress(0);
         data.setMissionStatus(NinjaMission.MissionStatus.NONE.name());
@@ -111,10 +114,12 @@ public final class MissionLogic {
     }
 
     public static boolean claimMissionReward(NinjaData data, @Nullable Player player) {
+        if (data == null) return false;
         MissionDefinition active = MissionDataManager.get(data.getActiveMissionId());
         if (active == null) return false;
-        if (NinjaMission.MissionStatus.fromString(data.getMissionStatus()) != NinjaMission.MissionStatus.COMPLETED
-                && data.getMissionProgress() < active.targetCount()) {
+        boolean completedStatus = NinjaMission.MissionStatus.fromString(data.getMissionStatus()) == NinjaMission.MissionStatus.COMPLETED;
+        boolean metCount = active.targetCount() > 0 && data.getMissionProgress() >= active.targetCount();
+        if (!completedStatus && !metCount) {
             return false;
         }
         float reward = active.rewardXp();

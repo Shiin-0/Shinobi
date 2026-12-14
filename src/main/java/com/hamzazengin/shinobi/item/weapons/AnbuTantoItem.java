@@ -87,7 +87,9 @@ public class AnbuTantoItem extends Item {
                         Component.translatable(this.getDescriptionId()).withStyle(ChatFormatting.GRAY)));
                 return InteractionResult.PASS;
             }
-            ninjaData.useStamina(DASH_STAMINA_COST, 20);
+            if (!player.getAbilities().instabuild) {
+                ninjaData.useStamina(DASH_STAMINA_COST, 20);
+            }
 
             player.getCooldowns().addCooldown(stack, 70); // 3.5s cooldown
 
@@ -108,7 +110,7 @@ public class AnbuTantoItem extends Item {
 
             AABB dashHitBox = player.getBoundingBox().move(look.scale(1.6D)).inflate(1.6D, 0.8D, 1.6D);
             List<LivingEntity> targets = serverLevel.getEntitiesOfClass(LivingEntity.class, dashHitBox,
-                    e -> e.isAlive() && e != player);
+                    e -> e.isAlive() && e != player && !com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(e, player));
             for (LivingEntity target : targets) {
                 float dmg = 5.5F;
                 if (isStealthBackstab(player, target)) {

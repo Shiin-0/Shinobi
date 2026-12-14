@@ -144,11 +144,15 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
             return false;
         }
         LivingEntity target = this.mob.getTarget();
-        if (target == null || !target.isAlive()) {
+        if (target == null || !target.isAlive() || target.isSpectator()
+                || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(this.mob, target)) {
             return false;
         }
 
         NinjaJutsuCooldowns cooldowns = this.mob.getJutsuCooldowns();
+        if (cooldowns.getGlobalJutsuCooldown() > 0) {
+            return false;
+        }
         double dist = this.mob.distanceTo(target);
         boolean los = this.mob.hasLineOfSight(target);
         float healthRatio = this.mob.getMaxHealth() > 0.0F ? this.mob.getHealth() / this.mob.getMaxHealth() : 1.0F;
@@ -175,7 +179,8 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
             return false;
         }
         LivingEntity target = this.mob.getTarget();
-        return target != null && target.isAlive();
+        return target != null && target.isAlive() && !target.isSpectator()
+                && !com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(this.mob, target);
     }
 
     @Override
@@ -219,7 +224,9 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
         }
 
         LivingEntity target = this.mob.getTarget();
-        if (target == null || !target.isAlive() || !(this.mob.level() instanceof ServerLevel serverLevel)) {
+        if (target == null || !target.isAlive() || target.isSpectator()
+                || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(this.mob, target)
+                || !(this.mob.level() instanceof ServerLevel serverLevel)) {
             this.resetState();
             return;
         }

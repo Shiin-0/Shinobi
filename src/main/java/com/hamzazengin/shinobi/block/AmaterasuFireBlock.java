@@ -93,8 +93,8 @@ public class AmaterasuFireBlock extends BaseFireBlock {
                                 InsideBlockEffectApplier effectApplier, boolean isPrecise) {
         effectApplier.apply(InsideBlockEffectType.CLEAR_FREEZE);
         if (entity instanceof LivingEntity living && !living.fireImmune()) {
-            living.igniteForSeconds(3.0F);
             if (level instanceof ServerLevel serverLevel) {
+                living.igniteForSeconds(3.0F);
                 if (living.tickCount % 10 == 0) {
                     living.hurtServer(serverLevel, NarutoDamageSource.amaterasu(serverLevel, null, null), CONTACT_DAMAGE);
                     serverLevel.sendParticles(ParticleTypes.SQUID_INK,
