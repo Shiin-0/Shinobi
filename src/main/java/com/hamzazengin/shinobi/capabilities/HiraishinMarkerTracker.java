@@ -152,6 +152,9 @@ public final class HiraishinMarkerTracker {
             return new MarkerResolution(MarkerStatus.WRONG_DIMENSION, null, Double.POSITIVE_INFINITY);
         }
         Entity entity = serverLevel.getEntity(entry.kunaiUuid());
+        if (entity == null) {
+            return new MarkerResolution(MarkerStatus.OUT_OF_RANGE, null, Double.POSITIVE_INFINITY);
+        }
         if (!(entity instanceof HiraishinKunaiEntity kunai) || !kunai.isAlive() || kunai.isRemoved()) {
             ACTIVE_MARKERS.remove(player.getUUID(), entry);
             return new MarkerResolution(MarkerStatus.NO_MARKER, null, Double.POSITIVE_INFINITY);
