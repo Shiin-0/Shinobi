@@ -42,6 +42,10 @@ public class NarutoInGameGUI {
         this.chakraAndStaminaGUI = new ChakraAndStaminaGUI();
     }
 
+    public void resetHud() {
+        this.chakraAndStaminaGUI.reset();
+    }
+
     @SubscribeEvent
     public void clientTickEvent(ClientTickEvent.Post event) {
         this.chakraAndStaminaGUI.tick();
@@ -149,6 +153,9 @@ public class NarutoInGameGUI {
     }
 
     private void renderFirstPersonVignettes(GuiGraphicsExtractor guiGraphics, float partialTick) {
+        if (!com.hamzazengin.shinobi.config.NarutoConfig.enableFirstPersonJutsu) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (guiGraphics == null || mc == null || mc.level == null || mc.options == null
                 || !mc.options.getCameraType().isFirstPerson()

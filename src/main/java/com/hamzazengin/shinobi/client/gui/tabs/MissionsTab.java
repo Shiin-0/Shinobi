@@ -194,41 +194,13 @@ public class MissionsTab implements NinjaMenuTab {
         int textMaxW = cardW - 96;
         int cardGap = 4;
 
+        ensureMissionLayoutCache(font, missions, rank, textMaxW);
         int missionCount = missions.size();
-        int[] cardHeights = new int[missionCount];
-        List<List<FormattedCharSequence>> wrappedDescs = new ArrayList<>(missionCount);
-        List<List<FormattedCharSequence>> wrappedObjs = new ArrayList<>(missionCount);
-        List<List<FormattedCharSequence>> wrappedRewards = new ArrayList<>(missionCount);
-        int totalContentH = 0;
-
-        for (int i = 0; i < missionCount; i++) {
-            MissionDefinition m = missions.get(i);
-            boolean eligible = m.canAccept(rank);
-            List<FormattedCharSequence> descLines = font.split(m.getDescriptionComponent(), textMaxW);
-            List<FormattedCharSequence> objLines = font.split(m.getObjectiveComponent(0), textMaxW);
-
-            String rewardItemsStr = formatRewardItems(m.rewardItems());
-            MutableComponent meta = Component.translatable("shinobi.gui.menu.mission.reward_xp", m.rewardXp())
-                    .withStyle(ChatFormatting.AQUA);
-            if (!rewardItemsStr.isEmpty()) {
-                meta.append(Component.literal(" | ").withStyle(ChatFormatting.GRAY))
-                        .append(Component.literal(rewardItemsStr).withStyle(ChatFormatting.GREEN));
-            }
-            if (!eligible) {
-                meta.append(Component.literal("  "))
-                        .append(Component.translatable("shinobi.gui.menu.mission.required_rank",
-                                Component.translatable(m.requiredRank().getTranslationKey()))
-                                .withStyle(ChatFormatting.RED));
-            }
-            List<FormattedCharSequence> rewardLines = font.split(meta, textMaxW);
-
-            wrappedDescs.add(descLines);
-            wrappedObjs.add(objLines);
-            wrappedRewards.add(rewardLines);
-            int h = 6 + 11 + descLines.size() * 10 + objLines.size() * 10 + rewardLines.size() * 10 + 5;
-            cardHeights[i] = h;
-            totalContentH += h + (i < missionCount - 1 ? cardGap : 0);
-        }
+        int[] cardHeights = this.cachedCardHeights;
+        List<List<FormattedCharSequence>> wrappedDescs = this.cachedWrappedDescs;
+        List<List<FormattedCharSequence>> wrappedObjs = this.cachedWrappedObjs;
+        List<List<FormattedCharSequence>> wrappedRewards = this.cachedWrappedRewards;
+        int totalContentH = this.cachedTotalContentH;
 
         int maxScroll = Math.max(0, totalContentH - viewH);
         int clampedScroll = Math.max(0, Math.min(this.missionScrollOffset, maxScroll));
@@ -303,6 +275,66 @@ public class MissionsTab implements NinjaMenuTab {
             return true;
         }
         return false;
+    }
+
+    private List<MissionDefinition> cachedMissionsRef;
+    private NinjaRank cachedRank;
+    private int cachedTextMaxW = -1;
+    private int[] cachedCardHeights = new int[0];
+    private List<List<FormattedCharSequence>> cachedWrappedDescs = List.of();
+    private List<List<FormattedCharSequence>> cachedWrappedObjs = List.of();
+    private List<List<FormattedCharSequence>> cachedWrappedRewards = List.of();
+    private int cachedTotalContentH = 0;
+
+    private void ensureMissionLayoutCache(Font font, List<MissionDefinition> missions, NinjaRank rank, int textMaxW) {
+        if (this.cachedMissionsRef == missions && this.cachedRank == rank && this.cachedTextMaxW == textMaxW) {
+            return;
+        }
+        int missionCount = missions.size();
+        int[] heights = new int[missionCount];
+        List<List<FormattedCharSequence>> descs = new ArrayList<>(missionCount);
+        List<List<FormattedCharSequence>> objs = new ArrayList<>(missionCount);
+        List<List<FormattedCharSequence>> rewards = new ArrayList<>(missionCount);
+        int totalH = 0;
+        int cardGap = 4;
+
+        for (int i = 0; i < missionCount; i++) {
+            MissionDefinition m = missions.get(i);
+            boolean eligible = m.canAccept(rank);
+            List<FormattedCharSequence> descLines = font.split(m.getDescriptionComponent(), textMaxW);
+            List<FormattedCharSequence> objLines = font.split(m.getObjectiveComponent(0), textMaxW);
+
+            String rewardItemsStr = formatRewardItems(m.rewardItems());
+            MutableComponent meta = Component.translatable("shinobi.gui.menu.mission.reward_xp", m.rewardXp())
+                    .withStyle(ChatFormatting.AQUA);
+            if (!rewardItemsStr.isEmpty()) {
+                meta.append(Component.literal(" | ").withStyle(ChatFormatting.GRAY))
+                        .append(Component.literal(rewardItemsStr).withStyle(ChatFormatting.GREEN));
+            }
+            if (!eligible) {
+                meta.append(Component.literal("  "))
+                        .append(Component.translatable("shinobi.gui.menu.mission.required_rank",
+                                Component.translatable(m.requiredRank().getTranslationKey()))
+                                .withStyle(ChatFormatting.RED));
+            }
+            List<FormattedCharSequence> rewardLines = font.split(meta, textMaxW);
+
+            descs.add(descLines);
+            objs.add(objLines);
+            rewards.add(rewardLines);
+            int h = 6 + 11 + descLines.size() * 10 + objLines.size() * 10 + rewardLines.size() * 10 + 5;
+            heights[i] = h;
+            totalH += h + (i < missionCount - 1 ? cardGap : 0);
+        }
+
+        this.cachedMissionsRef = missions;
+        this.cachedRank = rank;
+        this.cachedTextMaxW = textMaxW;
+        this.cachedCardHeights = heights;
+        this.cachedWrappedDescs = descs;
+        this.cachedWrappedObjs = objs;
+        this.cachedWrappedRewards = rewards;
+        this.cachedTotalContentH = totalH;
     }
 
     private static String formatRewardItems(List<RewardItem> rewardItems) {

@@ -4,6 +4,9 @@
     "shinobi:weapon_rack",
     "shinobi:tatami",
     "shinobi:tatami_slab",
-    "shinobi:shoji_panel"
+    "shinobi:shoji_panel",
+    "shinobi:training_dummy",
+    "shinobi:mission_board",
+    "shinobi:bonsai_tree"
   ]
 }

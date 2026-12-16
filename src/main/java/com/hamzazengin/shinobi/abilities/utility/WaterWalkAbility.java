@@ -152,7 +152,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             return false;
         }
         FluidState fluid = level.getFluidState(blockPos);
-        return fluid.is(Fluids.WATER) || fluid.is(Fluids.FLOWING_WATER);
+        return fluid.is(net.minecraft.tags.FluidTags.WATER);
     }
 
     @Override
@@ -160,9 +160,8 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (player == null || ninjaData == null || player.level().isClientSide()) {
             return;
         }
-        applyMovementPhysics(player, ninjaData, false);
+        boolean wallActive = applyMovementPhysics(player, ninjaData, false);
 
-        boolean wallActive = canWallWalk(player);
         if (wallActive && ticksActive % 3 == 0 && player.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
                     player.getX(), player.getY() + 0.1D, player.getZ(),
@@ -191,9 +190,9 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         applyMovementPhysics(player, ninjaData, true);
     }
 
-    private void applyMovementPhysics(Player player, INinjaData ninjaData, boolean isClientSide) {
+    private boolean applyMovementPhysics(Player player, INinjaData ninjaData, boolean isClientSide) {
         if (player.isSpectator() || player.getAbilities().flying) {
-            return;
+            return false;
         }
 
         WaterChecks checks = checkSteadyNormalFastPush(player);
@@ -206,13 +205,13 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             vy = Math.min(0.6D, vy + 0.2D);
             player.resetFallDistance();
             player.setDeltaMovement(vx, vy, vz);
-            return;
+            return false;
         }
         if (checks.pushUpNormal()) {
             vy = Math.min(0.2D, vy + 0.1D);
             player.resetFallDistance();
             player.setDeltaMovement(vx, vy, vz);
-            return;
+            return false;
         }
         if (checks.steadyCheck()) {
             if (vy < 0.0D) {
@@ -236,7 +235,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
                 }
             }
             player.setDeltaMovement(vx, vy, vz);
-            return;
+            return false;
         }
 
         if (canWallWalk(player)) {
@@ -244,7 +243,9 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             double nextY = computeWallWalkYSpeed(isClientSide, vy, player.zza, player.horizontalCollision, horizSpeedSqr);
             player.resetFallDistance();
             player.setDeltaMovement(vx, nextY, vz);
+            return true;
         }
+        return false;
     }
 
     public static boolean hasActiveWaterWalk(@Nullable Player player) {
@@ -262,7 +263,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         }
         BlockPos below = BlockPos.containing(player.getX(), player.getY() - 0.15D, player.getZ());
         FluidState fluid = player.level().getFluidState(below);
-        return fluid.is(Fluids.WATER) || fluid.is(Fluids.FLOWING_WATER);
+        return fluid.is(net.minecraft.tags.FluidTags.WATER);
     }
 
     public static boolean isWallWalkActive(boolean waterWalkActive, boolean crouching,

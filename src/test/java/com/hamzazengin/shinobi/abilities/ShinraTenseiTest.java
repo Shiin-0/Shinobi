@@ -129,6 +129,7 @@ public class ShinraTenseiTest {
     void testContractsAndNullSafety() throws NoSuchMethodException {
         assertEquals(32, ShinraTenseiShockwave.WAVE_TICKS);
         assertEquals(28, ShinraTenseiShockwave.MAX_DEBRIS_PER_CAST);
+        assertEquals(512, ShinraTenseiShockwave.MAX_BLOCKS_BROKEN_PER_TICK);
 
         ShinraTenseiShockwave.enqueue(null, Vec3.ZERO, UUID.randomUUID(), 10.0D);
         assertEquals(0, ShinraTenseiShockwave.getActiveWaveCount());

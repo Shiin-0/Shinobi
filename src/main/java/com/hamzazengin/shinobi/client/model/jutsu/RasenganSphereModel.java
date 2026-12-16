@@ -72,11 +72,18 @@ public class RasenganSphereModel extends Model<JutsuVisualModels.VisualState> {
         renderProcedural(basePose, buffer, this.age, light, overlay, r, g, b, a);
     }
 
+    private static final ThreadLocal<PoseStack> SCRATCH_POSE_STACK = ThreadLocal.withInitial(PoseStack::new);
+
     public void renderProcedural(PoseStack.Pose basePose, VertexConsumer buffer, float age, int light, int overlay,
                                  float r, float g, float b, float a) {
-        PoseStack poseStack = new PoseStack();
-        poseStack.last().set(basePose);
-        renderProcedural(poseStack, buffer, age, light, overlay, r, g, b, a);
+        PoseStack poseStack = SCRATCH_POSE_STACK.get();
+        poseStack.pushPose();
+        try {
+            poseStack.last().set(basePose);
+            renderProcedural(poseStack, buffer, age, light, overlay, r, g, b, a);
+        } finally {
+            poseStack.popPose();
+        }
     }
 
     public void renderProcedural(PoseStack poseStack, VertexConsumer buffer, int light, int overlay,

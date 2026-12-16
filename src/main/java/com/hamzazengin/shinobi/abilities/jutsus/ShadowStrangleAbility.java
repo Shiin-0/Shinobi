@@ -96,7 +96,7 @@ public class ShadowStrangleAbility extends Ability implements Ability.Cooldown {
             boolean alreadySlowed = target.hasEffect(MobEffects.SLOWNESS) || target.getDeltaMovement().horizontalDistanceSqr() < 0.002D;
             float finalDamage = alreadySlowed ? baseDamage * 1.5f : baseDamage;
 
-            target.hurtServer(serverLevel, player.damageSources().magic(), finalDamage);
+            target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player), finalDamage);
             target.addEffect(new MobEffectInstance(MobEffects.WITHER, effectDuration, 1, false, true));
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, effectDuration, 3, false, true));
 

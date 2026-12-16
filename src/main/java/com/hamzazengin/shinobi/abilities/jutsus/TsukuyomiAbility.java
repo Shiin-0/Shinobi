@@ -70,7 +70,7 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
                 && SharinganAbility.hasMangekyou(ninjaData);
         if (!eyeReady) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("shinobi.ability.amaterasu.requires_mangekyo")
+                player.sendOverlayMessage(Component.translatable("shinobi.ability.tsukuyomi.requires_mangekyo")
                         .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
             }
             return false;
@@ -94,7 +94,8 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
 
         AABB searchBox = player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.5D);
         List<LivingEntity> candidates = serverLevel.getEntitiesOfClass(LivingEntity.class, searchBox,
-                e -> e.isAlive() && e != player && !ShadowCloneEntity.areAllies(player, e));
+                e -> e.isAlive() && !e.isSpectator() && e != player && !ShadowCloneEntity.areAllies(player, e)
+                        && player.hasLineOfSight(e));
 
         LivingEntity bestTarget = null;
         double bestDot = 0.85D;
@@ -116,7 +117,7 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
             bestTarget.addEffect(new MobEffectInstance(MobEffects.DARKNESS, duration, 0));
             bestTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, duration, 5));
             bestTarget.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 2));
-            bestTarget.hurtServer(serverLevel, player.damageSources().magic(), mentalDamage);
+            bestTarget.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player), mentalDamage);
             serverLevel.sendParticles(ParticleTypes.PORTAL, bestTarget.getX(), bestTarget.getEyeY(), bestTarget.getZ(), 35, 0.4, 0.6, 0.4, 0.2,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }

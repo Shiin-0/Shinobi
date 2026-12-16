@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -173,7 +174,7 @@ public class ToggleAbilityData {
     }
 
     public List<Identifier> getAbilitiesSnapshot() {
-        return new ArrayList<>(this.activeAbilities);
+        return this.activeAbilities.isEmpty() ? Collections.emptyList() : new ArrayList<>(this.activeAbilities);
     }
 
     public boolean hasToggleAbility(Identifier ability) {

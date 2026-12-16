@@ -88,7 +88,10 @@ public class GunbaiUchiwaItem extends Item {
             float fireBonus = computeBonusFireDamage(target.isOnFire());
             if (fireBonus > 0.0F) {
                 target.setInvulnerableTime(0);
-                target.hurtServer(serverLevel, serverLevel.damageSources().inFire(), fireBonus);
+                net.minecraft.world.damagesource.DamageSource bonusSource = attacker instanceof Player p
+                        ? serverLevel.damageSources().playerAttack(p)
+                        : serverLevel.damageSources().mobAttack(attacker);
+                target.hurtServer(serverLevel, bonusSource, fireBonus);
                 serverLevel.sendParticles(ParticleTypes.FLAME,
                         target.getX(), target.getY() + target.getBbHeight() * 0.6D, target.getZ(),
                         12, 0.3D, 0.3D, 0.3D, 0.06D,
@@ -149,13 +152,14 @@ public class GunbaiUchiwaItem extends Item {
                 }
             }
 
-            // Spawn 3D Wind Shockwave visual effect
+            // Spawn 3D Wind Shockwave visual effect (damage is already applied immediately below)
             Vec3 wavePos = player.position().add(look.x * 1.4D, 0.1D, look.z * 1.4D);
             JutsuVisualEffectEntity windWave = JutsuVisualEffectEntity.create(
                     serverLevel, wavePos.x, wavePos.y, wavePos.z,
                     JutsuVisualEffectEntity.TYPE_WIND_SHOCKWAVE, 22, player.getYRot());
             windWave.setCasterUUID(player.getUUID());
-            windWave.setEffectDamage(SHOCKWAVE_DAMAGE);
+            windWave.setEffectDamage(0.0F);
+            windWave.setDeltaMovement(look.scale(0.55D));
             serverLevel.addFreshEntity(windWave);
 
             // Damage and repel nearby hostile targets in front

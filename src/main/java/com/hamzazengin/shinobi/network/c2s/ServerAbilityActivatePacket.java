@@ -51,6 +51,10 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
         this.abilityId = ability;
     }
 
+    public Identifier getAbilityId() {
+        return this.abilityId;
+    }
+
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;
@@ -180,7 +184,7 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
                         .withStyle(ChatFormatting.RED));
                 return;
             }
-            if (!ServerSecurityValidator.validateAbilityActivation(player, ninjaData, ability, false)) {
+            if (!ServerSecurityValidator.validatePlayerState(player)) {
                 return;
             }
             toggleData.removeAbilityEnded(player, ninjaData, ability);

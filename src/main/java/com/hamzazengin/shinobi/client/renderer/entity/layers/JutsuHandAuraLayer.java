@@ -59,22 +59,24 @@ public class JutsuHandAuraLayer extends RenderLayer<AvatarRenderState, PlayerMod
         boolean hasScalpel = "chakra_scalpel".equalsIgnoreCase(activeHand);
         boolean hasEightGatesDeath = data.hasEightGatesDeath();
         boolean hasEightGates = data.hasEightGates();
-        boolean hasByakugan = data.hasByakugan();
         boolean hasWaterWalk = data.hasWaterWalk();
 
         // Early Exit: skip all matrix transformations and collector submissions if no aura is active
-        if (!hasChidori && !hasRasengan && !hasScalpel && !hasEightGates && !hasByakugan && !hasWaterWalk) {
+        if (!hasChidori && !hasRasengan && !hasScalpel && !hasEightGates && !hasWaterWalk) {
             return;
         }
 
         int fullBright = RenderMathUtil.FULL_BRIGHT;
         float ageInTicks = state.ageInTicks;
+        boolean leftMain = state.mainArm == net.minecraft.world.entity.HumanoidArm.LEFT;
+        var mainArmPart = leftMain ? this.getParentModel().leftArm : this.getParentModel().rightArm;
+        double armOffsetX = leftMain ? 0.06D : -0.06D;
 
         // 1. Chidori 3D Hand Lightning Blade (floating in front of palm)
         if (hasChidori) {
             poseStack.pushPose();
-            this.getParentModel().rightArm.translateAndRotate(poseStack);
-            poseStack.translate(-0.06D, 0.74D, -0.25D);
+            mainArmPart.translateAndRotate(poseStack);
+            poseStack.translate(armOffsetX, 0.74D, -0.25D);
             RenderMathUtil.scaleUniform(poseStack, 0.32F);
             VisualState chidoriState = new VisualState(ageInTicks, 0.0F);
             submitNodeCollector.submitModel(
@@ -88,7 +90,7 @@ public class JutsuHandAuraLayer extends RenderLayer<AvatarRenderState, PlayerMod
                     null,
                     state.outlineColor
             );
-            submitNodeCollector.submitModel(
+            submitNodeCollector.order(1).submitModel(
                     this.chidoriHandModel,
                     chidoriState,
                     poseStack,
@@ -105,8 +107,8 @@ public class JutsuHandAuraLayer extends RenderLayer<AvatarRenderState, PlayerMod
         // 2. 3D Swirling Rasengan in hand
         if (hasRasengan) {
             poseStack.pushPose();
-            this.getParentModel().rightArm.translateAndRotate(poseStack);
-            poseStack.translate(-0.06D, 0.74D, -0.25D);
+            mainArmPart.translateAndRotate(poseStack);
+            poseStack.translate(armOffsetX, 0.74D, -0.25D);
             RenderMathUtil.scaleUniform(poseStack, 0.28F);
             submitNodeCollector.submitCustomGeometry(
                     poseStack,
@@ -115,7 +117,7 @@ public class JutsuHandAuraLayer extends RenderLayer<AvatarRenderState, PlayerMod
                             pose, vc, ageInTicks, fullBright, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 0.85F
                     )
             );
-            submitNodeCollector.submitCustomGeometry(
+            submitNodeCollector.order(1).submitCustomGeometry(
                     poseStack,
                     RenderTypes.eyes(JutsuVisualEffectRenderer.TEX_RASENGAN),
                     (pose, vc) -> this.rasenganHandModel.renderProcedural(
@@ -125,11 +127,11 @@ public class JutsuHandAuraLayer extends RenderLayer<AvatarRenderState, PlayerMod
             poseStack.popPose();
         }
 
-        // 2b. 3D Surgical Chakra Scalpel on right forearm/hand
+        // 2b. 3D Surgical Chakra Scalpel on forearm/hand
         if (hasScalpel) {
             poseStack.pushPose();
-            this.getParentModel().rightArm.translateAndRotate(poseStack);
-            poseStack.translate(-0.06D, 0.64D, -0.10D);
+            mainArmPart.translateAndRotate(poseStack);
+            poseStack.translate(armOffsetX, 0.64D, -0.10D);
             RenderMathUtil.scaleUniform(poseStack, 0.52F);
             int scalpelColor = ColorUtil.argb(0.92F, 1.0F, 1.0F, 1.0F);
             VisualState scalpelState = new VisualState(ageInTicks, 0.0F);

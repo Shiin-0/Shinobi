@@ -158,13 +158,6 @@ public class BoneShrapnelEntity extends ThrowableProjectile implements JutsuProj
                     this.getZ() + (this.random.nextDouble() - 0.5D) * 0.18D,
                     0.0D, 0.01D, 0.0D);
         } else if (this.level() instanceof ServerLevel serverLevel) {
-            if (this.tickCount % 2 == 0) {
-                serverLevel.sendParticles(BONE_PARTICLE,
-                        this.getX(), this.getY() + 0.15D, this.getZ(),
-                        2, 0.06D, 0.06D, 0.06D, 0.01D,
-                        ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            }
-
             if (this.isAlive()) {
                 AABB clashBox = this.getBoundingBox().inflate(0.25D);
                 List<Entity> others = this.level().getEntities(this, clashBox,

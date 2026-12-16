@@ -116,10 +116,15 @@ public final class HiraishinMarkerTracker {
             return false;
         }
         MarkerEntry entry = ACTIVE_MARKERS.get(owner.getUUID());
-        return entry != null
-                && entry.kunaiUuid().equals(kunai.getUUID())
-                && entry.dimension().equals(kunai.level().dimension())
-                && !entry.isExpired(gameTime);
+        if (entry == null) {
+            return false;
+        }
+        if (entry.isExpired(gameTime)) {
+            ACTIVE_MARKERS.remove(owner.getUUID(), entry);
+            return false;
+        }
+        return entry.kunaiUuid().equals(kunai.getUUID())
+                && entry.dimension().equals(kunai.level().dimension());
     }
 
     public static MarkerResolution resolveMarkerStatus(ServerPlayer player, long gameTime) {

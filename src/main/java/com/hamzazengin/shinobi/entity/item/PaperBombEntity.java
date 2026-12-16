@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -27,13 +28,14 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
+import java.util.UUID;
 
 /**
  * Primed explosive paper bomb entity. Stays anchored without gravity while its supporting
  * block remains present, falls under gravity if unanchored, emits flame sparks on client,
  * and detonates on the server honoring world protection rules.
  */
-public class PaperBombEntity extends Entity {
+public class PaperBombEntity extends Entity implements TraceableEntity {
 
     public static final int DEFAULT_FUSE = 80;
     private static final double GRAVITY_ACCEL = -0.04D;
@@ -51,6 +53,8 @@ public class PaperBombEntity extends Entity {
 
     @Nullable
     public LivingEntity owner;
+    @Nullable
+    private UUID ownerUuid;
     public BlockState renderBlockState;
 
     private int life = DEFAULT_FUSE;
@@ -81,6 +85,7 @@ public class PaperBombEntity extends Entity {
         this.yo = y;
         this.zo = z;
         this.owner = igniter;
+        this.ownerUuid = igniter != null ? igniter.getUUID() : null;
         this.setOrigin(BlockPos.containing(x, y, z));
         this.setRotation(direction != null ? direction : Direction.NORTH);
         this.setVertRotation(face != null ? face : AttachFace.FLOOR);
@@ -94,6 +99,27 @@ public class PaperBombEntity extends Entity {
 
     public PaperBombEntity(Level worldIn, double x, double y, double z, @Nullable LivingEntity owner) {
         this(worldIn, x, y, z, owner, Direction.NORTH, AttachFace.FLOOR, BlockPos.containing(x, y, z).below());
+    }
+
+    @Nullable
+    public UUID getOwnerUuid() {
+        return this.ownerUuid != null ? this.ownerUuid : (this.owner != null ? this.owner.getUUID() : null);
+    }
+
+    @Override
+    @Nullable
+    public Entity getOwner() {
+        if (this.owner != null && this.owner.isAlive()) {
+            return this.owner;
+        }
+        if (this.ownerUuid != null && this.level() instanceof ServerLevel serverLevel) {
+            Entity resolved = serverLevel.getEntity(this.ownerUuid);
+            if (resolved instanceof LivingEntity living) {
+                this.owner = living;
+            }
+            return resolved;
+        }
+        return this.owner;
     }
 
     @Override
@@ -169,6 +195,7 @@ public class PaperBombEntity extends Entity {
 
     @Override
     public void tick() {
+        super.tick();
         if (this.anchored) {
             boolean displaced = this.position().distanceToSqr(this.anchoredPosition) > 0.01D
                     || this.getDeltaMovement().lengthSqr() > 0.0025D;
@@ -191,10 +218,9 @@ public class PaperBombEntity extends Entity {
             this.setDeltaMovement(vel);
         }
 
-        int remaining = this.getFuse() - 1;
-        this.setFuse(remaining);
+        this.life = Math.max(0, this.life - 1);
 
-        if (remaining <= 0) {
+        if (this.life <= 0) {
             this.discard();
             if (!this.level().isClientSide()) {
                 this.explode();
@@ -217,10 +243,12 @@ public class PaperBombEntity extends Entity {
         if (this.level().isClientSide()) {
             return;
         }
+        Entity resolvedOwner = this.getOwner();
+        Entity protectionSource = resolvedOwner != null ? resolvedOwner : this;
         Level.ExplosionInteraction interaction = WorldProtectionHelper.getExplosionInteraction(
                 this.level(),
                 this.blockPosition(),
-                this.owner,
+                protectionSource,
                 NarutoConfig.paperbombBlockDamage
         );
         this.level().explode(
@@ -240,12 +268,69 @@ public class PaperBombEntity extends Entity {
 
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
-        output.putShort("Fuse", (short) this.getFuse());
+        output.putShort("Fuse", (short) this.life);
+        if (this.ownerUuid != null) {
+            output.putString("OwnerUuid", this.ownerUuid.toString());
+        }
+        output.putString("Rotation", this.getRotation().getName());
+        output.putString("VertRot", this.getVertRotation().getSerializedName());
+        BlockPos origin = this.getOrigin();
+        output.putInt("OriginX", origin.getX());
+        output.putInt("OriginY", origin.getY());
+        output.putInt("OriginZ", origin.getZ());
+        output.putBoolean("Anchored", this.anchored);
+        if (this.anchorLoc != null) {
+            output.putInt("AnchorX", this.anchorLoc.getX());
+            output.putInt("AnchorY", this.anchorLoc.getY());
+            output.putInt("AnchorZ", this.anchorLoc.getZ());
+        }
+        output.putDouble("AnchoredX", this.anchoredPosition.x);
+        output.putDouble("AnchoredY", this.anchoredPosition.y);
+        output.putDouble("AnchoredZ", this.anchoredPosition.z);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         this.setFuse(input.getShortOr("Fuse", (short) DEFAULT_FUSE));
+        String ownerStr = input.getStringOr("OwnerUuid", "");
+        if (!ownerStr.isEmpty()) {
+            try {
+                this.ownerUuid = UUID.fromString(ownerStr);
+            } catch (IllegalArgumentException ignored) {
+                this.ownerUuid = null;
+            }
+        }
+        Direction dir = Direction.byName(input.getStringOr("Rotation", Direction.NORTH.getName()));
+        this.setRotation(dir != null ? dir : Direction.NORTH);
+        String faceStr = input.getStringOr("VertRot", AttachFace.FLOOR.getSerializedName());
+        AttachFace face = AttachFace.FLOOR;
+        for (AttachFace candidate : AttachFace.values()) {
+            if (candidate.getSerializedName().equals(faceStr)) {
+                face = candidate;
+                break;
+            }
+        }
+        this.setVertRotation(face);
+        this.setOrigin(new BlockPos(
+                input.getIntOr("OriginX", 0),
+                input.getIntOr("OriginY", 0),
+                input.getIntOr("OriginZ", 0)
+        ));
+        this.anchored = input.getBooleanOr("Anchored", true);
+        this.setNoGravity(this.anchored);
+        if (input.getIntOr("AnchorY", Integer.MIN_VALUE) != Integer.MIN_VALUE) {
+            this.anchorLoc = new BlockPos(
+                    input.getIntOr("AnchorX", 0),
+                    input.getIntOr("AnchorY", 0),
+                    input.getIntOr("AnchorZ", 0)
+            );
+        }
+        this.anchoredPosition = new Vec3(
+                input.getDoubleOr("AnchoredX", this.getX()),
+                input.getDoubleOr("AnchoredY", this.getY()),
+                input.getDoubleOr("AnchoredZ", this.getZ())
+        );
+        this.refreshRenderBlockState();
     }
 
     private void refreshRenderBlockState() {

@@ -100,6 +100,12 @@ final class StructureEntranceClearer {
         if (nx < chunkBox.minX() || nx > chunkBox.maxX() || nz < chunkBox.minZ() || nz > chunkBox.maxZ()) {
             return;
         }
+        int minFx = Math.min(nx, ex + dx * FUNNEL_LENGTH) - 2;
+        int maxFx = Math.max(nx, ex + dx * FUNNEL_LENGTH) + 2;
+        int minFz = Math.min(nz, ez + dz * FUNNEL_LENGTH) - 2;
+        int maxFz = Math.max(nz, ez + dz * FUNNEL_LENGTH) + 2;
+        java.util.List<BoundingBox> nearbyBoxes = AnchoredJigsawStructure.collectNearbyOtherBoxes(
+                pieces, currentPiece, new BoundingBox(minFx, worldMinY, minFz, maxFx, Math.min(worldMaxY, maxScanY + CORRIDOR_HEADROOM + 4), maxFz));
 
         for (int y = minScanY; y <= maxScanY; y++) {
             BlockState floorState = level.getBlockState(cursor.set(ex, y, ez));
@@ -109,7 +115,7 @@ final class StructureEntranceClearer {
                 continue;
             }
 
-            if (pieces != null && AnchoredJigsawStructure.isInsideOtherPiece(pieces, currentPiece, nx, y + 1, nz)) {
+            if (!nearbyBoxes.isEmpty() && AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, nx, y + 1, nz)) {
                 continue;
             }
 
@@ -120,15 +126,14 @@ final class StructureEntranceClearer {
                 continue;
             }
 
-            carveFunnelCorridor(level, cursor, pieces, currentPiece, chunkBox,
+            carveFunnelCorridor(level, cursor, nearbyBoxes, chunkBox,
                     ex, ez, y, dx, dz, floorState, worldMinY, worldMaxY);
         }
     }
 
     private static void carveFunnelCorridor(WorldGenLevel level,
                                             BlockPos.MutableBlockPos cursor,
-                                            PiecesContainer pieces,
-                                            StructurePiece currentPiece,
+                                            java.util.List<BoundingBox> nearbyBoxes,
                                             BoundingBox chunkBox,
                                             int ex,
                                             int ez,
@@ -165,7 +170,7 @@ final class StructureEntranceClearer {
 
                 int maxCarveY = Math.min(worldMaxY - 1, corridorFloorY + CORRIDOR_HEADROOM);
                 for (int carveY = corridorFloorY + 1; carveY <= maxCarveY; carveY++) {
-                    if (pieces != null && AnchoredJigsawStructure.isInsideOtherPiece(pieces, currentPiece, tx, carveY, tz)) {
+                    if (!nearbyBoxes.isEmpty() && AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, tx, carveY, tz)) {
                         continue;
                     }
                     BlockState state = level.getBlockState(cursor.set(tx, carveY, tz));
@@ -175,7 +180,7 @@ final class StructureEntranceClearer {
                 }
 
                 if (corridorFloorY >= worldMinY
-                        && !(pieces != null && AnchoredJigsawStructure.isInsideOtherPiece(pieces, currentPiece, tx, corridorFloorY, tz))) {
+                        && (nearbyBoxes.isEmpty() || !AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, tx, corridorFloorY, tz))) {
                     BlockState existingFloor = level.getBlockState(cursor.set(tx, corridorFloorY, tz));
                     if (existingFloor.isAir()
                             || (existingFloor.canBeReplaced() && existingFloor.getFluidState().isEmpty())) {

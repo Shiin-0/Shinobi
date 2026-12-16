@@ -109,7 +109,10 @@ public final class NinjaChannelAndEquipmentHelper {
             }
             if (handJutsuTicks == 0) {
                 if ("chidori".equals(handJutsu)) {
-                    player.removeEffect(MobEffects.SPEED);
+                    var speedInst = player.getEffect(MobEffects.SPEED);
+                    if (speedInst != null && !speedInst.isAmbient() && speedInst.getDuration() <= 160) {
+                        player.removeEffect(MobEffects.SPEED);
+                    }
                 }
                 data.clearActiveHandJutsu();
             }
@@ -160,7 +163,7 @@ public final class NinjaChannelAndEquipmentHelper {
                 }
             } else {
                 if (ticksChanneled > 0) {
-                    ability.performServer(player, data, ticksChanneled - 1);
+                    ability.perform(player, data, ticksChanneled - 1);
                 }
                 setCurrentlyChanneledAbility(data, player, null);
             }

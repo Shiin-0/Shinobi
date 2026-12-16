@@ -20,14 +20,13 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
  * Registers all C2S and S2C {@link CustomPacketPayload} definitions under protocol version 2
- * and provides safe server/client packet dispatch helpers.
+ * and provides safe server packet dispatch helpers.
  */
 public class PacketHandler {
 
@@ -64,12 +63,6 @@ public class PacketHandler {
         registrar.playToClient(ClientPlayerVelocityPacket.TYPE, ClientPlayerVelocityPacket.STREAM_CODEC);
     }
 
-    public static void sendToServer(CustomPacketPayload obj) {
-        if (obj != null) {
-            ClientPacketDistributor.sendToServer(obj);
-        }
-    }
-
     public static void sendToPlayer(CustomPacketPayload obj, ServerPlayer player) {
         if (obj == null || player == null || player.connection == null) {
             return;
@@ -84,12 +77,11 @@ public class PacketHandler {
         if (obj == null || entity == null || entity.level().isClientSide()) {
             return;
         }
-        if (entity.level() instanceof ServerLevel serverLevel && !allPlayersHaveChannel(serverLevel, obj)) {
-            for (ServerPlayer player : serverLevel.players()) {
-                if (player == entity || player.distanceToSqr(entity) <= 128.0D * 128.0D) {
-                    sendToPlayer(obj, player);
-                }
+        if (hasAnyPlayerWithoutChannel(obj, entity)) {
+            if (entity instanceof ServerPlayer self) {
+                sendToPlayer(obj, self);
             }
+            sendToNearbyPlayersWithChannel(obj, entity);
             return;
         }
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(entity, obj);
@@ -103,23 +95,31 @@ public class PacketHandler {
         if (obj == null || entity == null || entity.level().isClientSide()) {
             return;
         }
-        if (entity.level() instanceof ServerLevel serverLevel && !allPlayersHaveChannel(serverLevel, obj)) {
-            for (ServerPlayer player : serverLevel.players()) {
-                if (player != entity && player.distanceToSqr(entity) <= 128.0D * 128.0D) {
-                    sendToPlayer(obj, player);
-                }
-            }
+        if (hasAnyPlayerWithoutChannel(obj, entity)) {
+            sendToNearbyPlayersWithChannel(obj, entity);
             return;
         }
         PacketDistributor.sendToPlayersTrackingEntity(entity, obj);
     }
 
-    private static boolean allPlayersHaveChannel(ServerLevel level, CustomPacketPayload payload) {
-        for (ServerPlayer player : level.players()) {
-            if (player.connection == null || !player.connection.hasChannel(payload)) {
-                return false;
+    private static boolean hasAnyPlayerWithoutChannel(CustomPacketPayload obj, Entity entity) {
+        if (entity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            for (ServerPlayer player : serverLevel.players()) {
+                if (player.connection == null || !player.connection.hasChannel(obj)) {
+                    return true;
+                }
             }
         }
-        return true;
+        return false;
+    }
+
+    private static void sendToNearbyPlayersWithChannel(CustomPacketPayload obj, Entity entity) {
+        if (entity.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+            for (ServerPlayer player : serverLevel.players()) {
+                if (player != entity && player.distanceToSqr(entity) <= 4096.0D) {
+                    sendToPlayer(obj, player);
+                }
+            }
+        }
     }
 }

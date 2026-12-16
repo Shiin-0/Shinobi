@@ -53,7 +53,8 @@ public class WoodPrisonRenderer extends EntityRenderer<WoodPrisonEntity, WoodPri
     @Override
     public void submit(WoodPrisonRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                        CameraRenderState cameraRenderState) {
-        int solidLight = Math.max(state.lightCoords, 12583104);
+        int solidLight = com.hamzazengin.shinobi.client.util.RenderMathUtil.clampMinLight(
+                state.lightCoords, com.hamzazengin.shinobi.client.util.RenderMathUtil.MIN_AMBIENT_LIGHT);
         JutsuObjMesh mesh = JutsuObjMesh.getOrLoad(WOOD_PRISON_OBJ);
 
         // Smooth rising-from-ground emergence over the first 8 ticks (0.2 -> 1.0 Y scale)

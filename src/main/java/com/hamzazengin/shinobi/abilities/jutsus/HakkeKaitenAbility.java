@@ -109,18 +109,13 @@ public class HakkeKaitenAbility extends Ability implements Ability.Cooldown {
         // Brief Resistance II while spinning
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 40, 1, false, true, true));
 
-        // 360-degree spinning chakra dome particles
-        for (int ring = 0; ring < 3; ring++) {
-            double yOff = 0.3D + ring * 0.85D;
-            double r = radius * (ring == 1 ? 0.95D : 0.72D);
-            for (int i = 0; i < 24; i++) {
-                double angle = (2.0D * Math.PI * i) / 24.0D;
-                double px = center.x + Math.cos(angle) * r;
-                double pz = center.z + Math.sin(angle) * r;
-                serverLevel.sendParticles(ParticleTypes.END_ROD, px, player.getY() + yOff, pz, 1, 0.05, 0.05, 0.05, 0.02,
-                        ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            }
-        }
+        // 360-degree spinning chakra dome particles (consolidated on client)
+        com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                                com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "hakke_kaiten_dome"),
+                        center, new Vec3(0.0D, 1.0D, 0.0D), (float) radius, 0),
+                player);
 
         AABB domeBox = player.getBoundingBox().inflate(radius);
 

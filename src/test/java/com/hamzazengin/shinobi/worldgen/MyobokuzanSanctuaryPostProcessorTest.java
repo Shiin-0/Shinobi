@@ -82,6 +82,9 @@ public class MyobokuzanSanctuaryPostProcessorTest {
                 new Class<?>[]{WorldGenLevel.class},
                 (proxy, method, args) -> {
                     switch (method.getName()) {
+                        case "getMinY" -> {
+                            return -64;
+                        }
                         case "getMaxY" -> {
                             return 320;
                         }
@@ -107,8 +110,8 @@ public class MyobokuzanSanctuaryPostProcessorTest {
 
         assertTrue(MyobokuzanSanctuaryPostProcessor.hasExistingBoss(level, 8, 66, 8));
         assertNotNull(capturedBox.get());
-        assertEquals(8 - 16.0D, capturedBox.get().minX, 0.001D);
-        assertEquals(8 + 1 + 16.0D, capturedBox.get().maxX, 0.001D);
+        assertEquals(8 - 14.0D, capturedBox.get().minX, 0.001D);
+        assertEquals(8 + 1 + 14.0D, capturedBox.get().maxX, 0.001D);
 
         BoundingBox pieceBox = new BoundingBox(0, 64, 0, 16, 80, 16);
         BoundingBox chunkBox = new BoundingBox(0, 60, 0, 15, 90, 15);

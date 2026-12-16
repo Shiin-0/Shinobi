@@ -6,6 +6,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -23,17 +24,26 @@ public class ClientEffectHandler {
         if (mc == null || mc.level == null) {
             return;
         }
+        if (mc.options.particles().get() == ParticleStatus.MINIMAL) {
+            return;
+        }
+        Vec3 pos = msg.position;
+        Vec3 camPos = mc.getCameraEntity() != null
+                ? mc.getCameraEntity().position()
+                : (mc.player != null ? mc.player.position() : pos);
+        if (camPos.distanceToSqr(pos) > 4096.0D) {
+            return;
+        }
         ClientLevel level = mc.level;
 
         RandomSource rand = level.getRandom();
-        Vec3 pos = msg.position;
         Vec3 dir = msg.direction.lengthSqr() > 1e-6 ? msg.direction.normalize() : new Vec3(0, 1, 0);
-        float scale = Math.max(0.1f, Math.min(msg.scale, 10.0f));
-
-        DustParticleOptions coloredDust = new DustParticleOptions(ARGB.opaque(msg.colorHex), Math.min(2.5f, scale));
+        float rawScale = Math.max(0.1f, Math.min(msg.scale, 36.0f));
+        float scale = Math.min(rawScale, 10.0f);
 
         String path = msg.effectId.getPath();
         if ("hakke_kusho".equals(path)) {
+            DustParticleOptions coloredDust = new DustParticleOptions(ARGB.opaque(msg.colorHex), Math.min(2.5f, scale));
             for (int i = 0; i < 16; i++) {
                 double dist = 0.8 + i * 0.75 * scale;
                 Vec3 p = pos.add(dir.scale(dist));
@@ -53,12 +63,46 @@ public class ClientEffectHandler {
                         dir.x * 0.45 * scale, dir.y * 0.45 * scale, dir.z * 0.45 * scale);
             }
         } else if ("kirin_impact".equals(path)) {
+            DustParticleOptions coloredDust = new DustParticleOptions(ARGB.opaque(msg.colorHex), Math.min(2.5f, scale));
             for (int i = 0; i < 30; i++) {
                 double angle = (2.0 * Math.PI * i) / 30.0;
                 double vx = Math.cos(angle) * 0.45 * scale;
                 double vz = Math.sin(angle) * 0.45 * scale;
                 level.addParticle(ParticleTypes.ELECTRIC_SPARK, pos.x, pos.y + 0.25, pos.z, vx, 0.15, vz);
                 level.addParticle(coloredDust, pos.x + vx, pos.y + 0.2, pos.z + vz, 0.0, 0.05, 0.0);
+            }
+        } else if ("shinra_tensei_ring".equals(path)) {
+            int tickIndex = msg.colorHex;
+            int ringPoints = Math.max(12, (int) Math.round(rawScale * 2.0D));
+            for (int i = 0; i < ringPoints; i++) {
+                double angle = (2.0D * Math.PI * i) / ringPoints;
+                double px = pos.x + Math.cos(angle) * rawScale;
+                double pz = pos.z + Math.sin(angle) * rawScale;
+                level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                        px + (rand.nextDouble() - 0.5D) * 0.2D,
+                        pos.y + 0.3D + (rand.nextDouble() - 0.5D) * 0.25D,
+                        pz + (rand.nextDouble() - 0.5D) * 0.2D,
+                        0.0D, 0.04D, 0.0D);
+                if ((i + tickIndex) % 3 == 0) {
+                    level.addParticle(ParticleTypes.EXPLOSION,
+                            px + (rand.nextDouble() - 0.5D) * 0.1D,
+                            pos.y + 0.5D + (rand.nextDouble() - 0.5D) * 0.1D,
+                            pz + (rand.nextDouble() - 0.5D) * 0.1D,
+                            0.0D, 0.0D, 0.0D);
+                }
+            }
+        } else if ("fireball_impact_ring".equals(path)) {
+            boolean isMini = msg.colorHex != 0;
+            int count = isMini ? 10 : 24;
+            for (int i = 0; i < count; i++) {
+                double angle = (Math.PI * 2.0D * i) / count;
+                double px = pos.x + Math.cos(angle) * rawScale;
+                double pz = pos.z + Math.sin(angle) * rawScale;
+                level.addParticle(ParticleTypes.FLAME,
+                        px + (rand.nextDouble() - 0.5D) * 0.05D,
+                        pos.y + 0.2D + (rand.nextDouble() - 0.5D) * 0.08D,
+                        pz + (rand.nextDouble() - 0.5D) * 0.05D,
+                        0.0D, 0.02D, 0.0D);
             }
         } else if ("elemental_burst".equals(path)) {
             DustParticleOptions burstDust = new DustParticleOptions(ARGB.opaque(msg.colorHex), Math.min(2.2f, scale));
@@ -121,7 +165,86 @@ public class ClientEffectHandler {
                     level.addParticle(ParticleTypes.HAPPY_VILLAGER, px, py + 0.2, pz, 0.0, 0.08, 0.0);
                 }
             }
+        } else if ("boss_telegraph_ring".equals(path)) {
+            int points = Math.max(8, Math.min(32, msg.colorHex > 0 ? msg.colorHex : 12));
+            DustParticleOptions warningDust = new DustParticleOptions(0xFFFFB820, 1.35F);
+            for (int i = 0; i < points; i++) {
+                double angle = (Math.PI * 2.0D * i) / points;
+                double px = pos.x + Math.cos(angle) * rawScale;
+                double pz = pos.z + Math.sin(angle) * rawScale;
+                level.addParticle(warningDust, px, pos.y, pz, 0.0D, 0.02D, 0.0D);
+                if (i % 2 == 0) {
+                    level.addParticle(ParticleTypes.ELECTRIC_SPARK, px, pos.y + 0.15D, pz, 0.0D, 0.04D, 0.0D);
+                }
+            }
+        } else if ("kirin_storm_bolt".equals(path)) {
+            for (double y = pos.y; y < pos.y + 25.0D; y += 0.75D) {
+                level.addParticle(ParticleTypes.ELECTRIC_SPARK,
+                        pos.x + (rand.nextDouble() - 0.5D) * 0.6D,
+                        y,
+                        pos.z + (rand.nextDouble() - 0.5D) * 0.6D,
+                        0.0D, 0.08D, 0.0D);
+            }
+            for (int i = 0; i < 20; i++) {
+                double angle = (2.0D * Math.PI / 20.0D) * i;
+                double vx = Math.cos(angle) * 0.35D;
+                double vz = Math.sin(angle) * 0.35D;
+                level.addParticle(ParticleTypes.ELECTRIC_SPARK,
+                        pos.x + Math.cos(angle) * 1.5D,
+                        pos.y + 0.2D,
+                        pos.z + Math.sin(angle) * 1.5D,
+                        vx, 0.04D, vz);
+            }
+            Vec3 eyePos = pos.add(msg.direction);
+            for (double y = eyePos.y; y < eyePos.y + 25.0D; y += 1.5D) {
+                level.addParticle(ParticleTypes.ELECTRIC_SPARK,
+                        eyePos.x + (rand.nextDouble() - 0.5D) * 0.4D,
+                        y,
+                        eyePos.z + (rand.nextDouble() - 0.5D) * 0.4D,
+                        0.0D, 0.04D, 0.0D);
+            }
+        } else if ("amaterasu_burst".equals(path)) {
+            Vec3 eyePos = pos.add(msg.direction);
+            for (int i = 0; i < 16; i++) {
+                level.addParticle(ParticleTypes.SQUID_INK,
+                        pos.x + (rand.nextDouble() - 0.5D) * 0.8D,
+                        pos.y + 0.6D + (rand.nextDouble() - 0.5D) * 0.8D,
+                        pos.z + (rand.nextDouble() - 0.5D) * 0.8D,
+                        0.0D, 0.08D, 0.0D);
+            }
+            double dist = Math.min(48.0D, eyePos.distanceTo(pos));
+            if (dist > 0.1D) {
+                Vec3 beamDir = pos.subtract(eyePos).normalize();
+                for (double d = 0.0D; d < dist; d += 0.8D) {
+                    Vec3 point = eyePos.add(beamDir.scale(d));
+                    level.addParticle(ParticleTypes.SOUL_FIRE_FLAME, point.x, point.y, point.z, 0.0D, 0.01D, 0.0D);
+                    level.addParticle(ParticleTypes.SMOKE, point.x, point.y, point.z, 0.0D, 0.01D, 0.0D);
+                }
+            }
+        } else if ("hakke_kaiten_dome".equals(path)) {
+            for (int ring = 0; ring < 3; ring++) {
+                double yOff = 0.3D + ring * 0.85D;
+                double r = rawScale * (ring == 1 ? 0.95D : 0.72D);
+                for (int i = 0; i < 24; i++) {
+                    double angle = (2.0D * Math.PI * i) / 24.0D;
+                    double px = pos.x + Math.cos(angle) * r;
+                    double pz = pos.z + Math.sin(angle) * r;
+                    level.addParticle(ParticleTypes.END_ROD, px, pos.y + yOff, pz, 0.0D, 0.02D, 0.0D);
+                }
+            }
+        } else if ("rasenshuriken_vortex_dome".equals(path)) {
+            int vt = msg.colorHex;
+            for (int i = 0; i < 6; i++) {
+                double angle = (vt * 0.45D) + (i * Math.PI / 3.0D);
+                double r = 1.5D + (i % 3) * 1.4D;
+                double px = pos.x + Math.cos(angle) * r;
+                double pz = pos.z + Math.sin(angle) * r;
+                double py = pos.y + (rand.nextDouble() - 0.3D) * 2.5D;
+                level.addParticle(ParticleTypes.SWEEP_ATTACK, px, py, pz, 0.0D, 0.0D, 0.0D);
+                level.addParticle(ParticleTypes.CLOUD, px, py, pz, 0.0D, 0.02D, 0.0D);
+            }
         } else {
+            DustParticleOptions coloredDust = new DustParticleOptions(ARGB.opaque(msg.colorHex), Math.min(2.5f, scale));
             for (int i = 0; i < 18; i++) {
                 level.addParticle(coloredDust,
                         pos.x + (rand.nextDouble() - 0.5) * scale,

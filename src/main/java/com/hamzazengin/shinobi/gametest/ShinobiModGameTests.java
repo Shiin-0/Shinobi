@@ -190,27 +190,49 @@ public class ShinobiModGameTests {
         helper.assertValueEqual(ninjaData.getRank(), NinjaRank.ACADEMY_STUDENT.name(), "initial rank");
 
         // Packet codec round-trips
+        Identifier expectedAbilityId = NarutoAbilities.FIREBALL.getId();
         FriendlyByteBuf abilityBuf = new FriendlyByteBuf(Unpooled.buffer());
-        ServerAbilityActivatePacket.encode(new ServerAbilityActivatePacket(NarutoAbilities.FIREBALL.getId()), abilityBuf);
-        ServerAbilityActivatePacket decodedAbility = ServerAbilityActivatePacket.decode(abilityBuf);
-        helper.assertTrue(decodedAbility.type().equals(ServerAbilityActivatePacket.TYPE), "ability packet type");
+        try {
+            ServerAbilityActivatePacket.encode(new ServerAbilityActivatePacket(expectedAbilityId), abilityBuf);
+            ServerAbilityActivatePacket decodedAbility = ServerAbilityActivatePacket.decode(abilityBuf);
+            helper.assertTrue(decodedAbility.type().equals(ServerAbilityActivatePacket.TYPE), "ability packet type");
+            helper.assertTrue(expectedAbilityId.equals(decodedAbility.getAbilityId()), "ability packet abilityId");
+        } finally {
+            abilityBuf.release();
+        }
 
+        Identifier expectedClanId = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha");
         FriendlyByteBuf clanBuf = new FriendlyByteBuf(Unpooled.buffer());
-        ServerSelectClanPacket.encode(new ServerSelectClanPacket(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha")), clanBuf);
-        ServerSelectClanPacket decodedClan = ServerSelectClanPacket.decode(clanBuf);
-        helper.assertTrue(decodedClan.type().equals(ServerSelectClanPacket.TYPE), "clan packet type");
+        try {
+            ServerSelectClanPacket.encode(new ServerSelectClanPacket(expectedClanId), clanBuf);
+            ServerSelectClanPacket decodedClan = ServerSelectClanPacket.decode(clanBuf);
+            helper.assertTrue(decodedClan.type().equals(ServerSelectClanPacket.TYPE), "clan packet type");
+            helper.assertTrue(expectedClanId.equals(decodedClan.getClanId()), "clan packet clanId");
+        } finally {
+            clanBuf.release();
+        }
 
         FriendlyByteBuf missionBuf = new FriendlyByteBuf(Unpooled.buffer());
-        ServerMissionActionPacket.encode(
-                new ServerMissionActionPacket(ServerMissionActionPacket.Action.ACCEPT_MISSION, NinjaMission.D_RANK_PATROL.getId()),
-                missionBuf);
-        ServerMissionActionPacket decodedMission = ServerMissionActionPacket.decode(missionBuf);
-        helper.assertTrue(decodedMission.type().equals(ServerMissionActionPacket.TYPE), "mission packet type");
+        try {
+            ServerMissionActionPacket.encode(
+                    new ServerMissionActionPacket(ServerMissionActionPacket.Action.ACCEPT_MISSION, NinjaMission.D_RANK_PATROL.getId()),
+                    missionBuf);
+            ServerMissionActionPacket decodedMission = ServerMissionActionPacket.decode(missionBuf);
+            helper.assertTrue(decodedMission.type().equals(ServerMissionActionPacket.TYPE), "mission packet type");
+            helper.assertValueEqual(decodedMission.action(), ServerMissionActionPacket.Action.ACCEPT_MISSION, "mission packet action");
+            helper.assertValueEqual(decodedMission.missionId(), NinjaMission.D_RANK_PATROL.getId(), "mission packet missionId");
+        } finally {
+            missionBuf.release();
+        }
 
         FriendlyByteBuf rankBuf = new FriendlyByteBuf(Unpooled.buffer());
-        ServerRankUpPacket.encode(new ServerRankUpPacket(), rankBuf);
-        ServerRankUpPacket decodedRank = ServerRankUpPacket.decode(rankBuf);
-        helper.assertTrue(decodedRank.type().equals(ServerRankUpPacket.TYPE), "rank packet type");
+        try {
+            ServerRankUpPacket.encode(new ServerRankUpPacket(), rankBuf);
+            ServerRankUpPacket decodedRank = ServerRankUpPacket.decode(rankBuf);
+            helper.assertTrue(decodedRank.type().equals(ServerRankUpPacket.TYPE), "rank packet type");
+        } finally {
+            rankBuf.release();
+        }
 
         helper.succeed();
     }
@@ -303,11 +325,11 @@ public class ShinobiModGameTests {
 
         var structMgr = helper.getLevel().getStructureTemplateManager();
         for (String nbtName : new String[]{
-                "konoha_plaza", "konoha_main_street", "konoha_crossroad", "konoha_gate", "konoha_training_ground", "konoha_ichiraku_house", "konoha_house", "konoha_dojo",
-                "suna_dome", "suna_avenue", "suna_courtyard", "suna_gate", "suna_barracks", "suna_workshop",
-                "kiri_tower", "kiri_bridge", "kiri_canal_plaza", "kiri_gate", "kiri_harbor_house", "kiri_armory",
-                "kumo_peak_tower", "kumo_sky_bridge", "kumo_cloud_plaza", "kumo_gate", "kumo_thunder_dojo", "kumo_pavilion",
-                "iwa_keep", "iwa_stone_bridge", "iwa_pillars", "iwa_gate", "iwa_forge", "iwa_dwelling",
+                "konoha_plaza", "konoha_main_street", "konoha_crossroad", "konoha_gate", "konoha_training_ground", "konoha_ichiraku_house", "konoha_house", "konoha_house_courtyard", "konoha_house_two_story", "konoha_dojo",
+                "suna_dome", "suna_avenue", "suna_courtyard", "suna_gate", "suna_barracks", "suna_workshop", "suna_house_bazaar", "suna_house_terrace",
+                "kiri_tower", "kiri_bridge", "kiri_canal_plaza", "kiri_gate", "kiri_harbor_house", "kiri_house_stilt", "kiri_house_teahouse", "kiri_armory",
+                "kumo_peak_tower", "kumo_sky_bridge", "kumo_cloud_plaza", "kumo_gate", "kumo_thunder_dojo", "kumo_pavilion", "kumo_house_loft", "kumo_house_veranda",
+                "iwa_keep", "iwa_stone_bridge", "iwa_pillars", "iwa_gate", "iwa_forge", "iwa_dwelling", "iwa_house_citadel", "iwa_house_terrace",
                 "valley_waterfall", "valley_hashirama_statue", "valley_madara_statue", "valley_lower_river", "valley_canyon_walls", "valley_shore",
                 "chunin_arena_floor", "chunin_stands", "chunin_kage_box",
                 "myobokuzan_sanctuary", "myobokuzan_torii",
@@ -531,6 +553,27 @@ public class ShinobiModGameTests {
         net.minecraft.world.item.ItemStack wolfEggStack = new net.minecraft.world.item.ItemStack(
                 com.hamzazengin.shinobi.item.NarutoItems.CHAKRA_WOLF_SPAWN_EGG.get());
         helper.assertFalse(wolfEggStack.isEmpty(), "Chakra Wolf spawn egg ItemStack must instantiate");
+
+        // Enchantable item tags & custom registry consistency
+        net.minecraft.world.item.ItemStack samehadaStack = new net.minecraft.world.item.ItemStack(
+                com.hamzazengin.shinobi.item.NarutoItems.SAMEHADA.get());
+        helper.assertTrue(samehadaStack.is(net.minecraft.tags.ItemTags.SWORDS), "Samehada must be in #minecraft:swords");
+        helper.assertTrue(samehadaStack.is(net.minecraft.tags.ItemTags.create(Identifier.withDefaultNamespace("enchantable/sword"))),
+                "Samehada must be in #minecraft:enchantable/sword");
+        net.minecraft.world.item.ItemStack vestStack = new net.minecraft.world.item.ItemStack(
+                com.hamzazengin.shinobi.item.NarutoItems.JONIN_VEST.get());
+        helper.assertTrue(vestStack.is(net.minecraft.tags.ItemTags.create(Identifier.withDefaultNamespace("enchantable/chest_armor"))),
+                "Jonin Vest must be in #minecraft:enchantable/chest_armor");
+
+        helper.assertTrue(com.hamzazengin.shinobi.clans.NarutoClans.getAllClanIds().size() >= 7,
+                "NarutoClans.getAllClanIds() must expose all registered clans");
+        helper.assertTrue(NarutoAbilities.getAllAbilityIds().size() >= 40,
+                "NarutoAbilities.getAllAbilityIds() must expose all registered abilities");
+
+        // PaperBombEntity TraceableEntity owner resolution
+        com.hamzazengin.shinobi.entity.item.PaperBombEntity bomb = new com.hamzazengin.shinobi.entity.item.PaperBombEntity(
+                helper.getLevel(), testOrigin.getX(), testOrigin.getY() + 1.0D, testOrigin.getZ(), caster);
+        helper.assertTrue(bomb.getOwner() == caster, "PaperBombEntity must resolve TraceableEntity owner");
 
         helper.succeed();
     }

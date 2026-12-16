@@ -238,23 +238,19 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
             }
             this.syncRotationFromMotion();
 
-            serverLevel.sendParticles(ParticleTypes.SPLASH,
-                    this.getX(), this.getY() + 0.4D, this.getZ(),
-                    this.isDragon() ? 14 : 8, 0.35D, 0.35D, 0.35D, 0.08D,
-                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            serverLevel.sendParticles(this.isDragon() ? ParticleTypes.BUBBLE : ParticleTypes.DRIPPING_WATER,
-                    this.getX(), this.getY() + 0.4D, this.getZ(),
-                    this.isDragon() ? 8 : 4, 0.25D, 0.25D, 0.25D, 0.04D,
-                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-
-            if (!this.level().isClientSide() && this.isAlive()) {
+            if (this.isAlive()) {
+                Entity owner = this.getOwner();
                 AABB clashBox = this.getBoundingBox().inflate(this.isDragon() ? 0.65D : 0.35D);
                 List<Entity> others = this.level().getEntities(this, clashBox,
                         e -> e instanceof JutsuProjectile
-                                && (!(e instanceof JutsuVisualEffectEntity visual) || JutsuProjectile.isBarrierForProjectile(visual, this.getOwner()))
+                                && (!(e instanceof JutsuVisualEffectEntity visual) || JutsuProjectile.isBarrierForProjectile(visual, owner))
                                 && e.isAlive() && e != this && !this.isPassengerOfSameVehicle(e));
                 for (Entity e : others) {
                     if (e instanceof JutsuProjectile other && this.isAlive() && e.isAlive()) {
+                        if (other instanceof net.minecraft.world.entity.projectile.Projectile p && owner != null && p.getOwner() != null
+                                && (p.getOwner() == owner || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(owner, p.getOwner()))) {
+                            continue;
+                        }
                         this.handleClash(other);
                         if (!this.isAlive()) {
                             return;

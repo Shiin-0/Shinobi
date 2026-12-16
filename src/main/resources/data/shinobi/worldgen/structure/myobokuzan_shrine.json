@@ -1,13 +1,6 @@
 {
   "type": "shinobi:anchored_jigsaw",
-  "biomes": [
-    "minecraft:windswept_hills",
-    "minecraft:windswept_forest",
-    "minecraft:meadow",
-    "minecraft:cherry_grove",
-    "minecraft:grove",
-    "minecraft:dark_forest"
-  ],
+  "biomes": "#shinobi:has_structure/myobokuzan_shrine",
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "beard_thin",

@@ -1,10 +1,6 @@
 {
   "type": "shinobi:anchored_jigsaw",
-  "biomes": [
-    "minecraft:plains",
-    "minecraft:sunflower_plains",
-    "minecraft:forest"
-  ],
+  "biomes": "#shinobi:has_structure/chunin_arena",
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "beard_thin",

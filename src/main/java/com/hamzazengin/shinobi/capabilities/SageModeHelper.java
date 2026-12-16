@@ -389,8 +389,16 @@ public final class SageModeHelper {
                                 && !ShadowCloneEntity.areAllies(player, e)
                                 && !player.isAlliedTo(e)
                                 && e.distanceToSqr(player) <= maxDistSq)) {
-                    target.addEffect(new MobEffectInstance(
-                            MobEffects.GLOWING, SENSING_GLOW_TICKS, 0, false, false, false));
+                    if (target instanceof Player) {
+                        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                            serverLevel.sendParticles(sp, ParticleTypes.END_ROD, false, false,
+                                    target.getX(), target.getY() + target.getBbHeight() + 0.35D, target.getZ(),
+                                    2, 0.15D, 0.1D, 0.15D, 0.01D);
+                        }
+                    } else {
+                        target.addEffect(new MobEffectInstance(
+                                MobEffects.GLOWING, SENSING_GLOW_TICKS, 0, false, false, false));
+                    }
                 }
             }
         }

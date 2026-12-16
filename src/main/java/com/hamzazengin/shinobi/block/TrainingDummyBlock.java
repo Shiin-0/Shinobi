@@ -3,6 +3,7 @@ package com.hamzazengin.shinobi.block;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
+import com.hamzazengin.shinobi.entity.jutsuprojectile.BoneShrapnelEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.EarthBulletEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuProjectile;
@@ -275,6 +276,9 @@ public class TrainingDummyBlock extends RotatableDecorativeBlock {
         if (projectile instanceof RasenshurikenEntity) {
             return Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "rasenshuriken");
         }
+        if (projectile instanceof BoneShrapnelEntity) {
+            return Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "digital_shrapnel");
+        }
         return null;
     }
 
@@ -293,6 +297,9 @@ public class TrainingDummyBlock extends RotatableDecorativeBlock {
         }
         if (projectile instanceof VacuumSphereEntity) {
             return 8.0F;
+        }
+        if (projectile instanceof BoneShrapnelEntity) {
+            return 7.0F;
         }
         if (projectile instanceof ExplosiveKunaiEntity) {
             return 12.0F;

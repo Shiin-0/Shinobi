@@ -51,7 +51,8 @@ public final class UchihaShrinePostProcessor {
     }
 
     static boolean hasExistingBoss(WorldGenLevel level, int cx, int spawnY, int cz) {
-        AABB bossCheckBox = new AABB(cx, spawnY, cz, cx + 1, spawnY + 1, cz + 1).inflate(BOSS_DEDUP_RADIUS);
+        double safeRadius = Math.min(BOSS_DEDUP_RADIUS, 14.0D);
+        AABB bossCheckBox = new AABB(cx, spawnY, cz, cx + 1, spawnY + 1, cz + 1).inflate(safeRadius);
         return !level.getEntitiesOfClass(UchihaGuardianBossEntity.class, bossCheckBox).isEmpty();
     }
 

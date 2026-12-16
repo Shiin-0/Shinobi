@@ -89,7 +89,7 @@ public class ByakugoSealLayer extends RenderLayer<AvatarRenderState, PlayerModel
         );
 
         int violetGlow = ColorUtil.argb(0.45F, 0.85F, 0.45F, 1.0F);
-        submitNodeCollector.submitModel(
+        submitNodeCollector.order(1).submitModel(
                 sealModel,
                 state,
                 poseStack,

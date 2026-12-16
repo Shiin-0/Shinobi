@@ -1,6 +1,7 @@
 package com.hamzazengin.shinobi.events;
 
 import com.hamzazengin.shinobi.ShinobiMod;
+import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
@@ -316,6 +317,28 @@ public class JutsuLightManager {
     }
 
     @SubscribeEvent
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        if (event == null || ACTIVE_LIGHTS.isEmpty()) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel serverLevel) || serverLevel.isClientSide()) {
+            return;
+        }
+        ChunkPos chunkPos = event.getChunk().getPos();
+        ResourceKey<Level> dim = serverLevel.dimension();
+        Iterator<Map.Entry<UUID, LightEntry>> it = ACTIVE_LIGHTS.entrySet().iterator();
+        while (it.hasNext()) {
+            LightEntry entry = it.next().getValue();
+            if (dim.equals(entry.dimension) && ChunkPos.containing(entry.pos).equals(chunkPos)) {
+                if (!clearLightBlock(serverLevel, entry.pos)) {
+                    queuePendingRestore(entry.dimension, entry.pos);
+                }
+                it.remove();
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
         if (ACTIVE_LIGHTS.isEmpty()) {
             return;
@@ -387,7 +410,11 @@ public class JutsuLightManager {
             return false;
         }
         BlockState lightState = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, lightLevel);
-        return level.setBlock(pos, lightState, Block.UPDATE_CLIENTS);
+        boolean placed = level.setBlock(pos, lightState, Block.UPDATE_CLIENTS);
+        if (placed) {
+            level.getData(NinjaCapabilityHandler.PERSISTENT_LIGHTS).track(pos, false);
+        }
+        return placed;
     }
 
     private static boolean updateLightBlockLevel(ServerLevel level, BlockPos pos, int lightLevel) {
@@ -429,8 +456,13 @@ public class JutsuLightManager {
         }
         BlockState current = level.getBlockState(pos);
         if (current.is(Blocks.LIGHT)) {
-            return level.setBlock(pos, resolveRestoredStateAfterLight(current), Block.UPDATE_CLIENTS);
+            boolean cleared = level.setBlock(pos, resolveRestoredStateAfterLight(current), Block.UPDATE_CLIENTS);
+            if (cleared) {
+                level.getData(NinjaCapabilityHandler.PERSISTENT_LIGHTS).untrack(pos);
+            }
+            return cleared;
         }
+        level.getData(NinjaCapabilityHandler.PERSISTENT_LIGHTS).untrack(pos);
         return true;
     }
 }

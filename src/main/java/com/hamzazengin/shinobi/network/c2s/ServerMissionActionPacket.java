@@ -47,6 +47,14 @@ public class ServerMissionActionPacket implements CustomPacketPayload {
         this.missionId = missionId != null ? missionId : "";
     }
 
+    public Action action() {
+        return this.action;
+    }
+
+    public String missionId() {
+        return this.missionId;
+    }
+
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

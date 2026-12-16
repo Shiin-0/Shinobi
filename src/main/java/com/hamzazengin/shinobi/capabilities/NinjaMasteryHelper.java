@@ -244,8 +244,10 @@ public final class NinjaMasteryHelper {
                 || hasEighthGateToggle;
         float multiplier = isEighthGateDeath ? 0.75f : 0.95f;
 
-        float newBaseMaxChakra = Math.max(100.0f, original.getBaseMaxChakra() * multiplier);
-        float newBaseMaxStamina = Math.max(100.0f, original.getBaseMaxStamina() * multiplier);
+        float minChakra = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingChakra);
+        float minStamina = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingStamina);
+        float newBaseMaxChakra = Math.max(minChakra, original.getBaseMaxChakra() * multiplier);
+        float newBaseMaxStamina = Math.max(minStamina, original.getBaseMaxStamina() * multiplier);
 
         future.setBaseMaxChakra(newBaseMaxChakra);
         future.setBaseMaxStamina(newBaseMaxStamina);

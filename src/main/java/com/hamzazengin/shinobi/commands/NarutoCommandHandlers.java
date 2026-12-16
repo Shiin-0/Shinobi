@@ -26,7 +26,7 @@ import java.util.Locale;
 /**
  * Execution handlers for {@code /shinobi} subcommands, extracted from {@link NarutoCommands}.
  */
-final class NarutoCommandHandlers {
+public final class NarutoCommandHandlers {
 
     private NarutoCommandHandlers() {}
 
@@ -76,7 +76,7 @@ final class NarutoCommandHandlers {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.setBaseMaxChakra(amount);
             source.sendSuccess(() -> Component.translatable("shinobi.command.chakra.max",
-                    player.getScoreboardName(), (int) amount, (int) data.getMaxChakra())
+                    player.getScoreboardName(), (int) data.getBaseMaxChakra(), (int) data.getMaxChakra())
                     .withStyle(ChatFormatting.GREEN), true);
         }
         return players.size();
@@ -128,7 +128,7 @@ final class NarutoCommandHandlers {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.setBaseMaxStamina(amount);
             source.sendSuccess(() -> Component.translatable("shinobi.command.stamina.max",
-                    player.getScoreboardName(), (int) amount, (int) data.getMaxStamina())
+                    player.getScoreboardName(), (int) data.getBaseMaxStamina(), (int) data.getMaxStamina())
                     .withStyle(ChatFormatting.GREEN), true);
         }
         return players.size();
@@ -195,25 +195,36 @@ final class NarutoCommandHandlers {
         return jutsuLoc != null && NarutoAbilities.getAbility(jutsuLoc) != null;
     }
 
+    static int setClan(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawClanId) {
+        Identifier clanLoc = resolveJutsuId(rawClanId);
+        return setClanById(source, players, clanLoc, rawClanId != null ? rawClanId.toString() : "null");
+    }
+
     static int setClan(CommandSourceStack source, Collection<ServerPlayer> players, String clanName) {
-        Identifier clanLoc = tryParseModId(clanName);
+        Identifier clanLoc = resolveJutsuId(clanName);
+        return setClanById(source, players, clanLoc, String.valueOf(clanName));
+    }
+
+    private static int setClanById(CommandSourceStack source, Collection<ServerPlayer> players,
+                                   Identifier clanLoc, String rawLabel) {
         if (clanLoc == null) {
-            source.sendFailure(Component.translatable("shinobi.command.invalid_identifier", String.valueOf(clanName))
+            source.sendFailure(Component.translatable("shinobi.command.invalid_identifier", rawLabel)
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
         if (!isValidClan(clanLoc)) {
-            source.sendFailure(Component.translatable("shinobi.command.clan.invalid", clanName)
+            source.sendFailure(Component.translatable("shinobi.command.clan.invalid", rawLabel)
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.forceSetClan(clanLoc);
+            deactivateLockedToggles(player, data);
             NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(player, NinjaProgressTrigger.Action.SELECT_CLAN, clanLoc.getPath());
             source.sendSuccess(() -> Component.translatable("shinobi.command.clan.set",
-                    player.getScoreboardName(), clanName).withStyle(ChatFormatting.GREEN), true);
+                    player.getScoreboardName(), rawLabel).withStyle(ChatFormatting.GREEN), true);
         }
         return players.size();
     }
@@ -231,8 +242,9 @@ final class NarutoCommandHandlers {
     static int listClans(CommandSourceStack source) {
         source.sendSuccess(() -> Component.translatable("shinobi.command.clan.list.header")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
-        for (DeferredHolder<Clan, ? extends Clan> entry : NarutoClans.CLANS.getEntries()) {
-            source.sendSuccess(() -> Component.literal(" - " + entry.getId().getPath()).withStyle(ChatFormatting.YELLOW), false);
+        for (Identifier clanId : NarutoClans.getAllClanIds()) {
+            String label = ShinobiMod.MOD_ID.equals(clanId.getNamespace()) ? clanId.getPath() : clanId.toString();
+            source.sendSuccess(() -> Component.literal(" - " + label).withStyle(ChatFormatting.YELLOW), false);
         }
         return 1;
     }
@@ -341,10 +353,13 @@ final class NarutoCommandHandlers {
     static int listJutsus(CommandSourceStack source) {
         source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.list.header")
                 .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD), false);
-        for (DeferredHolder<Ability, ? extends Ability> entry : NarutoAbilities.ABILITY.getEntries()) {
-            Ability a = entry.get();
-            String path = entry.getId().getPath();
-            boolean isScroll = NinjaData.isScrollRequiredJutsu(entry.getId());
+        for (Identifier abilityId : NarutoAbilities.getAllAbilityIds()) {
+            Ability a = NarutoAbilities.getAbility(abilityId);
+            if (a == null) {
+                continue;
+            }
+            String path = ShinobiMod.MOD_ID.equals(abilityId.getNamespace()) ? abilityId.getPath() : abilityId.toString();
+            boolean isScroll = NinjaData.isScrollRequiredJutsu(abilityId);
             Component requiredTag = Component.translatable("shinobi.command.jutsu.list.required",
                     Component.translatable(a.getRequiredRank().getTranslationKey())).withStyle(ChatFormatting.GRAY);
             if (isScroll) {
@@ -369,8 +384,8 @@ final class NarutoCommandHandlers {
         if (jutsuId != null && jutsuId.equalsIgnoreCase("all")) {
             for (ServerPlayer player : players) {
                 var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-                for (DeferredHolder<Ability, ? extends Ability> entry : NarutoAbilities.ABILITY.getEntries()) {
-                    data.unlockAbility(entry.getId());
+                for (Identifier abilityId : NarutoAbilities.getAllAbilityIds()) {
+                    data.unlockAbility(abilityId);
                 }
                 source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.unlock.all",
                         player.getScoreboardName()).withStyle(ChatFormatting.GREEN), true);
@@ -413,6 +428,7 @@ final class NarutoCommandHandlers {
             for (ServerPlayer player : players) {
                 var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
                 data.setUnlockedJutsusString("");
+                deactivateLockedToggles(player, data);
                 source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.lock.all",
                         player.getScoreboardName()).withStyle(ChatFormatting.YELLOW), true);
             }
@@ -436,10 +452,24 @@ final class NarutoCommandHandlers {
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.lockAbility(loc);
+            deactivateLockedToggles(player, data);
             source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.lock.single",
                     player.getScoreboardName(), loc.toString()).withStyle(ChatFormatting.YELLOW), true);
         }
         return players.size();
+    }
+
+    private static void deactivateLockedToggles(ServerPlayer player, com.hamzazengin.shinobi.capabilities.NinjaData data) {
+        var toggleData = data.getToggleAbilityData();
+        if (toggleData == null) {
+            return;
+        }
+        for (Identifier activeId : toggleData.getAbilitiesSnapshot()) {
+            Ability activeAbility = NarutoAbilities.getAbility(activeId);
+            if (activeAbility != null && !data.isAbilityUnlocked(activeAbility)) {
+                toggleData.removeAbilityEnded(player, data, activeAbility);
+            }
+        }
     }
 
     // === FULL STATS & RESET ===
@@ -453,11 +483,8 @@ final class NarutoCommandHandlers {
                     : "shinobi.command.stats.clan_unselected")
                     .withStyle(data.isClanLocked() ? ChatFormatting.RED : ChatFormatting.GREEN);
 
-            float baseChakra = data.getBaseMaxChakra();
-            float cExpNeeded = baseChakra < 150.0f
-                    ? 30.0f + (baseChakra - 100.0f) * 0.50f
-                    : 55.0f + (baseChakra - 150.0f) * 1.10f;
-            float sExpNeeded = 50.0f + (data.getBaseMaxStamina() - 100.0f) * 1.10f;
+            float cExpNeeded = computeChakraExpNeeded(data.getBaseMaxChakra());
+            float sExpNeeded = computeStaminaExpNeeded(data.getBaseMaxStamina());
 
             source.sendSuccess(() -> Component.translatable("shinobi.command.stats.header",
                     player.getScoreboardName()).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
@@ -518,7 +545,19 @@ final class NarutoCommandHandlers {
     static int resetData(CommandSourceStack source, Collection<ServerPlayer> players) {
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
+            var toggleData = data.getToggleAbilityData();
+            if (toggleData != null) {
+                for (Identifier activeId : toggleData.getAbilitiesSnapshot()) {
+                    Ability activeAbility = NarutoAbilities.getAbility(activeId);
+                    if (activeAbility != null) {
+                        toggleData.removeAbilityEnded(player, data, activeAbility);
+                    }
+                }
+            }
             data.resetData();
+            player.getPersistentData().remove(com.hamzazengin.shinobi.network.c2s.ServerMissionActionPacket.MISSION_COOLDOWNS_TAG);
+            player.getPersistentData().remove("shinobi_sage_ticks");
+            player.getPersistentData().remove("shinobi_nature_energy");
             source.sendSuccess(() -> Component.translatable("shinobi.command.reset",
                     player.getScoreboardName()).withStyle(ChatFormatting.GOLD), true);
         }
@@ -614,5 +653,16 @@ final class NarutoCommandHandlers {
         source.sendSuccess(() -> Component.translatable("shinobi.command.mission.reset",
                 player.getScoreboardName()).withStyle(ChatFormatting.YELLOW), true);
         return 1;
+    }
+
+    public static float computeChakraExpNeeded(float baseChakra) {
+        float raw = baseChakra < 150.0f
+                ? 30.0f + (baseChakra - 100.0f) * 0.50f
+                : 55.0f + (baseChakra - 150.0f) * 1.10f;
+        return Math.max(1.0f, raw);
+    }
+
+    public static float computeStaminaExpNeeded(float baseStamina) {
+        return Math.max(1.0f, 50.0f + (baseStamina - 100.0f) * 1.10f);
     }
 }

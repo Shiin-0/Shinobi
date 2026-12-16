@@ -56,6 +56,21 @@ public class ChakraAndStaminaGUI {
     public ChakraAndStaminaGUI() {
     }
 
+    public void reset() {
+        this.shouldRender = false;
+        this.initialized = false;
+        this.targetChakra = 0.0F;
+        this.targetMaxChakra = 100.0F;
+        this.displayChakra = 0.0F;
+        this.targetStamina = 0.0F;
+        this.targetMaxStamina = 100.0F;
+        this.displayStamina = 0.0F;
+        this.lastPlayerHealth = -1.0F;
+        this.hudAlpha = 1.0F;
+        this.fadeDelayRemaining = 0;
+        this.lastRenderNanos = 0L;
+    }
+
     public void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.level == null || mc.player == null
@@ -141,7 +156,8 @@ public class ChakraAndStaminaGUI {
         int centerX = screenWidth / 2;
 
         int barY = screenHeight - BAR_HEIGHT - 2;
-        int chakraBarX = Math.max(4, centerX - HOTBAR_HALF_WIDTH - BAR_MARGIN - TEX_WIDTH);
+        int offhandOffset = (mc.player != null && !mc.player.getOffhandItem().isEmpty()) ? 29 : 0;
+        int chakraBarX = Math.max(4, centerX - HOTBAR_HALF_WIDTH - offhandOffset - BAR_MARGIN - TEX_WIDTH);
         int staminaBarX = Math.min(screenWidth - TEX_WIDTH - 4, centerX + HOTBAR_HALF_WIDTH + BAR_MARGIN);
 
         float chakraRatio = this.targetMaxChakra > 0.0F

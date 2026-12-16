@@ -36,6 +36,8 @@ import java.util.function.Consumer;
  */
 public class ShinobiTrackerScrollItem extends Item {
 
+    public static final int SEARCH_COOLDOWN_TICKS = 100;
+    private static final int SEARCH_RADIUS_CHUNKS = 64;
     private static final String TAG_TARGET = "tracker_target";
 
     public static final List<String> TARGET_STRUCTURES = List.of(
@@ -90,12 +92,29 @@ public class ShinobiTrackerScrollItem extends Item {
                 return InteractionResult.SUCCESS;
             }
 
+            if (player.getCooldowns().isOnCooldown(stack)) {
+                return InteractionResult.PASS;
+            }
+
+            if (serverLevel.dimension() != Level.OVERWORLD) {
+                player.getCooldowns().addCooldown(stack, 20);
+                serverLevel.playSound(null, player.blockPosition(), SoundEvents.VILLAGER_NO,
+                        SoundSource.PLAYERS, 0.8F, 1.0F);
+                player.sendOverlayMessage(Component.translatable(
+                        "item.shinobi.shinobi_tracker_scroll.not_found",
+                        Component.translatable("structure.shinobi." + currentTarget)
+                ).withStyle(ChatFormatting.RED));
+                return InteractionResult.FAIL;
+            }
+
+            player.getCooldowns().addCooldown(stack, SEARCH_COOLDOWN_TICKS);
+
             TagKey<Structure> tagKey = TagKey.create(
                     Registries.STRUCTURE,
                     Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, currentTarget)
             );
 
-            BlockPos foundPos = serverLevel.findNearestMapStructure(tagKey, player.blockPosition(), 100, false);
+            BlockPos foundPos = serverLevel.findNearestMapStructure(tagKey, player.blockPosition(), SEARCH_RADIUS_CHUNKS, false);
             if (foundPos == null) {
                 serverLevel.playSound(null, player.blockPosition(), SoundEvents.VILLAGER_NO,
                         SoundSource.PLAYERS, 0.8F, 1.0F);

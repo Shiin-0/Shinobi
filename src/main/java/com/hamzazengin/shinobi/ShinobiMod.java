@@ -7,8 +7,6 @@ import com.hamzazengin.shinobi.capabilities.HiraishinMarkerTracker;
 import com.hamzazengin.shinobi.capabilities.MissionDataManager;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.clans.NarutoClans;
-import com.hamzazengin.shinobi.client.gui.NarutoInGameGUI;
-import com.hamzazengin.shinobi.client.keybinds.NarutoKeyHandler;
 import com.hamzazengin.shinobi.commands.NarutoCommands;
 import com.hamzazengin.shinobi.config.NarutoConfig;
 import com.hamzazengin.shinobi.entity.NarutoDataSerialisers;
@@ -25,12 +23,10 @@ import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import com.hamzazengin.shinobi.util.TemporaryLightManager;
 import com.hamzazengin.shinobi.worldgen.NarutoStructures;
 import net.minecraft.server.MinecraftServer;
-import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -42,7 +38,7 @@ import javax.annotation.Nullable;
 /**
  * Main NeoForge entrypoint for Shinobi.
  * Wires all registries, configuration, network payloads, game tests,
- * server lifecycle cleanup, and dist-guarded client hooks.
+ * and server lifecycle cleanup.
  */
 @Mod(ShinobiMod.MOD_ID)
 public class ShinobiMod {
@@ -51,12 +47,14 @@ public class ShinobiMod {
     public static final Logger LOGGER = LogManager.getLogger("ShinobiMod");
 
     public ShinobiMod(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.LOCAL, NarutoConfig.MOD_CONFIG);
+        modContainer.registerConfig(ModConfig.Type.LOCAL, NarutoConfig.SERVER_CONFIG);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, NarutoConfig.CLIENT_CONFIG);
 
         modEventBus.addListener(PacketHandler::registerPayloads);
         modEventBus.addListener(NarutoRegistries::init);
         modEventBus.addListener(NarutoConfig::onLoad);
         modEventBus.addListener(NarutoConfig::onReload);
+        modEventBus.addListener(NarutoConfig::onUnload);
         modEventBus.addListener(NarutoEntities::entityAttributes);
         modEventBus.addListener(NarutoEntities::registerSpawnPlacements);
         modEventBus.addListener(NarutoItems::addCreativeTabContents);
@@ -80,11 +78,6 @@ public class ShinobiMod {
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStarting);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStopping);
-
-        if (FMLEnvironment.getDist() == Dist.CLIENT) {
-            modEventBus.addListener(NarutoKeyHandler::onRegisterKeyMappings);
-            NeoForge.EVENT_BUS.register(new NarutoInGameGUI());
-        }
     }
 
     public static void onServerStarting(@Nullable ServerStartingEvent event) {
@@ -101,6 +94,7 @@ public class ShinobiMod {
         PlayerEvents.clearAllPlayerCaches();
         TemporaryLightManager.clearAll(server);
         com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();
+        com.hamzazengin.shinobi.worldgen.StructureFoundationBuilder.clearCache();
         if (event != null) {
             JutsuLightManager.onServerStopping(event);
         }

@@ -272,6 +272,11 @@ public class AnchoredJigsawStructure extends Structure {
                 StructureFoundationBuilder.blendPerimeterTerrain(
                         level, cursor, pieces, piece, chunkBox, pieceBox, 1, 0, 1, 0, worldMinY,
                         null, null);
+                if (piece instanceof PoolElementStructurePiece poolPiece
+                        && MyobokuzanSanctuaryPostProcessor.isSanctuaryPiece(poolPiece)
+                        && intersectsExpandedHorizontal(pieceBox, chunkBox, MyobokuzanSanctuaryPostProcessor.ARENA_OUTER_RADIUS)) {
+                    MyobokuzanSanctuaryPostProcessor.maybeSpawnMyobokuzanBoss(level, pieceBox, chunkBox);
+                }
                 continue;
             }
 
@@ -397,7 +402,7 @@ public class AnchoredJigsawStructure extends Structure {
         int maxClearY = Math.min(worldMaxY - 1, pieceBox.maxY() + OVERHEAD_CLEAR_HEIGHT);
 
         if (baseYs != null && x0 <= x1 && z0 <= z1) {
-            java.util.List<StructurePiece> overheadPieces = new java.util.ArrayList<>();
+            java.util.List<BoundingBox> overheadBoxes = new java.util.ArrayList<>();
             for (StructurePiece other : pieces.pieces()) {
                 if (other == currentPiece) {
                     continue;
@@ -406,7 +411,7 @@ public class AnchoredJigsawStructure extends Structure {
                 if (b.maxX() >= x0 && b.minX() <= x1
                         && b.maxZ() >= z0 && b.minZ() <= z1
                         && b.maxY() >= pieceBox.maxY() + 1 && b.minY() <= maxClearY) {
-                    overheadPieces.add(other);
+                    overheadBoxes.add(b);
                 }
             }
             for (int x = x0; x <= x1; x++) {
@@ -417,7 +422,7 @@ public class AnchoredJigsawStructure extends Structure {
                         continue;
                     }
                     for (int y = pieceBox.maxY() + 1; y <= maxClearY; y++) {
-                        if (!overheadPieces.isEmpty() && isInsideOtherPiece(overheadPieces, currentPiece, x, y, z)) {
+                        if (!overheadBoxes.isEmpty() && isInsideAnyBox(overheadBoxes, x, y, z)) {
                             continue;
                         }
                         BlockState state = level.getBlockState(cursor.set(x, y, z));
@@ -433,6 +438,8 @@ public class AnchoredJigsawStructure extends Structure {
         int bx1 = Math.min(chunkBox.maxX(), pieceBox.maxX() + OVERHEAD_BLEND_RADIUS);
         int bz0 = Math.max(chunkBox.minZ(), pieceBox.minZ() - OVERHEAD_BLEND_RADIUS);
         int bz1 = Math.min(chunkBox.maxZ(), pieceBox.maxZ() + OVERHEAD_BLEND_RADIUS);
+        java.util.List<BoundingBox> blendNearbyBoxes = collectNearbyOtherBoxes(
+                pieces, currentPiece, new BoundingBox(bx0, pieceBox.minY(), bz0, bx1, maxClearY, bz1));
         BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
         for (int x = bx0; x <= bx1; x++) {
             int dxOutside = x < pieceBox.minX() ? pieceBox.minX() - x : (x > pieceBox.maxX() ? x - pieceBox.maxX() : 0);
@@ -449,7 +456,7 @@ public class AnchoredJigsawStructure extends Structure {
                 int lowestClearedY = Integer.MAX_VALUE;
                 boolean clearedSnowy = false;
                 for (int y = startTerraceY; y <= maxClearY; y++) {
-                    if (isInsideOtherPiece(pieces, currentPiece, x, y, z)) {
+                    if (isInsideAnyBox(blendNearbyBoxes, x, y, z)) {
                         continue;
                     }
                     BlockState state = level.getBlockState(cursor.set(x, y, z));
@@ -491,6 +498,46 @@ public class AnchoredJigsawStructure extends Structure {
         int h = (gx * 73856093) ^ (gz * 19349663);
         h ^= (h >>> 13);
         return Math.floorMod(h, 3) - 1;
+    }
+
+    static java.util.List<BoundingBox> collectNearbyOtherBoxes(PiecesContainer pieces,
+                                                                 StructurePiece currentPiece,
+                                                                 BoundingBox queryBox) {
+        if (pieces == null) {
+            return java.util.List.of();
+        }
+        return collectNearbyOtherBoxes(pieces.pieces(), currentPiece, queryBox);
+    }
+
+    static java.util.List<BoundingBox> collectNearbyOtherBoxes(java.util.List<StructurePiece> pieces,
+                                                                 StructurePiece currentPiece,
+                                                                 BoundingBox queryBox) {
+        if (pieces == null || pieces.isEmpty() || queryBox == null) {
+            return java.util.List.of();
+        }
+        java.util.List<BoundingBox> result = new java.util.ArrayList<>();
+        for (StructurePiece other : pieces) {
+            if (other == currentPiece) {
+                continue;
+            }
+            BoundingBox box = other.getBoundingBox();
+            if (box.intersects(queryBox)) {
+                result.add(box);
+            }
+        }
+        return result;
+    }
+
+    static boolean isInsideAnyBox(java.util.List<BoundingBox> boxes, int x, int y, int z) {
+        for (int i = 0, size = boxes.size(); i < size; i++) {
+            BoundingBox box = boxes.get(i);
+            if (x >= box.minX() && x <= box.maxX()
+                    && y >= box.minY() && y <= box.maxY()
+                    && z >= box.minZ() && z <= box.maxZ()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static boolean isInsideOtherPiece(PiecesContainer pieces,

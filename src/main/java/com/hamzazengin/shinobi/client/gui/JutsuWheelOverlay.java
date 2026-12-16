@@ -122,14 +122,7 @@ public final class JutsuWheelOverlay {
         drawRadialRing(graphics, centerX, centerY, activeSlot, activeAccent);
 
         // Draw 8 radial divider lines between sectors
-        for (int i = 0; i < INinjaData.MAX_JUTSU_SLOTS; i++) {
-            double sepAngle = -Math.PI / 2.0D - (Math.PI / 8.0D) + i * (Math.PI / 4.0D);
-            for (int r = INNER_RADIUS + 1; r < OUTER_RADIUS - 1; r += 3) {
-                int px = centerX + (int) Math.round(Math.cos(sepAngle) * r);
-                int py = centerY + (int) Math.round(Math.sin(sepAngle) * r);
-                graphics.fill(px, py, px + 1, py + 1, 0x6694A3B8);
-            }
-        }
+        drawDividerLines(graphics, centerX, centerY);
 
         Font font = mc.font;
         ToggleAbilityData toggleData = ninjaData.getToggleAbilityData();
@@ -216,18 +209,99 @@ public final class JutsuWheelOverlay {
         graphics.centeredText(font, Component.translatable("naruto.gui.jutsu_wheel.hint"), centerX, centerY + OUTER_RADIUS + 10, 0xFFCBD5E1);
     }
 
-    private static void drawRadialRing(GuiGraphicsExtractor graphics, int centerX, int centerY, int highlightedSlot, int accentColor) {
+    private static final int RING_DIAMETER = OUTER_RADIUS * 2 + 1;
+    private static final int[] RING_MAX_DX = new int[RING_DIAMETER];
+    private static final int[] RING_MIN_DX = new int[RING_DIAMETER];
+    private static final int[] DIVIDER_OFFSETS_X;
+    private static final int[] DIVIDER_OFFSETS_Y;
+    private static final int[][][] SECTOR_SPANS;
+
+    static {
         int outerSq = OUTER_RADIUS * OUTER_RADIUS;
         int innerSq = INNER_RADIUS * INNER_RADIUS;
+        for (int dy = -OUTER_RADIUS; dy <= OUTER_RADIUS; dy++) {
+            int idx = dy + OUTER_RADIUS;
+            RING_MAX_DX[idx] = (int) Math.floor(Math.sqrt(outerSq - dy * dy));
+            RING_MIN_DX[idx] = Math.abs(dy) < INNER_RADIUS ? (int) Math.ceil(Math.sqrt(innerSq - dy * dy)) : -1;
+        }
+
+        int divCount = 0;
+        for (int r = INNER_RADIUS + 1; r < OUTER_RADIUS - 1; r += 3) {
+            divCount++;
+        }
+        DIVIDER_OFFSETS_X = new int[INinjaData.MAX_JUTSU_SLOTS * divCount];
+        DIVIDER_OFFSETS_Y = new int[INinjaData.MAX_JUTSU_SLOTS * divCount];
+        int dIdx = 0;
+        for (int i = 0; i < INinjaData.MAX_JUTSU_SLOTS; i++) {
+            double sepAngle = -Math.PI / 2.0D - (Math.PI / 8.0D) + i * (Math.PI / 4.0D);
+            double cos = Math.cos(sepAngle);
+            double sin = Math.sin(sepAngle);
+            for (int r = INNER_RADIUS + 1; r < OUTER_RADIUS - 1; r += 3) {
+                DIVIDER_OFFSETS_X[dIdx] = (int) Math.round(cos * r);
+                DIVIDER_OFFSETS_Y[dIdx] = (int) Math.round(sin * r);
+                dIdx++;
+            }
+        }
+
+        int rowCount = OUTER_RADIUS + 1; // dy step 2 from -OUTER_RADIUS..OUTER_RADIUS
+        SECTOR_SPANS = new int[INinjaData.MAX_JUTSU_SLOTS][rowCount][];
+        java.util.List<Integer> rowSpans = new java.util.ArrayList<>(8);
+        for (int slot = 0; slot < INinjaData.MAX_JUTSU_SLOTS; slot++) {
+            int rowIdx = 0;
+            for (int dy = -OUTER_RADIUS; dy <= OUTER_RADIUS; dy += 2) {
+                rowSpans.clear();
+                int idx = dy + OUTER_RADIUS;
+                int maxDx = RING_MAX_DX[idx];
+                int minDx = RING_MIN_DX[idx] >= 0 ? RING_MIN_DX[idx] : 0;
+                for (int side = -1; side <= 1; side += 2) {
+                    int startX = side < 0 ? -maxDx : minDx;
+                    int endX = side < 0 ? -minDx : maxDx;
+                    int runStart = Integer.MIN_VALUE;
+                    for (int dx = startX; dx <= endX; dx += 2) {
+                        int sector = computeHoveredSlot(dx, dy, 0, 0, INNER_RADIUS);
+                        if (sector == slot) {
+                            if (runStart == Integer.MIN_VALUE) {
+                                runStart = dx;
+                            }
+                        } else if (runStart != Integer.MIN_VALUE) {
+                            rowSpans.add(runStart);
+                            rowSpans.add(dx);
+                            runStart = Integer.MIN_VALUE;
+                        }
+                    }
+                    if (runStart != Integer.MIN_VALUE) {
+                        rowSpans.add(runStart);
+                        rowSpans.add(endX);
+                    }
+                }
+                int[] arr = new int[rowSpans.size()];
+                for (int k = 0; k < arr.length; k++) {
+                    arr[k] = rowSpans.get(k);
+                }
+                SECTOR_SPANS[slot][rowIdx++] = arr;
+            }
+        }
+    }
+
+    private static void drawDividerLines(GuiGraphicsExtractor graphics, int centerX, int centerY) {
+        for (int i = 0; i < DIVIDER_OFFSETS_X.length; i++) {
+            int px = centerX + DIVIDER_OFFSETS_X[i];
+            int py = centerY + DIVIDER_OFFSETS_Y[i];
+            graphics.fill(px, py, px + 1, py + 1, 0x6694A3B8);
+        }
+    }
+
+    private static void drawRadialRing(GuiGraphicsExtractor graphics, int centerX, int centerY, int highlightedSlot, int accentColor) {
         int highlightFill = ARGB.color(0x55, ARGB.red(accentColor), ARGB.green(accentColor), ARGB.blue(accentColor));
         int ringFill = 0x8C0B1018;
         int centerFill = 0xB8080B10;
 
         for (int dy = -OUTER_RADIUS; dy <= OUTER_RADIUS; dy++) {
-            int maxDx = (int) Math.floor(Math.sqrt(outerSq - dy * dy));
+            int idx = dy + OUTER_RADIUS;
+            int maxDx = RING_MAX_DX[idx];
+            int minDx = RING_MIN_DX[idx];
             int y = centerY + dy;
-            if (Math.abs(dy) < INNER_RADIUS) {
-                int minDx = (int) Math.ceil(Math.sqrt(innerSq - dy * dy));
+            if (minDx >= 0) {
                 graphics.fill(centerX - maxDx, y, centerX - minDx, y + 1, ringFill);
                 graphics.fill(centerX - minDx, y, centerX + minDx, y + 1, centerFill);
                 graphics.fill(centerX + minDx, y, centerX + maxDx, y + 1, ringFill);
@@ -236,30 +310,15 @@ public final class JutsuWheelOverlay {
             }
         }
 
-        // Subtle highlight overlay across the active slice
+        // Subtle highlight overlay across the active slice using precomputed spans
         if (highlightedSlot >= 0 && highlightedSlot < INinjaData.MAX_JUTSU_SLOTS) {
+            int[][] slotRows = SECTOR_SPANS[highlightedSlot];
+            int rowIdx = 0;
             for (int dy = -OUTER_RADIUS; dy <= OUTER_RADIUS; dy += 2) {
-                int maxDx = (int) Math.floor(Math.sqrt(outerSq - dy * dy));
-                int minDx = Math.abs(dy) < INNER_RADIUS ? (int) Math.ceil(Math.sqrt(innerSq - dy * dy)) : 0;
+                int[] spans = slotRows[rowIdx++];
                 int y = centerY + dy;
-                for (int side = -1; side <= 1; side += 2) {
-                    int startX = side < 0 ? -maxDx : minDx;
-                    int endX = side < 0 ? -minDx : maxDx;
-                    int runStart = Integer.MIN_VALUE;
-                    for (int dx = startX; dx <= endX; dx += 2) {
-                        int sector = computeHoveredSlot(centerX + dx, centerY + dy, centerX, centerY, INNER_RADIUS);
-                        if (sector == highlightedSlot) {
-                            if (runStart == Integer.MIN_VALUE) {
-                                runStart = dx;
-                            }
-                        } else if (runStart != Integer.MIN_VALUE) {
-                            graphics.fill(centerX + runStart, y, centerX + dx, y + 2, highlightFill);
-                            runStart = Integer.MIN_VALUE;
-                        }
-                    }
-                    if (runStart != Integer.MIN_VALUE) {
-                        graphics.fill(centerX + runStart, y, centerX + endX, y + 2, highlightFill);
-                    }
+                for (int i = 0; i < spans.length; i += 2) {
+                    graphics.fill(centerX + spans[i], y, centerX + spans[i + 1], y + 2, highlightFill);
                 }
             }
         }

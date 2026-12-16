@@ -55,14 +55,24 @@ public class BingoBookScreen extends Screen {
         return Math.max(1, (int) Math.ceil((double) totalEntries / CATALOG_PER_PAGE));
     }
 
+    private int panelWidth() {
+        return Math.max(220, Math.min(PANEL_WIDTH, this.width - 16));
+    }
+
+    private int panelHeight() {
+        return Math.max(150, Math.min(PANEL_HEIGHT, this.height - 16));
+    }
+
     @Override
     protected void init() {
         super.init();
         this.clearWidgets();
 
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
-        int btnY = top + PANEL_HEIGHT - 26;
+        int pw = panelWidth();
+        int ph = panelHeight();
+        int left = (this.width - pw) / 2;
+        int top = (this.height - ph) / 2;
+        int btnY = top + ph - 26;
 
         List<CatalogEntry> catalog = BingoBookProfile.getCatalogEntries();
         int maxPages = computeMaxCatalogPages(catalog.size());
@@ -80,7 +90,7 @@ public class BingoBookScreen extends Screen {
         this.addRenderableWidget(Button.builder(
                 CommonComponents.GUI_DONE,
                 b -> this.onClose()
-        ).bounds(left + (PANEL_WIDTH - 80) / 2, btnY, 80, 20).build());
+        ).bounds(left + (pw - 80) / 2, btnY, 80, 20).build());
 
         this.nextButton = this.addRenderableWidget(Button.builder(
                 Component.translatable("naruto.gui.ninja_menu.btn.next"),
@@ -89,7 +99,7 @@ public class BingoBookScreen extends Screen {
                         this.catalogPage++;
                         updatePaginationButtons(maxPages);
                     }
-                }).bounds(left + PANEL_WIDTH - 94, btnY, 80, 20).build());
+                }).bounds(left + pw - 94, btnY, 80, 20).build());
 
         updatePaginationButtons(maxPages);
     }
@@ -105,14 +115,16 @@ public class BingoBookScreen extends Screen {
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
-        int left = (this.width - PANEL_WIDTH) / 2;
-        int top = (this.height - PANEL_HEIGHT) / 2;
+        int pw = panelWidth();
+        int ph = panelHeight();
+        int left = (this.width - pw) / 2;
+        int top = (this.height - ph) / 2;
         int centerX = this.width / 2;
 
         // Dark-parchment shinobi dossier frame
-        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xEE1A1511);
-        graphics.outline(left, top, PANEL_WIDTH, PANEL_HEIGHT, 0xFFB88A44);
-        graphics.outline(left + 3, top + 3, PANEL_WIDTH - 6, PANEL_HEIGHT - 6, 0xFF4A3520);
+        graphics.fill(left, top, left + pw, top + ph, 0xEE1A1511);
+        graphics.outline(left, top, pw, ph, 0xFFB88A44);
+        graphics.outline(left + 3, top + 3, pw - 6, ph - 6, 0xFF4A3520);
 
         // Title header
         graphics.centeredText(
@@ -127,8 +139,8 @@ public class BingoBookScreen extends Screen {
         // Section 1: Nearby Active Bingo Targets
         int nearbyTop = top + 22;
         int nearbyHeight = 70;
-        graphics.fill(left + 10, nearbyTop, left + PANEL_WIDTH - 10, nearbyTop + nearbyHeight, 0xCC130F0C);
-        graphics.outline(left + 10, nearbyTop, PANEL_WIDTH - 20, nearbyHeight, 0xFF6B4C28);
+        graphics.fill(left + 10, nearbyTop, left + pw - 10, nearbyTop + nearbyHeight, 0xCC130F0C);
+        graphics.outline(left + 10, nearbyTop, pw - 20, nearbyHeight, 0xFF6B4C28);
 
         graphics.text(
                 this.font,
@@ -150,7 +162,7 @@ public class BingoBookScreen extends Screen {
             );
         } else {
             int shown = Math.min(MAX_NEARBY_DISPLAYED, this.nearbyTargets.size());
-            int maxRowWidth = PANEL_WIDTH - 32;
+            int maxRowWidth = pw - 32;
             for (int i = 0; i < shown; i++) {
                 NearbyTargetEntry target = this.nearbyTargets.get(i);
                 String dir = getCardinalDirection(target.dx(), target.dz());
@@ -186,7 +198,7 @@ public class BingoBookScreen extends Screen {
             }
         }
 
-        graphics.horizontalLine(left + 10, left + PANEL_WIDTH - 11, top + 95, 0xFF8C6635);
+        graphics.horizontalLine(left + 10, left + pw - 11, top + 95, 0xFF8C6635);
 
         // Section 2: Paginated Wanted Shinobi Catalog
         List<CatalogEntry> catalog = BingoBookProfile.getCatalogEntries();
@@ -206,7 +218,7 @@ public class BingoBookScreen extends Screen {
         graphics.text(
                 this.font,
                 pageStr,
-                left + PANEL_WIDTH - 14 - this.font.width(pageStr),
+                left + pw - 14 - this.font.width(pageStr),
                 catalogHeaderY,
                 0xFFCCBB99
         );
@@ -214,7 +226,7 @@ public class BingoBookScreen extends Screen {
         int startIdx = currentPage * CATALOG_PER_PAGE;
         int endIdx = Math.min(startIdx + CATALOG_PER_PAGE, catalog.size());
         int cardX = left + 10;
-        int cardW = PANEL_WIDTH - 20;
+        int cardW = pw - 20;
         int cardH = 38;
         int cardGap = 4;
         int firstCardY = top + 112;

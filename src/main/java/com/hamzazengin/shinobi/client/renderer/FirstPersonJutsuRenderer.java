@@ -59,6 +59,9 @@ public class FirstPersonJutsuRenderer {
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
+        if (!com.hamzazengin.shinobi.config.NarutoConfig.enableFirstPersonJutsu) {
+            return;
+        }
         if (event.getHand() != InteractionHand.MAIN_HAND) {
             return;
         }
@@ -73,7 +76,8 @@ public class FirstPersonJutsuRenderer {
 
         INinjaData ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         String activeHandJutsu = ninjaData.getActiveHandJutsu();
-        if (activeHandJutsu == null || activeHandJutsu.isEmpty()
+        if (ninjaData.getActiveHandJutsuTicks() <= 0
+                || activeHandJutsu == null || activeHandJutsu.isEmpty()
                 || (!"chidori".equalsIgnoreCase(activeHandJutsu)
                 && !"rasengan".equalsIgnoreCase(activeHandJutsu)
                 && !"chakra_scalpel".equalsIgnoreCase(activeHandJutsu))) {
@@ -112,7 +116,7 @@ public class FirstPersonJutsuRenderer {
                         null,
                         EntityRenderState.NO_OUTLINE
                 );
-                submitNodeCollector.submitModel(
+                submitNodeCollector.order(1).submitModel(
                         chidoriModel,
                         chidoriState,
                         poseStack,
@@ -143,7 +147,7 @@ public class FirstPersonJutsuRenderer {
                                 pose, vc, ageInTicks, fullBright, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 0.90F
                         )
                 );
-                submitNodeCollector.submitCustomGeometry(
+                submitNodeCollector.order(1).submitCustomGeometry(
                         poseStack,
                         RenderTypes.eyes(JutsuVisualEffectRenderer.TEX_RASENGAN),
                         (pose, vc) -> rasenganModel.renderProcedural(
@@ -174,7 +178,7 @@ public class FirstPersonJutsuRenderer {
                         null,
                         EntityRenderState.NO_OUTLINE
                 );
-                submitNodeCollector.submitModel(
+                submitNodeCollector.order(1).submitModel(
                         scalpelModel,
                         scalpelState,
                         poseStack,

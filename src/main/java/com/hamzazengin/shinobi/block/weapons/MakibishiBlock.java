@@ -94,11 +94,14 @@ public class MakibishiBlock extends Block {
         if (level.isClientSide() || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isSteppingCarefully()) {
+        if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isSpectator() || living.isSteppingCarefully()) {
             return;
         }
 
         int nowTick = living.tickCount;
+        if (living.isSpectator()) {
+            return;
+        }
         int lastTick = living.getPersistentData().getIntOr(LAST_HIT_TICK_KEY, -HIT_COOLDOWN_TICKS);
         if (!isHitCooldownReady(nowTick, lastTick)) {
             return;
@@ -113,11 +116,13 @@ public class MakibishiBlock extends Block {
                 pos.getX() + 0.5D, pos.getY() + 0.15D, pos.getZ() + 0.5D,
                 5, 0.25D, 0.08D, 0.25D, 0.05D);
 
-        int remaining = computeRemainingCharges(state.getValue(CHARGES));
-        if (remaining <= 0) {
-            serverLevel.destroyBlock(pos, false);
-        } else {
-            serverLevel.setBlock(pos, state.setValue(CHARGES, remaining), Block.UPDATE_ALL);
+        if (com.hamzazengin.shinobi.util.WorldProtectionHelper.canModifyBlock(serverLevel, pos, living)) {
+            int remaining = computeRemainingCharges(state.getValue(CHARGES));
+            if (remaining <= 0) {
+                serverLevel.destroyBlock(pos, false);
+            } else {
+                serverLevel.setBlock(pos, state.setValue(CHARGES, remaining), Block.UPDATE_ALL);
+            }
         }
     }
 }

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "cookingtime": 200,
+  "experience": 0.8,
+  "group": "chakra_metal",
+  "ingredient": "shinobi:chakra_metal_ore",
+  "result": {
+    "id": "shinobi:chakra_metal"
+  }
+}

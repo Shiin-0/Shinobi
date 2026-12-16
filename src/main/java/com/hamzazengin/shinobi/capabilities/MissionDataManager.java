@@ -63,7 +63,16 @@ public class MissionDataManager extends SimpleJsonResourceReloadListener<Mission
             }
         }
         MISSIONS = Map.copyOf(next);
+        SORTED_MISSIONS = buildSortedList(MISSIONS);
         ShinobiMod.LOGGER.info("Loaded {} shinobi mission definitions from data packs.", MISSIONS.size());
+    }
+
+    private static volatile List<MissionDefinition> SORTED_MISSIONS = List.of();
+
+    private static List<MissionDefinition> buildSortedList(Map<String, MissionDefinition> map) {
+        List<MissionDefinition> list = new ArrayList<>(map.values());
+        list.sort(MISSION_ORDER);
+        return List.copyOf(list);
     }
 
     public static MissionDefinition get(String id) {
@@ -80,9 +89,12 @@ public class MissionDataManager extends SimpleJsonResourceReloadListener<Mission
     }
 
     public static List<MissionDefinition> getAll() {
-        List<MissionDefinition> list = new ArrayList<>(MISSIONS.values());
-        list.sort(MISSION_ORDER);
-        return Collections.unmodifiableList(list);
+        List<MissionDefinition> cached = SORTED_MISSIONS;
+        if (cached.isEmpty() && !MISSIONS.isEmpty()) {
+            cached = buildSortedList(MISSIONS);
+            SORTED_MISSIONS = cached;
+        }
+        return cached;
     }
 
     public static void applySynced(List<MissionDefinition> synced) {
@@ -101,6 +113,7 @@ public class MissionDataManager extends SimpleJsonResourceReloadListener<Mission
             }
         }
         MISSIONS = Map.copyOf(next);
+        SORTED_MISSIONS = buildSortedList(MISSIONS);
         ShinobiMod.LOGGER.info("Synced {} shinobi mission definitions from server.", MISSIONS.size());
     }
 
@@ -125,6 +138,11 @@ public class MissionDataManager extends SimpleJsonResourceReloadListener<Mission
         ClientMissionsSyncPacket packet = new ClientMissionsSyncPacket(getAll());
         for (ServerPlayer player : players) {
             if (player != null) {
+                var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
+                String activeId = data.getActiveMissionId();
+                if (activeId != null && !activeId.isEmpty() && get(activeId) == null) {
+                    data.abandonMission();
+                }
                 PacketHandler.sendToPlayer(packet, player);
             }
         }

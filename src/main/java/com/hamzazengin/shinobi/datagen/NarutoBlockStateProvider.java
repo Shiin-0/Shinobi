@@ -4,6 +4,7 @@ import com.mojang.math.Quadrant;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.block.NarutoBlocks;
 import com.hamzazengin.shinobi.block.RotatableDecorativeBlock;
+import com.hamzazengin.shinobi.block.TrainingDummyBlock;
 import com.hamzazengin.shinobi.block.weapons.MakibishiBlock;
 import com.hamzazengin.shinobi.block.weapons.PaperBombBlock;
 import net.minecraft.client.data.models.BlockModelGenerators;
@@ -19,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.stream.Stream;
 
@@ -66,18 +68,26 @@ public class NarutoBlockStateProvider extends ModelProvider {
                                         BlockModelGenerators.plainModel(bonsaiModel).withYRot(Quadrant.R270))))
         );
 
-        // Training Dummy
-        Identifier trainingDummyModel = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/training_dummy");
+        // Training Dummy (2-block tall lower + upper halves)
+        Identifier trainingDummyLower = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/training_dummy_lower");
+        Identifier trainingDummyUpper = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/training_dummy_upper");
         blockModels.blockStateOutput.accept(
                 MultiVariantGenerator.dispatch(NarutoBlocks.TRAINING_DUMMY.get())
-                        .with(PropertyDispatch.initial(RotatableDecorativeBlock.FACING)
-                                .select(Direction.NORTH, BlockModelGenerators.plainVariant(trainingDummyModel))
-                                .select(Direction.SOUTH, BlockModelGenerators.variant(
-                                        BlockModelGenerators.plainModel(trainingDummyModel).withYRot(Quadrant.R180)))
-                                .select(Direction.EAST, BlockModelGenerators.variant(
-                                        BlockModelGenerators.plainModel(trainingDummyModel).withYRot(Quadrant.R90)))
-                                .select(Direction.WEST, BlockModelGenerators.variant(
-                                        BlockModelGenerators.plainModel(trainingDummyModel).withYRot(Quadrant.R270))))
+                        .with(PropertyDispatch.initial(RotatableDecorativeBlock.FACING, TrainingDummyBlock.HALF)
+                                .generate((facing, half) -> {
+                                    Identifier model = half == DoubleBlockHalf.UPPER ? trainingDummyUpper : trainingDummyLower;
+                                    Variant variant = BlockModelGenerators.plainModel(model);
+                                    Quadrant y = switch (facing) {
+                                        case SOUTH -> Quadrant.R180;
+                                        case EAST -> Quadrant.R90;
+                                        case WEST -> Quadrant.R270;
+                                        default -> Quadrant.R0;
+                                    };
+                                    if (y != Quadrant.R0) {
+                                        variant = variant.withYRot(y);
+                                    }
+                                    return BlockModelGenerators.variant(variant);
+                                }))
         );
 
         // Wire Trap

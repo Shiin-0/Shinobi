@@ -3,6 +3,7 @@ package com.hamzazengin.shinobi.commands;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.NarutoAbilities;
 import com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper;
+import com.hamzazengin.shinobi.clans.NarutoClans;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -13,9 +14,9 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.IdentifierArgument;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,9 +31,18 @@ public class NarutoCommands {
 
     private static final SuggestionProvider<CommandSourceStack> JUTSU_SUGGESTIONS = (ctx, builder) -> {
         List<String> suggestions = new ArrayList<>();
-        for (DeferredHolder<Ability, ? extends Ability> entry : NarutoAbilities.ABILITY.getEntries()) {
-            suggestions.add(entry.getId().getPath());
-            suggestions.add(entry.getId().toString());
+        for (Identifier id : NarutoAbilities.getAllAbilityIds()) {
+            suggestions.add(id.getPath());
+            suggestions.add(id.toString());
+        }
+        return SharedSuggestionProvider.suggest(suggestions, builder);
+    };
+
+    private static final SuggestionProvider<CommandSourceStack> CLAN_SUGGESTIONS = (ctx, builder) -> {
+        List<String> suggestions = new ArrayList<>();
+        for (Identifier id : NarutoClans.getAllClanIds()) {
+            suggestions.add(id.getPath());
+            suggestions.add(id.toString());
         }
         return SharedSuggestionProvider.suggest(suggestions, builder);
     };
@@ -104,11 +114,11 @@ public class NarutoCommands {
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(ctx -> NarutoCommandHandlers.unlockClanSelection(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))))
                 .then(Commands.literal("set")
-                        .then(Commands.argument("clan", StringArgumentType.word())
-                                .executes(ctx -> NarutoCommandHandlers.setClan(ctx.getSource(), singleSelf(ctx.getSource()), StringArgumentType.getString(ctx, "clan"))))
+                        .then(Commands.argument("clan", IdentifierArgument.id()).suggests(CLAN_SUGGESTIONS)
+                                .executes(ctx -> NarutoCommandHandlers.setClan(ctx.getSource(), singleSelf(ctx.getSource()), IdentifierArgument.getId(ctx, "clan"))))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("clan", StringArgumentType.word())
-                                        .executes(ctx -> NarutoCommandHandlers.setClan(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), StringArgumentType.getString(ctx, "clan")))))));
+                                .then(Commands.argument("clan", IdentifierArgument.id()).suggests(CLAN_SUGGESTIONS)
+                                        .executes(ctx -> NarutoCommandHandlers.setClan(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), IdentifierArgument.getId(ctx, "clan")))))));
 
         // /shinobi rank
         root.then(Commands.literal("rank")

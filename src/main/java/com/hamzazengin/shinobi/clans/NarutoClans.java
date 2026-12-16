@@ -47,8 +47,28 @@ public class NarutoClans {
         CLANS.register(eventBus);
     }
 
+    public static java.util.Collection<Identifier> getAllClanIds() {
+        java.util.Set<Identifier> registryKeys = NarutoRegistries.CLANS.keySet();
+        if (!registryKeys.isEmpty()) {
+            return registryKeys;
+        }
+        java.util.List<Identifier> ids = new java.util.ArrayList<>();
+        for (DeferredHolder<Clan, ? extends Clan> entry : CLANS.getEntries()) {
+            ids.add(entry.getId());
+        }
+        return ids;
+    }
+
     public static Clan getClan(Identifier location) {
         if (location == null) return null;
+        Clan registryClan = NarutoRegistries.CLANS.getValue(location);
+        if (registryClan != null) {
+            if (registryClan.getRegistryName() == null) {
+                registryClan.setRegistryName(location);
+            }
+            CLAN_MAP.putIfAbsent(location, registryClan);
+            return registryClan;
+        }
         Clan cached = CLAN_MAP.get(location);
         if (cached != null) {
             return cached;
@@ -60,7 +80,11 @@ public class NarutoClans {
         boolean allBound = !entries.isEmpty();
         for (DeferredHolder<Clan, ? extends Clan> entry : entries) {
             if (entry.isBound()) {
-                CLAN_MAP.putIfAbsent(entry.getId(), entry.get());
+                Clan bound = entry.get();
+                if (bound != null && bound.getRegistryName() == null) {
+                    bound.setRegistryName(entry.getId());
+                }
+                CLAN_MAP.putIfAbsent(entry.getId(), bound);
             } else {
                 allBound = false;
             }
@@ -73,9 +97,12 @@ public class NarutoClans {
             return cached;
         }
         for (DeferredHolder<Clan, ? extends Clan> entry : entries) {
-            if (entry.getId().equals(location)) {
+            if (entry.getId().equals(location) && entry.isBound()) {
                 Clan clan = entry.get();
                 if (clan != null) {
+                    if (clan.getRegistryName() == null) {
+                        clan.setRegistryName(location);
+                    }
                     CLAN_MAP.putIfAbsent(location, clan);
                 }
                 return clan;

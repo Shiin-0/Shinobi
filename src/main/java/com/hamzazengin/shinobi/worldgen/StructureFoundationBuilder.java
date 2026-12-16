@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * seals water-edge floor lips, and selects theme-matched foundation blocks for
  * {@link AnchoredJigsawStructure}.
  */
-final class StructureFoundationBuilder {
+public final class StructureFoundationBuilder {
 
     static final int PILLAR_SIZE = 2;
     static final int TIER2_MIN_EMBED_DEPTH = 3;
@@ -29,6 +29,10 @@ final class StructureFoundationBuilder {
     static final int PERIMETER_MAX_RADIUS = 10;
 
     private static final Map<Block, Boolean> ROCKY_SHELL_CACHE = new ConcurrentHashMap<>();
+
+    public static void clearCache() {
+        ROCKY_SHELL_CACHE.clear();
+    }
 
     private StructureFoundationBuilder() {
     }
@@ -223,6 +227,8 @@ final class StructureFoundationBuilder {
         int bx1 = Math.min(chunkBox.maxX(), pieceBox.maxX() + PERIMETER_BLEND_RADIUS);
         int bz0 = Math.max(chunkBox.minZ(), pieceBox.minZ() - PERIMETER_BLEND_RADIUS);
         int bz1 = Math.min(chunkBox.maxZ(), pieceBox.maxZ() + PERIMETER_BLEND_RADIUS);
+        java.util.List<BoundingBox> nearbyBoxes = AnchoredJigsawStructure.collectNearbyOtherBoxes(
+                pieces, currentPiece, new BoundingBox(bx0, worldMinY, bz0, bx1, pieceBox.maxY() + 2, bz1));
         BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
 
         for (int x = bx0; x <= bx1; x++) {
@@ -249,7 +255,7 @@ final class StructureFoundationBuilder {
                 int edgeBaseY = edgeInfo.baseY();
                 BlockState edgeBaseState = edgeInfo.baseState();
 
-                if (pieces != null && AnchoredJigsawStructure.isInsideOtherPiece(pieces, currentPiece, x, edgeBaseY, z)) {
+                if (!nearbyBoxes.isEmpty() && AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, x, edgeBaseY, z)) {
                     continue;
                 }
 
@@ -291,7 +297,7 @@ final class StructureFoundationBuilder {
                         level, cursor.set(x, naturalGroundY, z), edgeBaseState, x, z, false);
 
                 for (int y = slopeTopY; y > naturalGroundY; y--) {
-                    if (pieces != null && AnchoredJigsawStructure.isInsideOtherPiece(pieces, currentPiece, x, y, z)) {
+                    if (!nearbyBoxes.isEmpty() && AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, x, y, z)) {
                         continue;
                     }
                     BlockState existing = level.getBlockState(cursor.set(x, y, z));
@@ -302,7 +308,7 @@ final class StructureFoundationBuilder {
                 }
 
                 if (snowy
-                        && (pieces == null || !AnchoredJigsawStructure.isInsideOtherPiece(pieces, currentPiece, x, slopeTopY + 1, z))
+                        && (nearbyBoxes.isEmpty() || !AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, x, slopeTopY + 1, z))
                         && level.getBlockState(probe.set(x, slopeTopY + 1, z)).isAir()) {
                     level.setBlock(probe, Blocks.SNOW.defaultBlockState(), 2);
                 }
@@ -338,6 +344,10 @@ final class StructureFoundationBuilder {
         int bx1 = Math.min(chunkBox.maxX(), pieceBox.maxX() + PERIMETER_MAX_RADIUS);
         int bz0 = Math.max(chunkBox.minZ(), pieceBox.minZ() - PERIMETER_MAX_RADIUS);
         int bz1 = Math.min(chunkBox.maxZ(), pieceBox.maxZ() + PERIMETER_MAX_RADIUS);
+        java.util.List<BoundingBox> nearbyBoxes = AnchoredJigsawStructure.collectNearbyOtherBoxes(
+                pieces, currentPiece, new BoundingBox(bx0, worldMinY, bz0, bx1, pieceBox.maxY() + 2, bz1));
+        record RockyEdgeColumn(int baseY, BlockState baseState, int rockyHeight, int rockyTopY) {}
+        java.util.Map<Long, RockyEdgeColumn> edgeColumnCache = new java.util.HashMap<>();
         BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
 
         for (int x = bx0; x <= bx1; x++) {
@@ -356,31 +366,38 @@ final class StructureFoundationBuilder {
                 }
 
                 int edgeZ = Math.max(pieceBox.minZ(), Math.min(pieceBox.maxZ(), z));
-                EdgeColumnInfo edgeInfo = sampleEdgeColumn(
-                        level, cursor, pieceBox, x0, z0, worldMinY, baseYs, baseStates, edgeX, edgeZ);
-                if (edgeInfo == null) {
+                long edgeKey = (((long) edgeX) << 32) ^ (edgeZ & 0xFFFFFFFFL);
+                RockyEdgeColumn rockyEdge = edgeColumnCache.get(edgeKey);
+                if (rockyEdge == null && !edgeColumnCache.containsKey(edgeKey)) {
+                    EdgeColumnInfo edgeInfo = sampleEdgeColumn(
+                            level, cursor, pieceBox, x0, z0, worldMinY, baseYs, baseStates, edgeX, edgeZ);
+                    if (edgeInfo != null) {
+                        int eBaseY = edgeInfo.baseY();
+                        int rHeight = 0;
+                        int rTopY = eBaseY;
+                        for (int wy = eBaseY; wy <= pieceBox.maxY(); wy++) {
+                            BlockState wallState;
+                            try {
+                                wallState = level.getBlockState(cursor.set(edgeX, wy, edgeZ));
+                            } catch (RuntimeException e) {
+                                break;
+                            }
+                            if (isRockyShellBlock(wallState)) {
+                                rHeight++;
+                                rTopY = wy;
+                            }
+                        }
+                        rockyEdge = new RockyEdgeColumn(eBaseY, edgeInfo.baseState(), rHeight, rTopY);
+                    }
+                    edgeColumnCache.put(edgeKey, rockyEdge);
+                }
+                if (rockyEdge == null || rockyEdge.rockyHeight() < 4) {
                     continue;
                 }
-                int edgeBaseY = edgeInfo.baseY();
-                BlockState edgeBaseState = edgeInfo.baseState();
-
-                int rockyHeight = 0;
-                int rockyTopY = edgeBaseY;
-                for (int wy = edgeBaseY; wy <= pieceBox.maxY(); wy++) {
-                    BlockState wallState;
-                    try {
-                        wallState = level.getBlockState(cursor.set(edgeX, wy, edgeZ));
-                    } catch (RuntimeException e) {
-                        break;
-                    }
-                    if (isRockyShellBlock(wallState)) {
-                        rockyHeight++;
-                        rockyTopY = wy;
-                    }
-                }
-                if (rockyHeight < 4) {
-                    continue;
-                }
+                int edgeBaseY = rockyEdge.baseY();
+                BlockState edgeBaseState = rockyEdge.baseState();
+                int rockyHeight = rockyEdge.rockyHeight();
+                int rockyTopY = rockyEdge.rockyTopY();
 
                 int talusRadius = computeRockyTalusRadius(rockyHeight);
                 if (euclidDist > talusRadius + 0.5D) {
@@ -418,7 +435,7 @@ final class StructureFoundationBuilder {
                 boolean isGrassy = biomeTop.is(Blocks.GRASS_BLOCK);
 
                 for (int y = skirtTopY; y > naturalGroundY; y--) {
-                    if (pieces != null && AnchoredJigsawStructure.isInsideOtherPiece(pieces, currentPiece, x, y, z)) {
+                    if (!nearbyBoxes.isEmpty() && AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, x, y, z)) {
                         continue;
                     }
                     BlockState existing = level.getBlockState(cursor.set(x, y, z));
@@ -449,7 +466,7 @@ final class StructureFoundationBuilder {
                 }
 
                 if (snowy
-                        && (pieces == null || !AnchoredJigsawStructure.isInsideOtherPiece(pieces, currentPiece, x, skirtTopY + 1, z))
+                        && (nearbyBoxes.isEmpty() || !AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, x, skirtTopY + 1, z))
                         && level.getBlockState(probe.set(x, skirtTopY + 1, z)).isAir()) {
                     level.setBlock(probe, Blocks.SNOW.defaultBlockState(), 2);
                 }
@@ -953,18 +970,19 @@ final class StructureFoundationBuilder {
         int refY = cursor.getY();
         if (cursor.getX() == x && cursor.getZ() == z && !groundState.isAir()) {
             BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
-            int[] offsets = {-1, 1, -2, 2, 0};
-            for (int dy = 2; dy >= -1; dy--) {
-                for (int dx : offsets) {
-                    for (int dz : offsets) {
-                        if (dx == 0 && dy == 0 && dz == 0) {
-                            continue;
-                        }
-                        BlockState neighbor = level.getBlockState(probe.set(x + dx, refY + dy, z + dz));
-                        BlockState neighborMatch = matchNaturalTerrainBlock(neighbor, isTop);
-                        if (neighborMatch != null) {
-                            return neighborMatch;
-                        }
+            int minY = level.getMinY();
+            int maxY = level.getMaxY() - 1;
+            int[][] cardinalOffsets = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+            for (int dy = 1; dy >= -1; dy--) {
+                int py = refY + dy;
+                if (py < minY || py > maxY) {
+                    continue;
+                }
+                for (int[] off : cardinalOffsets) {
+                    BlockState neighbor = level.getBlockState(probe.set(x + off[0], py, z + off[1]));
+                    BlockState neighborMatch = matchNaturalTerrainBlock(neighbor, isTop);
+                    if (neighborMatch != null) {
+                        return neighborMatch;
                     }
                 }
             }

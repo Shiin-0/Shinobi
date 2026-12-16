@@ -188,12 +188,12 @@ public class EighthGateOfDeathAbility extends Ability implements Ability.Toggled
 
     @Override
     public void handleAbilityEnded(Player player, INinjaData ninjaData, int ticksActive) {
-        if (!player.level().isClientSide()) {
-            player.removeEffect(MobEffects.SPEED);
-            player.removeEffect(MobEffects.STRENGTH);
-            player.removeEffect(MobEffects.RESISTANCE);
-            player.removeEffect(MobEffects.JUMP_BOOST);
-            player.removeEffect(MobEffects.HASTE);
+        if (player != null && !player.level().isClientSide()) {
+            removeShortGateBuff(player, MobEffects.SPEED);
+            removeShortGateBuff(player, MobEffects.STRENGTH);
+            removeShortGateBuff(player, MobEffects.RESISTANCE);
+            removeShortGateBuff(player, MobEffects.JUMP_BOOST);
+            removeShortGateBuff(player, MobEffects.HASTE);
 
             // Once the Gate of Death is closed or extinguishes: inevitable fatal decay
             if (!player.isCreative() && !player.isSpectator()) {
@@ -207,6 +207,13 @@ public class EighthGateOfDeathAbility extends Ability implements Ability.Toggled
                 player.sendSystemMessage(Component.translatable("jutsu.eight_gates_death.inevitable_death")
                         .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
             }
+        }
+    }
+
+    private static void removeShortGateBuff(Player player, net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect> effect) {
+        MobEffectInstance inst = player.getEffect(effect);
+        if (inst != null && !inst.isAmbient() && inst.getDuration() <= 60) {
+            player.removeEffect(effect);
         }
     }
 }

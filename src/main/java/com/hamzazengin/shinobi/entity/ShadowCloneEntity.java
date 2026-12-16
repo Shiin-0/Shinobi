@@ -337,8 +337,7 @@ public class ShadowCloneEntity extends PathfinderMob {
     @Override
     public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluidState) {
         if (this.hasActiveAbility("water_walk")
-                && (fluidState.is(net.minecraft.world.level.material.Fluids.WATER)
-                || fluidState.is(net.minecraft.world.level.material.Fluids.FLOWING_WATER))) {
+                && fluidState.is(net.minecraft.tags.FluidTags.WATER)) {
             return true;
         }
         return super.canStandOnFluid(fluidState);
@@ -346,8 +345,7 @@ public class ShadowCloneEntity extends PathfinderMob {
 
     private boolean isWaterBlock(net.minecraft.core.BlockPos pos) {
         net.minecraft.world.level.material.FluidState fluidState = this.level().getFluidState(pos);
-        return fluidState.is(net.minecraft.world.level.material.Fluids.WATER)
-                || fluidState.is(net.minecraft.world.level.material.Fluids.FLOWING_WATER);
+        return fluidState.is(net.minecraft.tags.FluidTags.WATER);
     }
 
     private void updateWaterWalkMovement() {

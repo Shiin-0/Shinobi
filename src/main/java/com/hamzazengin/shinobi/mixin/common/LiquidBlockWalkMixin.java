@@ -2,13 +2,13 @@ package com.hamzazengin.shinobi.mixin.common;
 
 import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import net.minecraft.core.BlockPos;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -42,15 +42,18 @@ public abstract class LiquidBlockWalkMixin {
             return;
         }
         FluidState fluid = state.getFluidState();
-        if (!fluid.is(Fluids.WATER) && !fluid.is(Fluids.FLOWING_WATER)) {
+        if (!fluid.is(FluidTags.WATER)) {
             return;
         }
         if (!WaterWalkAbility.hasActiveWaterWalk(player)) {
             return;
         }
         FluidState above = level.getFluidState(pos.above());
-        if (!above.is(Fluids.WATER) && !above.is(Fluids.FLOWING_WATER)) {
+        if (!above.is(FluidTags.WATER)) {
             int amount = fluid.getAmount();
+            if (amount <= 0) {
+                return;
+            }
             VoxelShape shape;
             if (amount >= 0 && amount < shinobi$WATER_LEVEL_SHAPES.length) {
                 shape = shinobi$WATER_LEVEL_SHAPES[amount];

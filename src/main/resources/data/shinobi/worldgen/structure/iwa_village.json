@@ -1,12 +1,6 @@
 {
   "type": "shinobi:anchored_jigsaw",
-  "biomes": [
-    "minecraft:savanna_plateau",
-    "minecraft:windswept_savanna",
-    "minecraft:badlands",
-    "minecraft:stony_peaks",
-    "minecraft:meadow"
-  ],
+  "biomes": "#shinobi:has_structure/iwa_village",
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "beard_thin",

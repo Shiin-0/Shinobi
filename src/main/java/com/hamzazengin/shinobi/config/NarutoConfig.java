@@ -20,7 +20,8 @@ public class NarutoConfig {
 
     private static final int BAR_DESIGN_COUNT = BarDesigns.BarInfo.values().length;
 
-    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
+    private static final ModConfigSpec.Builder SERVER_BUILDER = new ModConfigSpec.Builder();
+    private static final ModConfigSpec.Builder CLIENT_BUILDER = new ModConfigSpec.Builder();
 
     // --- Spec Values ---
     private static final ModConfigSpec.DoubleValue STARTING_CHAKRA_SPEC;
@@ -60,7 +61,8 @@ public class NarutoConfig {
     private static final ModConfigSpec.BooleanValue SHOW_BAR_TEXT_SPEC;
     private static final ModConfigSpec.BooleanValue ENABLE_FIRST_PERSON_JUTSU_SPEC;
 
-    public static final ModConfigSpec MOD_CONFIG;
+    public static final ModConfigSpec SERVER_CONFIG;
+    public static final ModConfigSpec CLIENT_CONFIG;
 
     // --- Cached Runtime Variables ---
     public static float startingChakra = 100.0F;
@@ -101,92 +103,93 @@ public class NarutoConfig {
     public static boolean enableFirstPersonJutsu = true;
 
     static {
-        BUILDER.push(SERVER);
+        SERVER_BUILDER.push(SERVER);
 
-        BUILDER.push(CATEGORY_PLAYER);
-        BUILDER.push(CATEGORY_ENERGY_BARS);
-        STARTING_CHAKRA_SPEC = BUILDER.comment("Initial base maximum chakra for a new shinobi")
+        SERVER_BUILDER.push(CATEGORY_PLAYER);
+        SERVER_BUILDER.push(CATEGORY_ENERGY_BARS);
+        STARTING_CHAKRA_SPEC = SERVER_BUILDER.comment("Initial base maximum chakra for a new shinobi")
                 .defineInRange("startingChakra", 100.0D, 10.0D, 10000.0D);
-        STARTING_STAMINA_SPEC = BUILDER.comment("Initial base maximum stamina for a new shinobi")
+        STARTING_STAMINA_SPEC = SERVER_BUILDER.comment("Initial base maximum stamina for a new shinobi")
                 .defineInRange("startingStamina", 100.0D, 10.0D, 10000.0D);
-        MAX_CHAKRA_SPEC = BUILDER.comment("Maximum trainable base chakra cap")
+        MAX_CHAKRA_SPEC = SERVER_BUILDER.comment("Maximum trainable base chakra cap")
                 .defineInRange("maxChakra", 1000.0D, 100.0D, 100000.0D);
-        MAX_STAMINA_SPEC = BUILDER.comment("Maximum trainable base stamina cap")
+        MAX_STAMINA_SPEC = SERVER_BUILDER.comment("Maximum trainable base stamina cap")
                 .defineInRange("maxStamina", 800.0D, 100.0D, 100000.0D);
-        CHAKRA_REGEN_RATE_SPEC = BUILDER.comment("Passive chakra restored per tick when not locked")
+        CHAKRA_REGEN_RATE_SPEC = SERVER_BUILDER.comment("Passive chakra restored per tick when not locked")
                 .defineInRange("chakraRegenRate", 0.05D, 0.001D, 100.0D);
-        STAMINA_REGEN_RATE_SPEC = BUILDER.comment("Passive stamina restored per tick when not locked")
+        STAMINA_REGEN_RATE_SPEC = SERVER_BUILDER.comment("Passive stamina restored per tick when not locked")
                 .defineInRange("staminaRegenRate", 0.4D, 0.001D, 100.0D);
-        BUILDER.pop();
+        SERVER_BUILDER.pop();
 
-        WATER_WALK_SPEED_SPEC = BUILDER.comment("Horizontal speed multiplier while walking on water")
+        WATER_WALK_SPEED_SPEC = SERVER_BUILDER.comment("Horizontal speed multiplier while walking on water")
                 .defineInRange("waterWalkSpeed", 1.0D, 0.25D, 3.0D);
-        BUILDER.pop();
+        SERVER_BUILDER.pop();
 
-        BUILDER.push(CATEGORY_JUTSU);
-        JUTSU_WORLD_DAMAGE_SPEC = BUILDER.comment("Allow destructive jutsu terrain/fire effects")
+        SERVER_BUILDER.push(CATEGORY_JUTSU);
+        JUTSU_WORLD_DAMAGE_SPEC = SERVER_BUILDER.comment("Allow destructive jutsu terrain/fire effects")
                 .define("jutsuWorldDamage", true);
-        AMATERASU_PLACE_FIRE_SPEC = BUILDER.comment("Allow Amaterasu to place black fire blocks")
+        AMATERASU_PLACE_FIRE_SPEC = SERVER_BUILDER.comment("Allow Amaterasu to place black fire blocks")
                 .define("amaterasuPlaceFire", true);
-        AMATERASU_DURATION_TICKS_SPEC = BUILDER.comment("Lifetime in ticks of Amaterasu black fire blocks")
+        AMATERASU_DURATION_TICKS_SPEC = SERVER_BUILDER.comment("Lifetime in ticks of Amaterasu black fire blocks")
                 .defineInRange("amaterasuDurationTicks", 200, 1, 24000);
 
-        KAWARIMI_MIN_DISTANCE_SPEC = BUILDER.comment("Kawarimi substitution distance at max mastery")
+        KAWARIMI_MIN_DISTANCE_SPEC = SERVER_BUILDER.comment("Kawarimi substitution distance at max mastery")
                 .defineInRange("kawarimiMinDistance", 4.0D, 1.0D, 32.0D);
-        KAWARIMI_MAX_DISTANCE_SPEC = BUILDER.comment("Kawarimi substitution distance at base mastery")
+        KAWARIMI_MAX_DISTANCE_SPEC = SERVER_BUILDER.comment("Kawarimi substitution distance at base mastery")
                 .defineInRange("kawarimiMaxDistance", 14.0D, 1.0D, 64.0D);
-        KAWARIMI_MIN_COOLDOWN_TICKS_SPEC = BUILDER.comment("Kawarimi cooldown ticks at max mastery")
+        KAWARIMI_MIN_COOLDOWN_TICKS_SPEC = SERVER_BUILDER.comment("Kawarimi cooldown ticks at max mastery")
                 .defineInRange("kawarimiMinCooldownTicks", 60, 5, 2400);
-        KAWARIMI_MAX_COOLDOWN_TICKS_SPEC = BUILDER.comment("Kawarimi cooldown ticks at base mastery")
+        KAWARIMI_MAX_COOLDOWN_TICKS_SPEC = SERVER_BUILDER.comment("Kawarimi cooldown ticks at base mastery")
                 .defineInRange("kawarimiMaxCooldownTicks", 200, 5, 2400);
-        KAWARIMI_MIN_CAST_TICKS_SPEC = BUILDER.comment("Kawarimi cast delay ticks at max mastery")
+        KAWARIMI_MIN_CAST_TICKS_SPEC = SERVER_BUILDER.comment("Kawarimi cast delay ticks at max mastery")
                 .defineInRange("kawarimiMinCastTicks", 0, 0, 40);
-        KAWARIMI_MAX_CAST_TICKS_SPEC = BUILDER.comment("Kawarimi cast delay ticks at base mastery")
+        KAWARIMI_MAX_CAST_TICKS_SPEC = SERVER_BUILDER.comment("Kawarimi cast delay ticks at base mastery")
                 .defineInRange("kawarimiMaxCastTicks", 6, 0, 40);
 
-        WATER_LIGHTNING_DAMAGE_MULT_SPEC = BUILDER.comment("Lightning vs wet/water damage multiplier")
+        WATER_LIGHTNING_DAMAGE_MULT_SPEC = SERVER_BUILDER.comment("Lightning vs wet/water damage multiplier")
                 .defineInRange("waterLightningDamageMultiplier", 1.25D, 1.0D, 5.0D);
-        WATER_LIGHTNING_SLOWNESS_TICKS_SPEC = BUILDER.comment("Slowness ticks applied by water+lightning conductivity")
+        WATER_LIGHTNING_SLOWNESS_TICKS_SPEC = SERVER_BUILDER.comment("Slowness ticks applied by water+lightning conductivity")
                 .defineInRange("waterLightningSlownessTicks", 60, 0, 600);
-        EARTH_LIGHTNING_DAMAGE_MULT_SPEC = BUILDER.comment("Lightning vs earth armor/shield multiplier")
+        EARTH_LIGHTNING_DAMAGE_MULT_SPEC = SERVER_BUILDER.comment("Lightning vs earth armor/shield multiplier")
                 .defineInRange("earthLightningDamageMultiplier", 0.85D, 0.1D, 2.0D);
-        WIND_FIRE_SPEED_MULT_SPEC = BUILDER.comment("Fireball speed boost from wind interaction")
+        WIND_FIRE_SPEED_MULT_SPEC = SERVER_BUILDER.comment("Fireball speed boost from wind interaction")
                 .defineInRange("windFireSpeedMultiplier", 1.35D, 1.0D, 3.0D);
-        WIND_FIRE_RADIUS_MULT_SPEC = BUILDER.comment("Fireball blast radius boost from wind interaction")
+        WIND_FIRE_RADIUS_MULT_SPEC = SERVER_BUILDER.comment("Fireball blast radius boost from wind interaction")
                 .defineInRange("windFireRadiusMultiplier", 1.35D, 1.0D, 3.0D);
-        BUILDER.pop();
+        SERVER_BUILDER.pop();
 
-        BUILDER.push(CATEGORY_WEAPONS);
-        PAPERBOMB_BLOCK_DAMAGE_SPEC = BUILDER.comment("Allow paper bombs to break blocks")
+        SERVER_BUILDER.push(CATEGORY_WEAPONS);
+        PAPERBOMB_BLOCK_DAMAGE_SPEC = SERVER_BUILDER.comment("Allow paper bombs to break blocks")
                 .define("paperbombBlockDamage", true);
-        PAPERBOMB_EXPLOSION_RADIUS_SPEC = BUILDER.comment("Explosion radius of paper bombs")
+        PAPERBOMB_EXPLOSION_RADIUS_SPEC = SERVER_BUILDER.comment("Explosion radius of paper bombs")
                 .defineInRange("paperbombExplosionRadius", 3.0D, 0.5D, 16.0D);
-        KUNAI_BLOCK_DAMAGE_SPEC = BUILDER.comment("Allow explosive kunai to break blocks")
+        KUNAI_BLOCK_DAMAGE_SPEC = SERVER_BUILDER.comment("Allow explosive kunai to break blocks")
                 .define("kunaiBlockDamage", false);
-        KUNAI_EXPLOSION_RADIUS_SPEC = BUILDER.comment("Explosion radius of explosive kunai")
+        KUNAI_EXPLOSION_RADIUS_SPEC = SERVER_BUILDER.comment("Explosion radius of explosive kunai")
                 .defineInRange("kunaiExplosionRadius", 2.0D, 0.5D, 16.0D);
-        BUILDER.pop();
+        SERVER_BUILDER.pop();
 
-        BUILDER.pop(); // server
+        SERVER_BUILDER.pop(); // server
 
-        BUILDER.push(CLIENT);
-        BUILDER.push(CATEGORY_UI);
-        CHAKRA_BAR_DESIGN_SPEC = BUILDER.comment("Index of the chakra/stamina HUD bar design")
+        CLIENT_BUILDER.push(CLIENT);
+        CLIENT_BUILDER.push(CATEGORY_UI);
+        CHAKRA_BAR_DESIGN_SPEC = CLIENT_BUILDER.comment("Index of the chakra/stamina HUD bar design")
                 .defineInRange("chakraBarDesign", 0, 0, Math.max(0, BAR_DESIGN_COUNT - 1));
-        AUTO_HIDE_HUD_SPEC = BUILDER.comment("Automatically fade chakra/stamina HUD when idle and full")
+        AUTO_HIDE_HUD_SPEC = CLIENT_BUILDER.comment("Automatically fade chakra/stamina HUD when idle and full")
                 .define("autoHideHud", false);
-        HUD_FADE_DELAY_TICKS_SPEC = BUILDER.comment("Idle ticks before auto-hide HUD begins fading")
+        HUD_FADE_DELAY_TICKS_SPEC = CLIENT_BUILDER.comment("Idle ticks before auto-hide HUD begins fading")
                 .defineInRange("hudFadeDelayTicks", 100, 0, 2400);
-        CAMERA_SHAKE_MULTIPLIER_SPEC = BUILDER.comment("Intensity multiplier for camera shake effects")
+        CAMERA_SHAKE_MULTIPLIER_SPEC = CLIENT_BUILDER.comment("Intensity multiplier for camera shake effects")
                 .defineInRange("cameraShakeMultiplier", 1.0D, 0.0D, 3.0D);
-        SHOW_BAR_TEXT_SPEC = BUILDER.comment("Display numeric chakra/stamina text above HUD bars")
+        SHOW_BAR_TEXT_SPEC = CLIENT_BUILDER.comment("Display numeric chakra/stamina text above HUD bars")
                 .define("showBarText", true);
-        ENABLE_FIRST_PERSON_JUTSU_SPEC = BUILDER.comment("Render first-person jutsu visual effects")
+        ENABLE_FIRST_PERSON_JUTSU_SPEC = CLIENT_BUILDER.comment("Render first-person jutsu visual effects")
                 .define("enableFirstPersonJutsu", true);
-        BUILDER.pop();
-        BUILDER.pop(); // client
+        CLIENT_BUILDER.pop();
+        CLIENT_BUILDER.pop(); // client
 
-        MOD_CONFIG = BUILDER.build();
+        SERVER_CONFIG = SERVER_BUILDER.build();
+        CLIENT_CONFIG = CLIENT_BUILDER.build();
     }
 
     public static int clampChakraBarDesign(int index) {
@@ -198,7 +201,7 @@ public class NarutoConfig {
         return clampChakraBarDesign(chakraBarDesign);
     }
 
-    public static void loadVariables() {
+    public static void loadServerVariables() {
         startingChakra = STARTING_CHAKRA_SPEC.get().floatValue();
         startingStamina = STARTING_STAMINA_SPEC.get().floatValue();
         maxChakra = MAX_CHAKRA_SPEC.get().floatValue();
@@ -228,7 +231,9 @@ public class NarutoConfig {
         paperbombExplosionRadius = PAPERBOMB_EXPLOSION_RADIUS_SPEC.get().floatValue();
         kunaiBlockDamage = KUNAI_BLOCK_DAMAGE_SPEC.get();
         kunaiExplosionRadius = KUNAI_EXPLOSION_RADIUS_SPEC.get().floatValue();
+    }
 
+    public static void loadClientVariables() {
         chakraBarDesign = clampChakraBarDesign(CHAKRA_BAR_DESIGN_SPEC.get());
         autoHideHud = AUTO_HIDE_HUD_SPEC.get();
         hudFadeDelayTicks = HUD_FADE_DELAY_TICKS_SPEC.get();
@@ -237,15 +242,72 @@ public class NarutoConfig {
         enableFirstPersonJutsu = ENABLE_FIRST_PERSON_JUTSU_SPEC.get();
     }
 
+    public static void resetServerVariablesToDefaults() {
+        startingChakra = 100.0F;
+        startingStamina = 100.0F;
+        maxChakra = 1000.0F;
+        maxStamina = 800.0F;
+        chakraRegenRate = 0.05F;
+        staminaRegenRate = 0.4F;
+        waterWalkSpeed = 1.0D;
+
+        jutsuWorldDamage = true;
+        amaterasuPlaceFire = true;
+        amaterasuDurationTicks = 200;
+
+        kawarimiMinDistance = 4.0D;
+        kawarimiMaxDistance = 14.0D;
+        kawarimiMinCooldownTicks = 60;
+        kawarimiMaxCooldownTicks = 200;
+        kawarimiMinCastTicks = 0;
+        kawarimiMaxCastTicks = 6;
+
+        waterLightningDamageMultiplier = 1.25F;
+        waterLightningSlownessTicks = 60;
+        earthLightningDamageMultiplier = 0.85F;
+        windFireSpeedMultiplier = 1.35F;
+        windFireRadiusMultiplier = 1.35F;
+
+        paperbombBlockDamage = true;
+        paperbombExplosionRadius = 3.0F;
+        kunaiBlockDamage = false;
+        kunaiExplosionRadius = 2.0F;
+    }
+
+    public static void loadVariables() {
+        if (SERVER_CONFIG.isLoaded()) {
+            loadServerVariables();
+        }
+        if (CLIENT_CONFIG.isLoaded()) {
+            loadClientVariables();
+        }
+    }
+
     public static void onLoad(ModConfigEvent.Loading configEvent) {
-        if (configEvent != null && configEvent.getConfig().getSpec() == MOD_CONFIG) {
-            loadVariables();
+        if (configEvent == null) {
+            return;
+        }
+        if (configEvent.getConfig().getSpec() == SERVER_CONFIG) {
+            loadServerVariables();
+        } else if (configEvent.getConfig().getSpec() == CLIENT_CONFIG) {
+            loadClientVariables();
         }
     }
 
     public static void onReload(ModConfigEvent.Reloading configEvent) {
-        if (configEvent != null && configEvent.getConfig().getSpec() == MOD_CONFIG) {
-            loadVariables();
+        if (configEvent == null) {
+            return;
+        }
+        if (configEvent.getConfig().getSpec() == SERVER_CONFIG) {
+            loadServerVariables();
+        } else if (configEvent.getConfig().getSpec() == CLIENT_CONFIG) {
+            loadClientVariables();
+        }
+    }
+
+    public static void onUnload(ModConfigEvent.Unloading configEvent) {
+        if (configEvent != null && configEvent.getConfig().getSpec() == SERVER_CONFIG) {
+            resetServerVariablesToDefaults();
         }
     }
 }

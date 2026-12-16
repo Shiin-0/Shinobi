@@ -3,8 +3,8 @@ package com.hamzazengin.shinobi.client.events;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
+import com.hamzazengin.shinobi.client.ClientPacketHelper;
 import com.hamzazengin.shinobi.item.interfaces.IShouldHideNameplate;
-import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.c2s.ServerTriggerHandJutsuPacket;
 import net.minecraft.util.TriState;
 import net.minecraft.world.entity.Entity;
@@ -57,7 +57,7 @@ public class RenderEvents {
         }
         Player player = event.getEntity();
         if (hasActiveHandJutsu(player)) {
-            PacketHandler.sendToServer(new ServerTriggerHandJutsuPacket(-1));
+            ClientPacketHelper.sendToServer(new ServerTriggerHandJutsuPacket(-1));
         }
     }
 
@@ -68,8 +68,9 @@ public class RenderEvents {
         }
         Player player = event.getEntity();
         if (hasActiveHandJutsu(player)) {
-            if (event.getLevel().isClientSide()) {
-                PacketHandler.sendToServer(new ServerTriggerHandJutsuPacket(-1));
+            if (event.getLevel().isClientSide()
+                    && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
+                ClientPacketHelper.sendToServer(new ServerTriggerHandJutsuPacket(-1));
             }
             event.setCanceled(true);
         }

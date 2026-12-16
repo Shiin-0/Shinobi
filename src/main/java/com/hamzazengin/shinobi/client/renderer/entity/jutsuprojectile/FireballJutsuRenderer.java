@@ -28,6 +28,8 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/projectiles/fireball_obj.png");
     private static final Identifier FIREBALL_OBJ =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "models/entity/jutsu/fireball_core.obj");
+    public static final Identifier FIREBALL_LOD_OBJ =
+            Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "models/entity/jutsu/fireball_lod.obj");
 
     private static final RenderType CORE_RENDER_TYPE = RenderTypes.entityTranslucent(FIREBALL_TEX);
     private static final RenderType HALO_RENDER_TYPE = RenderTypes.eyes(FIREBALL_TEX);
@@ -84,7 +86,8 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
     @Override
     public void submit(FireballRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                        CameraRenderState cameraRenderState) {
-        JutsuObjMesh mesh = JutsuObjMesh.getOrLoad(FIREBALL_OBJ);
+        JutsuObjMesh lodMesh = JutsuObjMesh.getOrLoad(FIREBALL_LOD_OBJ);
+        JutsuObjMesh bodyMesh = state.isMini ? lodMesh : JutsuObjMesh.getOrLoad(FIREBALL_OBJ);
         float age = state.ageInTicks;
         float scale = state.scale;
         float alpha = state.alpha;
@@ -95,7 +98,7 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
         try {
             poseStack.translate(0.0D, scale * 0.44D, 0.0D);
 
-            // 1. White-hot inner plasma core
+            // 1. White-hot inner plasma core (LOD mesh)
             poseStack.pushPose();
             float innerScale = scale * 0.72F * inversePulse;
             poseStack.scale(innerScale, innerScale, innerScale);
@@ -103,7 +106,7 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
             poseStack.rotateDegrees(Axis.XP, -age * 13.0F);
             float innerAlpha = Math.max(0.18F, alpha * 0.85F);
             submitNodeCollector.submitCustomGeometry(poseStack, HALO_RENDER_TYPE, (pose, consumer) ->
-                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                    lodMesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                             1.0F, 0.94F, 0.68F, innerAlpha));
             poseStack.popPose();
 
@@ -114,11 +117,11 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
             poseStack.rotateDegrees(Axis.YP, age * 11.0F);
             poseStack.rotateDegrees(Axis.XP, age * 7.0F);
             submitNodeCollector.submitCustomGeometry(poseStack, CORE_RENDER_TYPE, (pose, consumer) ->
-                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                    bodyMesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                             1.0F, 0.96F, 0.88F, alpha));
             poseStack.popPose();
 
-            // 3. Counter-rotating orange-red emissive flame shell
+            // 3. Counter-rotating orange-red emissive flame shell (LOD mesh)
             poseStack.pushPose();
             float shellScale = scale * 1.16F * pulse;
             poseStack.scale(shellScale, shellScale, shellScale);
@@ -126,12 +129,12 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
             poseStack.rotateDegrees(Axis.ZP, age * 9.5F);
             float shellAlpha = Math.max(0.12F, alpha * 0.56F);
             submitNodeCollector.submitCustomGeometry(poseStack, HALO_RENDER_TYPE, (pose, consumer) ->
-                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                    lodMesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                             1.0F, 0.52F, 0.12F, shellAlpha));
             poseStack.popPose();
 
-            // 4. Outer swirling crimson flame corona (Great Fireball or impact expansion)
-            if (!state.isMini || state.impacted) {
+            // 4. Outer swirling crimson flame corona (impact expansion, LOD mesh)
+            if (state.impacted) {
                 poseStack.pushPose();
                 float coronaScale = scale * 1.34F * inversePulse;
                 poseStack.scale(coronaScale, coronaScale, coronaScale);
@@ -140,7 +143,7 @@ public class FireballJutsuRenderer extends EntityRenderer<FireballJutsuEntity, F
                 poseStack.rotateDegrees(Axis.ZP, -age * 6.0F);
                 float coronaAlpha = Math.max(0.08F, alpha * 0.28F);
                 submitNodeCollector.submitCustomGeometry(poseStack, HALO_RENDER_TYPE, (pose, consumer) ->
-                        mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                        lodMesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                                 0.96F, 0.24F, 0.05F, coronaAlpha));
                 poseStack.popPose();
             }

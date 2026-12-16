@@ -29,6 +29,7 @@ public class JutsuObjModelsTest {
             "bone_shrapnel.obj",
             "earth_bullet.obj",
             "fireball_core.obj",
+            "fireball_lod.obj",
             "water_bullet.obj",
             "vacuum_sphere.obj"
     );
@@ -66,6 +67,13 @@ public class JutsuObjModelsTest {
                     fileName + " must have at least one triangle");
             assertTrue(mesh.getVertexCount() > 0,
                     fileName + " must have at least one vertex");
+            if ("fireball_core.obj".equals(fileName)) {
+                assertTrue(mesh.getTriangleCount() <= 512,
+                        "fireball_core.obj must stay within <= 512 triangles");
+            } else if ("fireball_lod.obj".equals(fileName)) {
+                assertTrue(mesh.getTriangleCount() <= 220,
+                        "fireball_lod.obj must stay within <= 220 triangles");
+            }
         }
     }
 

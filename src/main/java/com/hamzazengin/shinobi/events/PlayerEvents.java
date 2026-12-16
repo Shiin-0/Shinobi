@@ -105,6 +105,7 @@ public class PlayerEvents {
             TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "shinobi_landmarks"));
 
     private static final int MAX_TRACKED_PLAYERS = 500;
+    public static final int MAX_COOLDOWN_ENTRIES = 2048;
 
     private static final Map<UUID, Long> SHARINGAN_DODGE_COOLDOWNS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> SHARINGAN_GENJUTSU_COOLDOWNS = new ConcurrentHashMap<>();
@@ -115,6 +116,16 @@ public class PlayerEvents {
     }
 
     // --- Pure Mathematical & Predicate Helpers ---
+
+    public static void recordDojutsuCooldown(Map<UUID, Long> map, UUID playerId, long currentTick) {
+        if (map == null || playerId == null) {
+            return;
+        }
+        if (!map.containsKey(playerId) && map.size() >= MAX_COOLDOWN_ENTRIES) {
+            map.clear();
+        }
+        map.put(playerId, currentTick);
+    }
 
     public static boolean isDojutsuCooldownReady(Map<UUID, Long> map, UUID playerId, long currentTick, int cooldownTicks) {
         if (map == null || playerId == null) {
@@ -361,16 +372,17 @@ public class PlayerEvents {
         syncMovementAttributes(serverPlayer, data, gameTime);
         syncHandJutsuLight(serverLevel, serverPlayer, data);
 
-        if (gameTime % 100L == 0L) {
+        long staggeredTime = gameTime + Math.abs(serverPlayer.getId());
+        if (staggeredTime % 100L == 0L) {
             checkStructureVisitMission(serverLevel, serverPlayer, data);
         }
-        if (gameTime % 600L == 0L) {
+        if (staggeredTime % 600L == 0L) {
             trySpawnNighttimeShinobiEncounter(serverLevel, serverPlayer, data);
         }
 
         com.hamzazengin.shinobi.capabilities.SageModeHelper.tickServer(serverPlayer);
 
-        if (gameTime % 20L == 0L) {
+        if (staggeredTime % 20L == 0L) {
             applyVillageAndKageAuras(serverLevel, serverPlayer);
         }
     }
@@ -384,12 +396,18 @@ public class PlayerEvents {
         float stealthBonus = NarutoArmorItem.getTotalStealthSpeedBonus(player);
         boolean crouching = player.isCrouching();
 
-        CachedMovementState current = new CachedMovementState(rankName, moveBonus, stealthBonus, crouching);
         CachedMovementState cached = MOVEMENT_STATE_CACHE.get(player.getUUID());
-        if (current.equals(cached) && gameTime % 40L != 0L) {
+        boolean unchanged = cached != null
+                && cached.crouching() == crouching
+                && Float.compare(cached.moveBonus(), moveBonus) == 0
+                && Float.compare(cached.stealthBonus(), stealthBonus) == 0
+                && cached.rank().equals(rankName);
+        if (unchanged && gameTime % 40L != 0L) {
             return;
         }
-        MOVEMENT_STATE_CACHE.put(player.getUUID(), current);
+        if (!unchanged) {
+            MOVEMENT_STATE_CACHE.put(player.getUUID(), new CachedMovementState(rankName, moveBonus, stealthBonus, crouching));
+        }
 
         NinjaRank rank = NinjaRank.fromString(rankName);
         applyTransientModifier(player, Attributes.MOVEMENT_SPEED, ARMOR_AGILITY_MODIFIER_ID,
@@ -468,7 +486,9 @@ public class PlayerEvents {
     }
 
     private static void trySpawnNighttimeShinobiEncounter(ServerLevel level, ServerPlayer player, NinjaData data) {
-        if (!Level.OVERWORLD.equals(level.dimension()) || !level.isDarkOutside()) {
+        if (!Level.OVERWORLD.equals(level.dimension())
+                || level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL
+                || !level.isDarkOutside()) {
             return;
         }
         if (player.isCreative() || player.isSpectator()) {
@@ -489,9 +509,21 @@ public class PlayerEvents {
         double dist = 20.0D + random.nextDouble() * 14.0D;
         int x = (int) Math.floor(player.getX() + Math.cos(angle) * dist);
         int z = (int) Math.floor(player.getZ() + Math.sin(angle) * dist);
+        BlockPos columnProbe = new BlockPos(x, player.getBlockY(), z);
+        if (!level.isLoaded(columnProbe)) {
+            return;
+        }
         int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
         BlockPos spawnPos = new BlockPos(x, y, z);
-        if (!level.getBlockState(spawnPos).isAir() || !level.getBlockState(spawnPos.above()).isAir()) {
+        BlockPos belowPos = spawnPos.below();
+        if (!level.isLoaded(spawnPos) || !level.isInWorldBounds(spawnPos)
+                || level.getMaxLocalRawBrightness(spawnPos) > 7
+                || !level.getBlockState(spawnPos).isAir()
+                || !level.getBlockState(spawnPos.above()).isAir()) {
+            return;
+        }
+        var belowState = level.getBlockState(belowPos);
+        if (belowState.getCollisionShape(level, belowPos).isEmpty() || !belowState.getFluidState().isEmpty()) {
             return;
         }
 
@@ -597,7 +629,7 @@ public class PlayerEvents {
 
             if (RinneganAbility.isRinneganActive(defenderData) && isProjectile
                     && isDojutsuCooldownReady(PRETA_PATH_COOLDOWNS, defender.getUUID(), gameTime, RinneganAbility.PRETA_COOLDOWN_TICKS)) {
-                PRETA_PATH_COOLDOWNS.put(defender.getUUID(), gameTime);
+                recordDojutsuCooldown(PRETA_PATH_COOLDOWNS, defender.getUUID(), gameTime);
                 float absorbedChakra = RinneganAbility.computePretaAbsorbedChakra(amount);
                 amount = RinneganAbility.computePretaReducedDamage(amount);
                 defenderData.addChakra(absorbedChakra);
@@ -613,14 +645,14 @@ public class PlayerEvents {
                 if (isProjectile
                         && isDojutsuCooldownReady(SHARINGAN_DODGE_COOLDOWNS, defender.getUUID(), gameTime, SharinganAbility.SHARINGAN_DODGE_COOLDOWN_TICKS)
                         && defender.getRandom().nextFloat() < SharinganAbility.getDodgeChanceForStage(stage)) {
-                    SHARINGAN_DODGE_COOLDOWNS.put(defender.getUUID(), gameTime);
+                    recordDojutsuCooldown(SHARINGAN_DODGE_COOLDOWNS, defender.getUUID(), gameTime);
                     event.setCanceled(true);
                     return;
                 }
                 if (directEntity instanceof LivingEntity meleeAttacker && meleeAttacker != defender
                         && SharinganAbility.supportsGenjutsuCounter(stage)
                         && isDojutsuCooldownReady(SHARINGAN_GENJUTSU_COOLDOWNS, defender.getUUID(), gameTime, SharinganAbility.SHARINGAN_GENJUTSU_COOLDOWN_TICKS)) {
-                    SHARINGAN_GENJUTSU_COOLDOWNS.put(defender.getUUID(), gameTime);
+                    recordDojutsuCooldown(SHARINGAN_GENJUTSU_COOLDOWNS, defender.getUUID(), gameTime);
                     meleeAttacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 1));
                     meleeAttacker.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 50, 0));
                 }
@@ -711,6 +743,19 @@ public class PlayerEvents {
         NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         distance = applyRankFallDistanceReduction(distance, NinjaRank.fromString(data.getRank()));
         event.setDistance(Math.max(0.0D, distance));
+    }
+
+    @SubscribeEvent
+    public static void onLeftClickBlockServer(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
+        Player player = event.getEntity();
+        if (player == null || event.getLevel().isClientSide()) {
+            return;
+        }
+        NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
+        if (data != null && data.getActiveHandJutsuTicks() > 0
+                && data.getActiveHandJutsu() != null && !data.getActiveHandJutsu().isEmpty()) {
+            event.setCanceled(true);
+        }
     }
 
     @SubscribeEvent

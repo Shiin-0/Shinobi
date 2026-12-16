@@ -355,10 +355,14 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
                 : applySusanooDamageReduction(amount, this.susanooStage);
 
         boolean result = super.hurtServer(serverLevel, source, effectiveAmount);
-        if (result && source.getEntity() instanceof Player player) {
-            this.participantUuids.add(player.getUUID());
-            if (!this.duelActive) {
-                this.activateDuel(player);
+        if (result) {
+            Entity controller = com.hamzazengin.shinobi.util.WorldProtectionHelper
+                    .resolveControllingEntity(serverLevel, source.getEntity());
+            if (controller instanceof Player player) {
+                this.participantUuids.add(player.getUUID());
+                if (!this.duelActive) {
+                    this.activateDuel(player);
+                }
             }
         }
         return result;
@@ -389,15 +393,30 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         return 160;
     }
 
+    private static final net.minecraft.resources.Identifier SUSANOO_CLEAVE_MODIFIER_ID =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha_boss_susanoo_cleave");
+
     @Override
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
         if (!this.isAlive() || this.isDeadOrDying() || this.isBossTelegraphWindingUp()) {
             return false;
         }
-        boolean hit = super.doHurtTarget(serverLevel, target);
-        if (hit && this.susanooStage >= SUSANOO_STAGE_ARMORED && target instanceof LivingEntity living) {
-            // Empowered Armored Susanoo cleave
-            living.hurtServer(serverLevel, serverLevel.damageSources().mobAttack(this), 3.0F);
+        boolean armored = this.susanooStage >= SUSANOO_STAGE_ARMORED;
+        var attackAttr = armored ? this.getAttribute(Attributes.ATTACK_DAMAGE) : null;
+        if (attackAttr != null) {
+            attackAttr.addOrReplacePermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+                    SUSANOO_CLEAVE_MODIFIER_ID, 3.0D,
+                    net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+        }
+        boolean hit;
+        try {
+            hit = super.doHurtTarget(serverLevel, target);
+        } finally {
+            if (attackAttr != null) {
+                attackAttr.removeModifier(SUSANOO_CLEAVE_MODIFIER_ID);
+            }
+        }
+        if (hit && armored && target instanceof LivingEntity living) {
             serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK,
                     living.getX(), living.getY() + living.getBbHeight() * 0.5D, living.getZ(),
                     2, 0.35D, 0.25D, 0.35D, 0.0D,

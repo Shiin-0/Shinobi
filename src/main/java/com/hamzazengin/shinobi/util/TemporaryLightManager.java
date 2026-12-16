@@ -1,6 +1,7 @@
 package com.hamzazengin.shinobi.util;
 
 import com.hamzazengin.shinobi.ShinobiMod;
+import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -16,6 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
+import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -65,6 +67,10 @@ public final class TemporaryLightManager {
         BlockEntity getBlockEntity(BlockPos pos);
 
         boolean setBlock(BlockPos pos, BlockState state);
+
+        default void onLightTracked(BlockPos pos, boolean wasWater) {}
+
+        default void onLightUntracked(BlockPos pos) {}
     }
 
     public record LightKey(ResourceKey<Level> dimension, BlockPos pos) {
@@ -136,6 +142,7 @@ public final class TemporaryLightManager {
                 if (currentState.is(Blocks.LIGHT)) {
                     existing.expireGameTime = Math.max(existing.expireGameTime, newExpireGameTime);
                     cancelPendingRestore(dimension, candidate);
+                    world.onLightTracked(candidate, existing.originalState.is(Blocks.WATER));
                     if (currentState.getValue(LightBlock.LEVEL) != FLASH_LIGHT_LEVEL) {
                         world.setBlock(candidate, currentState.setValue(LightBlock.LEVEL, FLASH_LIGHT_LEVEL));
                     }
@@ -143,6 +150,7 @@ public final class TemporaryLightManager {
                 }
                 // External block change overwrote the temporary light; drop stale tracking.
                 ACTIVE_LIGHTS.remove(key, existing);
+                world.onLightUntracked(candidate);
             }
 
             if (!isReplaceableForLight(currentState) || world.getBlockEntity(candidate) != null) {
@@ -153,6 +161,7 @@ public final class TemporaryLightManager {
             if (world.setBlock(candidate, lightState)) {
                 cancelPendingRestore(dimension, candidate);
                 ACTIVE_LIGHTS.put(key, new LightEntry(currentState, newExpireGameTime));
+                world.onLightTracked(candidate, currentState.is(Blocks.WATER));
                 return true;
             }
         }
@@ -354,7 +363,11 @@ public final class TemporaryLightManager {
             return;
         }
         for (Map.Entry<BlockPos, BlockState> entry : pending.entrySet()) {
-            restoreIfStillLight(world, entry.getKey(), entry.getValue());
+            BlockPos pos = entry.getKey();
+            if (!restoreIfStillLight(world, pos, entry.getValue())
+                    && world.isInWorldBounds(pos) && !world.isLoaded(pos)) {
+                queuePendingRestore(world.dimension(), pos, entry.getValue());
+            }
         }
     }
 
@@ -365,6 +378,31 @@ public final class TemporaryLightManager {
         }
         if (event.getLevel() instanceof ServerLevel serverLevel && !serverLevel.isClientSide()) {
             flushPendingRestoresForChunk(adaptServerLevel(serverLevel), event.getChunk().getPos());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        if (event == null || ACTIVE_LIGHTS.isEmpty()) {
+            return;
+        }
+        if (!(event.getLevel() instanceof ServerLevel serverLevel) || serverLevel.isClientSide()) {
+            return;
+        }
+        ChunkPos chunkPos = event.getChunk().getPos();
+        ResourceKey<Level> dim = serverLevel.dimension();
+        Iterator<Map.Entry<LightKey, LightEntry>> it = ACTIVE_LIGHTS.entrySet().iterator();
+        while (it.hasNext()) {
+            Map.Entry<LightKey, LightEntry> mapEntry = it.next();
+            LightKey key = mapEntry.getKey();
+            if (dim.equals(key.dimension()) && ChunkPos.containing(key.pos()).equals(chunkPos)) {
+                LightEntry entry = mapEntry.getValue();
+                if (!restoreIfStillLight(serverLevel, key.pos(), entry.originalState)
+                        && serverLevel.isInWorldBounds(key.pos()) && !serverLevel.isLoaded(key.pos())) {
+                    queuePendingRestore(dim, key.pos(), entry.originalState);
+                }
+                it.remove();
+            }
         }
     }
 
@@ -409,6 +447,30 @@ public final class TemporaryLightManager {
     }
 
     @SubscribeEvent
+    public static void onLevelLoad(LevelEvent.Load event) {
+        if (event == null || !(event.getLevel() instanceof ServerLevel serverLevel) || serverLevel.isClientSide()) {
+            return;
+        }
+        PersistentLightData data = serverLevel.getData(NinjaCapabilityHandler.PERSISTENT_LIGHTS);
+        if (data.isEmpty()) {
+            return;
+        }
+        Map<BlockPos, BlockState> orphaned = data.drainTrackedEntries();
+        ResourceKey<Level> dim = serverLevel.dimension();
+        for (Map.Entry<BlockPos, BlockState> entry : orphaned.entrySet()) {
+            BlockPos pos = entry.getKey();
+            BlockState restoreState = entry.getValue();
+            if (serverLevel.isInWorldBounds(pos)) {
+                if (serverLevel.isLoaded(pos)) {
+                    restoreIfStillLight(serverLevel, pos, restoreState);
+                } else {
+                    queuePendingRestore(dim, pos, restoreState);
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
     public static void onServerStopping(ServerStoppingEvent event) {
         if (event == null || (ACTIVE_LIGHTS.isEmpty() && PENDING_RESTORES.isEmpty())) {
             return;
@@ -421,9 +483,14 @@ public final class TemporaryLightManager {
             return false;
         }
         if (!level.getBlockState(pos).is(Blocks.LIGHT)) {
+            level.getData(NinjaCapabilityHandler.PERSISTENT_LIGHTS).untrack(pos);
             return false;
         }
-        return level.setBlock(pos, originalState, Block.UPDATE_CLIENTS);
+        boolean restored = level.setBlock(pos, originalState, Block.UPDATE_CLIENTS);
+        if (restored) {
+            level.getData(NinjaCapabilityHandler.PERSISTENT_LIGHTS).untrack(pos);
+        }
+        return restored;
     }
 
     private static boolean restoreIfStillLight(LightWorldAdapter world, BlockPos pos, BlockState originalState) {
@@ -431,9 +498,14 @@ public final class TemporaryLightManager {
             return false;
         }
         if (!world.getBlockState(pos).is(Blocks.LIGHT)) {
+            world.onLightUntracked(pos);
             return false;
         }
-        return world.setBlock(pos, originalState);
+        boolean restored = world.setBlock(pos, originalState);
+        if (restored) {
+            world.onLightUntracked(pos);
+        }
+        return restored;
     }
 
     private static LightWorldAdapter adaptServerLevel(ServerLevel level) {
@@ -472,6 +544,16 @@ public final class TemporaryLightManager {
             @Override
             public boolean setBlock(BlockPos pos, BlockState state) {
                 return level.setBlock(pos, state, Block.UPDATE_CLIENTS);
+            }
+
+            @Override
+            public void onLightTracked(BlockPos pos, boolean wasWater) {
+                level.getData(NinjaCapabilityHandler.PERSISTENT_LIGHTS).track(pos, wasWater);
+            }
+
+            @Override
+            public void onLightUntracked(BlockPos pos) {
+                level.getData(NinjaCapabilityHandler.PERSISTENT_LIGHTS).untrack(pos);
             }
         };
     }

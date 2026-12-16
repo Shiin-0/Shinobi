@@ -68,7 +68,8 @@ public class SmokeBombEntity extends ThrowableItemProjectile {
 
             // Blinding effect on entities in 5 block radius
             AABB area = new AABB(x - 5.0, y - 2.0, z - 5.0, x + 5.0, y + 4.0, z + 5.0);
-            List<LivingEntity> targets = serverLevel.getEntitiesOfClass(LivingEntity.class, area);
+            List<LivingEntity> targets = serverLevel.getEntitiesOfClass(LivingEntity.class, area,
+                    e -> e.isAlive() && !e.isSpectator());
             for (LivingEntity target : targets) {
                 target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 120, 0));
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 1));

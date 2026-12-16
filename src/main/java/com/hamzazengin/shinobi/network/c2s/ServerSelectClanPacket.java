@@ -35,6 +35,10 @@ public class ServerSelectClanPacket implements CustomPacketPayload {
         this.clanId = clanId;
     }
 
+    public Identifier getClanId() {
+        return this.clanId;
+    }
+
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

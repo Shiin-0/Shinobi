@@ -68,7 +68,7 @@ public class ArmoredSusanooLayer<S extends HumanoidRenderState, M extends Humano
         );
 
         int auraGlow = ColorUtil.argb(0.28F, 0.95F, 0.45F, 0.85F);
-        submitNodeCollector.submitModel(
+        submitNodeCollector.order(1).submitModel(
                 this.susanooModel,
                 state,
                 poseStack,

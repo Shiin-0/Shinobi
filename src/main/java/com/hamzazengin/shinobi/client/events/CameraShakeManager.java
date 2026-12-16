@@ -52,13 +52,22 @@ public class CameraShakeManager {
         triggerShake(baseIntensity * attenuation, durationTicks);
     }
 
+    public static void reset() {
+        intensity = 0.0f;
+        remainingTicks = 0;
+        totalTicks = 0;
+    }
+
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.isPaused()) {
+            return;
+        }
         if (remainingTicks > 0) {
             remainingTicks--;
             if (remainingTicks <= 0) {
-                intensity = 0.0f;
-                totalTicks = 0;
+                reset();
             }
         }
     }
