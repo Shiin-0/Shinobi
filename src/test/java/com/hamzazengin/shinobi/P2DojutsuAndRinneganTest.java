@@ -385,6 +385,15 @@ class P2DojutsuAndRinneganTest {
         assertEquals(64, ByteBuffer.wrap(fullBytes, 16, 4).getInt());
         assertEquals(32, ByteBuffer.wrap(fullBytes, 20, 4).getInt());
 
+        var fullEyeImg = javax.imageio.ImageIO.read(fullEyePath.toFile());
+        assertNotNull(fullEyeImg, "rinnegan_full_eye.png must be readable as an image");
+        int centerRgb = fullEyeImg.getRGB(31, 15);
+        int centerR = (centerRgb >> 16) & 0xFF;
+        int centerG = (centerRgb >> 8) & 0xFF;
+        int centerB = centerRgb & 0xFF;
+        assertTrue(centerR < 60 && centerG < 60 && centerB < 60,
+                "rinnegan_full_eye.png pupil must be centered at (31, 15)");
+
         String eyesLayerSrc = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/client/renderer/entity/layers/SharinganEyesLayer.java"));
         assertTrue(eyesLayerSrc.contains("renderFullEyeQuads"),
                 "SharinganEyesLayer must render Rinnegan using renderFullEyeQuads");
