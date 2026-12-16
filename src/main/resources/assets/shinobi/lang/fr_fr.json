@@ -846,7 +846,7 @@
   "shinobi.ability.tsukuyomi.requires_mangekyo": "Nécessite le Mangekyō Sharingan actif pour Tsukuyomi !",
   "key.shinobi.guide": "Guide du Mod",
   "naruto.gui.guide.title": "Guide du Mod Shinobi",
-  "naruto.gui.guide.btn_short": "Guide",
+  "naruto.gui.guide.btn_short": "Manuel",
   "naruto.gui.guide.search": "Rechercher...",
   "naruto.gui.guide.empty": "Impossible de charger le contenu du guide."
 }

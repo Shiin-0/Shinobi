@@ -104,7 +104,7 @@ public class P1LocalizationAndAudioTest {
     public void testExactKeyParityAndOrderAcrossAllEightLanguages() throws IOException {
         Map<String, String> en = loadLang("en_us");
         List<String> enKeys = new ArrayList<>(en.keySet());
-        Assertions.assertEquals(845, enKeys.size(), "Expected 845 localization keys in en_us.json");
+        Assertions.assertEquals(850, enKeys.size(), "Expected 850 localization keys in en_us.json");
 
         for (String subtitleKey : NEW_SUBTITLE_KEYS) {
             Assertions.assertTrue(en.containsKey(subtitleKey), "Missing new subtitle in en_us.json: " + subtitleKey);
