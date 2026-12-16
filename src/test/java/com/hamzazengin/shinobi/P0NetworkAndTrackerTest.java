@@ -349,10 +349,10 @@ public class P0NetworkAndTrackerTest {
         assertFalse(source.contains("NarutoKeyHandler::onRegisterKeyMappings"),
                 "ShinobiMod must not reference client-only NarutoKeyHandler");
 
-        Path clientModPath = Paths.get("src/main/java/com/hamzazengin/shinobi/client/ShinobiClientMod.java");
-        assertTrue(Files.exists(clientModPath), "Expected ShinobiClientMod.java at project path");
-        String clientSource = Files.readString(clientModPath);
-        assertTrue(clientSource.contains("NarutoKeyHandler::onRegisterKeyMappings"),
-                "ShinobiClientMod must register NarutoKeyHandler::onRegisterKeyMappings");
+        Path keyHandlerPath = Paths.get("src/main/java/com/hamzazengin/shinobi/client/keybinds/NarutoKeyHandler.java");
+        assertTrue(Files.exists(keyHandlerPath), "Expected NarutoKeyHandler.java at project path");
+        String keyHandlerSource = Files.readString(keyHandlerPath);
+        assertTrue(keyHandlerSource.contains("@EventBusSubscriber(modid = ShinobiMod.MOD_ID, value = Dist.CLIENT)"),
+                "NarutoKeyHandler must be annotated with @EventBusSubscriber(..., value = Dist.CLIENT)");
     }
 }

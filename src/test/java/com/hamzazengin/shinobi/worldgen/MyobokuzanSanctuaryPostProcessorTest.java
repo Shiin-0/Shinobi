@@ -82,6 +82,9 @@ public class MyobokuzanSanctuaryPostProcessorTest {
                 new Class<?>[]{WorldGenLevel.class},
                 (proxy, method, args) -> {
                     switch (method.getName()) {
+                        case "getMinY" -> {
+                            return -64;
+                        }
                         case "getMaxY" -> {
                             return 320;
                         }

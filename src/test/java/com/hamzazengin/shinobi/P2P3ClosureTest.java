@@ -2,9 +2,12 @@ package com.hamzazengin.shinobi;
 
 import com.hamzazengin.shinobi.events.PlayerEvents;
 import com.hamzazengin.shinobi.item.SealedAmmoScrollItem;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.ItemStack;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,6 +24,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class P2P3ClosureTest {
+
+    @BeforeAll
+    static void bootstrapRegistries() {
+        SharedConstants.tryDetectVersion();
+        Bootstrap.bootStrap();
+    }
 
     @Test
     @DisplayName("PlayerEvents.recordDojutsuCooldown enforces MAX_COOLDOWN_ENTRIES cap")
