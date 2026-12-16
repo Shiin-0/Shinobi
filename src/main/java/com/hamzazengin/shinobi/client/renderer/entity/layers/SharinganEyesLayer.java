@@ -28,6 +28,8 @@ public class SharinganEyesLayer<S extends HumanoidRenderState, M extends Humanoi
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/byakugan_eyes.png");
     private static final Identifier RINNEGAN_EYES_TEXTURE =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/rinnegan_eyes.png");
+    private static final Identifier RINNEGAN_FULL_EYE_TEXTURE =
+            Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/rinnegan_full_eye.png");
 
     public SharinganEyesLayer(RenderLayerParent<S, M> parent) {
         super(parent);
@@ -44,24 +46,22 @@ public class SharinganEyesLayer<S extends HumanoidRenderState, M extends Humanoi
             return;
         }
 
-        if (data.hasRinnegan()) {
-            Identifier texture = data.eyeTexture() != null ? data.eyeTexture() : RINNEGAN_EYES_TEXTURE;
-            renderIrisQuads(poseStack, submitNodeCollector, RenderTypes.entityTranslucent(texture));
-            return;
-        }
-
         if (data.hasSageMode()) {
             renderSagePigmentQuad(poseStack, submitNodeCollector, packedLight);
-            Identifier sageEyeTexture = SageModeHelper.getSageEyeTexture(data.sageModeStage());
-            renderIrisQuads(poseStack, submitNodeCollector, RenderTypes.entityTranslucent(sageEyeTexture));
+        }
+
+        if (data.hasRinnegan()) {
+            renderFullEyeQuads(poseStack, submitNodeCollector, RenderTypes.entityTranslucent(RINNEGAN_FULL_EYE_TEXTURE));
             return;
         }
 
         Identifier texture;
         if (data.hasSharingan()) {
             texture = data.eyeTexture() != null ? data.eyeTexture() : SHARINGAN_DEFAULT_EYES_TEXTURE;
-        } else {
+        } else if (data.hasByakugan()) {
             texture = BYAKUGAN_EYES_TEXTURE;
+        } else {
+            texture = SageModeHelper.getSageEyeTexture(data.sageModeStage());
         }
         renderIrisQuads(poseStack, submitNodeCollector, RenderTypes.entityTranslucent(texture));
     }
@@ -85,6 +85,32 @@ public class SharinganEyesLayer<S extends HumanoidRenderState, M extends Humanoi
                             0.125F, 0.25F, 0.125F, 0.25F,
                             packedLight);
                 });
+
+        poseStack.popPose();
+    }
+
+    private void renderFullEyeQuads(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, RenderType renderType) {
+        M parentModel = this.getParentModel();
+        if (parentModel == null || parentModel.head == null || renderType == null) {
+            return;
+        }
+        poseStack.pushPose();
+        parentModel.head.translateAndRotate(poseStack);
+
+        submitNodeCollector.submitCustomGeometry(poseStack, renderType, (pose, consumer) -> {
+            Matrix4f matrix = pose.pose();
+            float z = -4.06F / 16.0F;
+            float yTop = -4.0F / 16.0F;
+            float yBottom = -3.0F / 16.0F;
+            int fullBright = LightCoordsUtil.FULL_BRIGHT;
+
+            // Right Full Eye (Sclera + Iris): X = [-3/16 .. -1/16]
+            drawQuad(consumer, matrix, pose, -3.0F / 16.0F, -1.0F / 16.0F, yTop, yBottom, z,
+                    0.0F, 1.0F, 0.0F, 1.0F, fullBright);
+            // Left Full Eye (Iris + Sclera, mirrored horizontally): X = [+1/16 .. +3/16]
+            drawQuad(consumer, matrix, pose, 1.0F / 16.0F, 3.0F / 16.0F, yTop, yBottom, z,
+                    1.0F, 0.0F, 0.0F, 1.0F, fullBright);
+        });
 
         poseStack.popPose();
     }

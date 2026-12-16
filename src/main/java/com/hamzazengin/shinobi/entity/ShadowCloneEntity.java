@@ -77,6 +77,7 @@ public class ShadowCloneEntity extends PathfinderMob {
 
     public ShadowCloneEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
     }
 
     public void setUnlockedCloneJutsus(java.util.List<Identifier> jutsus) {
@@ -119,6 +120,7 @@ public class ShadowCloneEntity extends PathfinderMob {
 
     public static final float ARMORED_SUSANOO_MELEE_MULTIPLIER = 1.25F;
     public static final float ARMORED_SUSANOO_CLEAVE_DAMAGE = 6.0F;
+    public static final float RIBCAGE_SUSANOO_AURA_DAMAGE = 3.9F;
     private static final Identifier ARMORED_SUSANOO_KB_MODIFIER_ID =
             Identifier.fromNamespaceAndPath(com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "clone_armored_susanoo_kb");
     private static final Identifier CLONE_BONUS_DAMAGE_MODIFIER_ID =
@@ -127,6 +129,9 @@ public class ShadowCloneEntity extends PathfinderMob {
     private static final DustParticleOptions SUSANOO_PURPLE_DUST = new DustParticleOptions(0xFFAA44EE, 1.35F);
 
     private int activeHandJutsuTicks = 0;
+    private long pretaCooldownUntilTick = 0L;
+    private long sharinganDodgeCooldownUntilTick = 0L;
+    private long sharinganGenjutsuCooldownUntilTick = 0L;
     private java.util.Set<String> cachedActiveAbilities = java.util.Collections.emptySet();
     private String lastParsedAbilitiesData = "";
     private final net.minecraft.core.BlockPos.MutableBlockPos waterWalkCheckPos = new net.minecraft.core.BlockPos.MutableBlockPos();
@@ -168,7 +173,7 @@ public class ShadowCloneEntity extends PathfinderMob {
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25D, true));
         this.goalSelector.addGoal(2, new CloneJutsuAttackGoal(this));
         this.goalSelector.addGoal(2, new CloneFollowOwnerGoal(this, 1.25D));
-        this.goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 1.0D) {
+        this.goalSelector.addGoal(3, new RandomStrollGoal(this, 1.0D) {
             @Override
             public boolean canUse() {
                 if (ShadowCloneEntity.this.getCommandMode() == MODE_HOLD) return false;
@@ -326,9 +331,7 @@ public class ShadowCloneEntity extends PathfinderMob {
         this.unlockedCloneJutsus.clear();
         input.read("UnlockedCloneJutsus", net.minecraft.resources.Identifier.CODEC.listOf())
                 .ifPresent(this.unlockedCloneJutsus::addAll);
-        if (this.hasActiveAbility("water_walk")) {
-            this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
-        }
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
         if (this.hasActiveAbility("armored_susanoo")) {
             this.applyArmoredSusanooKnockbackResistance();
         }
@@ -336,8 +339,7 @@ public class ShadowCloneEntity extends PathfinderMob {
 
     @Override
     public boolean canStandOnFluid(net.minecraft.world.level.material.FluidState fluidState) {
-        if (this.hasActiveAbility("water_walk")
-                && fluidState.is(net.minecraft.tags.FluidTags.WATER)) {
+        if (fluidState.is(net.minecraft.tags.FluidTags.WATER)) {
             return true;
         }
         return super.canStandOnFluid(fluidState);
@@ -346,6 +348,14 @@ public class ShadowCloneEntity extends PathfinderMob {
     private boolean isWaterBlock(net.minecraft.core.BlockPos pos) {
         net.minecraft.world.level.material.FluidState fluidState = this.level().getFluidState(pos);
         return fluidState.is(net.minecraft.tags.FluidTags.WATER);
+    }
+
+    public boolean isStandingOnWaterSurface() {
+        if (this.isInWater() || this.isSpectator()) {
+            return false;
+        }
+        net.minecraft.core.BlockPos below = net.minecraft.core.BlockPos.containing(this.getX(), this.getY() - 0.15D, this.getZ());
+        return isWaterBlock(below);
     }
 
     private void updateWaterWalkMovement() {
@@ -378,7 +388,7 @@ public class ShadowCloneEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
-        if (this.hasActiveAbility("water_walk")) {
+        if (!this.isSpectator() && this.isAlive()) {
             this.updateWaterWalkMovement();
         }
         if (!this.level().isClientSide()) {
@@ -457,10 +467,47 @@ public class ShadowCloneEntity extends PathfinderMob {
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
         if (this.hasActiveAbility("armored_susanoo")) {
+            net.minecraft.world.effect.MobEffectInstance existingAbs = this.getEffect(net.minecraft.world.effect.MobEffects.ABSORPTION);
+            if (existingAbs == null || existingAbs.getAmplifier() < 1 || this.tickCount % 100 == 0) {
+                this.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.ABSORPTION, 120, 1, false, false, false));
+            }
+            net.minecraft.world.phys.AABB auraBox = this.getBoundingBox().inflate(3.2D);
+            java.util.List<LivingEntity> nearbyHostiles = serverLevel.getEntitiesOfClass(LivingEntity.class, auraBox,
+                    e -> e.isAlive() && e != this && !areAllies(this, e));
+            for (LivingEntity target : nearbyHostiles) {
+                net.minecraft.world.phys.Vec3 delta = target.position().subtract(this.position());
+                net.minecraft.world.phys.Vec3 horiz = new net.minecraft.world.phys.Vec3(delta.x, 0.0D, delta.z);
+                if (horiz.lengthSqr() > 1.0E-4D) {
+                    net.minecraft.world.phys.Vec3 push = horiz.normalize().scale(0.55D);
+                    target.push(push.x, 0.18D, push.z);
+                    target.needsSync = true;
+                }
+            }
             serverLevel.sendParticles(SUSANOO_PURPLE_DUST,
                     this.getX(), this.getY() + 1.05D, this.getZ(),
                     5, 0.65D, 0.75D, 0.65D, 0.02D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+        } else if (this.hasActiveAbility("susanoo_ribcage")) {
+            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                    this.getX() + (this.getRandom().nextDouble() - 0.5) * 1.5,
+                    this.getY() + 0.15,
+                    this.getZ() + (this.getRandom().nextDouble() - 0.5) * 1.5,
+                    1, 0, 0.02, 0, 0.01,
+                    ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            net.minecraft.world.phys.AABB auraBox = this.getBoundingBox().inflate(3.0D);
+            java.util.List<LivingEntity> enemies = serverLevel.getEntitiesOfClass(LivingEntity.class, auraBox,
+                    e -> e != this && e.isAlive() && !areAllies(this, e));
+            for (LivingEntity enemy : enemies) {
+                net.minecraft.world.phys.Vec3 delta = enemy.position().subtract(this.position());
+                net.minecraft.world.phys.Vec3 horiz = new net.minecraft.world.phys.Vec3(delta.x, 0.0D, delta.z);
+                if (horiz.lengthSqr() > 1.0E-4D) {
+                    net.minecraft.world.phys.Vec3 push = horiz.normalize().scale(1.2D);
+                    enemy.push(push.x, 0.45D, push.z);
+                    enemy.needsSync = true;
+                }
+                enemy.hurtServer(serverLevel, serverLevel.damageSources().mobAttack(this), RIBCAGE_SUSANOO_AURA_DAMAGE);
+            }
         }
         if (this.hasActiveAbility("byakugo_seal") && this.getHealth() < this.getMaxHealth()) {
             this.heal(1.5F);
@@ -510,6 +557,16 @@ public class ShadowCloneEntity extends PathfinderMob {
 
         if (hit && target instanceof LivingEntity livingTarget && !areAllies(this, livingTarget)) {
             if (this.hasActiveAbility("byakugan")) {
+                serverLevel.playSound(null, livingTarget.getX(), livingTarget.getY(), livingTarget.getZ(),
+                        net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.9F, 1.4F);
+                serverLevel.playSound(null, livingTarget.getX(), livingTarget.getY(), livingTarget.getZ(),
+                        net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_HIT, SoundSource.PLAYERS, 0.8F, 1.8F);
+                serverLevel.sendParticles(ParticleTypes.ENCHANTED_HIT,
+                        livingTarget.getX(), livingTarget.getY() + livingTarget.getBbHeight() * 0.5D, livingTarget.getZ(),
+                        8, 0.2D, 0.2D, 0.2D, 0.1D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                        livingTarget.getX(), livingTarget.getY() + livingTarget.getBbHeight() * 0.5D, livingTarget.getZ(),
+                        6, 0.2D, 0.2D, 0.2D, 0.05D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
                 livingTarget.addEffect(new net.minecraft.world.effect.MobEffectInstance(
                         net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 0, false, false));
                 livingTarget.addEffect(new net.minecraft.world.effect.MobEffectInstance(
@@ -615,18 +672,62 @@ public class ShadowCloneEntity extends PathfinderMob {
         return sageMultiplier * susanooMultiplier;
     }
 
+    public static float computeCloneJutsuDamageMultiplier(int sageStage, boolean hasRinnegan) {
+        float sageMultiplier = sageStage > 0
+                ? com.hamzazengin.shinobi.capabilities.SageModeHelper.getSageDamageMultiplier(sageStage)
+                : 1.0F;
+        float rinneganMultiplier = hasRinnegan
+                ? com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.NATURE_DAMAGE_MULTIPLIER
+                : 1.0F;
+        return sageMultiplier * rinneganMultiplier;
+    }
+
     @Override
     public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
         if (areAllies(this, source.getEntity()) || areAllies(this, source.getDirectEntity())) {
             return false;
         }
+        long gameTime = serverLevel.getGameTime();
+        net.minecraft.world.entity.Entity directEntity = source.getDirectEntity();
+        boolean isProjectile = directEntity instanceof net.minecraft.world.entity.projectile.Projectile
+                || source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE);
+
+        if (this.hasActiveAbility("rinnegan") && isProjectile && gameTime >= this.pretaCooldownUntilTick) {
+            this.pretaCooldownUntilTick = gameTime + com.hamzazengin.shinobi.abilities.jutsus.RinneganAbility.PRETA_COOLDOWN_TICKS;
+            amount = com.hamzazengin.shinobi.abilities.jutsus.RinneganAbility.computePretaReducedDamage(amount);
+            serverLevel.sendParticles(ParticleTypes.ENCHANT, this.getX(), this.getY() + 1.0D, this.getZ(),
+                    12, 0.4D, 0.5D, 0.4D, 0.05D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 0.8F, 1.3F);
+        } else if (this.hasActiveAbility("sharingan")) {
+            com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility.SharinganStage[] stages =
+                    com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility.SharinganStage.values();
+            int stageIdx = Math.max(0, Math.min(stages.length - 1, this.getSharinganStage() - 1));
+            var stage = stages[stageIdx];
+            if (isProjectile
+                    && gameTime >= this.sharinganDodgeCooldownUntilTick
+                    && this.getRandom().nextFloat() < com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility.getDodgeChanceForStage(stage)) {
+                this.sharinganDodgeCooldownUntilTick = gameTime + com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility.SHARINGAN_DODGE_COOLDOWN_TICKS;
+                return false;
+            }
+            if (directEntity instanceof LivingEntity meleeAttacker && meleeAttacker != this
+                    && !areAllies(this, meleeAttacker)
+                    && com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility.supportsGenjutsuCounter(stage)
+                    && gameTime >= this.sharinganGenjutsuCooldownUntilTick) {
+                this.sharinganGenjutsuCooldownUntilTick = gameTime + com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility.SHARINGAN_GENJUTSU_COOLDOWN_TICKS;
+                meleeAttacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.SLOWNESS, 50, 1));
+                meleeAttacker.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+                        net.minecraft.world.effect.MobEffects.WEAKNESS, 50, 0));
+            }
+        }
+
         boolean hasRibcage = this.hasActiveAbility("susanoo_ribcage");
         boolean hasArmoredSusanoo = this.hasActiveAbility("armored_susanoo");
         float adjustedAmount = computeIncomingCloneDamage(amount, hasRibcage, hasArmoredSusanoo);
         boolean result = super.hurtServer(serverLevel, source, adjustedAmount);
         if (result && (hasRibcage || hasArmoredSusanoo) && this.isAlive()) {
-            net.minecraft.world.entity.Entity attacker = source.getDirectEntity();
-            if (attacker instanceof LivingEntity livingAttacker
+            if (directEntity instanceof LivingEntity livingAttacker
                     && livingAttacker.isAlive()
                     && !areAllies(this, livingAttacker)
                     && this.distanceToSqr(livingAttacker) <= 16.0D) {
@@ -702,9 +803,7 @@ public class ShadowCloneEntity extends PathfinderMob {
 
         int lifespan = Math.max(1200, this.getMaxLifespan());
 
-        if (hasActiveAbility("water_walk")) {
-            this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
-        }
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
 
         if (hasActiveAbility("rinnegan")) {
             addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.SPEED, lifespan, 1);
@@ -745,6 +844,7 @@ public class ShadowCloneEntity extends PathfinderMob {
                 addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.JUMP_BOOST, lifespan, jumpAmp);
             }
             if (sageStage >= 3) {
+                addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.REGENERATION, lifespan, 0);
                 addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE, lifespan, 0);
             }
         } else {
@@ -753,11 +853,14 @@ public class ShadowCloneEntity extends PathfinderMob {
 
         if (hasActiveAbility("susanoo_ribcage")) {
             addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE, lifespan, 1);
+            addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, lifespan, 0);
         }
 
         if (hasActiveAbility("armored_susanoo")) {
             addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.RESISTANCE, lifespan, 2);
             addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.STRENGTH, lifespan, 1);
+            addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, lifespan, 0);
+            addOrUpgradeEffect(net.minecraft.world.effect.MobEffects.ABSORPTION, 120, 1);
             this.applyArmoredSusanooKnockbackResistance();
         }
 

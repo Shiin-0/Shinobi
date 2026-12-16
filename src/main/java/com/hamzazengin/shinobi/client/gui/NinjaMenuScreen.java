@@ -86,6 +86,19 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
                     .build());
         }
 
+        // Quick-access Guide button on top-right
+        int guideBtnW = 54;
+        int guideBtnX = Math.min(this.width - guideBtnW - 6, tabStartX + totalTabsW + 8);
+        this.addRenderableWidget(Button.builder(
+                Component.translatable("naruto.gui.guide.btn_short"),
+                b -> {
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc != null && mc.gui != null) {
+                        mc.gui.setScreen(new ShinobiGuideScreen(this));
+                    }
+                }
+        ).bounds(guideBtnX, TOP_Y, guideBtnW, 20).build());
+
         // Cache and sort only unlocked non-utility abilities from simplest to most complex
         this.allAbilities.clear();
         INinjaData ninjaData = this.ninjaData();

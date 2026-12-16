@@ -390,9 +390,9 @@ public class NarutoRenderEvents {
             if (renderer != null) {
                 renderer.addLayer(new SusanooRibcageLayer<>(renderer, modelSet));
                 renderer.addLayer(new ArmoredSusanooLayer<>(renderer, modelSet));
-                renderer.addLayer(new ByakugoSealLayer(renderer, modelSet));
+                renderer.addLayer(new ByakugoSealLayer<>(renderer, modelSet));
                 renderer.addLayer(new SharinganEyesLayer<>(renderer));
-                renderer.addLayer(new JutsuHandAuraLayer(renderer, modelSet));
+                renderer.addLayer(new JutsuHandAuraLayer<>(renderer, modelSet));
             }
         }
     }

@@ -1,0 +1,41 @@
+{
+  "locale": "tr_tr",
+  "title": "Shinobi Kapsamlı Oyuncu Rehberi",
+  "chapters": [
+    {
+      "id": "overview",
+      "title": "Genel Bakış",
+      "file": "README.md"
+    },
+    {
+      "id": "01-kurulum-ve-baslangic",
+      "title": "1. Kurulum ve Başlangıç",
+      "file": "01-kurulum-ve-baslangic.md"
+    },
+    {
+      "id": "02-chakra-stamina-ve-ilerleme",
+      "title": "2. Çakra ve İlerleme",
+      "file": "02-chakra-stamina-ve-ilerleme.md"
+    },
+    {
+      "id": "03-jutsular-ve-savas",
+      "title": "3. Jutsular ve Savaş",
+      "file": "03-jutsular-ve-savas.md"
+    },
+    {
+      "id": "04-esya-silah-zirh-ve-tarifler",
+      "title": "4. Eşya ve Tarifler",
+      "file": "04-esya-silah-zirh-ve-tarifler.md"
+    },
+    {
+      "id": "05-dunya-yapilar-ve-bosslar",
+      "title": "5. Dünya ve Bosslar",
+      "file": "05-dunya-yapilar-ve-bosslar.md"
+    },
+    {
+      "id": "06-komutlar-ayarlar-ve-sss",
+      "title": "6. Komutlar ve SSS",
+      "file": "06-komutlar-ayarlar-ve-sss.md"
+    }
+  ]
+}

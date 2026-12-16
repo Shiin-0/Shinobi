@@ -1,0 +1,11 @@
+{
+  "locale": "en_us",
+  "title": "Shinobi – Quick Guide (EN)",
+  "chapters": [
+    {
+      "id": "overview",
+      "title": "Quick Guide",
+      "file": "README.md"
+    }
+  ]
+}

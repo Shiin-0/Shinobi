@@ -13,14 +13,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.ArmorModelSet;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.resources.DefaultPlayerSkin;
 import net.minecraft.resources.Identifier;
@@ -32,44 +31,55 @@ import java.util.UUID;
 
 /**
  * Renders Shadow Clones with the owner player's custom skin, Steve (wide) or Alex (slim) model,
- * and equipped armor, held items, Sharingan/Byakugan eyes, Susanoo ribcage, and hand/aura effects.
+ * and equipped armor, held items, Sharingan/Byakugan/Rinnegan/Sage eyes, Susanoo, Byakugo Seal, and hand/aura effects.
+ * Uses a dedicated {@link ShadowCloneRenderState} extending {@link HumanoidRenderState} (NOT {@code AvatarRenderState})
+ * so {@code EntityRenderDispatcher} routes directly to this renderer instead of vanilla {@code AvatarRenderer}.
  */
-public class ShadowCloneRenderer extends HumanoidMobRenderer<ShadowCloneEntity, AvatarRenderState, PlayerModel> {
+public class ShadowCloneRenderer extends HumanoidMobRenderer<
+        ShadowCloneEntity,
+        ShadowCloneRenderer.ShadowCloneRenderState,
+        HumanoidModel<ShadowCloneRenderer.ShadowCloneRenderState>> {
 
     private static final SharinganAbility.SharinganStage[] SHARINGAN_STAGES = SharinganAbility.SharinganStage.values();
 
-    private final PlayerModel defaultModel;
-    private final PlayerModel slimModel;
+    public static class ShadowCloneRenderState extends HumanoidRenderState {
+        public PlayerSkin skin = DefaultPlayerSkin.getDefaultSkin();
+        public boolean isSlim = false;
+    }
+
+    private final HumanoidModel<ShadowCloneRenderState> defaultModel;
+    private final HumanoidModel<ShadowCloneRenderState> slimModel;
 
     public ShadowCloneRenderer(EntityRendererProvider.Context context) {
-        super(context, new PlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
+        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5F);
         this.defaultModel = this.getModel();
-        this.slimModel = new PlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        this.slimModel = new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER_SLIM));
 
         this.addLayer(new HumanoidArmorLayer<>(
                 this,
                 ArmorModelSet.bake(ModelLayers.PLAYER_ARMOR, context.getModelSet(), HumanoidModel::new),
                 context.getEquipmentRenderer()
         ));
-        this.addLayer(new SharinganEyesLayer(this));
-        this.addLayer(new ByakugoSealLayer(this, context.getModelSet()));
-        this.addLayer(new SusanooRibcageLayer(this, context.getModelSet()));
-        this.addLayer(new ArmoredSusanooLayer(this, context.getModelSet()));
-        this.addLayer(new JutsuHandAuraLayer(this, context.getModelSet()));
+        this.addLayer(new SharinganEyesLayer<>(this));
+        this.addLayer(new ByakugoSealLayer<>(this, context.getModelSet()));
+        this.addLayer(new SusanooRibcageLayer<>(this, context.getModelSet()));
+        this.addLayer(new ArmoredSusanooLayer<>(this, context.getModelSet()));
+        this.addLayer(new JutsuHandAuraLayer<>(this, context.getModelSet()));
     }
 
     @Override
-    public AvatarRenderState createRenderState() {
-        return new AvatarRenderState();
+    public ShadowCloneRenderState createRenderState() {
+        return new ShadowCloneRenderState();
     }
 
     @Override
-    public void extractRenderState(ShadowCloneEntity entity, AvatarRenderState state, float partialTick) {
+    public void extractRenderState(ShadowCloneEntity entity, ShadowCloneRenderState state, float partialTick) {
         if (entity == null || state == null) {
             return;
         }
         super.extractRenderState(entity, state, partialTick);
         state.skin = resolveSkin(entity);
+        state.isSlim = (state.skin != null && state.skin.model() == PlayerModelType.SLIM) || entity.isSlim();
 
         state.setRenderData(
                 NarutoRenderEvents.NINJA_RENDER_DATA_KEY,
@@ -86,7 +96,8 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<ShadowCloneEntity, 
                 entity.getSharinganStage(),
                 entity.getHachimonGate(),
                 entity.getSageModeStage(),
-                entity.getActiveHandJutsu()
+                entity.getActiveHandJutsu(),
+                entity.isStandingOnWaterSurface()
         );
     }
 
@@ -96,6 +107,16 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<ShadowCloneEntity, 
             int hachimonGate,
             int sageModeStage,
             String activeHandJutsu) {
+        return createNinjaRenderStateData(activeAbilities, sharinganStage, hachimonGate, sageModeStage, activeHandJutsu, false);
+    }
+
+    public static NarutoRenderEvents.NinjaRenderStateData createNinjaRenderStateData(
+            java.util.Set<String> activeAbilities,
+            int sharinganStage,
+            int hachimonGate,
+            int sageModeStage,
+            String activeHandJutsu,
+            boolean standingOnWater) {
         boolean rinnegan = hasAbility(activeAbilities, "rinnegan");
         boolean sharingan = !rinnegan && (hasAbility(activeAbilities, "sharingan") || sharinganStage > 0);
         boolean byakugan = !rinnegan && !sharingan && hasAbility(activeAbilities, "byakugan");
@@ -111,7 +132,7 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<ShadowCloneEntity, 
         boolean byakugoSeal = hasAbility(activeAbilities, "byakugo_seal");
         boolean hasEightGatesDeath = hasAbility(activeAbilities, "eight_gates_death") || hachimonGate >= 8;
         boolean hasEightGates = hasAbility(activeAbilities, "eight_gates") || hasEightGatesDeath || hachimonGate > 0;
-        boolean hasWaterWalk = hasAbility(activeAbilities, "water_walk");
+        boolean hasWaterWalk = standingOnWater || hasAbility(activeAbilities, "water_walk");
         boolean hasSageMode = hasAbility(activeAbilities, "sage_mode");
         int resolvedSageStage = hasSageMode ? Math.max(1, Math.min(3, sageModeStage)) : 0;
 
@@ -174,17 +195,16 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<ShadowCloneEntity, 
     }
 
     @Override
-    public void submit(AvatarRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
+    public void submit(ShadowCloneRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState cameraRenderState) {
         if (state == null) {
             return;
         }
-        boolean isSlim = state.skin != null && state.skin.model() == PlayerModelType.SLIM;
-        this.model = isSlim ? this.slimModel : this.defaultModel;
+        this.model = state.isSlim ? this.slimModel : this.defaultModel;
         super.submit(state, poseStack, submitNodeCollector, cameraRenderState);
     }
 
     @Override
-    public Identifier getTextureLocation(AvatarRenderState state) {
+    public Identifier getTextureLocation(ShadowCloneRenderState state) {
         PlayerSkin skin = (state != null && state.skin != null) ? state.skin : DefaultPlayerSkin.getDefaultSkin();
         if (skin == null || skin.body() == null || skin.body().texturePath() == null) {
             return DefaultPlayerSkin.getDefaultSkin().body().texturePath();
