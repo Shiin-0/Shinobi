@@ -211,4 +211,53 @@ public class ShadowCloneAbilityInheritanceTest {
         assertTrue(rendererSource.contains("entity.getSageModeStage()"),
                 "ShadowCloneRenderer must forward ShadowCloneEntity#getSageModeStage()");
     }
+
+    @Test
+    @DisplayName("ShadowCloneRenderState extends HumanoidRenderState and NOT AvatarRenderState (prevents AvatarRenderer hijack)")
+    void testShadowCloneRenderStateHierarchy() {
+        assertTrue(net.minecraft.client.renderer.entity.state.HumanoidRenderState.class
+                .isAssignableFrom(ShadowCloneRenderer.ShadowCloneRenderState.class));
+        assertFalse(net.minecraft.client.renderer.entity.state.AvatarRenderState.class
+                .isAssignableFrom(ShadowCloneRenderer.ShadowCloneRenderState.class));
+    }
+
+    @Test
+    @DisplayName("ShadowCloneRenderer supports Sage Mode + Dojutsu combination and standingOnWater foot discs")
+    void testSagePlusDojutsuAndWaterWalkRenderState() {
+        NarutoRenderEvents.NinjaRenderStateData sageSharingan = ShadowCloneRenderer.createNinjaRenderStateData(
+                Set.of(ShinobiMod.MOD_ID + ":sage_mode", ShinobiMod.MOD_ID + ":sharingan"),
+                4, 0, 3, "", false
+        );
+        assertTrue(sageSharingan.hasSageMode());
+        assertEquals(3, sageSharingan.sageModeStage());
+        assertTrue(sageSharingan.hasSharingan());
+        assertEquals(SharinganAbility.SharinganStage.MANGEKYOU.getTexture(), sageSharingan.eyeTexture());
+        assertFalse(sageSharingan.hasWaterWalk());
+
+        NarutoRenderEvents.NinjaRenderStateData waterStanding = ShadowCloneRenderer.createNinjaRenderStateData(
+                Set.of(), 0, 0, 0, "", true
+        );
+        assertTrue(waterStanding.hasWaterWalk());
+    }
+
+    @Test
+    @DisplayName("computeCloneJutsuDamageMultiplier scales with Sage Mode and Rinnegan, and innate water walk is enabled")
+    void testCloneJutsuDamageMultiplierAndInnateWaterWalk() throws IOException {
+        assertEquals(1.0F, ShadowCloneEntity.computeCloneJutsuDamageMultiplier(0, false), 0.0001F);
+        assertEquals(SageModeHelper.STAGE_3_DAMAGE_MULTIPLIER,
+                ShadowCloneEntity.computeCloneJutsuDamageMultiplier(3, false), 0.0001F);
+        assertEquals(com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.NATURE_DAMAGE_MULTIPLIER,
+                ShadowCloneEntity.computeCloneJutsuDamageMultiplier(0, true), 0.0001F);
+        assertEquals(SageModeHelper.STAGE_2_DAMAGE_MULTIPLIER
+                        * com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.NATURE_DAMAGE_MULTIPLIER,
+                ShadowCloneEntity.computeCloneJutsuDamageMultiplier(2, true), 0.0001F);
+
+        String mixinSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/mixin/common/LiquidBlockWalkMixin.java"));
+        assertTrue(mixinSrc.contains("ShadowCloneEntity"),
+                "LiquidBlockWalkMixin must support ShadowCloneEntity water collision");
+
+        String eyesLayerSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/client/renderer/entity/layers/SharinganEyesLayer.java"));
+        assertTrue(eyesLayerSrc.contains("renderSagePigmentQuad") && !eyesLayerSrc.contains("renderSagePigmentQuad(poseStack, submitNodeCollector, packedLight);\n            Identifier sageEyeTexture"),
+                "SharinganEyesLayer must not return early after Sage Mode pigment when Dojutsu is also active");
+    }
 }

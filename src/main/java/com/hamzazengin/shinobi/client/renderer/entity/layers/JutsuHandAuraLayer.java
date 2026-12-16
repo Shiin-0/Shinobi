@@ -8,12 +8,12 @@ import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.RasenganSphe
 import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.VisualState;
 import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.jutsuprojectile.JutsuVisualEffectRenderer;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
-import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import com.hamzazengin.shinobi.util.ColorUtil;
 import com.hamzazengin.shinobi.client.util.RenderMathUtil;
@@ -26,14 +26,14 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
  * - 3D Teal Medical Chakra Scalpel blade on the right hand during Chakura no Mesu
  * - 3D Eight Gates (Hachimon Tonkō) Crimson/Blue Steam Vortex Rings around the body
  */
-public class JutsuHandAuraLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+public class JutsuHandAuraLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
 
     private final RasenganSphereModel rasenganHandModel;
     private final ChidoriBurstModel chidoriHandModel;
     private final ChakraScalpelModel scalpelHandModel;
     private final EightGatesAuraModel gatesAuraModel;
 
-    public JutsuHandAuraLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, EntityModelSet modelSet) {
+    public JutsuHandAuraLayer(RenderLayerParent<S, M> parent, EntityModelSet modelSet) {
         super(parent);
         this.rasenganHandModel = new RasenganSphereModel(modelSet.bakeLayer(NarutoRenderEvents.RASENGAN_SPHERE_LAYER));
         this.chidoriHandModel = new ChidoriBurstModel(modelSet.bakeLayer(NarutoRenderEvents.CHIDORI_BURST_LAYER));
@@ -43,8 +43,8 @@ public class JutsuHandAuraLayer extends RenderLayer<AvatarRenderState, PlayerMod
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector submitNodeCollector, int packedLight,
-                       AvatarRenderState state, float yRot, float xRot) {
-        PlayerModel parentModel = this.getParentModel();
+                       S state, float yRot, float xRot) {
+        M parentModel = this.getParentModel();
         if (state == null || state.isInvisible || poseStack == null || submitNodeCollector == null || parentModel == null) {
             return;
         }

@@ -251,6 +251,10 @@ public final class ShadowCloneGoals {
             Vec3 diff = target.getEyePosition().subtract(this.clone.getEyePosition());
             Vec3 dir = diff.lengthSqr() > 1.0E-5D ? diff.normalize() : this.clone.getLookAngle();
             String path = chosen.getPath();
+            int sageStage = this.clone.hasActiveAbility("sage_mode") ? Math.max(1, this.clone.getSageModeStage()) : 0;
+            boolean hasRinnegan = this.clone.hasActiveAbility("rinnegan");
+            float jutsuDamageMult = CLONE_JUTSU_DAMAGE_MULTIPLIER
+                    * ShadowCloneEntity.computeCloneJutsuDamageMultiplier(sageStage, hasRinnegan);
 
             if ("fireball".equals(path)) {
                 FireballJutsuEntity fireball = new FireballJutsuEntity(this.clone, dir.x, dir.y, dir.z);
@@ -261,7 +265,7 @@ public final class ShadowCloneGoals {
                 WaterBulletEntity bullet = new WaterBulletEntity(serverLevel, this.clone);
                 Vec3 spawnPos = this.clone.getEyePosition().add(dir.scale(1.3));
                 bullet.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
-                bullet.setDamage(10.0F * CLONE_JUTSU_DAMAGE_MULTIPLIER);
+                bullet.setDamage(10.0F * jutsuDamageMult);
                 bullet.setMaxLife(22);
                 bullet.setDeltaMovement(dir.scale(1.40625D));
                 bullet.alignRotationToMovement();
@@ -269,19 +273,19 @@ public final class ShadowCloneGoals {
             } else if ("wind_breaker".equals(path)) {
                 serverLevel.sendParticles(ParticleTypes.CLOUD, target.getX(), target.getY() + 1.0, target.getZ(), 18, 0.5, 0.5, 0.5, 0.15,
                         ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 8.0F * CLONE_JUTSU_DAMAGE_MULTIPLIER);
+                target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 8.0F * jutsuDamageMult);
                 target.setDeltaMovement(dir.scale(1.6).add(0, 0.35, 0));
             } else if ("rasengan".equals(path)) {
                 this.clone.setActiveHandJutsu("rasengan", 25);
                 serverLevel.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + 1.0, target.getZ(), 20, 0.3, 0.3, 0.3, 0.15,
                         ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 14.0F * CLONE_JUTSU_DAMAGE_MULTIPLIER);
+                target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 14.0F * jutsuDamageMult);
                 serverLevel.playSound(null, target.blockPosition(), NarutoSounds.RASENGAN.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
             } else if ("chidori".equals(path)) {
                 this.clone.setActiveHandJutsu("chidori", 25);
                 serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + 1.0, target.getZ(), 24, 0.4, 0.4, 0.4, 0.2,
                         ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 14.0F * CLONE_JUTSU_DAMAGE_MULTIPLIER);
+                target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 14.0F * jutsuDamageMult);
                 serverLevel.playSound(null, target.blockPosition(), NarutoSounds.CHIDORI.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
             }
 

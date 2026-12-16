@@ -51,6 +51,8 @@ public class RinneganAbility extends Ability implements Ability.Toggled, Ability
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "sage_mode");
     public static final Identifier RINNEGAN_EYES_TEXTURE =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/rinnegan_eyes.png");
+    public static final Identifier RINNEGAN_FULL_EYE_TEXTURE =
+            Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/rinnegan_full_eye.png");
 
     public static final int REQUIRED_ARMORED_SUSANOO_MASTERY = 350;
     public static final int REQUIRED_BOSSES_DEFEATED = 3;

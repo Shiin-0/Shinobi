@@ -124,6 +124,15 @@ tasks.named('processResources', ProcessResources).configure {
     filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
         expand(replaceProperties)
     }
+
+    from('docs/guide') {
+        include '*.md'
+        into 'assets/shinobi/guide/tr_tr'
+    }
+    from('docs/guide/en') {
+        include '*.md'
+        into 'assets/shinobi/guide/en_us'
+    }
 }
 
 tasks.named('jar', Jar).configure {

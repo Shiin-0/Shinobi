@@ -37,15 +37,21 @@ public abstract class LiquidBlockWalkMixin {
     @Inject(method = "getCollisionShape", at = @At("HEAD"), cancellable = true)
     private void shinobi$waterWalkFlowingCollision(BlockState state, BlockGetter level, BlockPos pos,
                                                      CollisionContext context, CallbackInfoReturnable<VoxelShape> cir) {
-        if (!(context instanceof EntityCollisionContext entityCtx)
-                || !(entityCtx.getEntity() instanceof Player player)) {
+        if (!(context instanceof EntityCollisionContext entityCtx)) {
+            return;
+        }
+        net.minecraft.world.entity.Entity entity = entityCtx.getEntity();
+        boolean isWaterWalker = false;
+        if (entity instanceof Player player) {
+            isWaterWalker = WaterWalkAbility.hasActiveWaterWalk(player);
+        } else if (entity instanceof com.hamzazengin.shinobi.entity.ShadowCloneEntity clone) {
+            isWaterWalker = !clone.isSpectator() && clone.isAlive();
+        }
+        if (!isWaterWalker) {
             return;
         }
         FluidState fluid = state.getFluidState();
         if (!fluid.is(FluidTags.WATER)) {
-            return;
-        }
-        if (!WaterWalkAbility.hasActiveWaterWalk(player)) {
             return;
         }
         FluidState above = level.getFluidState(pos.above());

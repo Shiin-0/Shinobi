@@ -422,6 +422,11 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
                 var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
                 baseDamage = NarutoAbilities.FIREBALL.get().getDamage(data);
                 tier = Ability.getMasteryTier(data.getMastery(NarutoAbilities.FIREBALL.getId()));
+            } else if (owner instanceof ShadowCloneEntity clone) {
+                int sageStage = clone.hasActiveAbility("sage_mode") ? Math.max(1, clone.getSageModeStage()) : 0;
+                boolean hasRinnegan = clone.hasActiveAbility("rinnegan");
+                baseDamage = NarutoAbilities.FIREBALL.get().getDamage()
+                        * ShadowCloneEntity.computeCloneJutsuDamageMultiplier(sageStage, hasRinnegan);
             } else {
                 baseDamage = NarutoAbilities.FIREBALL.get().getDamage();
             }

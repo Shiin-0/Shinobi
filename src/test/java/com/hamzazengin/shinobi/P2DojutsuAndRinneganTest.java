@@ -373,5 +373,22 @@ class P2DojutsuAndRinneganTest {
         int height = ByteBuffer.wrap(bytes, 20, 4).getInt();
         assertEquals(32, width);
         assertEquals(32, height);
+
+        Path fullEyePath = Path.of("src/main/resources/assets/shinobi/textures/entity/eyes/rinnegan_full_eye.png");
+        assertTrue(Files.exists(fullEyePath), "rinnegan_full_eye.png must exist");
+        byte[] fullBytes = Files.readAllBytes(fullEyePath);
+        assertTrue(fullBytes.length > 24, "rinnegan_full_eye.png must be a valid PNG");
+        assertEquals((byte) 0x89, fullBytes[0]);
+        assertEquals((byte) 'P', fullBytes[1]);
+        assertEquals((byte) 'N', fullBytes[2]);
+        assertEquals((byte) 'G', fullBytes[3]);
+        assertEquals(64, ByteBuffer.wrap(fullBytes, 16, 4).getInt());
+        assertEquals(32, ByteBuffer.wrap(fullBytes, 20, 4).getInt());
+
+        String eyesLayerSrc = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/client/renderer/entity/layers/SharinganEyesLayer.java"));
+        assertTrue(eyesLayerSrc.contains("renderFullEyeQuads"),
+                "SharinganEyesLayer must render Rinnegan using renderFullEyeQuads");
+        assertTrue(eyesLayerSrc.contains("-3.0F / 16.0F") && eyesLayerSrc.contains("3.0F / 16.0F"),
+                "SharinganEyesLayer full-eye quads must span both iris and sclera ([-3/16..-1/16] and [+1/16..+3/16])");
     }
 }

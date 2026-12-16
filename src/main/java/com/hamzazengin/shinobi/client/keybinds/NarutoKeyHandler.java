@@ -9,6 +9,7 @@ import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.client.ClientPacketHelper;
 import com.hamzazengin.shinobi.client.gui.JutsuWheelOverlay;
 import com.hamzazengin.shinobi.client.gui.NinjaMenuScreen;
+import com.hamzazengin.shinobi.client.gui.ShinobiGuideScreen;
 import com.hamzazengin.shinobi.network.c2s.ServerAbilityChannelPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerUpdateJutsuLoadoutPacket;
 import net.minecraft.client.KeyMapping;
@@ -27,8 +28,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Registers all 7 Shinobi client keybindings and routes key presses/releases
- * to ability activation, channeling, jutsu wheel selection, and the ninja menu screen.
+ * Registers all 8 Shinobi client keybindings and routes key presses/releases
+ * to ability activation, channeling, jutsu wheel selection, the ninja menu, and the mod guide screen.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID, value = Dist.CLIENT)
 public class NarutoKeyHandler {
@@ -46,6 +47,7 @@ public class NarutoKeyHandler {
     public static KeyBindingTickHeld LEAP_KEY;
     public static KeyBindingTickHeld NINJA_MENU_KEY;
     public static KeyBindingTickHeld DOJUTSU_KEY;
+    public static KeyBindingTickHeld GUIDE_KEY;
 
     @Nullable
     private static Identifier activeSlotChannelId;
@@ -67,6 +69,7 @@ public class NarutoKeyHandler {
         LEAP_KEY = registerKeyBind("key.shinobi.leap", InputConstants.KEY_X, NarutoKeyHandler::onLeapKey);
         NINJA_MENU_KEY = registerKeyBind("key.shinobi.ninja_menu", InputConstants.KEY_J, NarutoKeyHandler::onNinjaMenuKey);
         DOJUTSU_KEY = registerKeyBind("key.shinobi.dojutsu", InputConstants.KEY_G, NarutoKeyHandler::onDojutsuKey);
+        GUIDE_KEY = registerKeyBind("key.shinobi.guide", InputConstants.KEY_H, NarutoKeyHandler::onGuideKey);
     }
 
     public static KeyBindingTickHeld registerKeyBind(String name, int keyCode, @Nullable Consumer<Boolean> clickConsumer) {
@@ -230,6 +233,16 @@ public class NarutoKeyHandler {
         Identifier targetDojutsu = NarutoAbilities.resolveNextDojutsuForCycle(data);
         if (targetDojutsu != null) {
             NarutoAbilities.triggerAbility(targetDojutsu);
+        }
+    }
+
+    private static void onGuideKey(boolean pressed) {
+        if (!pressed || !canDispatchWorldInput()) {
+            return;
+        }
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.gui != null) {
+            mc.gui.setScreen(new ShinobiGuideScreen());
         }
     }
 }

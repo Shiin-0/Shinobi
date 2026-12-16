@@ -843,5 +843,10 @@
   "jutsu.shinobi.armored_susanoo": "Susanoo: Yoroi",
   "jutsu.shinobi.shinra_tensei": "Shinra Tensei",
   "jutsu.shinobi.rinnegan": "Rinnegan",
-  "shinobi.ability.tsukuyomi.requires_mangekyo": "Для Цукуёми требуется активный Мангэкё Шаринган!"
+  "shinobi.ability.tsukuyomi.requires_mangekyo": "Для Цукуёми требуется активный Мангэкё Шаринган!",
+  "key.shinobi.guide": "Руководство по моду",
+  "naruto.gui.guide.title": "Руководство по моду Shinobi",
+  "naruto.gui.guide.btn_short": "Гайд",
+  "naruto.gui.guide.search": "Поиск...",
+  "naruto.gui.guide.empty": "Не удалось загрузить содержимое руководства."
 }

@@ -843,5 +843,10 @@
   "jutsu.shinobi.armored_susanoo": "Susanoo: Yoroi",
   "jutsu.shinobi.shinra_tensei": "Shinra Tensei",
   "jutsu.shinobi.rinnegan": "Rinnegan",
-  "shinobi.ability.tsukuyomi.requires_mangekyo": "¡Requiere Mangekyō Sharingan activo para Tsukuyomi!"
+  "shinobi.ability.tsukuyomi.requires_mangekyo": "¡Requiere Mangekyō Sharingan activo para Tsukuyomi!",
+  "key.shinobi.guide": "Guía del Mod",
+  "naruto.gui.guide.title": "Guía del Mod Shinobi",
+  "naruto.gui.guide.btn_short": "Guía",
+  "naruto.gui.guide.search": "Buscar...",
+  "naruto.gui.guide.empty": "No se pudo cargar el contenido de la guía."
 }
