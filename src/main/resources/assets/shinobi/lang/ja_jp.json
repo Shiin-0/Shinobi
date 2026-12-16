@@ -843,5 +843,10 @@
   "jutsu.shinobi.armored_susanoo": "Susanoo: Yoroi",
   "jutsu.shinobi.shinra_tensei": "Shinra Tensei",
   "jutsu.shinobi.rinnegan": "Rinnegan",
-  "shinobi.ability.tsukuyomi.requires_mangekyo": "月読には万華鏡写輪眼の発動が必要です！"
+  "shinobi.ability.tsukuyomi.requires_mangekyo": "月読には万華鏡写輪眼の発動が必要です！",
+  "key.shinobi.guide": "Modガイド",
+  "naruto.gui.guide.title": "Shinobi Modガイド",
+  "naruto.gui.guide.btn_short": "ガイド",
+  "naruto.gui.guide.search": "検索...",
+  "naruto.gui.guide.empty": "ガイドの内容を読み込めませんでした。"
 }
