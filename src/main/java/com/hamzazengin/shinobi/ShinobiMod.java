@@ -47,7 +47,7 @@ public class ShinobiMod {
     public static final Logger LOGGER = LogManager.getLogger("ShinobiMod");
 
     public ShinobiMod(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.COMMON, NarutoConfig.SERVER_CONFIG);
+        modContainer.registerConfig(ModConfig.Type.LOCAL, NarutoConfig.SERVER_CONFIG);
         modContainer.registerConfig(ModConfig.Type.CLIENT, NarutoConfig.CLIENT_CONFIG);
 
         modEventBus.addListener(PacketHandler::registerPayloads);
