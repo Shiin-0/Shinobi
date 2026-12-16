@@ -133,7 +133,7 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<
         boolean hasEightGatesDeath = hasAbility(activeAbilities, "eight_gates_death") || hachimonGate >= 8;
         boolean hasEightGates = hasAbility(activeAbilities, "eight_gates") || hasEightGatesDeath || hachimonGate > 0;
         boolean hasWaterWalk = standingOnWater || hasAbility(activeAbilities, "water_walk");
-        boolean hasSageMode = hasAbility(activeAbilities, "sage_mode");
+        boolean hasSageMode = hasAbility(activeAbilities, "sage_mode") || sageModeStage > 0;
         int resolvedSageStage = hasSageMode ? Math.max(1, Math.min(3, sageModeStage)) : 0;
 
         return new NarutoRenderEvents.NinjaRenderStateData(
