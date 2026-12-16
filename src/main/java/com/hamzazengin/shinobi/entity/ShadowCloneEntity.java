@@ -208,7 +208,24 @@ public class ShadowCloneEntity extends PathfinderMob {
             if (type == net.minecraft.world.level.pathfinder.PathType.WATER) {
                 return net.minecraft.world.level.pathfinder.PathType.WALKABLE;
             }
+            if (type == net.minecraft.world.level.pathfinder.PathType.OPEN) {
+                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
+                if (!context.level().getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
+                        && context.level().getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.WATER)) {
+                    return net.minecraft.world.level.pathfinder.PathType.WALKABLE;
+                }
+            }
             return type;
+        }
+
+        @Override
+        protected double getFloorLevel(net.minecraft.core.BlockPos pos) {
+            if (this.currentContext != null
+                    && !this.currentContext.level().getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
+                    && this.currentContext.level().getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.WATER)) {
+                return (double) pos.getY();
+            }
+            return super.getFloorLevel(pos);
         }
     }
 
@@ -230,6 +247,10 @@ public class ShadowCloneEntity extends PathfinderMob {
 
         @Override
         public boolean isStableDestination(net.minecraft.core.BlockPos pos) {
+            if (!this.level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
+                    && this.level.getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.WATER)) {
+                return true;
+            }
             return this.level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) || super.isStableDestination(pos);
         }
     }
@@ -421,9 +442,9 @@ public class ShadowCloneEntity extends PathfinderMob {
 
         net.minecraft.world.phys.Vec3 vec = this.getDeltaMovement();
         double resultingYSpeed = vec.y();
-        if (pushUpFast) {
+        if (this.isInWater() && pushUpFast) {
             resultingYSpeed = Math.min(0.6D, resultingYSpeed + 0.2D);
-        } else if (pushUpNormal) {
+        } else if (this.isInWater() && pushUpNormal) {
             resultingYSpeed = Math.min(0.2D, resultingYSpeed + 0.1D);
         } else if (steadyCheck && resultingYSpeed < 0.0D) {
             resultingYSpeed = 0.0D;

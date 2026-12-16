@@ -59,10 +59,7 @@ public class UchihaGuardianBossRenderer extends HumanoidMobRenderer<
             return;
         }
         super.extractRenderState(entity, state, partialTick);
-        state.setRenderData(
-                NarutoRenderEvents.NINJA_RENDER_DATA_KEY,
-                createBossRenderStateData(entity.getSusanooStage())
-        );
+        // NINJA_RENDER_DATA_KEY is populated via NarutoRenderEvents.registerRenderStateModifiers after resetRenderData().
     }
 
     public static NarutoRenderEvents.NinjaRenderStateData createBossRenderStateData(int susanooStage) {

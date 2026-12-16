@@ -80,11 +80,7 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<
         super.extractRenderState(entity, state, partialTick);
         state.skin = resolveSkin(entity);
         state.isSlim = (state.skin != null && state.skin.model() == PlayerModelType.SLIM) || entity.isSlim();
-
-        state.setRenderData(
-                NarutoRenderEvents.NINJA_RENDER_DATA_KEY,
-                createNinjaRenderStateData(entity)
-        );
+        // NINJA_RENDER_DATA_KEY is populated via NarutoRenderEvents.registerRenderStateModifiers after resetRenderData().
     }
 
     public static NarutoRenderEvents.NinjaRenderStateData createNinjaRenderStateData(ShadowCloneEntity entity) {
