@@ -109,21 +109,36 @@ public class ShadowPossessionAbility extends Ability implements Ability.Cooldown
 
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.SCULK_CATALYST_BLOOM, SoundSource.PLAYERS, 1.5f, 0.7f);
 
-        // Extend shadow line up to scaled reach
+        // Extend shadow line up to scaled reach with a single AABB query
+        Vec3 rayStart = player.position();
+        Vec3 rayEnd = rayStart.add(horizDir.scale(maxReach));
+        AABB rayBox = new AABB(rayStart, rayEnd).inflate(1.25D, 2.0D, 1.25D);
+        List<LivingEntity> candidates = serverLevel.getEntitiesOfClass(LivingEntity.class, rayBox,
+                e -> e.isAlive() && !e.isSpectator() && e != player
+                        && !com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(player, e));
+
         LivingEntity capturedTarget = null;
-        for (double d = 1.0; d <= maxReach; d += 0.6) {
-            Vec3 pos = player.position().add(horizDir.scale(d));
+        double bestProjDist = Double.MAX_VALUE;
+        for (LivingEntity candidate : candidates) {
+            Vec3 toCand = candidate.position().subtract(rayStart);
+            double along = toCand.x * horizDir.x + toCand.z * horizDir.z;
+            if (along < 0.5D || along > maxReach) {
+                continue;
+            }
+            double perpSq = toCand.horizontalDistanceSqr() - along * along;
+            if (perpSq <= 1.35D * 1.35D && along < bestProjDist) {
+                bestProjDist = along;
+                capturedTarget = candidate;
+            }
+        }
+
+        double visualLength = capturedTarget != null ? bestProjDist : Math.min(12.0D, maxReach * 0.6D);
+        int particleSteps = Math.max(4, (int) Math.ceil(visualLength / 1.5D));
+        for (int i = 1; i <= particleSteps; i++) {
+            double d = (visualLength * i) / particleSteps;
+            Vec3 pos = rayStart.add(horizDir.scale(d));
             serverLevel.sendParticles(SHADOW_INK, pos.x, player.getY() + 0.1, pos.z, 3, 0.12, 0.02, 0.12, 0.0,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-
-            AABB checkBox = new AABB(pos.x - 1.1, player.getY() - 1.5, pos.z - 1.1,
-                    pos.x + 1.1, player.getY() + 2.5, pos.z + 1.1);
-            List<LivingEntity> found = serverLevel.getEntitiesOfClass(LivingEntity.class, checkBox,
-                    e -> e.isAlive() && e != player && !com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(player, e));
-            if (!found.isEmpty()) {
-                capturedTarget = found.get(0);
-                break;
-            }
         }
 
         if (capturedTarget == null) {
@@ -149,16 +164,22 @@ public class ShadowPossessionAbility extends Ability implements Ability.Cooldown
         serverLevel.addFreshEntity(shadowBind3D);
 
         serverLevel.playSound(null, boundEntity.blockPosition(), SoundEvents.WARDEN_TENDRIL_CLICKS, SoundSource.PLAYERS, 1.5f, 0.8f);
-        boundEntity.hurtServer(serverLevel, player.damageSources().magic(), baseDamage);
+        boundEntity.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player), baseDamage);
         boundEntity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, holdTicks, 255, false, false));
         boundEntity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, holdTicks, 2, false, false));
 
         // Lock target movement & draw shadow tether for full holdTicks
+        final double maxTetherDistSq = (maxReach + 8.0D) * (maxReach + 8.0D);
         int steps = Math.max(1, holdTicks / 5);
         for (int step = 0; step < steps; step++) {
             final int s = step;
             ninjaData.scheduleDelayedTickEvent(p -> {
-                if (!(p.level() instanceof ServerLevel sLevel) || !boundEntity.isAlive()) return;
+                if (!(p.level() instanceof ServerLevel sLevel)
+                        || !boundEntity.isAlive()
+                        || boundEntity.level() != sLevel
+                        || p.distanceToSqr(boundEntity) > maxTetherDistSq) {
+                    return;
+                }
 
                 // Draw shadow tether between player and bound entity
                 Vec3 pPos = p.position();
@@ -178,7 +199,7 @@ public class ShadowPossessionAbility extends Ability implements Ability.Cooldown
 
                 // Final Shadow Neck Bind (Kage Kubishibari) constriction damage
                 if (s == steps - 1) {
-                    boundEntity.hurtServer(sLevel, p.damageSources().magic(), baseDamage * 1.5f);
+                    boundEntity.hurtServer(sLevel, sLevel.damageSources().indirectMagic(p, p), baseDamage * 1.5f);
                     sLevel.sendParticles(SHADOW_INK, boundEntity.getX(), boundEntity.getY() + 1.0, boundEntity.getZ(), 12, 0.3, 0.4, 0.3, 0.02,
                             net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
                 }

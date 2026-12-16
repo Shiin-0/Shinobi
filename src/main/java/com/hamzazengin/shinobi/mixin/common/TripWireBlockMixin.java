@@ -2,6 +2,7 @@ package com.hamzazengin.shinobi.mixin.common;
 
 import com.hamzazengin.shinobi.block.NarutoBlocks;
 import com.hamzazengin.shinobi.block.weapons.PaperBombBlock;
+import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
@@ -22,7 +23,7 @@ import javax.annotation.Nullable;
  * and detonate paired paper bombs positioned at both ends of a triggered wire line.
  */
 @Mixin(TripWireBlock.class)
-public class TripWireBlockMixin {
+public abstract class TripWireBlockMixin {
 
     @Unique
     private static final int shinobi$MAX_WIRE_SCAN_LENGTH = 41;
@@ -80,10 +81,12 @@ public class TripWireBlockMixin {
 
     @Unique
     private static void shinobi$detonatePaperBombBlock(Level level, BlockPos pos) {
+        if (!WorldProtectionHelper.canModifyBlock(level, pos, null)) {
+            return;
+        }
         BlockState bombState = level.getBlockState(pos);
         if (bombState.getBlock() instanceof PaperBombBlock paperBomb) {
             paperBomb.spawnPaperbomb(bombState, level, pos, null, true);
-            level.removeBlock(pos, false);
         }
     }
 }

@@ -90,6 +90,9 @@ public class WireTrapBlock extends RotatableDecorativeBlock {
             return;
         }
         LivingEntity living = (LivingEntity) entity;
+        if (living.isSpectator()) {
+            return;
+        }
 
         living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ROOT_DURATION_TICKS, ROOT_SLOWNESS_AMPLIFIER));
         Vec3 motion = living.getDeltaMovement();
@@ -106,7 +109,9 @@ public class WireTrapBlock extends RotatableDecorativeBlock {
                 8, 0.3D, 0.1D, 0.3D, 0.08D);
 
         triggerAdjacentPaperBombs(serverLevel, pos, living);
-        serverLevel.destroyBlock(pos, false);
+        if (WorldProtectionHelper.canModifyBlock(serverLevel, pos, living)) {
+            serverLevel.destroyBlock(pos, false);
+        }
     }
 
     private static void triggerAdjacentPaperBombs(ServerLevel serverLevel, BlockPos origin, LivingEntity triggerEntity) {
@@ -116,12 +121,14 @@ public class WireTrapBlock extends RotatableDecorativeBlock {
             if (scanPos.equals(origin)) {
                 continue;
             }
-            BlockState adjState = serverLevel.getBlockState(scanPos);
+            BlockPos targetPos = scanPos.immutable();
+            if (!serverLevel.isLoaded(targetPos)) {
+                continue;
+            }
+            BlockState adjState = serverLevel.getBlockState(targetPos);
             if (adjState.getBlock() instanceof PaperBombBlock paperBomb
-                    && WorldProtectionHelper.canModifyBlock(serverLevel, scanPos, triggerEntity)) {
-                BlockPos targetPos = scanPos.immutable();
+                    && WorldProtectionHelper.canModifyBlock(serverLevel, targetPos, triggerEntity)) {
                 paperBomb.spawnPaperbomb(adjState, serverLevel, targetPos, triggerEntity, true);
-                serverLevel.removeBlock(targetPos, false);
             }
         }
     }

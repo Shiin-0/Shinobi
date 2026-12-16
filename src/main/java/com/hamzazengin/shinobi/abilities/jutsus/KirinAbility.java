@@ -173,42 +173,12 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
                 new com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket(1.35f, 18),
                 player);
 
-        // Huge vertical electric dragon beam
-        net.minecraft.core.particles.ColorParticleOption flashParticle =
-                net.minecraft.core.particles.ColorParticleOption.create(ParticleTypes.FLASH, 0xFF88DDFF);
-        for (double y = targetPos.y; y < targetPos.y + 25; y += 0.5) {
-            serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                    targetPos.x, y, targetPos.z,
-                    6, 0.5, 0.2, 0.5, 0.08,
-                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            serverLevel.sendParticles(flashParticle,
-                    targetPos.x, y, targetPos.z,
-                    1, 0.1, 0.1, 0.1, 0.0,
-                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        }
-
-        // Expanding circular electric spark ring
-        for (int i = 0; i < 20; i++) {
-            double angle = (2 * Math.PI / 20) * i;
-            double vx = Math.cos(angle) * 0.35;
-            double vz = Math.sin(angle) * 0.35;
-            serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                    targetPos.x + Math.cos(angle) * 1.5,
-                    targetPos.y + 0.2,
-                    targetPos.z + Math.sin(angle) * 1.5,
-                    1, vx, 0.04, vz, 0.12,
-                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        }
-
-        // Sky-charging arc: lightning guides from caster's hand up towards the heavens
-        for (double y = eyePos.y; y < eyePos.y + 25; y += 1.2) {
-            serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
-                    eyePos.x + (player.getRandom().nextDouble() - 0.5) * 0.4,
-                    y,
-                    eyePos.z + (player.getRandom().nextDouble() - 0.5) * 0.4,
-                    2, 0.05, 0.1, 0.05, 0.04,
-                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        }
+        // Consolidated electric dragon beam, impact ring, and sky-charging arc on client
+        com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                        Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "kirin_storm_bolt"),
+                        targetPos, eyePos.subtract(targetPos), 1.0f, 0x88DDFF),
+                player);
 
         DamageSource kirinDamage = JutsuCombatHelper.lightningDamage(serverLevel, kirinDragon, player);
 

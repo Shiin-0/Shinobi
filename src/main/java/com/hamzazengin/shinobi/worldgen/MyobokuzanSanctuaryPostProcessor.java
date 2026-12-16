@@ -60,14 +60,16 @@ public final class MyobokuzanSanctuaryPostProcessor {
     }
 
     static boolean hasExistingBoss(WorldGenLevel level, int cx, int spawnY, int cz) {
-        AABB bossCheckBox = new AABB(cx, spawnY, cz, cx + 1, spawnY + 1, cz + 1).inflate(16.0D);
+        AABB bossCheckBox = new AABB(cx, spawnY, cz, cx + 1, spawnY + 1, cz + 1).inflate(14.0D);
         return !level.getEntitiesOfClass(SageTrialBossEntity.class, bossCheckBox).isEmpty();
     }
 
     public static void maybeSpawnMyobokuzanBoss(WorldGenLevel level, BoundingBox pieceBox, BoundingBox chunkBox) {
         int cx = (pieceBox.minX() + pieceBox.maxX()) / 2;
         int cz = (pieceBox.minZ() + pieceBox.maxZ()) / 2;
-        int arenaFloorY = pieceBox.minY() + 1;
+        int worldMinY = level.getMinY();
+        int worldMaxY = level.getMaxY() - 1;
+        int arenaFloorY = Math.max(worldMinY + 3, Math.min(worldMaxY - 4, pieceBox.minY() + 1));
         int outerRadius = ARENA_OUTER_RADIUS;
 
         int minX = Math.max(chunkBox.minX(), cx - outerRadius);
@@ -76,7 +78,7 @@ public final class MyobokuzanSanctuaryPostProcessor {
         int maxZ = Math.min(chunkBox.maxZ(), cz + outerRadius);
 
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        int maxClearY = Math.min(level.getMaxY() - 1, arenaFloorY + ARENA_HEADROOM_HEIGHT);
+        int maxClearY = Math.min(worldMaxY, arenaFloorY + ARENA_HEADROOM_HEIGHT);
 
         for (int x = minX; x <= maxX; x++) {
             int dx = x - cx;

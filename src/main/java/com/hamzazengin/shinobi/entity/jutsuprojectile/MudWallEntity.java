@@ -78,6 +78,8 @@ public class MudWallEntity extends Entity implements JutsuProjectile {
     private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> DATA_CASTER_UUID =
             SynchedEntityData.defineId(MudWallEntity.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
 
+    private final java.util.Set<Integer> deflectedProjectileIds = new java.util.HashSet<>();
+
     private static final class Particles {
         static final BlockParticleOption STONE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.STONE.defaultBlockState());
         static final BlockParticleOption COBBLESTONE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.COBBLESTONE.defaultBlockState());
@@ -139,19 +141,41 @@ public class MudWallEntity extends Entity implements JutsuProjectile {
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
             AABB wallBox = this.getPhysicalBarrierBox();
             List<Entity> collidingEntities = serverLevel.getEntities(this, wallBox);
+            LivingEntity wallCaster = this.getCasterLiving(serverLevel);
 
             for (Entity entity : collidingEntities) {
                 if (entity instanceof JutsuProjectile jutsu) {
+                    Entity jutsuOwner = jutsu instanceof Projectile p ? p.getOwner() : null;
+                    if (wallCaster != null && jutsuOwner != null
+                            && (jutsuOwner == wallCaster || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(wallCaster, jutsuOwner))) {
+                        continue;
+                    }
                     this.handleClash(jutsu);
                     if (!this.isAlive()) {
                         return;
                     }
                 } else if (entity instanceof Projectile projectile) {
-                    // Block & deflect incoming projectiles against the physical AABB box
-                    projectile.setDeltaMovement(projectile.getDeltaMovement().scale(-0.5D));
+                    if (projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && arrow.isInGround()) {
+                        continue;
+                    }
+                    Entity projOwner = projectile.getOwner();
+                    if (wallCaster != null && projOwner != null
+                            && (projOwner == wallCaster || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(wallCaster, projOwner))) {
+                        continue;
+                    }
+                    if (!this.deflectedProjectileIds.add(projectile.getId())) {
+                        continue;
+                    }
+                    // Block & deflect incoming projectiles once without oscillating inside wallBox
+                    Vec3 reversed = projectile.getDeltaMovement().scale(-0.5D);
+                    projectile.setDeltaMovement(reversed);
+                    if (reversed.lengthSqr() > 1.0E-4D) {
+                        Vec3 nudge = reversed.normalize().scale(0.35D);
+                        projectile.setPos(projectile.getX() + nudge.x, projectile.getY() + nudge.y, projectile.getZ() + nudge.z);
+                    }
                     projectile.needsSync = true;
                     serverLevel.playSound(null, this.blockPosition(), SoundEvents.STONE_HIT, SoundSource.BLOCKS, 1.2F, 0.85F);
-                    this.hurtServer(serverLevel, serverLevel.damageSources().thrown(projectile, projectile.getOwner()), 6.0F);
+                    this.hurtServer(serverLevel, serverLevel.damageSources().thrown(projectile, projOwner), 6.0F);
                 } else if (entity instanceof LivingEntity living) {
                     // Physically push living entities out of the solid wall volume
                     double dx = entity.getX() - this.getX();

@@ -23,31 +23,45 @@ public class ExplosiveKunaiEntity extends KunaiEntity {
 
     public ExplosiveKunaiEntity(EntityType<? extends ExplosiveKunaiEntity> type, Level worldIn) {
         super(type, worldIn);
+        this.pickup = Pickup.DISALLOWED;
     }
 
     public ExplosiveKunaiEntity(Level worldIn, LivingEntity shooter) {
         super(NarutoEntities.EXPLOSIVE_KUNAI.get(), shooter, worldIn, new ItemStack(NarutoItems.EXPLOSIVE_KUNAI.get()));
+        this.pickup = Pickup.DISALLOWED;
     }
 
     public static void explodeKunai(Entity entity) {
         if (entity == null || entity.level().isClientSide()) {
             return;
         }
-        Level level = entity.level();
         Entity source = entity instanceof ExplosiveKunaiEntity kunai && kunai.getOwner() != null
                 ? kunai.getOwner()
                 : entity;
+        explodeAt(entity.level(), entity.position(), source, entity);
+    }
+
+    public static void explodeAt(Level level, net.minecraft.world.phys.Vec3 pos, @Nullable Entity source) {
+        explodeAt(level, pos, source, source);
+    }
+
+    private static void explodeAt(Level level, net.minecraft.world.phys.Vec3 pos,
+                                  @Nullable Entity protectionSource, @Nullable Entity directSource) {
+        if (level == null || level.isClientSide() || pos == null) {
+            return;
+        }
+        net.minecraft.core.BlockPos blockPos = net.minecraft.core.BlockPos.containing(pos);
         Level.ExplosionInteraction interaction = WorldProtectionHelper.getExplosionInteraction(
                 level,
-                entity.blockPosition(),
-                source,
+                blockPos,
+                protectionSource,
                 NarutoConfig.kunaiBlockDamage
         );
         level.explode(
-                entity,
-                entity.getX(),
-                entity.getY(),
-                entity.getZ(),
+                directSource,
+                pos.x,
+                pos.y,
+                pos.z,
                 NarutoConfig.kunaiExplosionRadius,
                 interaction
         );

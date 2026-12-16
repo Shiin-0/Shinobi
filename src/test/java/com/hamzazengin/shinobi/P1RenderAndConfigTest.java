@@ -50,7 +50,7 @@ public class P1RenderAndConfigTest {
         int expectedMax = barCount - 1;
         assertTrue(expectedMax >= 0);
 
-        Object specObj = NarutoConfig.MOD_CONFIG.getSpec()
+        Object specObj = NarutoConfig.CLIENT_CONFIG.getSpec()
                 .get(List.of(NarutoConfig.CLIENT, NarutoConfig.CATEGORY_UI, "chakraBarDesign"));
         assertInstanceOf(ModConfigSpec.ValueSpec.class, specObj,
                 "chakraBarDesign ValueSpec must be registered under client.ui");

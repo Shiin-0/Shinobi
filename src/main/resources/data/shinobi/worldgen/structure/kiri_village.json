@@ -1,12 +1,6 @@
 {
   "type": "shinobi:anchored_jigsaw",
-  "biomes": [
-    "minecraft:river",
-    "minecraft:swamp",
-    "minecraft:mangrove_swamp",
-    "minecraft:beach",
-    "minecraft:stony_shore"
-  ],
+  "biomes": "#shinobi:has_structure/kiri_village",
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "none",

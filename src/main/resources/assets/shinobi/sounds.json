@@ -1,55 +1,47 @@
 {
   "kunai_thud": {
-    "category": "neutral",
     "sounds": [
       "shinobi:weapons/kunai_thud"
     ],
     "subtitle": "shinobi.subtitle.kunai_thud"
   },
   "needle_hit": {
-    "category": "neutral",
     "sounds": [
       "shinobi:weapons/needle_hit"
     ],
     "subtitle": "shinobi.subtitle.needle_hit"
   },
   "seal_a": {
-    "category": "neutral",
     "sounds": [
       "shinobi:jutsu/seal_a"
     ],
     "subtitle": "shinobi.subtitle.jutsu_seal"
   },
   "seal_b": {
-    "category": "neutral",
     "sounds": [
       "shinobi:jutsu/seal_b"
     ],
     "subtitle": "shinobi.subtitle.jutsu_seal"
   },
   "jutsu_cast": {
-    "category": "neutral",
     "sounds": [
       "shinobi:jutsu/jutsu_cast"
     ],
     "subtitle": "shinobi.subtitle.jutsu_cast"
   },
   "seal_c": {
-    "category": "neutral",
     "sounds": [
       "shinobi:jutsu/seal_c"
     ],
     "subtitle": "shinobi.subtitle.jutsu_seal"
   },
   "sizzle": {
-    "category": "block",
     "sounds": [
       "shinobi:weapons/sizzle"
     ],
     "subtitle": "shinobi.subtitle.sizzle"
   },
   "leap": {
-    "category": "player",
     "sounds": [
       "shinobi:abilities/leap",
       "shinobi:abilities/leap2"
@@ -57,7 +49,6 @@
     "subtitle": "shinobi.subtitle.leap"
   },
   "chidori": {
-    "category": "player",
     "sounds": [
       {
         "name": "minecraft:entity.lightning_bolt.thunder",
@@ -68,7 +59,6 @@
     "subtitle": "shinobi.subtitle.chidori"
   },
   "rasengan": {
-    "category": "player",
     "sounds": [
       {
         "name": "minecraft:entity.player.attack.sweep",
@@ -79,7 +69,6 @@
     "subtitle": "shinobi.subtitle.rasengan"
   },
   "clone_poof": {
-    "category": "player",
     "sounds": [
       {
         "name": "minecraft:block.fire.extinguish",
@@ -93,35 +82,30 @@
     "subtitle": "shinobi.subtitle.clone_poof"
   },
   "jutsu.chidori.loop": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/chidori_loop"
     ],
     "subtitle": "shinobi.subtitle.chidori_loop"
   },
   "jutsu.rasengan.loop": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/rasengan_loop"
     ],
     "subtitle": "shinobi.subtitle.rasengan_loop"
   },
   "jutsu.fireball.cast": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/fireball_cast"
     ],
     "subtitle": "shinobi.subtitle.fireball_cast"
   },
   "jutsu.kirin.strike": {
-    "category": "weather",
     "sounds": [
       "shinobi:jutsu/kirin_strike"
     ],
     "subtitle": "shinobi.subtitle.kirin_strike"
   },
   "jutsu.sharingan.activate": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/sharingan_activate"
     ],
@@ -158,161 +142,138 @@
     ]
   },
   "jutsu.kaiten.spin": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/kaiten_spin"
     ],
     "subtitle": "shinobi.subtitle.kaiten_spin"
   },
   "jutsu.wood_emerge": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/wood_emerge"
     ],
     "subtitle": "shinobi.subtitle.wood_emerge"
   },
   "jutsu.bone_shrapnel": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/bone_shrapnel"
     ],
     "subtitle": "shinobi.subtitle.bone_shrapnel"
   },
   "jutsu.shinra_tensei": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/shinra_tensei"
     ],
     "subtitle": "shinobi.subtitle.shinra_tensei"
   },
   "jutsu.byakugo.activate": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/byakugo_activate"
     ],
     "subtitle": "shinobi.subtitle.byakugo_activate"
   },
   "jutsu.susanoo.armor": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/susanoo_armor"
     ],
     "subtitle": "shinobi.subtitle.susanoo_armor"
   },
   "jutsu.summon.contract": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/summon_contract"
     ],
     "subtitle": "shinobi.subtitle.summon_contract"
   },
   "jutsu.shadow_strangle": {
-    "category": "player",
     "sounds": [
       "shinobi:jutsu/shadow_strangle"
     ],
     "subtitle": "shinobi.subtitle.shadow_strangle"
   },
   "boss.uchiha.ambient": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/uchiha_boss_ambient"
     ],
     "subtitle": "shinobi.subtitle.uchiha_boss_ambient"
   },
   "boss.uchiha.hurt": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/uchiha_boss_hurt"
     ],
     "subtitle": "shinobi.subtitle.uchiha_boss_hurt"
   },
   "boss.uchiha.death": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/uchiha_boss_death"
     ],
     "subtitle": "shinobi.subtitle.uchiha_boss_death"
   },
   "boss.uchiha.challenge": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/uchiha_boss_challenge"
     ],
     "subtitle": "shinobi.subtitle.uchiha_boss_challenge"
   },
   "boss.uchiha.susanoo": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/uchiha_boss_susanoo"
     ],
     "subtitle": "shinobi.subtitle.uchiha_boss_susanoo"
   },
   "boss.sage.ambient": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/sage_boss_ambient"
     ],
     "subtitle": "shinobi.subtitle.sage_boss_ambient"
   },
   "boss.sage.hurt": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/sage_boss_hurt"
     ],
     "subtitle": "shinobi.subtitle.sage_boss_hurt"
   },
   "boss.sage.death": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/sage_boss_death"
     ],
     "subtitle": "shinobi.subtitle.sage_boss_death"
   },
   "boss.sage.roar": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/sage_boss_roar"
     ],
     "subtitle": "shinobi.subtitle.sage_boss_roar"
   },
   "boss.akatsuki.ambient": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/akatsuki_boss_ambient"
     ],
     "subtitle": "shinobi.subtitle.akatsuki_boss_ambient"
   },
   "boss.akatsuki.hurt": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/akatsuki_boss_hurt"
     ],
     "subtitle": "shinobi.subtitle.akatsuki_boss_hurt"
   },
   "boss.akatsuki.death": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/akatsuki_boss_death"
     ],
     "subtitle": "shinobi.subtitle.akatsuki_boss_death"
   },
   "boss.chunin.ambient": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/chunin_boss_ambient"
     ],
     "subtitle": "shinobi.subtitle.chunin_boss_ambient"
   },
   "boss.chunin.hurt": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/chunin_boss_hurt"
     ],
     "subtitle": "shinobi.subtitle.chunin_boss_hurt"
   },
   "boss.chunin.death": {
-    "category": "hostile",
     "sounds": [
       "shinobi:boss/chunin_boss_death"
     ],

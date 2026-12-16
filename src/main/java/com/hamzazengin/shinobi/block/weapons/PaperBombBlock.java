@@ -117,20 +117,20 @@ public class PaperBombBlock extends FaceAttachedHorizontalDirectionalBlock {
         }
     }
 
-    public boolean onCaughtFire(BlockState state, Level worldIn, BlockPos pos,
-                                @Nullable Direction face, @Nullable LivingEntity igniter, ItemStack tool) {
+    @Override
+    public void onCaughtFire(BlockState state, Level worldIn, BlockPos pos,
+                             @Nullable Direction face, @Nullable LivingEntity igniter) {
         if (!worldIn.isClientSide()) {
             this.spawnPaperbomb(state, worldIn, pos, igniter);
-            return true;
         }
-        return false;
     }
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level worldIn, BlockPos pos,
                                                Player player, BlockHitResult hit) {
         if (!worldIn.isClientSide()) {
-            if (!WorldProtectionHelper.canModifyBlock(worldIn, pos, player)) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp
+                    && !worldIn.mayInteract(sp, pos)) {
                 return InteractionResult.FAIL;
             }
             this.spawnPaperbomb(state, worldIn, pos, player);
@@ -142,14 +142,18 @@ public class PaperBombBlock extends FaceAttachedHorizontalDirectionalBlock {
     @Override
     protected void entityInside(BlockState state, Level worldIn, BlockPos pos, Entity entityIn,
                                 InsideBlockEffectApplier effectApplier, boolean isPrecise) {
-        if (worldIn.isClientSide() || entityIn == null) {
+        if (worldIn.isClientSide()
+                || !(entityIn instanceof LivingEntity living)
+                || !living.isAlive()
+                || living.isSpectator()
+                || living.isSteppingCarefully()) {
             return;
         }
-        if (!WorldProtectionHelper.canModifyBlock(worldIn, pos, entityIn)) {
+        if (living instanceof net.minecraft.server.level.ServerPlayer sp
+                && !worldIn.mayInteract(sp, pos)) {
             return;
         }
-        LivingEntity igniter = entityIn instanceof LivingEntity living ? living : null;
-        this.spawnPaperbomb(state, worldIn, pos, igniter, true);
+        this.spawnPaperbomb(state, worldIn, pos, living, true);
     }
 
     @Override

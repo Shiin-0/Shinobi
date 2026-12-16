@@ -180,17 +180,12 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
         serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE, eyePos.x, eyePos.y - 0.1, eyePos.z, 6, 0.05, 0.05, 0.05, 0.02, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         serverLevel.sendParticles(ParticleTypes.DAMAGE_INDICATOR, eyePos.x, eyePos.y - 0.15, eyePos.z, 1, 0.0, 0.0, 0.0, 0.0, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
-        // Dark chakra burst at impact
-        serverLevel.sendParticles(ParticleTypes.SQUID_INK, targetPos.x, targetPos.y + 0.6, targetPos.z, 20, 0.4, 0.4, 0.4, 0.08, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-
-        // Black flame & smoke beam from caster's eye to target
-        double dist = eyePos.distanceTo(targetPos);
-        Vec3 dir = targetPos.subtract(eyePos).normalize();
-        for (double d = 0; d < dist; d += 0.7) {
-            Vec3 point = eyePos.add(dir.scale(d));
-            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, point.x, point.y, point.z, 2, 0.05, 0.05, 0.05, 0.01, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            serverLevel.sendParticles(ParticleTypes.SMOKE, point.x, point.y, point.z, 1, 0.04, 0.04, 0.04, 0.01, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        }
+        // Dark chakra burst & black flame beam consolidated on client
+        com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                        Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "amaterasu_burst"),
+                        targetPos, eyePos.subtract(targetPos), 1.0f, 0),
+                player);
 
         // Spawn 3D Inextinguishable Black-Flame Shroud & Pillars at focal target
         com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity amaterasu3D =

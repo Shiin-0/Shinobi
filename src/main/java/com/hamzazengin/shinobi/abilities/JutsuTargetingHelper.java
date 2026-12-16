@@ -42,7 +42,7 @@ public final class JutsuTargetingHelper {
 
         AABB rayBox = new AABB(eye, anchor).inflate(snapRadius);
         List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class, rayBox,
-                e -> e.isAlive() && e != player && !ShadowCloneEntity.areAllies(player, e));
+                e -> e.isAlive() && !e.isSpectator() && e != player && !ShadowCloneEntity.areAllies(player, e));
         LivingEntity bestTarget = null;
         double bestDistSq = Double.MAX_VALUE;
         for (LivingEntity c : candidates) {
@@ -59,7 +59,7 @@ public final class JutsuTargetingHelper {
         BlockPos pos = BlockPos.containing(anchor.x, anchor.y, anchor.z);
         for (int dy = 0; dy <= 10; dy++) {
             BlockPos check = pos.below(dy);
-            if (!level.getBlockState(check).isAir()) {
+            if (!level.getBlockState(check).getCollisionShape(level, check).isEmpty()) {
                 return new Vec3(anchor.x, check.getY() + 1.0D, anchor.z);
             }
         }

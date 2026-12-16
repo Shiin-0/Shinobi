@@ -478,13 +478,18 @@ public final class BossTelegraphHelper {
         if (serverLevel == null || particle == null || points <= 0) {
             return;
         }
-        for (int i = 0; i < points; i++) {
-            double angle = (Math.PI * 2.0D * i) / points;
-            double px = cx + Math.cos(angle) * radius;
-            double pz = cz + Math.sin(angle) * radius;
-            serverLevel.sendParticles(particle, px, cy, pz, 1,
-                    0.04D, 0.04D, 0.04D, speed,
-                    ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        }
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersNear(
+                serverLevel,
+                null,
+                cx, cy, cz,
+                64.0D,
+                new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                                com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "boss_telegraph_ring"),
+                        new Vec3(cx, cy, cz),
+                        new Vec3(0.0D, 1.0D, 0.0D),
+                        (float) radius,
+                        points
+                ));
     }
 }

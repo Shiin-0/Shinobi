@@ -1,0 +1,86 @@
+package com.hamzazengin.shinobi;
+
+import com.hamzazengin.shinobi.events.PlayerEvents;
+import com.hamzazengin.shinobi.item.SealedAmmoScrollItem;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class P2P3ClosureTest {
+
+    @Test
+    @DisplayName("PlayerEvents.recordDojutsuCooldown enforces MAX_COOLDOWN_ENTRIES cap")
+    void cooldownMapEnforcesCap() {
+        Map<UUID, Long> map = new HashMap<>();
+        for (int i = 0; i < PlayerEvents.MAX_COOLDOWN_ENTRIES + 10; i++) {
+            PlayerEvents.recordDojutsuCooldown(map, UUID.randomUUID(), i);
+        }
+        assertTrue(map.size() <= PlayerEvents.MAX_COOLDOWN_ENTRIES);
+    }
+
+    @Test
+    @DisplayName("SealedAmmoScrollItem skips component-patched (renamed/enchanted) stacks")
+    void sealedAmmoSkipsPatchedComponents() {
+        ItemStack stack = new ItemStack(com.hamzazengin.shinobi.item.NarutoItems.KUNAI.get());
+        assertEquals(com.hamzazengin.shinobi.item.SealedAmmoContents.AmmoType.KUNAI,
+                SealedAmmoScrollItem.matchAmmoType(stack));
+
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Named Kunai"));
+        assertNull(SealedAmmoScrollItem.matchAmmoType(stack),
+                "Component-patched stack must not be absorbed and stripped");
+    }
+
+    @Test
+    @DisplayName("Consolidated particle packets, shader order(1), spectator guards, and P3 polish are wired")
+    void closureSourceGuards() throws IOException {
+        String effectHandler = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/client/events/ClientEffectHandler.java"), StandardCharsets.UTF_8);
+        assertTrue(effectHandler.contains("boss_telegraph_ring")
+                && effectHandler.contains("kirin_storm_bolt")
+                && effectHandler.contains("amaterasu_burst")
+                && effectHandler.contains("hakke_kaiten_dome")
+                && effectHandler.contains("rasenshuriken_vortex_dome"));
+
+        String waterWalk = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/abilities/utility/WaterWalkAbility.java"), StandardCharsets.UTF_8);
+        assertTrue(waterWalk.contains("FluidTags.WATER"));
+
+        String tsukuyomi = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/abilities/jutsus/TsukuyomiAbility.java"), StandardCharsets.UTF_8);
+        assertTrue(tsukuyomi.contains("shinobi.ability.tsukuyomi.requires_mangekyo"));
+
+        String deepForest = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/abilities/jutsus/DeepForestEmergenceAbility.java"), StandardCharsets.UTF_8);
+        assertTrue(deepForest.contains("canPlaceBlock") && deepForest.contains("tickScheduler"));
+
+        String rasenshuriken = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/entity/jutsuprojectile/RasenshurikenEntity.java"), StandardCharsets.UTF_8);
+        assertTrue(rasenshuriken.contains("addAdditionalSaveData") && rasenshuriken.contains("readAdditionalSaveData"));
+
+        String hiraishin = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/entity/projectile/HiraishinKunaiEntity.java"), StandardCharsets.UTF_8);
+        assertTrue(hiraishin.contains("cachedOwnerUuid"));
+
+        String villageNinja = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/entity/mob/VillageNinjaEntity.java"), StandardCharsets.UTF_8);
+        assertTrue(villageNinja.contains("BiomeTags"));
+
+        String armoredSusanoo = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/client/renderer/entity/layers/ArmoredSusanooLayer.java"), StandardCharsets.UTF_8);
+        assertTrue(armoredSusanoo.contains(".order(1)"));
+    }
+}

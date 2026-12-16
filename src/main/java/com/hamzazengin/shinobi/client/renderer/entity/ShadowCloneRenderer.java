@@ -132,12 +132,15 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<ShadowCloneEntity, 
         );
     }
 
+    private static final java.util.Map<String, String> PREFIXED_ABILITY_IDS = new java.util.concurrent.ConcurrentHashMap<>();
+
     private static boolean hasAbility(java.util.Set<String> activeAbilities, String path) {
         if (activeAbilities == null || activeAbilities.isEmpty() || path == null || path.isEmpty()) {
             return false;
         }
-        return activeAbilities.contains(path)
-                || activeAbilities.contains(com.hamzazengin.shinobi.ShinobiMod.MOD_ID + ":" + path);
+        String prefixed = PREFIXED_ABILITY_IDS.computeIfAbsent(path,
+                p -> com.hamzazengin.shinobi.ShinobiMod.MOD_ID + ":" + p);
+        return activeAbilities.contains(path) || activeAbilities.contains(prefixed);
     }
 
     private PlayerSkin resolveSkin(ShadowCloneEntity entity) {

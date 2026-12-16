@@ -104,11 +104,15 @@ public final class ShadowCloneGoals {
                 int dz = this.clone.getRandom().nextIntBetweenInclusive(-3, 3);
                 int dy = this.clone.getRandom().nextIntBetweenInclusive(-1, 1);
                 BlockPos targetPos = owner.blockPosition().offset(dx, dy, dz);
-                if (this.clone.level().getBlockState(targetPos).isAir()
-                        && this.clone.level().getBlockState(targetPos.above()).isAir()
-                        && !this.clone.level().getBlockState(targetPos.below()).isAir()) {
+                Level lvl = this.clone.level();
+                if (lvl.getBlockState(targetPos).getCollisionShape(lvl, targetPos).isEmpty()
+                        && lvl.getBlockState(targetPos).getFluidState().isEmpty()
+                        && lvl.getBlockState(targetPos.above()).getCollisionShape(lvl, targetPos.above()).isEmpty()
+                        && lvl.getBlockState(targetPos.above()).getFluidState().isEmpty()
+                        && !lvl.getBlockState(targetPos.below()).getCollisionShape(lvl, targetPos.below()).isEmpty()) {
                     this.clone.snapTo(targetPos.getX() + 0.5D, targetPos.getY(), targetPos.getZ() + 0.5D,
                             this.clone.getYRot(), this.clone.getXRot());
+                    this.clone.needsSync = true;
                     this.clone.getNavigation().stop();
                     return;
                 }

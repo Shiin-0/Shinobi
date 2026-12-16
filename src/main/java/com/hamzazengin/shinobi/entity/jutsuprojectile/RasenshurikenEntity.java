@@ -151,30 +151,25 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
                     baseDmg = com.hamzazengin.shinobi.abilities.NarutoAbilities.RASENSHURIKEN.get().getDamage();
                 }
 
-                // Spiral wind dome particles (throttled to every 2 ticks, 6 points)
+                // Spiral wind dome particles (throttled to every 2 ticks, consolidated into 1 packet)
                 if (vt % 2 == 0) {
-                    for (int i = 0; i < 6; i++) {
-                        double angle = (vt * 0.45) + (i * Math.PI / 3.0);
-                        double r = 1.5 + (i % 3) * 1.4;
-                        double px = this.getX() + Math.cos(angle) * r;
-                        double pz = this.getZ() + Math.sin(angle) * r;
-                        double py = this.getY() + (this.random.nextDouble() - 0.3) * 2.5;
-                        serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, px, py, pz, 1, 0.1, 0.1, 0.1, 0.0,
-                                net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                        serverLevel.sendParticles(ParticleTypes.CLOUD, px, py, pz, 2, 0.15, 0.15, 0.15, 0.02,
-                                net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                    }
+                    com.hamzazengin.shinobi.network.PacketHandler.sentToTracking(
+                            new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                                    Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "rasenshuriken_vortex_dome"),
+                                    this.position(), new Vec3(0.0D, 1.0D, 0.0D), (float) radius, vt),
+                            this);
                 }
 
                 // Multi-hit cellular wind blades & pull towards vortex center
                 if (vt % 4 == 0) {
                     AABB box = this.getBoundingBox().inflate(radius);
                     List<LivingEntity> targets = serverLevel.getEntitiesOfClass(LivingEntity.class, box,
-                            e -> e.isAlive() && e != owner && !com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(owner, e));
+                            e -> e.isAlive() && !e.isSpectator() && e != owner && !com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(owner, e));
                     for (LivingEntity target : targets) {
                         double dx = this.getX() - target.getX();
                         double dz = this.getZ() - target.getZ();
                         double distSq = dx * dx + dz * dz;
+                        double dist3DSq = this.distanceToSqr(target.getEyePosition());
 
                         // Line of Sight check via ClipContext
                         HitResult los = serverLevel.clip(new ClipContext(
@@ -182,7 +177,7 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
                                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
                         if (los.getType() != HitResult.Type.MISS) {
                             double blockDist = this.distanceToSqr(los.getLocation().x, los.getLocation().y, los.getLocation().z);
-                            if (blockDist < distSq * 0.85D) {
+                            if (blockDist < dist3DSq * 0.85D) {
                                 continue; // Obstructed by terrain
                             }
                         }
@@ -425,6 +420,20 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
     @Override
     protected boolean shouldBurn() {
         return false;
+    }
+
+    @Override
+    protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("Impacted", this.isImpacted());
+        output.putInt("VortexTicks", this.getVortexTicks());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.entityData.set(DATA_IMPACTED, input.getBooleanOr("Impacted", false));
+        this.entityData.set(DATA_VORTEX_TICKS, Math.max(0, input.getIntOr("VortexTicks", 0)));
     }
 
     @Override

@@ -169,27 +169,30 @@ public class ProfileTab implements NinjaMenuTab {
         int halfW = (contentW - 10) / 2;
         int rightColX = x + halfW + 10;
 
+        float maxChakraCap = Math.max(100.0F, com.hamzazengin.shinobi.config.NarutoConfig.maxChakra);
+        float maxStaminaCap = Math.max(100.0F, com.hamzazengin.shinobi.config.NarutoConfig.maxStamina);
+
         float chakraExp = ninjaData.getChakraExp();
         float cNeededExp = com.hamzazengin.shinobi.capabilities.ChakraStaminaLogic.getRequiredChakraExp(baseChakra);
-        Component cExpVal = baseChakra >= 1000.0f
-                ? Component.translatable("shinobi.gui.menu.profile.max_stat", 1000).withStyle(ChatFormatting.GREEN)
+        Component cExpVal = baseChakra >= maxChakraCap
+                ? Component.translatable("shinobi.gui.menu.profile.max_stat", (int) maxChakraCap).withStyle(ChatFormatting.GREEN)
                 : Component.literal(formatExpProgress(chakraExp, cNeededExp)).withStyle(ChatFormatting.WHITE);
         graphics.text(font, Component.translatable("shinobi.gui.menu.profile.chakra_training").withStyle(ChatFormatting.LIGHT_PURPLE), x, y, 0xFFFFFFFF);
         graphics.text(font, cExpVal, x + halfW - font.width(cExpVal), y, 0xFFFFFFFF);
 
         float staminaExp = ninjaData.getStaminaExp();
         float sNeededExp = com.hamzazengin.shinobi.capabilities.ChakraStaminaLogic.getRequiredStaminaExp(baseStamina);
-        Component sExpVal = baseStamina >= 800.0f
-                ? Component.translatable("shinobi.gui.menu.profile.max_stat", 800).withStyle(ChatFormatting.GREEN)
+        Component sExpVal = baseStamina >= maxStaminaCap
+                ? Component.translatable("shinobi.gui.menu.profile.max_stat", (int) maxStaminaCap).withStyle(ChatFormatting.GREEN)
                 : Component.literal(formatExpProgress(staminaExp, sNeededExp)).withStyle(ChatFormatting.WHITE);
         graphics.text(font, Component.translatable("shinobi.gui.menu.profile.stamina_training").withStyle(ChatFormatting.DARK_GREEN), rightColX, y, 0xFFFFFFFF);
         graphics.text(font, sExpVal, rightColX + halfW - font.width(sExpVal), y, 0xFFFFFFFF);
         y += 9;
 
         NinjaMenuRenderUtils.renderBar(graphics, x, y, halfW, 5,
-                baseChakra >= 1000f ? 1f : (cNeededExp > 0 ? chakraExp / cNeededExp : 0f), 0xFFAA22EE, 0xFF330044);
+                baseChakra >= maxChakraCap ? 1f : (cNeededExp > 0 ? chakraExp / cNeededExp : 0f), 0xFFAA22EE, 0xFF330044);
         NinjaMenuRenderUtils.renderBar(graphics, rightColX, y, halfW, 5,
-                baseStamina >= 800f ? 1f : (sNeededExp > 0 ? staminaExp / sNeededExp : 0f), 0xFF22AA66, 0xFF003318);
+                baseStamina >= maxStaminaCap ? 1f : (sNeededExp > 0 ? staminaExp / sNeededExp : 0f), 0xFF22AA66, 0xFF003318);
         y += 9;
 
         renderExamCard(graphics, font, ninjaData, rank, baseChakra, baseStamina, x, y, contentW);

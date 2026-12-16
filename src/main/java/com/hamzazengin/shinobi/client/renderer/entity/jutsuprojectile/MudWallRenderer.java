@@ -49,7 +49,8 @@ public class MudWallRenderer extends EntityRenderer<MudWallEntity, MudWallRender
     @Override
     public void submit(MudWallRenderState state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector,
                        CameraRenderState cameraRenderState) {
-        int solidLight = Math.max(state.lightCoords, 12583104);
+        int solidLight = com.hamzazengin.shinobi.client.util.RenderMathUtil.clampMinLight(
+                state.lightCoords, com.hamzazengin.shinobi.client.util.RenderMathUtil.MIN_AMBIENT_LIGHT);
 
         poseStack.pushPose();
         try {
@@ -70,10 +71,5 @@ public class MudWallRenderer extends EntityRenderer<MudWallEntity, MudWallRender
             poseStack.popPose();
         }
         super.submit(state, poseStack, submitNodeCollector, cameraRenderState);
-    }
-
-    @Override
-    protected int getBlockLightLevel(MudWallEntity entity, BlockPos pos) {
-        return 15;
     }
 }

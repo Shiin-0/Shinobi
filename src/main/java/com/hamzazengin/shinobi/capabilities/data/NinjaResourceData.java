@@ -83,7 +83,9 @@ public class NinjaResourceData {
     }
 
     public void setBaseMaxChakra(NinjaData data, float amount) {
-        data.setRawMaxChakra(Math.min(Math.max(100f, amount), 1000f));
+        float minChakra = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingChakra);
+        float maxChakra = Math.max(minChakra, com.hamzazengin.shinobi.config.NarutoConfig.maxChakra);
+        data.setRawMaxChakra(Math.min(Math.max(minChakra, amount), maxChakra));
         float max = data.getMaxChakra();
         if (data.getChakra() > max) {
             data.setRawChakra(max);
@@ -91,7 +93,9 @@ public class NinjaResourceData {
     }
 
     public void setBaseMaxStamina(NinjaData data, float amount) {
-        data.setRawMaxStamina(Math.min(Math.max(100f, amount), 800f));
+        float minStamina = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingStamina);
+        float maxStamina = Math.max(minStamina, com.hamzazengin.shinobi.config.NarutoConfig.maxStamina);
+        data.setRawMaxStamina(Math.min(Math.max(minStamina, amount), maxStamina));
         float max = data.getMaxStamina();
         if (data.getStamina() > max) {
             data.setRawStamina(max);

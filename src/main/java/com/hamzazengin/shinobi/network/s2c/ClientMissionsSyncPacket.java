@@ -43,19 +43,26 @@ public record ClientMissionsSyncPacket(List<MissionDefinition> missions) impleme
     }
 
     public static void encode(ClientMissionsSyncPacket msg, FriendlyByteBuf buf) {
-        buf.writeVarInt(msg.missions.size());
-        for (MissionDefinition m : msg.missions) {
-            buf.writeUtf(m.id(), MAX_ID_LENGTH);
-            buf.writeUtf(m.rankLabel(), MAX_RANK_LABEL_LENGTH);
+        int missionCount = Math.min(msg.missions.size(), MAX_MISSIONS);
+        buf.writeVarInt(missionCount);
+        for (int i = 0; i < missionCount; i++) {
+            MissionDefinition m = msg.missions.get(i);
+            String id = m.id().length() > MAX_ID_LENGTH ? m.id().substring(0, MAX_ID_LENGTH) : m.id();
+            String rankLabel = m.rankLabel().length() > MAX_RANK_LABEL_LENGTH
+                    ? m.rankLabel().substring(0, MAX_RANK_LABEL_LENGTH) : m.rankLabel();
+            buf.writeUtf(id, MAX_ID_LENGTH);
+            buf.writeUtf(rankLabel, MAX_RANK_LABEL_LENGTH);
             buf.writeEnum(m.requiredRank());
             buf.writeEnum(m.targetType());
-            buf.writeVarInt(m.targetCount());
-            buf.writeVarInt(m.rewardXp());
+            buf.writeVarInt(Math.max(1, Math.min(m.targetCount(), MAX_TARGET_COUNT)));
+            buf.writeVarInt(Math.max(0, Math.min(m.rewardXp(), MAX_REWARD_XP)));
             List<RewardItem> items = m.rewardItems();
-            buf.writeVarInt(items.size());
-            for (RewardItem reward : items) {
+            int itemCount = Math.min(items.size(), MAX_REWARD_ITEMS);
+            buf.writeVarInt(itemCount);
+            for (int j = 0; j < itemCount; j++) {
+                RewardItem reward = items.get(j);
                 buf.writeIdentifier(reward.itemId());
-                buf.writeVarInt(reward.count());
+                buf.writeVarInt(Math.max(1, Math.min(reward.count(), MAX_ITEM_COUNT)));
             }
         }
     }

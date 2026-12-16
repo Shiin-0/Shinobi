@@ -149,13 +149,6 @@ public class VacuumSphereEntity extends ThrowableItemProjectile implements Jutsu
                     this.getZ() + (this.random.nextDouble() - 0.5D) * 0.25D,
                     0.0D, 0.01D, 0.0D);
         } else if (this.level() instanceof ServerLevel serverLevel) {
-            if (this.tickCount % 2 == 0) {
-                serverLevel.sendParticles(ParticleTypes.CLOUD,
-                        this.getX(), this.getY() + 0.2D, this.getZ(),
-                        3, 0.15D, 0.15D, 0.15D, 0.03D,
-                        ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            }
-
             // Wind + Fire synergy check: fans allied FireballJutsuEntity instead of self-clashing
             if (this.isAlive()) {
                 AABB boostBox = this.getBoundingBox().inflate(2.2D);
@@ -223,7 +216,11 @@ public class VacuumSphereEntity extends ThrowableItemProjectile implements Jutsu
                 hitEntity.hurtServer(serverLevel, serverLevel.damageSources().generic(), physicalDmg);
             }
             hitEntity.setInvulnerableTime(0);
-            hitEntity.hurtServer(serverLevel, serverLevel.damageSources().magic(), piercingDmg);
+            hitEntity.hurtServer(serverLevel,
+                    owner != null
+                            ? serverLevel.damageSources().indirectMagic(this, owner)
+                            : serverLevel.damageSources().magic(),
+                    piercingDmg);
 
             if (hitEntity instanceof LivingEntity livingTarget) {
                 Vec3 motion = this.getDeltaMovement();

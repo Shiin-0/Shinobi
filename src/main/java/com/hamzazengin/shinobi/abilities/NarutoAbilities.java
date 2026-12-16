@@ -202,14 +202,36 @@ public class NarutoAbilities {
         event.enqueueWork(NarutoAbilities::cacheAbilitiesById);
     }
 
+    public static Collection<Identifier> getAllAbilityIds() {
+        Set<Identifier> registryKeys = NarutoRegistries.ABILITY.keySet();
+        if (!registryKeys.isEmpty()) {
+            return registryKeys;
+        }
+        List<Identifier> ids = new ArrayList<>();
+        for (var entry : ABILITY.getEntries()) {
+            ids.add(entry.getId());
+        }
+        return ids;
+    }
+
     public static void cacheAbilitiesById() {
         Map<Identifier, Ability> map = new HashMap<>();
+        for (var entry : NarutoRegistries.ABILITY.entrySet()) {
+            Identifier id = entry.getKey().identifier();
+            Ability ability = entry.getValue();
+            if (ability != null) {
+                if (ability.getRegistryName() == null) {
+                    ability.setRegistryName(id);
+                }
+                map.put(id, ability);
+            }
+        }
         for (var entry : ABILITY.getEntries()) {
             if (entry.isBound()) {
                 Identifier id = entry.getId();
                 Ability ability = entry.get();
                 ability.setRegistryName(id);
-                map.put(id, ability);
+                map.putIfAbsent(id, ability);
             }
         }
         ABILITIES_BY_ID = Collections.unmodifiableMap(map);
@@ -222,7 +244,17 @@ public class NarutoAbilities {
         }
         Map<Identifier, Ability> cache = ABILITIES_BY_ID;
         if (!cache.isEmpty()) {
-            return cache.get(id);
+            Ability cached = cache.get(id);
+            if (cached != null) {
+                return cached;
+            }
+        }
+        Ability registryAbility = NarutoRegistries.ABILITY.getValue(id);
+        if (registryAbility != null) {
+            if (registryAbility.getRegistryName() == null) {
+                registryAbility.setRegistryName(id);
+            }
+            return registryAbility;
         }
         for (var entry : ABILITY.getEntries()) {
             if (id.equals(entry.getId()) && entry.isBound()) {
@@ -235,15 +267,16 @@ public class NarutoAbilities {
     }
 
     public static void triggerAbility(@Nullable Identifier ability) {
-        if (ability != null) {
-            PacketHandler.sendToServer(new ServerAbilityActivatePacket(ability));
+        if (ability != null && net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
+            com.hamzazengin.shinobi.client.ClientPacketHelper.sendToServer(new ServerAbilityActivatePacket(ability));
         }
     }
 
     public static void handleCharging(@Nullable Identifier ability,
                                       @Nullable ServerAbilityChannelPacket.ChannelStatus channelStatus) {
-        if (ability != null && channelStatus != null) {
-            PacketHandler.sendToServer(new ServerAbilityChannelPacket(ability, channelStatus));
+        if (ability != null && channelStatus != null
+                && net.neoforged.fml.loading.FMLEnvironment.getDist() == net.neoforged.api.distmarker.Dist.CLIENT) {
+            com.hamzazengin.shinobi.client.ClientPacketHelper.sendToServer(new ServerAbilityChannelPacket(ability, channelStatus));
         }
     }
 

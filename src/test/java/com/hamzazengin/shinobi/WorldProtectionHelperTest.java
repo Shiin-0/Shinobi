@@ -51,5 +51,17 @@ public class WorldProtectionHelperTest {
         Method explosionInteraction = WorldProtectionHelper.class.getDeclaredMethod(
                 "getExplosionInteraction", Level.class, BlockPos.class, Entity.class, boolean.class);
         assertEquals(Level.ExplosionInteraction.class, explosionInteraction.getReturnType());
+
+        Method canPlace = WorldProtectionHelper.class.getDeclaredMethod(
+                "canPlaceBlock", Level.class, BlockPos.class, net.minecraft.world.level.block.state.BlockState.class, Entity.class);
+        assertEquals(boolean.class, canPlace.getReturnType());
+        assertFalse(WorldProtectionHelper.canPlaceBlock(null, BlockPos.ZERO, null, null));
+
+        Method onDetonate = WorldProtectionHelper.class.getDeclaredMethod(
+                "onExplosionDetonate", net.neoforged.neoforge.event.level.ExplosionEvent.Detonate.class);
+        assertTrue(onDetonate.isAnnotationPresent(net.neoforged.bus.api.SubscribeEvent.class));
+
+        assertTrue(net.minecraft.world.entity.TraceableEntity.class.isAssignableFrom(
+                com.hamzazengin.shinobi.entity.item.PaperBombEntity.class));
     }
 }

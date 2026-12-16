@@ -1,12 +1,6 @@
 {
   "type": "shinobi:anchored_jigsaw",
-  "biomes": [
-    "minecraft:jagged_peaks",
-    "minecraft:frozen_peaks",
-    "minecraft:stony_peaks",
-    "minecraft:windswept_hills",
-    "minecraft:windswept_gravelly_hills"
-  ],
+  "biomes": "#shinobi:has_structure/kumo_village",
   "step": "surface_structures",
   "spawn_overrides": {},
   "terrain_adaptation": "none",

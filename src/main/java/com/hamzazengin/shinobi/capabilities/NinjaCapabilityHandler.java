@@ -63,6 +63,12 @@ public class NinjaCapabilityHandler {
                     .build()
     );
 
+    public static final Supplier<AttachmentType<com.hamzazengin.shinobi.util.PersistentLightData>> PERSISTENT_LIGHTS =
+            ATTACHMENT_TYPES.register(
+                    "persistent_lights",
+                    () -> AttachmentType.serializable(com.hamzazengin.shinobi.util.PersistentLightData::new).build()
+            );
+
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);
     }
@@ -126,6 +132,15 @@ public class NinjaCapabilityHandler {
             futureData.getToggleAbilityData().copyFrom(originalData.getToggleAbilityData());
             futureData.setActiveJutsusFlag(
                     NinjaChannelAndEquipmentHelper.computeActiveJutsusFlag(futureData.getRawToggleAbilityData()));
+        }
+
+        net.minecraft.nbt.CompoundTag missionCooldowns = original.getPersistentData()
+                .getCompoundOrEmpty(com.hamzazengin.shinobi.network.c2s.ServerMissionActionPacket.MISSION_COOLDOWNS_TAG);
+        if (!missionCooldowns.isEmpty()) {
+            future.getPersistentData().put(
+                    com.hamzazengin.shinobi.network.c2s.ServerMissionActionPacket.MISSION_COOLDOWNS_TAG,
+                    missionCooldowns.copy()
+            );
         }
     }
 

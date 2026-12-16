@@ -348,10 +348,14 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
     @Override
     public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
         boolean result = super.hurtServer(serverLevel, source, amount);
-        if (result && source.getEntity() instanceof Player player) {
-            this.participantUuids.add(player.getUUID());
-            if (!this.duelActive) {
-                this.activateDuel(player);
+        if (result) {
+            Entity controller = com.hamzazengin.shinobi.util.WorldProtectionHelper
+                    .resolveControllingEntity(serverLevel, source.getEntity());
+            if (controller instanceof Player player) {
+                this.participantUuids.add(player.getUUID());
+                if (!this.duelActive) {
+                    this.activateDuel(player);
+                }
             }
         }
         return result;

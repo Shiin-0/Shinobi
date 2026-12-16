@@ -165,7 +165,7 @@ public class ShinraTenseiAbility extends Ability implements Ability.Cooldown {
             double dist = Math.max(1.0D, away.length());
             Vec3 dir = away.lengthSqr() > 1.0E-4D ? away.normalize() : player.getLookAngle();
             float falloff = (float) Math.max(0.5D, 1.0D - (dist / (radius * 1.4D)));
-            target.hurtServer(serverLevel, player.damageSources().magic(), damage * falloff);
+            target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player), damage * falloff);
             target.setDeltaMovement(dir.scale(2.8D * powerMult * falloff).add(0.0D, 0.95D, 0.0D));
             target.needsSync = true;
         }

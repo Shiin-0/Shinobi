@@ -32,7 +32,7 @@ jobs:
           distribution: 'temurin'
           java-version: 25
 
-      - name: Asset & Lang Validation
+      - name: Asset, Data JSON & Lang Validation
         run: ./gradlew checkAllAssets
 
       - name: Run Tests

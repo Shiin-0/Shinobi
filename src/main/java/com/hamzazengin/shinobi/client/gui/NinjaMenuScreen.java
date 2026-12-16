@@ -174,12 +174,12 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
 
     @Override
     public int boxWidth() {
-        return BOX_WIDTH;
+        return Math.max(200, Math.min(BOX_WIDTH, this.width - 16));
     }
 
     @Override
     public int boxHeight() {
-        return BOX_HEIGHT;
+        return Math.max(120, Math.min(BOX_HEIGHT, this.height - 76));
     }
 
     @Override

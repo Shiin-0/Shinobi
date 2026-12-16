@@ -72,7 +72,7 @@ public class RasenshurikenRenderer extends EntityRenderer<RasenshurikenEntity, R
                             0.75F, 0.96F, 1.0F, 0.85F
                     )
             );
-            submitNodeCollector.submitCustomGeometry(poseStack, EYES_RENDER_TYPE, (pose, consumer) ->
+            submitNodeCollector.order(1).submitCustomGeometry(poseStack, EYES_RENDER_TYPE, (pose, consumer) ->
                     RasenganSphereModel.renderSmoothSphere(
                             pose, consumer, 0.30F, 18, 28, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                             0.55F, 0.92F, 1.0F, 0.60F
@@ -88,7 +88,7 @@ public class RasenshurikenRenderer extends EntityRenderer<RasenshurikenEntity, R
                             0.88F, 0.97F, 1.0F, 0.90F
                     )
             );
-            submitNodeCollector.submitCustomGeometry(poseStack, EYES_RENDER_TYPE, (pose, consumer) ->
+            submitNodeCollector.order(1).submitCustomGeometry(poseStack, EYES_RENDER_TYPE, (pose, consumer) ->
                     shurikenMesh.render(
                             pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                             0.55F, 0.92F, 1.0F, 0.60F
@@ -99,7 +99,7 @@ public class RasenshurikenRenderer extends EntityRenderer<RasenshurikenEntity, R
             // Counter-rotating wind chakra ring with additive eyes glow
             poseStack.pushPose();
             poseStack.rotateDegrees(Axis.YP, -state.age * 24.0F);
-            submitNodeCollector.submitCustomGeometry(poseStack, EYES_RENDER_TYPE, (pose, consumer) ->
+            submitNodeCollector.order(1).submitCustomGeometry(poseStack, EYES_RENDER_TYPE, (pose, consumer) ->
                     ringMesh.render(
                             pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
                             0.60F, 0.94F, 1.0F, 0.72F

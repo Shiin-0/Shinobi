@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.8,
+  "group": "chakra_metal",
+  "ingredient": "shinobi:deepslate_chakra_metal_ore",
+  "result": {
+    "id": "shinobi:chakra_metal"
+  }
+}

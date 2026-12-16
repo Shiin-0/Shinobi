@@ -121,7 +121,8 @@ public class WoodPrisonEntity extends Entity {
             final LivingEntity finalCaster = caster;
             AABB cageBox = this.getCageTrapBox();
             List<LivingEntity> trappedTargets = serverLevel.getEntitiesOfClass(LivingEntity.class, cageBox,
-                    e -> e.isAlive() && (finalCaster == null || (e != finalCaster && !ShadowCloneEntity.areAllies(finalCaster, e))));
+                    e -> e.isAlive() && !e.isSpectator()
+                            && (finalCaster == null || (e != finalCaster && !ShadowCloneEntity.areAllies(finalCaster, e))));
 
             // Every tick: strictly lock movement and block jumping inside the cage
             for (LivingEntity target : trappedTargets) {

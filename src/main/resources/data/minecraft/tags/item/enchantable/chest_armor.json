@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "shinobi:chunin_vest",
+    "shinobi:anbu_armor",
+    "shinobi:akatsuki_cloak",
+    "shinobi:jonin_vest",
+    "shinobi:sand_jonin_vest",
+    "shinobi:mist_jonin_vest",
+    "shinobi:cloud_jonin_vest",
+    "shinobi:rock_jonin_vest",
+    "shinobi:sage_cloak",
+    "shinobi:warring_states_armor"
+  ]
+}

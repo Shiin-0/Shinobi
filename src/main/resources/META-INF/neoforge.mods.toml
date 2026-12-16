@@ -18,9 +18,6 @@ Features 48 data-driven jutsus, 7 ninja clan bloodlines (Uchiha, Hyūga, Uzumaki
 [[mixins]]
     config="mixins.shinobi.json"
 
-[[accessTransformers]]
-    file="META-INF/accesstransformer.cfg"
-
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

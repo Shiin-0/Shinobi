@@ -56,18 +56,28 @@ public class AreaEffectVisualBehavior implements JutsuVisualBehavior {
         double radius = 1.2D + progress * 1.8D;
         AABB gustBox = entity.getBoundingBox().inflate(radius, 1.2D, radius);
 
-        DamageSource gustDamage = caster instanceof Player playerCaster
-                ? serverLevel.damageSources().playerAttack(playerCaster)
-                : (caster != null ? serverLevel.damageSources().mobAttack(caster) : serverLevel.damageSources().generic());
-        Vec3 push = entity.getDeltaMovement().normalize().scale(2.2D).add(0, 0.45D, 0);
-        for (LivingEntity living : JutsuCombatHelper.findHostileTargetsInBox(serverLevel, caster, gustBox)) {
-            if (entity.isOwnedByAlly(living)) {
-                continue;
+        float effectDamage = entity.getEffectDamage();
+        if (effectDamage > 0.0F && entity.tickCount % 5 == 0) {
+            DamageSource gustDamage = caster instanceof Player playerCaster
+                    ? serverLevel.damageSources().playerAttack(playerCaster)
+                    : (caster != null ? serverLevel.damageSources().mobAttack(caster) : serverLevel.damageSources().generic());
+            Vec3 dir = entity.getDeltaMovement().lengthSqr() > 1.0E-5D
+                    ? entity.getDeltaMovement().normalize()
+                    : Vec3.directionFromRotation(0.0F, entity.getYRot());
+            Vec3 push = dir.scale(2.2D).add(0, 0.45D, 0);
+            for (LivingEntity living : JutsuCombatHelper.findHostileTargetsInBox(serverLevel, caster, gustBox)) {
+                if (entity.isOwnedByAlly(living)) {
+                    continue;
+                }
+                living.hurtServer(serverLevel, gustDamage, effectDamage);
+                JutsuCombatHelper.applyVelocity(living, push, true);
             }
-            living.hurtServer(serverLevel, gustDamage, 10.0F);
-            JutsuCombatHelper.applyVelocity(living, push, true);
         }
 
+        Vec3 waveVel = entity.getDeltaMovement();
+        Vec3 deflectVel = waveVel.lengthSqr() > 1.0E-4D
+                ? waveVel.scale(1.8D)
+                : Vec3.directionFromRotation(0.0F, entity.getYRot()).scale(0.9D);
         List<Projectile> projectiles = serverLevel.getEntitiesOfClass(Projectile.class, gustBox, Projectile::isAlive);
         for (Projectile projectile : projectiles) {
             if (entity.isOwnedByAlly(projectile) || (caster != null && (projectile.getOwner() == caster || ShadowCloneEntity.areAllies(caster, projectile.getOwner())))) {
@@ -76,7 +86,7 @@ public class AreaEffectVisualBehavior implements JutsuVisualBehavior {
                 }
                 continue;
             }
-            projectile.setDeltaMovement(entity.getDeltaMovement().scale(1.8D));
+            projectile.setDeltaMovement(deflectVel);
             projectile.needsSync = true;
         }
     }
@@ -166,7 +176,11 @@ public class AreaEffectVisualBehavior implements JutsuVisualBehavior {
             AABB slamBox = entity.getBoundingBox().inflate(6.5D, 3.0D, 6.5D);
             List<LivingEntity> struck = serverLevel.getEntitiesOfClass(LivingEntity.class, slamBox,
                     e -> e.isAlive() && !entity.isOwnedByAlly(e) && (caster == null || (e != caster && !ShadowCloneEntity.areAllies(caster, e))));
-            DamageSource kirinDamage = entity.createKirinLightningDamage(serverLevel, caster instanceof Player p ? p : null);
+            DamageSource kirinDamage = caster instanceof Player p
+                    ? entity.createKirinLightningDamage(serverLevel, p)
+                    : (caster != null
+                            ? serverLevel.damageSources().indirectMagic(entity, caster)
+                            : entity.createKirinLightningDamage(serverLevel, null));
             for (LivingEntity s : struck) {
                 s.hurtServer(serverLevel, kirinDamage, dragonDamage);
                 double dx = s.getX() - entity.getX();

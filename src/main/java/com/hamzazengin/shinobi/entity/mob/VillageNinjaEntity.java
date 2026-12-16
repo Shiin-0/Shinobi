@@ -82,6 +82,29 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser 
             return KONOHA;
         }
 
+        public static VillageType fromBiome(@Nullable Holder<Biome> biomeHolder) {
+            if (biomeHolder != null) {
+                if (biomeHolder.is(net.minecraft.tags.BiomeTags.IS_BADLANDS)) {
+                    return SUNA;
+                }
+                if (biomeHolder.is(net.minecraft.tags.BiomeTags.IS_OCEAN)
+                        || biomeHolder.is(net.minecraft.tags.BiomeTags.IS_RIVER)
+                        || biomeHolder.is(net.minecraft.tags.BiomeTags.IS_BEACH)) {
+                    return KIRI;
+                }
+                if (biomeHolder.is(net.minecraft.tags.BiomeTags.IS_MOUNTAIN)) {
+                    return KUMO;
+                }
+                if (biomeHolder.is(net.minecraft.tags.BiomeTags.IS_HILL)
+                        || biomeHolder.is(net.minecraft.tags.BiomeTags.IS_SAVANNA)) {
+                    return IWA;
+                }
+                String biomePath = biomeHolder.unwrapKey().map(k -> k.identifier().getPath()).orElse("plains");
+                return fromBiomePath(biomePath);
+            }
+            return KONOHA;
+        }
+
         public static VillageType fromBiomePath(String biomePath) {
             if (biomePath == null) {
                 return KONOHA;
@@ -193,8 +216,7 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser 
         } else {
             BlockPos pos = this.blockPosition();
             Holder<Biome> biomeHolder = level.getBiome(pos);
-            String biomePath = biomeHolder.unwrapKey().map(k -> k.identifier().getPath()).orElse("plains");
-            resolved = VillageType.fromBiomePath(biomePath);
+            resolved = VillageType.fromBiome(biomeHolder);
         }
         this.setVillageType(resolved);
         this.equipForVillage(resolved, level.getRandom());

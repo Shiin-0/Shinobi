@@ -6,9 +6,9 @@ import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.NarutoAbilities;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
+import com.hamzazengin.shinobi.client.ClientPacketHelper;
 import com.hamzazengin.shinobi.client.gui.JutsuWheelOverlay;
 import com.hamzazengin.shinobi.client.gui.NinjaMenuScreen;
-import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.c2s.ServerAbilityChannelPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerUpdateJutsuLoadoutPacket;
 import net.minecraft.client.KeyMapping;
@@ -49,6 +49,12 @@ public class NarutoKeyHandler {
 
     @Nullable
     private static Identifier activeSlotChannelId;
+    private static boolean chargingChakra;
+
+    public static void resetState() {
+        activeSlotChannelId = null;
+        chargingChakra = false;
+    }
 
     public static void registerKeyBinds() {
         if (!REGISTERED_KEYS.isEmpty()) {
@@ -64,7 +70,13 @@ public class NarutoKeyHandler {
     }
 
     public static KeyBindingTickHeld registerKeyBind(String name, int keyCode, @Nullable Consumer<Boolean> clickConsumer) {
-        KeyBindingTickHeld key = new KeyBindingTickHeld(name, keyCode, NARUTO_CATEGORY);
+        KeyBindingTickHeld key = new KeyBindingTickHeld(
+                name,
+                net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
+                com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
+                keyCode,
+                NARUTO_CATEGORY
+        );
         key.registerClickConsumer(clickConsumer);
         REGISTERED_KEYS.add(key);
         return key;
@@ -113,7 +125,7 @@ public class NarutoKeyHandler {
             int hovered = JutsuWheelOverlay.getHoveredSlot();
             JutsuWheelOverlay.close();
             if (mc.player != null && hovered >= 0) {
-                PacketHandler.sendToServer(ServerUpdateJutsuLoadoutPacket.selectSlot(hovered));
+                ClientPacketHelper.sendToServer(ServerUpdateJutsuLoadoutPacket.selectSlot(hovered));
             }
             if (mc.gui != null && mc.gui.screen() == null && mc.mouseHandler != null) {
                 mc.mouseHandler.grabMouse();
@@ -170,9 +182,13 @@ public class NarutoKeyHandler {
             if (!canDispatchWorldInput()) {
                 return;
             }
+            chargingChakra = true;
             NarutoAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.START);
-        } else if (mc.player != null) {
-            NarutoAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.STOP);
+        } else if (chargingChakra) {
+            chargingChakra = false;
+            if (mc.player != null) {
+                NarutoAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.STOP);
+            }
         }
     }
 

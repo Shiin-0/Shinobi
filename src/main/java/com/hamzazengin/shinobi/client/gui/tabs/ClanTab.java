@@ -186,7 +186,7 @@ public class ClanTab implements NinjaMenuTab {
 
             String desc = clan != null ? clan.getDescription().getString() : "";
             int lineY = cardY + 16;
-            for (FormattedCharSequence line : font.split(Component.literal(desc), maxTextW)) {
+            for (FormattedCharSequence line : getCachedWrappedDesc(font, clanLoc, desc, maxTextW)) {
                 graphics.text(font, line, boxX + 8, lineY, 0xFFAAAAAA);
                 lineY += font.lineHeight + 1;
             }
@@ -194,5 +194,16 @@ public class ClanTab implements NinjaMenuTab {
 
         int navTextY = Math.min(boxY + boxHeight + 10, context.height() - 18);
         graphics.centeredText(font, Component.translatable("shinobi.gui.menu.clan.page", this.clanPage + 1, maxPages).withStyle(ChatFormatting.YELLOW), centerX, navTextY, 0xFFFFFF88);
+    }
+
+    private final java.util.Map<Identifier, List<FormattedCharSequence>> wrappedDescCache = new java.util.HashMap<>();
+    private int cachedWrapWidth = -1;
+
+    private List<FormattedCharSequence> getCachedWrappedDesc(Font font, Identifier clanLoc, String desc, int maxTextW) {
+        if (this.cachedWrapWidth != maxTextW) {
+            this.wrappedDescCache.clear();
+            this.cachedWrapWidth = maxTextW;
+        }
+        return this.wrappedDescCache.computeIfAbsent(clanLoc, k -> font.split(Component.literal(desc), maxTextW));
     }
 }

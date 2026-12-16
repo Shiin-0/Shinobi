@@ -43,7 +43,7 @@ public class ElementalInteractionHandler {
         if (!(target.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-        if (!event.getSource().is(DamageTypes.LIGHTNING_BOLT)) {
+        if (!event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_LIGHTNING)) {
             return;
         }
 

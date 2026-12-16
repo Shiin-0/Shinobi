@@ -122,6 +122,9 @@ public class FirstPersonWorldRenderer {
 
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
+        if (!com.hamzazengin.shinobi.config.NarutoConfig.enableFirstPersonJutsu) {
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.level == null || mc.options == null || !mc.options.getCameraType().isFirstPerson()) {
             return;

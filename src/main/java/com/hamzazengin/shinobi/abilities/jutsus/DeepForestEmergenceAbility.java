@@ -132,13 +132,26 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
             serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, pos.x, player.getY() + 1.2D, pos.z, 6, 1.0, 0.8, 1.0, 0.02,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
-            // Optional temporary oak log pillars if world damage is enabled and block is unprotected
+            // Temporary oak log pillars if world damage is enabled and block is unprotected
             if (NarutoConfig.jutsuWorldDamage) {
+                List<BlockPos> placedLogs = new java.util.ArrayList<>(3);
                 for (int y = 0; y < 3; y++) {
                     BlockPos pillarPos = basePos.above(y);
-                    if (serverLevel.isEmptyBlock(pillarPos) && WorldProtectionHelper.canModifyBlock(serverLevel, pillarPos, player)) {
+                    if (serverLevel.isEmptyBlock(pillarPos) && WorldProtectionHelper.canPlaceBlock(serverLevel, pillarPos, player)) {
                         serverLevel.setBlockAndUpdate(pillarPos, Blocks.OAK_LOG.defaultBlockState());
+                        placedLogs.add(pillarPos.immutable());
                     }
+                }
+                if (!placedLogs.isEmpty() && ninjaData != null) {
+                    ninjaData.getTickScheduler().schedule(100, p -> {
+                        if (p.level() instanceof ServerLevel sl) {
+                            for (BlockPos logPos : placedLogs) {
+                                if (sl.isLoaded(logPos) && sl.getBlockState(logPos).is(Blocks.OAK_LOG)) {
+                                    sl.setBlockAndUpdate(logPos, Blocks.AIR.defaultBlockState());
+                                }
+                            }
+                        }
+                    });
                 }
             }
 

@@ -173,7 +173,7 @@ public class ToggleAbilityData {
     }
 
     public List<Identifier> getAbilitiesSnapshot() {
-        return new ArrayList<>(this.activeAbilities);
+        return this.activeAbilities.isEmpty() ? Collections.emptyList() : new ArrayList<>(this.activeAbilities);
     }
 
     public boolean hasToggleAbility(Identifier ability) {

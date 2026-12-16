@@ -45,6 +45,10 @@ public final class FlashOverlayManager {
     }
 
     public static void tick() {
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc != null && mc.isPaused()) {
+            return;
+        }
         if (remainingTicks > 0) {
             remainingTicks--;
             if (remainingTicks <= 0) {

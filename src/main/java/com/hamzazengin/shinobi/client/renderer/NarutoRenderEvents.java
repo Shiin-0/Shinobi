@@ -156,17 +156,17 @@ public class NarutoRenderEvents {
                     hasWaterWalk, hasSageMode, sageModeStage, false);
         }
 
+        public static final NinjaRenderStateData EMPTY = new NinjaRenderStateData(
+                false, false, false, false, null, false, "",
+                false, false, false, false, 0, false);
+
         public static NinjaRenderStateData fromPlayer(@Nullable Player player) {
             if (player == null) {
-                return new NinjaRenderStateData(
-                        false, false, false, false, null, false, "",
-                        false, false, false, false, 0, false);
+                return EMPTY;
             }
             NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             if (data == null) {
-                return new NinjaRenderStateData(
-                        false, false, false, false, null, false, "",
-                        false, false, false, false, 0, false);
+                return EMPTY;
             }
 
             ToggleAbilityData toggleData = data.getToggleAbilityData();
@@ -408,24 +408,10 @@ public class NarutoRenderEvents {
             }
         });
 
-        event.registerEntityModifier(UchihaGuardianBossRenderer.class, (boss, renderState) -> {
-            if (boss != null && renderState != null) {
-                renderState.setRenderData(
-                        NINJA_RENDER_DATA_KEY,
-                        UchihaGuardianBossRenderer.createBossRenderStateData(boss.getSusanooStage())
-                );
-            }
-        });
-
-        event.registerEntityModifier(ShadowCloneRenderer.class, (clone, renderState) -> {
-            if (clone != null && renderState != null) {
-                renderState.setRenderData(
-                        NINJA_RENDER_DATA_KEY,
-                        ShadowCloneRenderer.createNinjaRenderStateData(clone)
-                );
-            }
-        });
+        // UchihaGuardianBossRenderer and ShadowCloneRenderer already populate NINJA_RENDER_DATA_KEY in extractRenderState.
     }
+
+    private static final java.util.Map<String, Identifier> ARMOR_TEXTURE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
@@ -458,7 +444,8 @@ public class NarutoRenderEvents {
                 if (stack.getItem() instanceof NarutoArmorItem armorItem) {
                     String texture = armorItem.getArmorTexture();
                     if (texture != null && !texture.isBlank()) {
-                        return Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, texture);
+                        return ARMOR_TEXTURE_CACHE.computeIfAbsent(texture,
+                                tex -> Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, tex));
                     }
                 }
                 return defaultTexture;

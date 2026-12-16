@@ -1,5 +1,6 @@
 package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
+import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.abilities.NarutoAbilities;
@@ -10,12 +11,14 @@ import com.hamzazengin.shinobi.entity.NarutoEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.events.ElementalInteractionHandler;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
+import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -34,11 +37,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseFireBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -247,6 +253,7 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
 
     @Override
     public void tick() {
+        this.baseTick();
         this.time++;
         if (this.time <= (int) GROW_TIME) {
             this.refreshDimensions();
@@ -465,6 +472,9 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
         return hitDist >= totalDist * 0.85D;
     }
 
+    private static final Identifier FIREBALL_RING_EFFECT_ID =
+            Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "fireball_impact_ring");
+
     private void placeSurroundingFires(ServerLevel level, BlockPos center, int fireRadius) {
         for (int dx = -fireRadius; dx <= fireRadius; dx++) {
             for (int dy = -1; dy <= 1; dy++) {
@@ -476,10 +486,16 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
                         continue;
                     }
                     BlockPos candidate = center.offset(dx, dy, dz);
+                    BlockPos below = candidate.below();
+                    if (!level.isLoaded(candidate) || !level.isLoaded(below)) {
+                        continue;
+                    }
                     if (level.getBlockState(candidate).isAir()
-                            && level.getBlockState(candidate.below()).isSolidRender()
-                            && WorldProtectionHelper.canModifyBlock(level, candidate, this.getOwner())) {
-                        level.setBlockAndUpdate(candidate, BaseFireBlock.getState(level, candidate));
+                            && level.getBlockState(below).isSolidRender()) {
+                        BlockState fireState = BaseFireBlock.getState(level, candidate);
+                        if (WorldProtectionHelper.canPlaceBlock(level, candidate, fireState, this.getOwner())) {
+                            level.setBlockAndUpdate(candidate, fireState);
+                        }
                     }
                 }
             }
@@ -488,14 +504,49 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
 
     private void spawnImpactRingParticles(ServerLevel level, int ringStep) {
         double ringRadius = (isPhoenixMini() ? 0.8D : 1.8D) * ringStep;
-        int count = isPhoenixMini() ? 10 : 24;
-        for (int i = 0; i < count; i++) {
-            double angle = (Math.PI * 2.0D * i) / count;
-            double px = this.getX() + Math.cos(angle) * ringRadius;
-            double pz = this.getZ() + Math.sin(angle) * ringRadius;
-            level.sendParticles(ParticleTypes.FLAME, px, this.getY() + 0.2D, pz, 1, 0.05D, 0.08D, 0.05D, 0.02D,
-                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        }
+        PacketDistributor.sendToPlayersNear(
+                level,
+                null,
+                this.getX(),
+                this.getY(),
+                this.getZ(),
+                96.0D,
+                new ClientJutsuEffectPacket(
+                        FIREBALL_RING_EFFECT_ID,
+                        this.position(),
+                        Vec3.ZERO,
+                        (float) ringRadius,
+                        isPhoenixMini() ? 1 : 0
+                )
+        );
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("Time", this.time);
+        output.putInt("LifeSpan", this.lifeSpan);
+        output.putFloat("ExplosionPower", this.explosionPower);
+        output.putInt("JutsuPower", this.jutsuPower);
+        output.putBoolean("WindBoosted", this.windBoosted);
+        output.putBoolean("PhoenixMini", this.isPhoenixMini());
+        output.putFloat("PhoenixMiniDamage", this.phoenixMiniDamage);
+        output.putBoolean("Impacted", this.isImpacted());
+        output.putInt("ImpactTicks", this.getImpactTicks());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.time = input.getIntOr("Time", 0);
+        this.lifeSpan = input.getIntOr("LifeSpan", 43);
+        this.explosionPower = input.getFloatOr("ExplosionPower", 1.0F);
+        this.jutsuPower = input.getIntOr("JutsuPower", 60);
+        this.windBoosted = input.getBooleanOr("WindBoosted", false);
+        this.entityData.set(DATA_PHOENIX_MINI, input.getBooleanOr("PhoenixMini", false));
+        this.phoenixMiniDamage = input.getFloatOr("PhoenixMiniDamage", 6.0F);
+        this.entityData.set(DATA_IMPACTED, input.getBooleanOr("Impacted", false));
+        this.entityData.set(DATA_IMPACT_TICKS, input.getIntOr("ImpactTicks", 0));
     }
 
     @Override

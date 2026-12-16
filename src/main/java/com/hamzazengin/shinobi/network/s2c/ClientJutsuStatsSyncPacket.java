@@ -31,8 +31,14 @@ public record ClientJutsuStatsSyncPacket(Map<Identifier, JutsuStats> stats) impl
     }
 
     public static void encode(ClientJutsuStatsSyncPacket msg, FriendlyByteBuf buf) {
-        buf.writeVarInt(msg.stats.size());
+        int entryCount = Math.min(msg.stats.size(), MAX_JUTSU_ENTRIES);
+        buf.writeVarInt(entryCount);
+        int writtenEntries = 0;
         for (Map.Entry<Identifier, JutsuStats> entry : msg.stats.entrySet()) {
+            if (writtenEntries >= entryCount) {
+                break;
+            }
+            writtenEntries++;
             buf.writeIdentifier(entry.getKey());
             JutsuStats s = entry.getValue();
             buf.writeFloat(s.chakraCost());
@@ -44,8 +50,14 @@ public record ClientJutsuStatsSyncPacket(Map<Identifier, JutsuStats> stats) impl
                 buf.writeUtf(s.requiredRank(), 64);
             }
             Map<String, Float> extras = s.extraParams();
-            buf.writeVarInt(extras.size());
+            int extraCount = Math.min(extras.size(), MAX_EXTRA_PARAMS);
+            buf.writeVarInt(extraCount);
+            int writtenExtras = 0;
             for (Map.Entry<String, Float> extra : extras.entrySet()) {
+                if (writtenExtras >= extraCount) {
+                    break;
+                }
+                writtenExtras++;
                 buf.writeUtf(extra.getKey(), 64);
                 buf.writeFloat(extra.getValue());
             }

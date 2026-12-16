@@ -244,8 +244,12 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
     @Override
     public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
         boolean result = super.hurtServer(serverLevel, source, amount);
-        if (result && !this.duelActive && source.getEntity() instanceof Player player) {
-            this.activateDuel(player);
+        if (result && !this.duelActive) {
+            Entity controller = com.hamzazengin.shinobi.util.WorldProtectionHelper
+                    .resolveControllingEntity(serverLevel, source.getEntity());
+            if (controller instanceof Player player) {
+                this.activateDuel(player);
+            }
         }
         return result;
     }

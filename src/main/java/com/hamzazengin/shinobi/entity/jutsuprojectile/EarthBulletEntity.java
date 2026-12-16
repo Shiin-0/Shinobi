@@ -184,17 +184,6 @@ public class EarthBulletEntity extends ThrowableItemProjectile implements JutsuP
                         0.0D, 0.04D, 0.0D);
             }
         } else if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(Particles.COBBLESTONE_PARTICLE,
-                    this.getX(), this.getY() + 0.35D, this.getZ(),
-                    4, 0.3D, 0.3D, 0.3D, 0.05D,
-                    ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            if (this.isMolten()) {
-                serverLevel.sendParticles(ParticleTypes.FLAME,
-                        this.getX(), this.getY() + 0.35D, this.getZ(),
-                        5, 0.25D, 0.25D, 0.25D, 0.03D,
-                        ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            }
-
             if (this.isAlive()) {
                 boolean molten = this.isMolten();
                 AABB clashBox = this.getBoundingBox().inflate(0.35D);

@@ -17,6 +17,7 @@ import net.neoforged.neoforge.common.loot.LootModifier;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Data-driven Global Loot Modifier for injecting Naruto Mod items and jutsu scrolls
@@ -35,6 +36,7 @@ public class AddNarutoLootModifier extends LootModifier {
     );
 
     private final List<Identifier> targetLootTables;
+    private final Set<Identifier> targetLootTableSet;
     private final Item item;
     private final float chance;
     private final int minCount;
@@ -45,6 +47,7 @@ public class AddNarutoLootModifier extends LootModifier {
                                  int minCount, int maxCount) {
         super(conditions, priority);
         this.targetLootTables = targetLootTables;
+        this.targetLootTableSet = Set.copyOf(targetLootTables);
         this.item = item;
         this.chance = chance;
         this.minCount = minCount;
@@ -58,14 +61,16 @@ public class AddNarutoLootModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        if (!targetLootTables.isEmpty() && !targetLootTables.contains(context.getQueriedLootTableId())) {
+        if (!targetLootTableSet.isEmpty() && !targetLootTableSet.contains(context.getQueriedLootTableId())) {
             return generatedLoot;
         }
 
         if (chance >= 1.0F || context.getRandom().nextFloat() < chance) {
-            int count = minCount >= maxCount
+            int rawCount = minCount >= maxCount
                     ? minCount
                     : Mth.nextInt(context.getRandom(), minCount, maxCount);
+            int maxStack = Math.max(1, item.getDefaultMaxStackSize());
+            int count = Math.min(rawCount, maxStack);
             generatedLoot.add(new ItemStack(item, count));
         }
 

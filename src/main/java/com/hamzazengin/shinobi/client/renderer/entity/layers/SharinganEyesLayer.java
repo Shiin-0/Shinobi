@@ -77,7 +77,7 @@ public class SharinganEyesLayer<S extends HumanoidRenderState, M extends Humanoi
         submitNodeCollector.submitCustomGeometry(poseStack,
                 RenderTypes.entityTranslucent(SageModeHelper.SAGE_PIGMENT_TEXTURE), (pose, consumer) -> {
                     Matrix4f matrix = pose.pose();
-                    float z = -4.0015F / 16.0F;
+                    float z = -4.03F / 16.0F;
                     drawQuad(consumer, matrix, pose,
                             -4.0F / 16.0F, 4.0F / 16.0F,
                             -8.0F / 16.0F, 0.0F,
@@ -99,7 +99,7 @@ public class SharinganEyesLayer<S extends HumanoidRenderState, M extends Humanoi
 
         submitNodeCollector.submitCustomGeometry(poseStack, renderType, (pose, consumer) -> {
             Matrix4f matrix = pose.pose();
-            float z = -4.003F / 16.0F;
+            float z = -4.06F / 16.0F;
             float yTop = -4.0F / 16.0F;
             float yBottom = -3.0F / 16.0F;
             int fullBright = LightCoordsUtil.FULL_BRIGHT;

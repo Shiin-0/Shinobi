@@ -32,7 +32,8 @@ public final class JutsuCombatHelper {
      */
     public static List<LivingEntity> findHostileTargetsInBox(ServerLevel level, @Nullable LivingEntity caster, AABB box) {
         return level.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e.isAlive() && (caster == null || (!e.equals(caster) && !ShadowCloneEntity.areAllies(caster, e))));
+                e -> e.isAlive() && !e.isSpectator()
+                        && (caster == null || (!e.equals(caster) && !ShadowCloneEntity.areAllies(caster, e))));
     }
 
     /**
@@ -45,7 +46,7 @@ public final class JutsuCombatHelper {
                 center.x + radius, center.y + halfHeight, center.z + radius);
         double radiusSq = radius * radius;
         return level.getEntitiesOfClass(LivingEntity.class, box,
-                e -> e.isAlive()
+                e -> e.isAlive() && !e.isSpectator()
                         && (caster == null || (!e.equals(caster) && !ShadowCloneEntity.areAllies(caster, e)))
                         && horizDistSq(e.position(), center) <= radiusSq);
     }

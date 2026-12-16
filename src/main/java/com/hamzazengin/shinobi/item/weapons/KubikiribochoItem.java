@@ -19,6 +19,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -71,6 +72,9 @@ public class KubikiribochoItem extends Item {
     public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         super.hurtEnemy(stack, target, attacker);
         if (!attacker.level().isClientSide() && attacker.level() instanceof ServerLevel serverLevel) {
+            if (target == attacker || target instanceof ArmorStand || ShadowCloneEntity.areAllies(target, attacker)) {
+                return;
+            }
             applyBloodRepair(stack, false);
             serverLevel.sendParticles(ParticleTypes.DAMAGE_INDICATOR,
                     target.getX(), target.getY() + target.getBbHeight() * 0.65D, target.getZ(),

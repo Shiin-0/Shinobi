@@ -85,7 +85,11 @@ public class HiraishinKunaiEntity extends KunaiEntity {
         }
     }
 
+    @javax.annotation.Nullable
+    private java.util.UUID cachedOwnerUuid;
+
     private void registerOwnerScaledMarker(Player owner) {
+        this.cachedOwnerUuid = owner.getUUID();
         int mastery = HiraishinKunaiItem.getOwnerHiraishinMastery(owner);
         long durationTicks = HiraishinMarkerTracker.getMarkerDurationTicks(mastery);
         HiraishinMarkerTracker.registerMarker(owner, this, this.level().getGameTime(), durationTicks);
@@ -94,8 +98,14 @@ public class HiraishinKunaiEntity extends KunaiEntity {
     @Override
     public void onRemoval(Entity.RemovalReason reason) {
         super.onRemoval(reason);
-        if (!this.level().isClientSide() && reason.shouldDestroy() && this.getOwner() instanceof Player owner) {
-            HiraishinMarkerTracker.clearMarkerIfMatches(owner.getUUID(), this.getUUID());
+        if (!this.level().isClientSide() && reason.shouldDestroy()) {
+            java.util.UUID ownerId = this.cachedOwnerUuid;
+            if (ownerId == null && this.getOwner() instanceof Player owner) {
+                ownerId = owner.getUUID();
+            }
+            if (ownerId != null) {
+                HiraishinMarkerTracker.clearMarkerIfMatches(ownerId, this.getUUID());
+            }
         }
     }
 

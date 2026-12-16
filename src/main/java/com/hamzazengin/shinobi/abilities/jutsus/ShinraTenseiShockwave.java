@@ -2,9 +2,10 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
+import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -21,6 +22,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -37,7 +39,10 @@ public class ShinraTenseiShockwave {
 
     public static final int WAVE_TICKS = 32;
     public static final int MAX_DEBRIS_PER_CAST = 28;
+    public static final int MAX_BLOCKS_BROKEN_PER_TICK = 512;
     private static final int MAX_ACTIVE_WAVES = 32;
+    private static final Identifier SHINRA_RING_EFFECT_ID =
+            Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "shinra_tensei_ring");
 
     static final class ShockwaveTask {
         final ResourceKey<Level> dimension;
@@ -153,7 +158,10 @@ public class ShinraTenseiShockwave {
                 completed.add(task);
                 continue;
             }
-            processWaveTick(serverLevel, task);
+            if (!processWaveTick(serverLevel, task)) {
+                completed.add(task);
+                continue;
+            }
             task.tickIndex++;
             if (task.tickIndex >= WAVE_TICKS) {
                 completed.add(task);
@@ -174,7 +182,13 @@ public class ShinraTenseiShockwave {
         }
     }
 
-    private static void processWaveTick(ServerLevel serverLevel, ShockwaveTask task) {
+    private static boolean processWaveTick(ServerLevel serverLevel, ShockwaveTask task) {
+        Entity caster = task.casterId != null ? serverLevel.getEntity(task.casterId) : null;
+        if (task.casterId != null && caster == null) {
+            // Abort wave if caster logged out, died/despawned, or changed dimension to prevent null-source protection bypass.
+            return false;
+        }
+
         double maxRadius = task.maxRadius;
         int tickIndex = task.tickIndex;
         double rPrev = maxRadius * ((double) tickIndex / WAVE_TICKS);
@@ -183,19 +197,20 @@ public class ShinraTenseiShockwave {
         double rCurrSq = rCurr * rCurr;
 
         Vec3 center = task.center;
-        Entity caster = task.casterId != null ? serverLevel.getEntity(task.casterId) : null;
 
         int minX = (int) Math.floor(center.x - rCurr);
         int maxX = (int) Math.ceil(center.x + rCurr);
         int minZ = (int) Math.floor(center.z - rCurr);
         int maxZ = (int) Math.ceil(center.z + rCurr);
         int minY = Math.max(serverLevel.getMinY(), (int) Math.floor(center.y - Math.min(rCurr, 0.55D * maxRadius)));
-        int maxY = Math.min(serverLevel.getMaxY(), (int) Math.ceil(center.y + Math.min(rCurr, 0.75D * maxRadius)));
+        int maxY = Math.min(serverLevel.getMaxY() - 1, (int) Math.ceil(center.y + Math.min(rCurr, 0.75D * maxRadius)));
 
         BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos abovePos = new BlockPos.MutableBlockPos();
         int debrisThisTick = 0;
+        int brokenThisTick = 0;
 
+        outer:
         for (int x = minX; x <= maxX; x++) {
             double dx = (x + 0.5D) - center.x;
             double dxSq = dx * dx;
@@ -219,22 +234,26 @@ public class ShinraTenseiShockwave {
                     }
 
                     mutablePos.set(x, y, z);
+                    if (!serverLevel.isLoaded(mutablePos)) {
+                        continue;
+                    }
                     BlockState state = serverLevel.getBlockState(mutablePos);
                     if (!isBreakableBlock(state, serverLevel, mutablePos)) {
                         continue;
                     }
-                    if (!WorldProtectionHelper.canModifyBlock(serverLevel, mutablePos, caster)) {
+                    BlockPos immutablePos = mutablePos.immutable();
+                    if (!WorldProtectionHelper.canModifyBlock(serverLevel, immutablePos, caster)) {
                         continue;
                     }
 
+                    abovePos.set(x, y + 1, z);
                     boolean canSpawnDebris = task.debrisSpawned < MAX_DEBRIS_PER_CAST
                             && debrisThisTick < 2
                             && !state.hasBlockEntity()
-                            && (dy >= -0.5D || serverLevel.getBlockState(abovePos.set(x, y + 1, z)).isAir())
+                            && (dy >= -0.5D || (serverLevel.isLoaded(abovePos) && serverLevel.getBlockState(abovePos).isAir()))
                             && serverLevel.getRandom().nextFloat() < 0.12F;
 
                     if (canSpawnDebris) {
-                        BlockPos immutablePos = mutablePos.immutable();
                         FallingBlockEntity debris = FallingBlockEntity.fall(serverLevel, immutablePos, state);
                         debris.dropItem = false;
                         Vec3 outward = new Vec3(dx, 0.0D, dz);
@@ -252,28 +271,34 @@ public class ShinraTenseiShockwave {
                         task.debrisSpawned++;
                         debrisThisTick++;
                     } else {
-                        serverLevel.setBlock(mutablePos, Blocks.AIR.defaultBlockState(),
-                                Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS);
+                        boolean isOuterShell = rCurr - Math.sqrt(distSq) <= 1.25D;
+                        int flags = isOuterShell
+                                ? (Block.UPDATE_CLIENTS | Block.UPDATE_NEIGHBORS)
+                                : (Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                        serverLevel.setBlock(immutablePos, Blocks.AIR.defaultBlockState(), flags);
+                    }
+
+                    brokenThisTick++;
+                    if (brokenThisTick >= MAX_BLOCKS_BROKEN_PER_TICK) {
+                        break outer;
                     }
                 }
             }
         }
 
         emitWaveRingParticles(serverLevel, center, rCurr, tickIndex);
+        return true;
     }
 
     private static void emitWaveRingParticles(ServerLevel serverLevel, Vec3 center, double radius, int tickIndex) {
-        int ringPoints = Math.max(12, (int) Math.round(radius * 2.0D));
-        for (int i = 0; i < ringPoints; i++) {
-            double angle = (2.0D * Math.PI * i) / ringPoints;
-            double px = center.x + Math.cos(angle) * radius;
-            double pz = center.z + Math.sin(angle) * radius;
-            serverLevel.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, px, center.y + 0.3D, pz,
-                    1, 0.2D, 0.25D, 0.2D, 0.04D);
-            if ((i + tickIndex) % 3 == 0) {
-                serverLevel.sendParticles(ParticleTypes.EXPLOSION, px, center.y + 0.5D, pz,
-                        1, 0.1D, 0.1D, 0.1D, 0.0D);
-            }
-        }
+        PacketDistributor.sendToPlayersNear(
+                serverLevel,
+                null,
+                center.x,
+                center.y,
+                center.z,
+                96.0D,
+                new ClientJutsuEffectPacket(SHINRA_RING_EFFECT_ID, center, Vec3.ZERO, (float) radius, tickIndex)
+        );
     }
 }
