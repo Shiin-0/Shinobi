@@ -224,13 +224,6 @@ public class ShadowCloneEntity extends PathfinderMob {
         }
 
         @Override
-        protected boolean hasValidPathType(net.minecraft.world.level.pathfinder.PathType pathType) {
-            return pathType == net.minecraft.world.level.pathfinder.PathType.WATER
-                    || pathType == net.minecraft.world.level.pathfinder.PathType.WALKABLE
-                    || super.hasValidPathType(pathType);
-        }
-
-        @Override
         protected boolean canUpdatePath() {
             return this.mob.onGround() || this.mob.isInWater() || this.mob.isInLiquid();
         }
