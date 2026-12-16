@@ -168,26 +168,77 @@ public class ShadowCloneEntity extends PathfinderMob {
     }
 
     @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new CloneWaterWalkNavigation(this, level);
+    }
+
+    @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new FloatGoal(this) {
+            @Override
+            public boolean canUse() {
+                return ShadowCloneEntity.this.isUnderWater() && super.canUse();
+            }
+        });
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25D, true));
         this.goalSelector.addGoal(2, new CloneJutsuAttackGoal(this));
-        this.goalSelector.addGoal(2, new CloneFollowOwnerGoal(this, 1.25D));
-        this.goalSelector.addGoal(3, new RandomStrollGoal(this, 1.0D) {
+        this.goalSelector.addGoal(3, new CloneFollowOwnerGoal(this, 1.25D));
+        this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0D) {
             @Override
             public boolean canUse() {
                 if (ShadowCloneEntity.this.getCommandMode() == MODE_HOLD) return false;
                 return super.canUse();
             }
         });
-        this.goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new CloneOwnerHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new CloneOwnerHurtTargetGoal(this));
         this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
                 (target, serverLevel) -> target instanceof Enemy && !(target instanceof ShadowCloneEntity) && (this.ownerUUID == null || !target.getUUID().equals(this.ownerUUID))));
+    }
+
+    private static final class CloneWalkNodeEvaluator extends net.minecraft.world.level.pathfinder.WalkNodeEvaluator {
+        @Override
+        public net.minecraft.world.level.pathfinder.PathType getPathType(
+                net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
+            net.minecraft.world.level.pathfinder.PathType type = super.getPathType(context, x, y, z);
+            if (type == net.minecraft.world.level.pathfinder.PathType.WATER) {
+                return net.minecraft.world.level.pathfinder.PathType.WALKABLE;
+            }
+            return type;
+        }
+    }
+
+    private static final class CloneWaterWalkNavigation extends net.minecraft.world.entity.ai.navigation.GroundPathNavigation {
+        CloneWaterWalkNavigation(ShadowCloneEntity clone, Level level) {
+            super(clone, level);
+        }
+
+        @Override
+        protected net.minecraft.world.level.pathfinder.PathFinder createPathFinder(int maxVisitedNodes) {
+            this.nodeEvaluator = new CloneWalkNodeEvaluator();
+            return new net.minecraft.world.level.pathfinder.PathFinder(this.nodeEvaluator, maxVisitedNodes);
+        }
+
+        @Override
+        protected boolean hasValidPathType(net.minecraft.world.level.pathfinder.PathType pathType) {
+            return pathType == net.minecraft.world.level.pathfinder.PathType.WATER
+                    || pathType == net.minecraft.world.level.pathfinder.PathType.WALKABLE
+                    || super.hasValidPathType(pathType);
+        }
+
+        @Override
+        protected boolean canUpdatePath() {
+            return this.mob.onGround() || this.mob.isInWater() || this.mob.isInLiquid();
+        }
+
+        @Override
+        public boolean isStableDestination(net.minecraft.core.BlockPos pos) {
+            return this.level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) || super.isStableDestination(pos);
+        }
     }
 
     public void setOwner(Player player) {
@@ -355,7 +406,11 @@ public class ShadowCloneEntity extends PathfinderMob {
             return false;
         }
         net.minecraft.core.BlockPos below = net.minecraft.core.BlockPos.containing(this.getX(), this.getY() - 0.15D, this.getZ());
-        return isWaterBlock(below);
+        if (isWaterBlock(below)) {
+            return true;
+        }
+        net.minecraft.core.BlockPos justBelow = net.minecraft.core.BlockPos.containing(this.getX(), this.getY() - 0.05D, this.getZ());
+        return isWaterBlock(justBelow);
     }
 
     private void updateWaterWalkMovement() {
@@ -410,6 +465,16 @@ public class ShadowCloneEntity extends PathfinderMob {
                             serverLevel, this, this.blockPosition().above(), handLightLevel);
                 } else if (com.hamzazengin.shinobi.events.JutsuLightManager.hasActiveLights()) {
                     com.hamzazengin.shinobi.events.JutsuLightManager.removeLight(serverLevel, this.getUUID());
+                }
+                if (this.tickCount % 4 == 0 && (this.hasActiveAbility("sage_mode") || this.getSageModeStage() > 0)) {
+                    serverLevel.sendParticles(SAGE_CLONE_AURA_DUST,
+                            this.getX(), this.getY() + 0.95D, this.getZ(),
+                            3, 0.35D, 0.45D, 0.35D, 0.02D,
+                            ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                    serverLevel.sendParticles(ParticleTypes.END_ROD,
+                            this.getX(), this.getY() + 1.0D, this.getZ(),
+                            1, 0.25D, 0.4D, 0.25D, 0.01D,
+                            ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
                 }
             }
             if (this.tickCount % 20 == 0 && this.level() instanceof ServerLevel serverLevel) {

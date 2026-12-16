@@ -54,7 +54,12 @@ public final class ShadowCloneGoals {
             if (owner == null || owner.isSpectator() || !owner.isAlive()) {
                 return false;
             }
-            return this.clone.distanceToSqr(owner) > START_FOLLOW_DIST_SQ;
+            LivingEntity target = this.clone.getTarget();
+            double distSq = this.clone.distanceToSqr(owner);
+            if (target != null && target.isAlive() && distSq <= 576.0D) {
+                return false;
+            }
+            return distSq > START_FOLLOW_DIST_SQ;
         }
 
         @Override
@@ -66,7 +71,12 @@ public final class ShadowCloneGoals {
             if (owner == null || owner.isSpectator() || !owner.isAlive()) {
                 return false;
             }
-            return this.clone.distanceToSqr(owner) > STOP_FOLLOW_DIST_SQ;
+            LivingEntity target = this.clone.getTarget();
+            double distSq = this.clone.distanceToSqr(owner);
+            if (target != null && target.isAlive() && distSq <= 576.0D) {
+                return false;
+            }
+            return distSq > STOP_FOLLOW_DIST_SQ;
         }
 
         @Override
@@ -87,7 +97,7 @@ public final class ShadowCloneGoals {
             this.clone.getLookControl().setLookAt(owner, 10.0F, (float) this.clone.getMaxHeadXRot());
 
             double distSq = this.clone.distanceToSqr(owner);
-            if (distSq > TELEPORT_DIST_SQ && owner.onGround()) {
+            if (distSq > TELEPORT_DIST_SQ && (owner.onGround() || com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.isStandingOnWaterSurface(owner))) {
                 teleportNearOwner(owner);
                 return;
             }
@@ -105,11 +115,13 @@ public final class ShadowCloneGoals {
                 int dy = this.clone.getRandom().nextIntBetweenInclusive(-1, 1);
                 BlockPos targetPos = owner.blockPosition().offset(dx, dy, dz);
                 net.minecraft.world.level.Level lvl = this.clone.level();
+                boolean solidOrWaterBelow = !lvl.getBlockState(targetPos.below()).getCollisionShape(lvl, targetPos.below()).isEmpty()
+                        || lvl.getBlockState(targetPos.below()).getFluidState().is(net.minecraft.tags.FluidTags.WATER);
                 if (lvl.getBlockState(targetPos).getCollisionShape(lvl, targetPos).isEmpty()
                         && lvl.getBlockState(targetPos).getFluidState().isEmpty()
                         && lvl.getBlockState(targetPos.above()).getCollisionShape(lvl, targetPos.above()).isEmpty()
                         && lvl.getBlockState(targetPos.above()).getFluidState().isEmpty()
-                        && !lvl.getBlockState(targetPos.below()).getCollisionShape(lvl, targetPos.below()).isEmpty()) {
+                        && solidOrWaterBelow) {
                     this.clone.snapTo(targetPos.getX() + 0.5D, targetPos.getY(), targetPos.getZ() + 0.5D,
                             this.clone.getYRot(), this.clone.getXRot());
                     this.clone.needsSync = true;

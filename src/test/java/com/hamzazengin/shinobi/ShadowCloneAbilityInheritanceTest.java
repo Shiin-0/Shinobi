@@ -260,4 +260,28 @@ public class ShadowCloneAbilityInheritanceTest {
         assertTrue(eyesLayerSrc.contains("renderSagePigmentQuad") && !eyesLayerSrc.contains("renderSagePigmentQuad(poseStack, submitNodeCollector, packedLight);\n            Identifier sageEyeTexture"),
                 "SharinganEyesLayer must not return early after Sage Mode pigment when Dojutsu is also active");
     }
+
+    @Test
+    @DisplayName("ShadowCloneEntity uses CloneWaterWalkNavigation, underwater-only FloatGoal, 16px water collision, and non-conflicting follow AI")
+    void testCloneWaterWalkNavigationAndGoalPriorities() throws IOException {
+        String entitySrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/entity/ShadowCloneEntity.java"));
+        assertTrue(entitySrc.contains("CloneWaterWalkNavigation"),
+                "ShadowCloneEntity must define CloneWaterWalkNavigation for water surface pathfinding");
+        assertTrue(entitySrc.contains("CloneWalkNodeEvaluator"),
+                "ShadowCloneEntity must define CloneWalkNodeEvaluator treating water surface as WALKABLE");
+        assertTrue(entitySrc.contains("isUnderWater()"),
+                "FloatGoal on ShadowCloneEntity must only trigger when underwater, not on the water surface");
+        assertTrue(entitySrc.contains("this.tickCount % 4 == 0"),
+                "ShadowCloneEntity must emit Sage Mode aura particles every 4 ticks matching player");
+
+        String mixinSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/mixin/common/LiquidBlockWalkMixin.java"));
+        assertTrue(mixinSrc.contains("Shapes.block()"),
+                "LiquidBlockWalkMixin must return full 16px Shapes.block() for ShadowCloneEntity on source water");
+
+        String goalsSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/entity/ai/ShadowCloneGoals.java"));
+        assertTrue(goalsSrc.contains("solidOrWaterBelow"),
+                "CloneFollowOwnerGoal.teleportNearOwner must support teleporting onto water surfaces");
+        assertTrue(goalsSrc.contains("576.0D"),
+                "CloneFollowOwnerGoal must yield to combat goals when clone has an active target within 24 blocks");
+    }
 }

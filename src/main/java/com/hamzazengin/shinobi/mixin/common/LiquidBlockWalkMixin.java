@@ -61,7 +61,9 @@ public abstract class LiquidBlockWalkMixin {
                 return;
             }
             VoxelShape shape;
-            if (amount >= 0 && amount < shinobi$WATER_LEVEL_SHAPES.length) {
+            if (entity instanceof com.hamzazengin.shinobi.entity.ShadowCloneEntity && amount >= 8) {
+                shape = net.minecraft.world.phys.shapes.Shapes.block();
+            } else if (amount >= 0 && amount < shinobi$WATER_LEVEL_SHAPES.length) {
                 shape = shinobi$WATER_LEVEL_SHAPES[amount];
             } else {
                 double heightPixels = Math.max(2.0, fluid.getOwnHeight() * 16.0);
