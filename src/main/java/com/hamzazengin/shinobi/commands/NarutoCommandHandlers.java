@@ -26,7 +26,7 @@ import java.util.Locale;
 /**
  * Execution handlers for {@code /shinobi} subcommands, extracted from {@link NarutoCommands}.
  */
-final class NarutoCommandHandlers {
+public final class NarutoCommandHandlers {
 
     private NarutoCommandHandlers() {}
 

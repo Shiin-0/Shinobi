@@ -1,9 +1,10 @@
 package com.hamzazengin.shinobi;
 
 import com.hamzazengin.shinobi.block.weapons.PaperBombBlock;
-import com.hamzazengin.shinobi.capabilities.JutsuDataManager;
+import com.hamzazengin.shinobi.abilities.JutsuDataManager;
 import com.hamzazengin.shinobi.capabilities.MissionDefinition;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
+import com.hamzazengin.shinobi.capabilities.NinjaMission;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.client.ShinobiClientMod;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
@@ -67,7 +68,7 @@ public class P1StabilityAndMultiplayerTest {
 
         Mod clientModAnn = ShinobiClientMod.class.getAnnotation(Mod.class);
         assertNotNull(clientModAnn);
-        assertArrayEquals(new Dist[]{Dist.CLIENT}, clientModAnn.value());
+        assertArrayEquals(new Dist[]{Dist.CLIENT}, clientModAnn.dist());
 
         Method logoutHook = ShinobiClientMod.class.getDeclaredMethod(
                 "onClientLoggingOut", ClientPlayerNetworkEvent.LoggingOut.class);
@@ -91,7 +92,7 @@ public class P1StabilityAndMultiplayerTest {
                     "mission_" + i,
                     "D",
                     NinjaRank.GENIN,
-                    MissionDefinition.TargetType.KILL_HOSTILES,
+                    NinjaMission.TargetType.KILL_HOSTILES,
                     5_000_000,
                     5_000_000,
                     List.of(new MissionDefinition.RewardItem(
@@ -131,8 +132,9 @@ public class P1StabilityAndMultiplayerTest {
     void testResetClearsSchedulerAndLightChunkUnloadContracts() throws NoSuchMethodException {
         NinjaData data = new NinjaData(true);
         data.scheduleDelayedTickEvent(p -> {}, 20);
+        assertFalse(data.getCooldownEvents().isEmpty());
         data.resetData();
-        assertDoesNotThrow(() -> data.getTickScheduler().tick(null));
+        assertTrue(data.getCooldownEvents().isEmpty());
 
         Method jutsuUnload = JutsuLightManager.class.getDeclaredMethod("onChunkUnload", ChunkEvent.Unload.class);
         assertTrue(jutsuUnload.isAnnotationPresent(SubscribeEvent.class));
