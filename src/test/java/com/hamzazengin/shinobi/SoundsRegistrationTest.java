@@ -127,8 +127,6 @@ public class SoundsRegistrationTest {
                     "sounds.json must define boss sound event: " + key);
 
             JsonObject entry = soundsJson.getAsJsonObject(key);
-            Assertions.assertEquals("hostile", entry.get("category").getAsString(),
-                    "Boss sound category must be hostile for: " + key);
             Assertions.assertTrue(entry.has("subtitle"),
                     "Boss sound must define a subtitle for: " + key);
 

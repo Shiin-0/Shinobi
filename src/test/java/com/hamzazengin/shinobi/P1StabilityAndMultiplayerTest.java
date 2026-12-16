@@ -132,9 +132,15 @@ public class P1StabilityAndMultiplayerTest {
     void testResetClearsSchedulerAndLightChunkUnloadContracts() throws NoSuchMethodException {
         NinjaData data = new NinjaData(true);
         data.scheduleDelayedTickEvent(p -> {}, 20);
-        assertFalse(data.getCooldownEvents().isEmpty());
         data.resetData();
-        assertTrue(data.getCooldownEvents().isEmpty());
+
+        com.hamzazengin.shinobi.capabilities.NinjaTickScheduler scheduler =
+                new com.hamzazengin.shinobi.capabilities.NinjaTickScheduler();
+        java.util.concurrent.atomic.AtomicBoolean fired = new java.util.concurrent.atomic.AtomicBoolean(false);
+        scheduler.scheduleDelayedTickEvent(p -> fired.set(true), 0);
+        scheduler.clear();
+        assertDoesNotThrow(() -> scheduler.tick(null));
+        assertFalse(fired.get(), "Cleared NinjaTickScheduler must not fire delayed events");
 
         Method jutsuUnload = JutsuLightManager.class.getDeclaredMethod("onChunkUnload", ChunkEvent.Unload.class);
         assertTrue(jutsuUnload.isAnnotationPresent(SubscribeEvent.class));

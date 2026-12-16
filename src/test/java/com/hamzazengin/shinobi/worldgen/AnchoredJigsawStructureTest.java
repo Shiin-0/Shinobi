@@ -553,11 +553,7 @@ public class AnchoredJigsawStructureTest {
         Assertions.assertEquals(24, obj.get("sample_radius").getAsInt());
         Assertions.assertEquals("beard_thin", obj.get("terrain_adaptation").getAsString());
 
-        List<String> biomes = obj.getAsJsonArray("biomes").asList().stream()
-                .map(el -> el.getAsString())
-                .toList();
-        Assertions.assertTrue(biomes.contains("minecraft:windswept_hills"));
-        Assertions.assertTrue(biomes.contains("minecraft:cherry_grove"));
+        Assertions.assertEquals("#shinobi:has_structure/myobokuzan_shrine", obj.get("biomes").getAsString());
 
         Path uchihaJsonPath = Path.of("src/main/resources/data/shinobi/worldgen/structure/uchiha_shrine.json");
         Assertions.assertTrue(Files.exists(uchihaJsonPath), "Expected uchiha_shrine.json at " + uchihaJsonPath);

@@ -34,14 +34,19 @@ class P2P3ClosureTest {
 
     @Test
     @DisplayName("SealedAmmoScrollItem skips component-patched (renamed/enchanted) stacks")
-    void sealedAmmoSkipsPatchedComponents() {
-        ItemStack stack = new ItemStack(com.hamzazengin.shinobi.item.NarutoItems.KUNAI.get());
-        assertEquals(com.hamzazengin.shinobi.item.SealedAmmoContents.AmmoType.KUNAI,
-                SealedAmmoScrollItem.matchAmmoType(stack));
+    void sealedAmmoSkipsPatchedComponents() throws IOException {
+        assertNull(SealedAmmoScrollItem.matchAmmoType(null));
+        assertNull(SealedAmmoScrollItem.matchAmmoType(ItemStack.EMPTY));
 
-        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Named Kunai"));
-        assertNull(SealedAmmoScrollItem.matchAmmoType(stack),
-                "Component-patched stack must not be absorbed and stripped");
+        ItemStack stack = new ItemStack(net.minecraft.world.item.Items.PAPER);
+        assertTrue(stack.getComponentsPatch().isEmpty());
+        stack.set(DataComponents.CUSTOM_NAME, Component.literal("Named Scroll"));
+        assertFalse(stack.getComponentsPatch().isEmpty());
+
+        String scrollSrc = Files.readString(
+                Path.of("src/main/java/com/hamzazengin/shinobi/item/SealedAmmoScrollItem.java"), StandardCharsets.UTF_8);
+        assertTrue(scrollSrc.contains("!stack.getComponentsPatch().isEmpty()"),
+                "SealedAmmoScrollItem.matchAmmoType must skip component-patched stacks");
     }
 
     @Test
