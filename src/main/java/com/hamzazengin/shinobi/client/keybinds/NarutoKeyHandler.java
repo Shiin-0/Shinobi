@@ -70,12 +70,8 @@ public class NarutoKeyHandler {
     }
 
     public static KeyBindingTickHeld registerKeyBind(String name, int keyCode, @Nullable Consumer<Boolean> clickConsumer) {
-        KeyBindingTickHeld key = new KeyBindingTickHeld(
-                name,
-                net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
-                InputConstants.Type.KEYSYM.getOrCreate(keyCode),
-                NARUTO_CATEGORY
-        );
+        KeyBindingTickHeld key = new KeyBindingTickHeld(name, keyCode, NARUTO_CATEGORY);
+        key.setKeyConflictContext(net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME);
         key.registerClickConsumer(clickConsumer);
         REGISTERED_KEYS.add(key);
         return key;
