@@ -41,7 +41,7 @@ class P2P3ClosureTest {
         ItemStack stack = new ItemStack(net.minecraft.world.item.Items.PAPER);
         assertTrue(stack.getComponentsPatch().isEmpty());
         stack.set(DataComponents.CUSTOM_NAME, Component.literal("Named Scroll"));
-        assertFalse(stack.getComponentsPatch().isEmpty());
+        assertTrue(!stack.getComponentsPatch().isEmpty());
 
         String scrollSrc = Files.readString(
                 Path.of("src/main/java/com/hamzazengin/shinobi/item/SealedAmmoScrollItem.java"), StandardCharsets.UTF_8);
