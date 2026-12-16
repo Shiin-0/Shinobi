@@ -16,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * seals water-edge floor lips, and selects theme-matched foundation blocks for
  * {@link AnchoredJigsawStructure}.
  */
-final class StructureFoundationBuilder {
+public final class StructureFoundationBuilder {
 
     static final int PILLAR_SIZE = 2;
     static final int TIER2_MIN_EMBED_DEPTH = 3;

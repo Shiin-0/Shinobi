@@ -203,7 +203,7 @@ public class NarutoAbilities {
     }
 
     public static Collection<Identifier> getAllAbilityIds() {
-        Set<Identifier> registryKeys = NarutoRegistries.ABILITY.keySet();
+        java.util.Set<Identifier> registryKeys = NarutoRegistries.ABILITY.keySet();
         if (!registryKeys.isEmpty()) {
             return registryKeys;
         }

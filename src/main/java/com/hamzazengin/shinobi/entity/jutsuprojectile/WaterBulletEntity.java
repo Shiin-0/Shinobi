@@ -247,8 +247,8 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
                                 && e.isAlive() && e != this && !this.isPassengerOfSameVehicle(e));
                 for (Entity e : others) {
                     if (e instanceof JutsuProjectile other && this.isAlive() && e.isAlive()) {
-                        if (other instanceof Projectile p && owner != null && p.getOwner() != null
-                                && (p.getOwner() == owner || ShadowCloneEntity.areAllies(owner, p.getOwner()))) {
+                        if (other instanceof net.minecraft.world.entity.projectile.Projectile p && owner != null && p.getOwner() != null
+                                && (p.getOwner() == owner || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(owner, p.getOwner()))) {
                             continue;
                         }
                         this.handleClash(other);

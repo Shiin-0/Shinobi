@@ -117,7 +117,6 @@ public class PaperBombBlock extends FaceAttachedHorizontalDirectionalBlock {
         }
     }
 
-    @Override
     public void onCaughtFire(BlockState state, Level worldIn, BlockPos pos,
                              @Nullable Direction face, @Nullable LivingEntity igniter) {
         if (!worldIn.isClientSide()) {

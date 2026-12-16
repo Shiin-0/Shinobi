@@ -112,7 +112,8 @@ public class HakkeKaitenAbility extends Ability implements Ability.Cooldown {
         // 360-degree spinning chakra dome particles (consolidated on client)
         com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
                 new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
-                        Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "hakke_kaiten_dome"),
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                                com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "hakke_kaiten_dome"),
                         center, new Vec3(0.0D, 1.0D, 0.0D), (float) radius, 0),
                 player);
 

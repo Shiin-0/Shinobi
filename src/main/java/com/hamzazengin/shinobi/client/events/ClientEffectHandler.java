@@ -28,7 +28,10 @@ public class ClientEffectHandler {
             return;
         }
         Vec3 pos = msg.position;
-        if (mc.gameRenderer.getMainCamera().position().distanceToSqr(pos) > 4096.0D) {
+        Vec3 camPos = mc.getCameraEntity() != null
+                ? mc.getCameraEntity().position()
+                : (mc.player != null ? mc.player.position() : pos);
+        if (camPos.distanceToSqr(pos) > 4096.0D) {
             return;
         }
         ClientLevel level = mc.level;

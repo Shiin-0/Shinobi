@@ -141,7 +141,9 @@ public class MudWallEntity extends Entity implements JutsuProjectile {
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
             AABB wallBox = this.getPhysicalBarrierBox();
             List<Entity> collidingEntities = serverLevel.getEntities(this, wallBox);
-            LivingEntity wallCaster = this.getCasterLiving(serverLevel);
+            LivingEntity wallCaster = this.entityData.get(DATA_CASTER_UUID)
+                    .map(ref -> ref.getEntity(serverLevel, LivingEntity.class))
+                    .orElse(null);
 
             for (Entity entity : collidingEntities) {
                 if (entity instanceof JutsuProjectile jutsu) {
@@ -155,7 +157,7 @@ public class MudWallEntity extends Entity implements JutsuProjectile {
                         return;
                     }
                 } else if (entity instanceof Projectile projectile) {
-                    if (projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && arrow.isInGround()) {
+                    if (projectile instanceof net.minecraft.world.entity.projectile.arrow.AbstractArrow arrow && arrow.onGround()) {
                         continue;
                     }
                     Entity projOwner = projectile.getOwner();
@@ -167,10 +169,10 @@ public class MudWallEntity extends Entity implements JutsuProjectile {
                         continue;
                     }
                     // Block & deflect incoming projectiles once without oscillating inside wallBox
-                    Vec3 reversed = projectile.getDeltaMovement().scale(-0.5D);
+                    net.minecraft.world.phys.Vec3 reversed = projectile.getDeltaMovement().scale(-0.5D);
                     projectile.setDeltaMovement(reversed);
                     if (reversed.lengthSqr() > 1.0E-4D) {
-                        Vec3 nudge = reversed.normalize().scale(0.35D);
+                        net.minecraft.world.phys.Vec3 nudge = reversed.normalize().scale(0.35D);
                         projectile.setPos(projectile.getX() + nudge.x, projectile.getY() + nudge.y, projectile.getZ() + nudge.z);
                     }
                     projectile.needsSync = true;

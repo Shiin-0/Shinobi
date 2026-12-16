@@ -558,10 +558,12 @@ public class ShinobiModGameTests {
         net.minecraft.world.item.ItemStack samehadaStack = new net.minecraft.world.item.ItemStack(
                 com.hamzazengin.shinobi.item.NarutoItems.SAMEHADA.get());
         helper.assertTrue(samehadaStack.is(net.minecraft.tags.ItemTags.SWORDS), "Samehada must be in #minecraft:swords");
-        helper.assertTrue(samehadaStack.is(net.minecraft.tags.ItemTags.SWORD_ENCHANTABLE), "Samehada must be in #minecraft:enchantable/sword");
+        helper.assertTrue(samehadaStack.is(net.minecraft.tags.ItemTags.create(Identifier.withDefaultNamespace("enchantable/sword"))),
+                "Samehada must be in #minecraft:enchantable/sword");
         net.minecraft.world.item.ItemStack vestStack = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.LEAF_JONIN_VEST.get());
-        helper.assertTrue(vestStack.is(net.minecraft.tags.ItemTags.CHEST_ARMOR_ENCHANTABLE), "Leaf Jonin Vest must be in #minecraft:enchantable/chest_armor");
+                com.hamzazengin.shinobi.item.NarutoItems.JONIN_VEST.get());
+        helper.assertTrue(vestStack.is(net.minecraft.tags.ItemTags.create(Identifier.withDefaultNamespace("enchantable/chest_armor"))),
+                "Jonin Vest must be in #minecraft:enchantable/chest_armor");
 
         helper.assertTrue(com.hamzazengin.shinobi.clans.NarutoClans.getAllClanIds().size() >= 7,
                 "NarutoClans.getAllClanIds() must expose all registered clans");

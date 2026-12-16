@@ -176,7 +176,8 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
         // Consolidated electric dragon beam, impact ring, and sky-charging arc on client
         com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
                 new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
-                        Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "kirin_storm_bolt"),
+                        net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                                com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "kirin_storm_bolt"),
                         targetPos, eyePos.subtract(targetPos), 1.0f, 0x88DDFF),
                 player);
 

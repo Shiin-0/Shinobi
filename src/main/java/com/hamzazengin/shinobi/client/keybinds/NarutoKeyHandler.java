@@ -73,8 +73,7 @@ public class NarutoKeyHandler {
         KeyBindingTickHeld key = new KeyBindingTickHeld(
                 name,
                 net.neoforged.neoforge.client.settings.KeyConflictContext.IN_GAME,
-                com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
-                keyCode,
+                InputConstants.getKey(keyCode, -1),
                 NARUTO_CATEGORY
         );
         key.registerClickConsumer(clickConsumer);

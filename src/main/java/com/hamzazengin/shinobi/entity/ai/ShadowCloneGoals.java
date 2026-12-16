@@ -104,7 +104,7 @@ public final class ShadowCloneGoals {
                 int dz = this.clone.getRandom().nextIntBetweenInclusive(-3, 3);
                 int dy = this.clone.getRandom().nextIntBetweenInclusive(-1, 1);
                 BlockPos targetPos = owner.blockPosition().offset(dx, dy, dz);
-                Level lvl = this.clone.level();
+                net.minecraft.world.level.Level lvl = this.clone.level();
                 if (lvl.getBlockState(targetPos).getCollisionShape(lvl, targetPos).isEmpty()
                         && lvl.getBlockState(targetPos).getFluidState().isEmpty()
                         && lvl.getBlockState(targetPos.above()).getCollisionShape(lvl, targetPos.above()).isEmpty()

@@ -22,7 +22,6 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
-import net.neoforged.neoforge.event.level.block.BlockEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
 import javax.annotation.Nullable;
@@ -117,8 +116,7 @@ public final class WorldProtectionHelper {
             if (!serverLevel.mayInteract(serverPlayer, pos)) {
                 return false;
             }
-            BlockSnapshot snapshot = BlockSnapshot.create(serverLevel.dimension(), serverLevel, pos);
-            BlockEvent.EntityPlaceEvent event = new BlockEvent.EntityPlaceEvent(snapshot, serverLevel.getBlockState(pos), serverPlayer);
+            BreakBlockEvent event = new BreakBlockEvent(serverLevel, pos, placedState, serverPlayer);
             NeoForge.EVENT_BUS.post(event);
             if (event.isCanceled()) {
                 return false;

@@ -137,13 +137,14 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
                 List<BlockPos> placedLogs = new java.util.ArrayList<>(3);
                 for (int y = 0; y < 3; y++) {
                     BlockPos pillarPos = basePos.above(y);
-                    if (serverLevel.isEmptyBlock(pillarPos) && WorldProtectionHelper.canPlaceBlock(serverLevel, pillarPos, player)) {
+                    if (serverLevel.isEmptyBlock(pillarPos)
+                            && WorldProtectionHelper.canPlaceBlock(serverLevel, pillarPos, Blocks.OAK_LOG.defaultBlockState(), player)) {
                         serverLevel.setBlockAndUpdate(pillarPos, Blocks.OAK_LOG.defaultBlockState());
                         placedLogs.add(pillarPos.immutable());
                     }
                 }
                 if (!placedLogs.isEmpty() && ninjaData != null) {
-                    ninjaData.getTickScheduler().schedule(100, p -> {
+                    ninjaData.scheduleDelayedTickEvent(p -> {
                         if (p.level() instanceof ServerLevel sl) {
                             for (BlockPos logPos : placedLogs) {
                                 if (sl.isLoaded(logPos) && sl.getBlockState(logPos).is(Blocks.OAK_LOG)) {
@@ -151,7 +152,7 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
                                 }
                             }
                         }
-                    });
+                    }, 100);
                 }
             }
 

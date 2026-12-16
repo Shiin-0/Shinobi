@@ -65,7 +65,7 @@ class P2P3ClosureTest {
 
         String deepForest = Files.readString(
                 Path.of("src/main/java/com/hamzazengin/shinobi/abilities/jutsus/DeepForestEmergenceAbility.java"), StandardCharsets.UTF_8);
-        assertTrue(deepForest.contains("canPlaceBlock") && deepForest.contains("tickScheduler"));
+        assertTrue(deepForest.contains("canPlaceBlock") && deepForest.contains("scheduleDelayedTickEvent"));
 
         String rasenshuriken = Files.readString(
                 Path.of("src/main/java/com/hamzazengin/shinobi/entity/jutsuprojectile/RasenshurikenEntity.java"), StandardCharsets.UTF_8);

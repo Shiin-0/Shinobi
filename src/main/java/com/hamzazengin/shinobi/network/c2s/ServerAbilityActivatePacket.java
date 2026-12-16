@@ -51,6 +51,10 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
         this.abilityId = ability;
     }
 
+    public Identifier getAbilityId() {
+        return this.abilityId;
+    }
+
     @Override
     public Type<? extends CustomPacketPayload> type() {
         return TYPE;

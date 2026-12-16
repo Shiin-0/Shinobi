@@ -516,12 +516,12 @@ public class ShinobiSummonEntity extends PathfinderMob {
             if (--this.timeToRecalcPath <= 0) {
                 this.timeToRecalcPath = 10;
                 if (this.summon.distanceToSqr(this.owner) > 576.0D) {
-                    BlockPos ownerPos = this.owner.blockPosition();
+                    net.minecraft.core.BlockPos ownerPos = this.owner.blockPosition();
                     Level lvl = this.summon.level();
                     for (int i = 0; i < 8; i++) {
                         int dx = this.summon.getRandom().nextIntBetweenInclusive(-2, 2);
                         int dz = this.summon.getRandom().nextIntBetweenInclusive(-2, 2);
-                        BlockPos candidate = ownerPos.offset(dx, 0, dz);
+                        net.minecraft.core.BlockPos candidate = ownerPos.offset(dx, 0, dz);
                         if (lvl.getBlockState(candidate).getCollisionShape(lvl, candidate).isEmpty()
                                 && lvl.getBlockState(candidate).getFluidState().isEmpty()
                                 && lvl.getBlockState(candidate.above()).getCollisionShape(lvl, candidate.above()).isEmpty()

@@ -55,7 +55,7 @@ public class NinjaJutsuData {
         if (toggleData != null) {
             toggleData.clear();
         }
-        data.getTickScheduler().clear();
+        this.tickScheduler.clear();
     }
 
     public void unlockAbility(NinjaData data, Identifier abilityId) {

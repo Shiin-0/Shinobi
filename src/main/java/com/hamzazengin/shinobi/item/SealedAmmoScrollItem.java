@@ -62,7 +62,7 @@ public class SealedAmmoScrollItem extends Item {
 
     @Nullable
     public static AmmoType matchAmmoType(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || stack.isComponentsPatched()) {
+        if (stack == null || stack.isEmpty() || !stack.getComponentsPatch().isEmpty()) {
             return null;
         }
         Item item = stack.getItem();

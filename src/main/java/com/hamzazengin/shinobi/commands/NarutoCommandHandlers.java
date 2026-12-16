@@ -466,7 +466,7 @@ final class NarutoCommandHandlers {
         }
         for (Identifier activeId : toggleData.getAbilitiesSnapshot()) {
             Ability activeAbility = NarutoAbilities.getAbility(activeId);
-            if (activeAbility != null && !activeAbility.isAbilityUnlocked(data)) {
+            if (activeAbility != null && !data.isAbilityUnlocked(activeAbility)) {
                 toggleData.removeAbilityEnded(player, data, activeAbility);
             }
         }
