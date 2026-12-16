@@ -92,7 +92,7 @@ public class P1StabilityAndMultiplayerTest {
                     "mission_" + i,
                     "D",
                     NinjaRank.GENIN,
-                    NinjaMission.TargetType.KILL_HOSTILES,
+                    NinjaMission.TargetType.KILL_ENEMY,
                     5_000_000,
                     5_000_000,
                     List.of(new MissionDefinition.RewardItem(
