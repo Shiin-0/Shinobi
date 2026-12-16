@@ -274,14 +274,23 @@ public class ShadowCloneAbilityInheritanceTest {
         assertTrue(entitySrc.contains("this.tickCount % 4 == 0"),
                 "ShadowCloneEntity must emit Sage Mode aura particles every 4 ticks matching player");
 
+        assertTrue(entitySrc.contains("getFloorLevel") && entitySrc.contains("PathType.OPEN"),
+                "CloneWalkNodeEvaluator must evaluate air above water as WALKABLE with floor level pos.getY()");
+
         String mixinSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/mixin/common/LiquidBlockWalkMixin.java"));
         assertTrue(mixinSrc.contains("Shapes.block()"),
-                "LiquidBlockWalkMixin must return full 16px Shapes.block() for ShadowCloneEntity on source water");
+                "LiquidBlockWalkMixin must return full 16px Shapes.block() for ShadowCloneEntity on surface water");
 
         String goalsSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/entity/ai/ShadowCloneGoals.java"));
         assertTrue(goalsSrc.contains("solidOrWaterBelow"),
                 "CloneFollowOwnerGoal.teleportNearOwner must support teleporting onto water surfaces");
         assertTrue(goalsSrc.contains("576.0D"),
                 "CloneFollowOwnerGoal must yield to combat goals when clone has an active target within 24 blocks");
+
+        String renderEventsSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/client/renderer/NarutoRenderEvents.java"));
+        assertTrue(renderEventsSrc.contains("registerEntityModifier(ShadowCloneRenderer.class"),
+                "NarutoRenderEvents must register ShadowCloneRenderer entity modifier after resetRenderData()");
+        assertTrue(renderEventsSrc.contains("registerEntityModifier(UchihaGuardianBossRenderer.class"),
+                "NarutoRenderEvents must register UchihaGuardianBossRenderer entity modifier after resetRenderData()");
     }
 }

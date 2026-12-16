@@ -408,7 +408,17 @@ public class NarutoRenderEvents {
             }
         });
 
-        // UchihaGuardianBossRenderer and ShadowCloneRenderer already populate NINJA_RENDER_DATA_KEY in extractRenderState.
+        event.registerEntityModifier(ShadowCloneRenderer.class, (entity, renderState) -> {
+            if (entity != null && renderState != null) {
+                renderState.setRenderData(NINJA_RENDER_DATA_KEY, ShadowCloneRenderer.createNinjaRenderStateData(entity));
+            }
+        });
+        event.registerEntityModifier(UchihaGuardianBossRenderer.class, (entity, renderState) -> {
+            if (entity != null && renderState != null) {
+                renderState.setRenderData(NINJA_RENDER_DATA_KEY,
+                        UchihaGuardianBossRenderer.createBossRenderStateData(entity.getSusanooStage()));
+            }
+        });
     }
 
     private static final java.util.Map<String, Identifier> ARMOR_TEXTURE_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
