@@ -11,11 +11,15 @@ import com.hamzazengin.shinobi.config.NarutoConfig;
 import com.hamzazengin.shinobi.events.PlayerEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -26,12 +30,23 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Toggleable utility technique enabling both water surface walking ({@code Suimen Hoko})
  * and vertical wall/tree climbing ({@code Ki Nobori}).
  */
 public class WaterWalkAbility extends Ability implements Ability.Toggled {
+
+    public static final float WALL_JUMP_STAMINA_COST = 6.0F;
+    public static final int WALL_JUMP_COOLDOWN_TICKS = 10;
+    public static final double WALL_JUMP_HORIZONTAL_SPEED = 0.62D;
+    public static final double WALL_JUMP_VERTICAL_SPEED = 0.56D;
+
+    private static final DustParticleOptions WALL_CHAKRA_DUST = new DustParticleOptions(0xFF33AAFF, 0.75F);
+    private static final Map<UUID, Long> LAST_WALL_JUMP_TICK = new ConcurrentHashMap<>();
 
     public record WaterChecks(boolean steadyCheck, boolean pushUpFast, boolean pushUpNormal) {
     }
@@ -162,11 +177,23 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         }
         boolean wallActive = applyMovementPhysics(player, ninjaData, false);
 
-        if (wallActive && ticksActive % 3 == 0 && player.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                    player.getX(), player.getY() + 0.1D, player.getZ(),
-                    2, 0.25D, 0.05D, 0.25D, 0.01D,
-                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+        if (wallActive && player.level() instanceof ServerLevel serverLevel) {
+            if (ticksActive % 3 == 0) {
+                serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                        player.getX(), player.getY() + 0.1D, player.getZ(),
+                        2, 0.25D, 0.05D, 0.25D, 0.01D,
+                        net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            }
+            if (ticksActive % 6 == 0) {
+                serverLevel.sendParticles(WALL_CHAKRA_DUST,
+                        player.getX(), player.getY() + 0.08D, player.getZ(),
+                        2, 0.22D, 0.04D, 0.22D, 0.005D,
+                        net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            }
+            if (ticksActive % 16 == 0) {
+                serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 0.30F, 1.5F);
+            }
         }
 
         if (ticksActive > 0 && ticksActive % 180 == 0) {
@@ -241,6 +268,16 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (canWallWalk(player)) {
             double horizSpeedSqr = vx * vx + vz * vz;
             double nextY = computeWallWalkYSpeed(isClientSide, vy, player.zza, player.horizontalCollision, horizSpeedSqr);
+            if (shouldLedgeVault(hasSolidWallAtFeet(player), hasSolidWallAtUpperBody(player), nextY, player.zza)) {
+                nextY = Math.max(nextY, 0.34D);
+                Vec3 look = player.getLookAngle();
+                Vec3 horizLook = new Vec3(look.x, 0.0D, look.z);
+                if (horizLook.lengthSqr() > 1.0E-4D) {
+                    Vec3 nudge = horizLook.normalize().scale(0.18D);
+                    vx += nudge.x;
+                    vz += nudge.z;
+                }
+            }
             player.resetFallDistance();
             player.setDeltaMovement(vx, nextY, vz);
             return true;
@@ -310,5 +347,85 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             return Math.max(0.0D, currentYSpeed);
         }
         return Math.max(0.0D, currentYSpeed);
+    }
+
+    public static boolean shouldLedgeVault(boolean solidAtFeet, boolean solidAtUpperBody, double vy, float zza) {
+        return solidAtFeet && !solidAtUpperBody && vy >= 0.0D && zza > 0.05F;
+    }
+
+    private static boolean hasSolidWallAtFeet(Player player) {
+        AABB box = player.getBoundingBox();
+        AABB feetProbe = new AABB(box.minX - 0.14D, box.minY, box.minZ - 0.14D,
+                box.maxX + 0.14D, box.minY + 0.55D, box.maxZ + 0.14D);
+        for (VoxelShape shape : player.level().getBlockCollisions(player, feetProbe)) {
+            if (!shape.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasSolidWallAtUpperBody(Player player) {
+        AABB box = player.getBoundingBox();
+        AABB upperProbe = new AABB(box.minX - 0.14D, box.minY + 0.95D, box.minZ - 0.14D,
+                box.maxX + 0.14D, box.maxY, box.maxZ + 0.14D);
+        for (VoxelShape shape : player.level().getBlockCollisions(player, upperProbe)) {
+            if (!shape.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static Vec3 computeWallJumpVelocity(Vec3 wallNormal, Vec3 lookDirection) {
+        Vec3 horizNormal = wallNormal != null ? new Vec3(wallNormal.x, 0.0D, wallNormal.z) : Vec3.ZERO;
+        if (horizNormal.lengthSqr() > 1.0E-4D) {
+            horizNormal = horizNormal.normalize();
+        }
+        Vec3 horizLook = lookDirection != null ? new Vec3(lookDirection.x, 0.0D, lookDirection.z) : Vec3.ZERO;
+        if (horizLook.lengthSqr() > 1.0E-4D) {
+            horizLook = horizLook.normalize();
+        }
+        Vec3 push = horizNormal.scale(WALL_JUMP_HORIZONTAL_SPEED).add(horizLook.scale(0.20D));
+        return new Vec3(push.x, WALL_JUMP_VERTICAL_SPEED, push.z);
+    }
+
+    public static Vec3 findWallNormal(@Nullable Player player) {
+        if (player == null) {
+            return Vec3.ZERO;
+        }
+        AABB base = player.getBoundingBox().inflate(0.0D, -0.05D, 0.0D);
+        Direction[] horizontals = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
+        for (Direction dir : horizontals) {
+            AABB probe = base.move(dir.getStepX() * 0.14D, 0.0D, dir.getStepZ() * 0.14D);
+            for (VoxelShape shape : player.level().getBlockCollisions(player, probe)) {
+                if (!shape.isEmpty()) {
+                    return new Vec3(-dir.getStepX(), 0.0D, -dir.getStepZ());
+                }
+            }
+        }
+        Vec3 look = player.getLookAngle();
+        Vec3 fallback = new Vec3(-look.x, 0.0D, -look.z);
+        return fallback.lengthSqr() > 1.0E-4D ? fallback.normalize() : new Vec3(0.0D, 0.0D, -1.0D);
+    }
+
+    public static boolean canWallJump(UUID playerId, long currentTick, float stamina) {
+        if (playerId == null || stamina < WALL_JUMP_STAMINA_COST) {
+            return false;
+        }
+        long last = LAST_WALL_JUMP_TICK.getOrDefault(playerId, Long.MIN_VALUE);
+        return last == Long.MIN_VALUE || (currentTick - last) >= WALL_JUMP_COOLDOWN_TICKS;
+    }
+
+    public static void recordWallJump(UUID playerId, long currentTick) {
+        if (playerId != null) {
+            LAST_WALL_JUMP_TICK.put(playerId, currentTick);
+        }
+    }
+
+    public static void clearWallJumpState(UUID playerId) {
+        if (playerId != null) {
+            LAST_WALL_JUMP_TICK.remove(playerId);
+        }
     }
 }

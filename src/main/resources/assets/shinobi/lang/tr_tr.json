@@ -848,5 +848,13 @@
   "naruto.gui.guide.title": "Shinobi Mod Rehberi",
   "naruto.gui.guide.btn_short": "Rehber",
   "naruto.gui.guide.search": "Ara...",
-  "naruto.gui.guide.empty": "Rehber içeriği yüklenemedi."
+  "naruto.gui.guide.empty": "Rehber içeriği yüklenemedi.",
+  "shinobi.ability.dodge": "Shinobi Kaçışı",
+  "shinobi.combo.water_lightning": "⚡ Su + Yıldırım Sinerjisi!",
+  "shinobi.combo.earth_lightning": "🪨 Toprak Topraklaması!",
+  "shinobi.combo.wind_fire": "🔥 Rüzgar + Ateş Güçlendirmesi!",
+  "shinobi.combo.fire_earth": "🌋 Erimiş Toprak Sinerjisi!",
+  "shinobi.combo.fire_water_clash": "💨 Buhar Çarpışması!",
+  "shinobi.combo.wind_water": "🌊 Sis Dalgası Sinerjisi!",
+  "shinobi.combo.earth_water": "🟤 Çamur Tuzağı Sinerjisi!"
 }

@@ -848,5 +848,13 @@
   "naruto.gui.guide.title": "Shinobi Mod Guide",
   "naruto.gui.guide.btn_short": "Guide",
   "naruto.gui.guide.search": "Search...",
-  "naruto.gui.guide.empty": "Guide content could not be loaded."
+  "naruto.gui.guide.empty": "Guide content could not be loaded.",
+  "shinobi.ability.dodge": "Shinobi Dodge",
+  "shinobi.combo.water_lightning": "⚡ Water + Lightning Synergy!",
+  "shinobi.combo.earth_lightning": "🪨 Earth Grounding!",
+  "shinobi.combo.wind_fire": "🔥 Wind + Fire Amplification!",
+  "shinobi.combo.fire_earth": "🌋 Molten Earth Synergy!",
+  "shinobi.combo.fire_water_clash": "💨 Steam Clash!",
+  "shinobi.combo.wind_water": "🌊 Mist Wave Synergy!",
+  "shinobi.combo.earth_water": "🟤 Mud Trap Synergy!"
 }

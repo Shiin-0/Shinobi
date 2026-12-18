@@ -181,6 +181,14 @@ public class SageModeAbility extends Ability implements Ability.Channeled, Abili
 
                 player.sendOverlayMessage(Component.translatable("jutsu.sage_mode.activated")
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+                com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                        new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                                Identifier.fromNamespaceAndPath(com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "chakra_activation"),
+                                player.position(), net.minecraft.world.phys.Vec3.ZERO, 1.0F, 0xFFAA22),
+                        player);
+                com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                        new com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket(0.35F, 7, player.position(), 8.0F),
+                        player);
 
                 if (ninjaData != null) {
                     this.registerCooldown(ninjaData, this.getTranslationKey());

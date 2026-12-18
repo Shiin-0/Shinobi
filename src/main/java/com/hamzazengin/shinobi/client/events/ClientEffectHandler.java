@@ -243,6 +243,42 @@ public class ClientEffectHandler {
                 level.addParticle(ParticleTypes.SWEEP_ATTACK, px, py, pz, 0.0D, 0.0D, 0.0D);
                 level.addParticle(ParticleTypes.CLOUD, px, py, pz, 0.0D, 0.02D, 0.0D);
             }
+        } else if ("dodge_dash".equals(path)) {
+            for (int i = 0; i < 10; i++) {
+                level.addParticle(ParticleTypes.CLOUD,
+                        pos.x + (rand.nextDouble() - 0.5D) * 0.5D,
+                        pos.y + rand.nextDouble() * 0.6D,
+                        pos.z + (rand.nextDouble() - 0.5D) * 0.5D,
+                        -dir.x * 0.25D, 0.03D, -dir.z * 0.25D);
+            }
+            for (int i = 0; i < 4; i++) {
+                level.addParticle(ParticleTypes.POOF,
+                        pos.x + (rand.nextDouble() - 0.5D) * 0.4D,
+                        pos.y + 0.1D,
+                        pos.z + (rand.nextDouble() - 0.5D) * 0.4D,
+                        -dir.x * 0.15D, 0.02D, -dir.z * 0.15D);
+            }
+        } else if ("steam_clash".equals(path)) {
+            for (int i = 0; i < 28; i++) {
+                double vx = (rand.nextDouble() - 0.5D) * 0.32D;
+                double vy = 0.06D + rand.nextDouble() * 0.16D;
+                double vz = (rand.nextDouble() - 0.5D) * 0.32D;
+                level.addParticle(ParticleTypes.CAMPFIRE_COSY_SMOKE, pos.x, pos.y + 0.2D, pos.z, vx, vy, vz);
+            }
+            for (int i = 0; i < 16; i++) {
+                double vx = (rand.nextDouble() - 0.5D) * 0.25D;
+                double vy = (rand.nextDouble() - 0.2D) * 0.18D;
+                double vz = (rand.nextDouble() - 0.5D) * 0.25D;
+                level.addParticle(ParticleTypes.CLOUD, pos.x, pos.y + 0.2D, pos.z, vx, vy, vz);
+            }
+        } else if ("chakra_activation".equals(path)) {
+            DustParticleOptions chakraDust = new DustParticleOptions(ARGB.opaque(msg.colorHex), 1.15F);
+            for (int i = 0; i < 14; i++) {
+                double angle = (2.0D * Math.PI * i) / 14.0D;
+                double px = pos.x + Math.cos(angle) * 0.75D;
+                double pz = pos.z + Math.sin(angle) * 0.75D;
+                level.addParticle(chakraDust, px, pos.y + 0.25D + (i % 3) * 0.45D, pz, 0.0D, 0.06D, 0.0D);
+            }
         } else {
             DustParticleOptions coloredDust = new DustParticleOptions(ARGB.opaque(msg.colorHex), Math.min(2.5f, scale));
             for (int i = 0; i < 18; i++) {
