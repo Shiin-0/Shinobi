@@ -124,6 +124,6 @@ public class WorldProgressionAndPolishTest {
         assertTrue(trCombat.contains("160 ms") && trCombat.contains("Senkronize Klon Komboları"));
 
         String trWorld = Files.readString(Path.of("src/main/resources/assets/shinobi/guide/tr_tr/05-dunya-yapilar-ve-bosslar.md"));
-        assertTrue(trWorld.contains("Rütbe Sınavı Düellosu") && trWorld.contains("Günlük Köy Kumanyası"));
+        assertTrue(trWorld.contains("Rütbe Sınavı Düellosu") && trWorld.contains("Günlük Kumanyası"));
     }
 }
