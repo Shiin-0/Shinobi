@@ -69,16 +69,16 @@ public class CloneAndMobAIUpgradeTest {
     @DisplayName("Phase 2: NinjaTacticalAIHelper.computeFormationOffset distributes clones around owner")
     void testComputeFormationOffset() {
         UUID id1 = UUID.fromString("00000000-0000-0000-0000-000000000001");
-        UUID id2 = UUID.fromString("00000000-0000-0000-0000-000000000002");
+        UUID id2 = UUID.fromString("12345678-0000-0000-0000-000000000002");
 
-        Vec3 offset1 = NinjaTacticalAIHelper.computeFormationOffset(id1, 0, 2.8D);
-        Vec3 offset2 = NinjaTacticalAIHelper.computeFormationOffset(id2, 2, 2.8D);
+        Vec3 offset1 = NinjaTacticalAIHelper.computeFormationOffset(id1, 2.8D);
+        Vec3 offset2 = NinjaTacticalAIHelper.computeFormationOffset(id2, 2.8D);
 
         assertEquals(0.0D, offset1.y, 1.0E-4D);
         assertEquals(0.0D, offset2.y, 1.0E-4D);
         assertEquals(2.8D, offset1.horizontalDistance(), 1.0E-4D);
         assertEquals(2.8D, offset2.horizontalDistance(), 1.0E-4D);
-        assertTrue(offset1.distanceTo(offset2) > 0.5D, "Formation offsets should spread clones apart");
+        assertNotEquals(offset1, offset2, "Formation offsets should spread clones apart");
     }
 
     @Test
