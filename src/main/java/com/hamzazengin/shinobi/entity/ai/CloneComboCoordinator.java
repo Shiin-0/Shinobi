@@ -54,7 +54,8 @@ public final class CloneComboCoordinator {
     public static int triggerSynchronizedCloneCombo(@Nullable ServerPlayer owner,
                                                    @Nullable String jutsuPath,
                                                    @Nullable Vec3 aimDirection) {
-        if (owner == null || !isEligibleJutsu(jutsuPath)
+        if (!com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboEnabled
+                || owner == null || !isEligibleJutsu(jutsuPath)
                 || !(owner.level() instanceof ServerLevel serverLevel)) {
             return 0;
         }
@@ -62,7 +63,11 @@ public final class CloneComboCoordinator {
                 ? aimDirection.normalize()
                 : owner.getLookAngle().normalize();
 
-        AABB searchBox = owner.getBoundingBox().inflate(SYNC_RADIUS);
+        double radius = com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboRadius;
+        int maxClones = com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboMaxClones;
+        int cooldownTicks = com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboCooldownTicks;
+
+        AABB searchBox = owner.getBoundingBox().inflate(radius);
         List<ShadowCloneEntity> candidates = serverLevel.getEntitiesOfClass(
                 ShadowCloneEntity.class,
                 searchBox,
@@ -77,11 +82,11 @@ public final class CloneComboCoordinator {
         long now = serverLevel.getGameTime();
         int triggered = 0;
         for (ShadowCloneEntity clone : candidates) {
-            if (triggered >= MAX_SYNC_CLONES) {
+            if (triggered >= maxClones) {
                 break;
             }
             Long last = CLONE_COOLDOWNS.get(clone.getUUID());
-            if (last != null && (now - last) < CLONE_COMBO_COOLDOWN_TICKS) {
+            if (last != null && (now - last) < cooldownTicks) {
                 continue;
             }
             CLONE_COOLDOWNS.put(clone.getUUID(), now);
@@ -95,12 +100,13 @@ public final class CloneComboCoordinator {
                                                   String jutsuPath, Vec3 ownerDir) {
         Vec3 launchDir = resolveCloneAim(clone, ownerDir);
         clone.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
+        float dmgMult = com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboDamageMultiplier;
 
         switch (jutsuPath) {
             case "fireball" -> {
                 FireballJutsuEntity fireball = new FireballJutsuEntity(clone, launchDir.x, launchDir.y, launchDir.z);
                 fireball.setFireballSpeedAndRange(1.0F, 0);
-                fireball.explosionPower *= SYNC_DAMAGE_MULTIPLIER;
+                fireball.explosionPower *= dmgMult;
                 fireball.lifeSpan = 50;
                 level.addFreshEntity(fireball);
                 level.playSound(null, clone.getX(), clone.getY(), clone.getZ(),
@@ -110,7 +116,7 @@ public final class CloneComboCoordinator {
                 WaterBulletEntity water = new WaterBulletEntity(level, clone);
                 Vec3 spawnPos = clone.getEyePosition().add(launchDir.scale(1.1D));
                 water.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
-                water.setDamage(6.0F * SYNC_DAMAGE_MULTIPLIER);
+                water.setDamage(6.0F * dmgMult);
                 water.setMaxLife(45);
                 water.setDeltaMovement(launchDir.scale(1.25D));
                 water.alignRotationToMovement();
@@ -122,7 +128,7 @@ public final class CloneComboCoordinator {
                 AABB hitBox = clone.getBoundingBox().inflate(5.0D);
                 for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, hitBox,
                         e -> e != clone && e.isAlive() && !ShadowCloneEntity.areAllies(clone, e))) {
-                    target.hurtServer(level, clone.damageSources().mobAttack(clone), 4.0F * SYNC_DAMAGE_MULTIPLIER);
+                    target.hurtServer(level, clone.damageSources().mobAttack(clone), 4.0F * dmgMult);
                     Vec3 push = launchDir.scale(1.15D);
                     target.push(push.x, 0.25D, push.z);
                     target.needsSync = true;

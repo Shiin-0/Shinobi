@@ -104,7 +104,11 @@ public final class ShadowCloneGoals {
 
             if (--this.timeToRecalcPath <= 0) {
                 this.timeToRecalcPath = 10;
-                this.clone.getNavigation().moveTo(owner, this.speedModifier);
+                Vec3 offset = NinjaTacticalAIHelper.computeFormationOffset(
+                        this.clone.getUUID(),
+                        com.hamzazengin.shinobi.config.NarutoConfig.cloneFormationRadius);
+                this.clone.getNavigation().moveTo(
+                        owner.getX() + offset.x, owner.getY(), owner.getZ() + offset.z, this.speedModifier);
             }
         }
 
@@ -260,9 +264,18 @@ public final class ShadowCloneGoals {
             this.clone.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
             serverLevel.playSound(null, this.clone.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.PLAYERS, 0.9F, 1.1F);
 
-            Vec3 diff = target.getEyePosition().subtract(this.clone.getEyePosition());
-            Vec3 dir = diff.lengthSqr() > 1.0E-5D ? diff.normalize() : this.clone.getLookAngle();
+            Vec3 dir = NinjaTacticalAIHelper.computeLeadAimDirection(
+                    this.clone.getEyePosition(),
+                    target.getEyePosition(),
+                    target.getDeltaMovement(),
+                    1.4D,
+                    com.hamzazengin.shinobi.config.NarutoConfig.aiLeadFactorClone);
             String path = chosen.getPath();
+            if (("fireball".equals(path) || "water_bullet".equals(path))
+                    && NinjaTacticalAIHelper.isAllyInLineOfFire(serverLevel, this.clone, dir)) {
+                this.clone.setCloneJutsuCooldown(15);
+                return;
+            }
             int sageStage = this.clone.hasActiveAbility("sage_mode") ? Math.max(1, this.clone.getSageModeStage()) : 0;
             boolean hasRinnegan = this.clone.hasActiveAbility("rinnegan");
             float jutsuDamageMult = CLONE_JUTSU_DAMAGE_MULTIPLIER
@@ -287,6 +300,7 @@ public final class ShadowCloneGoals {
                         ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
                 target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 8.0F * jutsuDamageMult);
                 target.setDeltaMovement(dir.scale(1.6).add(0, 0.35, 0));
+                target.needsSync = true;
             } else if ("rasengan".equals(path)) {
                 this.clone.setActiveHandJutsu("rasengan", 25);
                 serverLevel.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + 1.0, target.getZ(), 20, 0.3, 0.3, 0.3, 0.15,
@@ -302,6 +316,103 @@ public final class ShadowCloneGoals {
             }
 
             this.clone.setCloneJutsuCooldown(this.clone.isFastJutsuCooldown() ? FAST_COOLDOWN_TICKS : NORMAL_COOLDOWN_TICKS);
+        }
+    }
+
+    public static class ClonePatrolAroundOwnerGoal extends Goal {
+        private final ShadowCloneEntity clone;
+        private final double speedModifier;
+        private int patrolCooldownTicks;
+
+        public ClonePatrolAroundOwnerGoal(ShadowCloneEntity clone, double speedModifier) {
+            this.clone = clone;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.clone.getCommandMode() != ShadowCloneEntity.MODE_PATROL) {
+                return false;
+            }
+            if (this.clone.getTarget() != null && this.clone.getTarget().isAlive()) {
+                return false;
+            }
+            Player owner = this.clone.getOwner();
+            if (owner == null || owner.isSpectator() || !owner.isAlive()) {
+                return false;
+            }
+            return --this.patrolCooldownTicks <= 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.clone.getCommandMode() == ShadowCloneEntity.MODE_PATROL
+                    && (this.clone.getTarget() == null || !this.clone.getTarget().isAlive())
+                    && !this.clone.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            Player owner = this.clone.getOwner();
+            if (owner == null) {
+                return;
+            }
+            this.patrolCooldownTicks = 45 + this.clone.getRandom().nextInt(26);
+            double minR = com.hamzazengin.shinobi.config.NarutoConfig.clonePatrolMinRadius;
+            double maxR = Math.max(minR, com.hamzazengin.shinobi.config.NarutoConfig.clonePatrolMaxRadius);
+            double radius = minR + this.clone.getRandom().nextDouble() * (maxR - minR);
+            double angle = this.clone.getRandom().nextDouble() * Math.PI * 2.0D;
+            double tx = owner.getX() + Math.cos(angle) * radius;
+            double tz = owner.getZ() + Math.sin(angle) * radius;
+            this.clone.getNavigation().moveTo(tx, owner.getY(), tz, this.speedModifier);
+        }
+    }
+
+    public static class CloneHoldPositionGoal extends Goal {
+        private final ShadowCloneEntity clone;
+        private final double speedModifier;
+
+        public CloneHoldPositionGoal(ShadowCloneEntity clone, double speedModifier) {
+            this.clone = clone;
+            this.speedModifier = speedModifier;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.clone.getCommandMode() != ShadowCloneEntity.MODE_HOLD) {
+                return false;
+            }
+            BlockPos anchor = this.clone.getHoldAnchorPos();
+            if (anchor == null) {
+                return false;
+            }
+            double maxDist = com.hamzazengin.shinobi.config.NarutoConfig.cloneHoldMaxDistance;
+            double distSq = this.clone.blockPosition().distSqr(anchor);
+            if (distSq > maxDist * maxDist) {
+                this.clone.setTarget(null);
+                return true;
+            }
+            return distSq > 4.0D && (this.clone.getTarget() == null || !this.clone.getTarget().isAlive());
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            BlockPos anchor = this.clone.getHoldAnchorPos();
+            return this.clone.getCommandMode() == ShadowCloneEntity.MODE_HOLD
+                    && anchor != null
+                    && this.clone.blockPosition().distSqr(anchor) > 2.25D
+                    && !this.clone.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            BlockPos anchor = this.clone.getHoldAnchorPos();
+            if (anchor != null) {
+                this.clone.getNavigation().moveTo(
+                        anchor.getX() + 0.5D, anchor.getY(), anchor.getZ() + 0.5D, this.speedModifier);
+            }
         }
     }
 }

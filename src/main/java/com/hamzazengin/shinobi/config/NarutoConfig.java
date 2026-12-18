@@ -19,6 +19,8 @@ public class NarutoConfig {
     public static final String CATEGORY_UI = "ui";
     public static final String CATEGORY_DODGE = "dodge";
     public static final String CATEGORY_AMBUSH = "ambush";
+    public static final String CATEGORY_AI = "ai";
+    public static final String CATEGORY_CLONES = "clones";
 
     private static final int BAR_DESIGN_COUNT = BarDesigns.BarInfo.values().length;
 
@@ -45,6 +47,25 @@ public class NarutoConfig {
     private static final ModConfigSpec.IntValue AMBUSH_CHECK_INTERVAL_TICKS_SPEC;
     private static final ModConfigSpec.IntValue AMBUSH_PLAYER_COOLDOWN_TICKS_SPEC;
     private static final ModConfigSpec.DoubleValue AMBUSH_CHANCE_MULTIPLIER_SPEC;
+
+    private static final ModConfigSpec.BooleanValue AI_LEAD_AIM_ENABLED_SPEC;
+    private static final ModConfigSpec.DoubleValue AI_LEAD_FACTOR_BASIC_MOB_SPEC;
+    private static final ModConfigSpec.DoubleValue AI_LEAD_FACTOR_CLONE_SPEC;
+    private static final ModConfigSpec.DoubleValue AI_LEAD_FACTOR_ELITE_BOSS_SPEC;
+    private static final ModConfigSpec.BooleanValue AI_WINDUP_STRAFE_ENABLED_SPEC;
+    private static final ModConfigSpec.DoubleValue AI_WINDUP_STRAFE_SPEED_SPEC;
+    private static final ModConfigSpec.BooleanValue AI_ALLY_LINE_OF_FIRE_CHECK_SPEC;
+    private static final ModConfigSpec.DoubleValue AI_ALLY_LINE_OF_FIRE_RANGE_SPEC;
+
+    private static final ModConfigSpec.DoubleValue CLONE_FORMATION_RADIUS_SPEC;
+    private static final ModConfigSpec.DoubleValue CLONE_HOLD_MAX_DISTANCE_SPEC;
+    private static final ModConfigSpec.DoubleValue CLONE_PATROL_MIN_RADIUS_SPEC;
+    private static final ModConfigSpec.DoubleValue CLONE_PATROL_MAX_RADIUS_SPEC;
+    private static final ModConfigSpec.BooleanValue CLONE_SYNC_COMBO_ENABLED_SPEC;
+    private static final ModConfigSpec.DoubleValue CLONE_SYNC_COMBO_RADIUS_SPEC;
+    private static final ModConfigSpec.IntValue CLONE_SYNC_COMBO_MAX_CLONES_SPEC;
+    private static final ModConfigSpec.DoubleValue CLONE_SYNC_COMBO_DAMAGE_MULT_SPEC;
+    private static final ModConfigSpec.IntValue CLONE_SYNC_COMBO_COOLDOWN_TICKS_SPEC;
 
     private static final ModConfigSpec.BooleanValue JUTSU_WORLD_DAMAGE_SPEC;
     private static final ModConfigSpec.BooleanValue AMATERASU_PLACE_FIRE_SPEC;
@@ -101,6 +122,25 @@ public class NarutoConfig {
     public static int ambushCheckIntervalTicks = 6000;
     public static int ambushPlayerCooldownTicks = 36000;
     public static double ambushChanceMultiplier = 1.0D;
+
+    public static boolean aiLeadAimEnabled = true;
+    public static float aiLeadFactorBasicMob = 0.35F;
+    public static float aiLeadFactorClone = 0.45F;
+    public static float aiLeadFactorEliteBoss = 0.65F;
+    public static boolean aiWindupStrafeEnabled = true;
+    public static float aiWindupStrafeSpeed = 0.45F;
+    public static boolean aiAllyLineOfFireCheck = true;
+    public static double aiAllyLineOfFireRange = 3.5D;
+
+    public static double cloneFormationRadius = 2.8D;
+    public static double cloneHoldMaxDistance = 8.0D;
+    public static double clonePatrolMinRadius = 5.0D;
+    public static double clonePatrolMaxRadius = 12.0D;
+    public static boolean cloneSyncComboEnabled = true;
+    public static double cloneSyncComboRadius = 12.0D;
+    public static int cloneSyncComboMaxClones = 2;
+    public static float cloneSyncComboDamageMultiplier = 0.50F;
+    public static int cloneSyncComboCooldownTicks = 40;
 
     public static boolean jutsuWorldDamage = true;
     public static boolean amaterasuPlaceFire = true;
@@ -181,6 +221,46 @@ public class NarutoConfig {
                 .defineInRange("ambushPlayerCooldownTicks", 36000, 6000, 144000);
         AMBUSH_CHANCE_MULTIPLIER_SPEC = SERVER_BUILDER.comment("Multiplier applied to rank-based ambush trigger chances")
                 .defineInRange("ambushChanceMultiplier", 1.0D, 0.0D, 3.0D);
+        SERVER_BUILDER.pop();
+
+        SERVER_BUILDER.push(CATEGORY_AI);
+        AI_LEAD_AIM_ENABLED_SPEC = SERVER_BUILDER.comment("Enable predictive lead aiming for ninja mobs and clones")
+                .define("aiLeadAimEnabled", true);
+        AI_LEAD_FACTOR_BASIC_MOB_SPEC = SERVER_BUILDER.comment("Predictive aim factor for Rogue/Village ninja mobs")
+                .defineInRange("aiLeadFactorBasicMob", 0.35D, 0.0D, 1.0D);
+        AI_LEAD_FACTOR_CLONE_SPEC = SERVER_BUILDER.comment("Predictive aim factor for Shadow Clones")
+                .defineInRange("aiLeadFactorClone", 0.45D, 0.0D, 1.0D);
+        AI_LEAD_FACTOR_ELITE_BOSS_SPEC = SERVER_BUILDER.comment("Predictive aim factor for Akatsuki/Boss entities")
+                .defineInRange("aiLeadFactorEliteBoss", 0.65D, 0.0D, 1.0D);
+        AI_WINDUP_STRAFE_ENABLED_SPEC = SERVER_BUILDER.comment("Enable tactical side-strafing during hand-seal windup")
+                .define("aiWindupStrafeEnabled", true);
+        AI_WINDUP_STRAFE_SPEED_SPEC = SERVER_BUILDER.comment("Side-strafe speed factor during hand-seal windup")
+                .defineInRange("aiWindupStrafeSpeed", 0.45D, 0.0D, 1.0D);
+        AI_ALLY_LINE_OF_FIRE_CHECK_SPEC = SERVER_BUILDER.comment("Prevent mobs/clones from firing projectiles through allies")
+                .define("aiAllyLineOfFireCheck", true);
+        AI_ALLY_LINE_OF_FIRE_RANGE_SPEC = SERVER_BUILDER.comment("Forward check distance in blocks for ally line-of-fire")
+                .defineInRange("aiAllyLineOfFireRange", 3.5D, 1.0D, 8.0D);
+        SERVER_BUILDER.pop();
+
+        SERVER_BUILDER.push(CATEGORY_CLONES);
+        CLONE_FORMATION_RADIUS_SPEC = SERVER_BUILDER.comment("Angular formation radius around owner/target to prevent clumping")
+                .defineInRange("cloneFormationRadius", 2.8D, 1.0D, 8.0D);
+        CLONE_HOLD_MAX_DISTANCE_SPEC = SERVER_BUILDER.comment("Max distance clones chase away from hold anchor in MODE_HOLD")
+                .defineInRange("cloneHoldMaxDistance", 8.0D, 2.0D, 32.0D);
+        CLONE_PATROL_MIN_RADIUS_SPEC = SERVER_BUILDER.comment("Minimum patrol radius around owner in MODE_PATROL")
+                .defineInRange("clonePatrolMinRadius", 5.0D, 2.0D, 16.0D);
+        CLONE_PATROL_MAX_RADIUS_SPEC = SERVER_BUILDER.comment("Maximum patrol radius around owner in MODE_PATROL")
+                .defineInRange("clonePatrolMaxRadius", 12.0D, 4.0D, 32.0D);
+        CLONE_SYNC_COMBO_ENABLED_SPEC = SERVER_BUILDER.comment("Enable synchronized clone support attacks on owner jutsu cast")
+                .define("cloneSyncComboEnabled", true);
+        CLONE_SYNC_COMBO_RADIUS_SPEC = SERVER_BUILDER.comment("Search radius in blocks for synchronized clone combos")
+                .defineInRange("cloneSyncComboRadius", 12.0D, 4.0D, 32.0D);
+        CLONE_SYNC_COMBO_MAX_CLONES_SPEC = SERVER_BUILDER.comment("Maximum number of clones joining a synchronized combo")
+                .defineInRange("cloneSyncComboMaxClones", 2, 1, 8);
+        CLONE_SYNC_COMBO_DAMAGE_MULT_SPEC = SERVER_BUILDER.comment("Damage multiplier for synchronized clone support attacks")
+                .defineInRange("cloneSyncComboDamageMultiplier", 0.50D, 0.1D, 1.5D);
+        CLONE_SYNC_COMBO_COOLDOWN_TICKS_SPEC = SERVER_BUILDER.comment("Per-clone cooldown in ticks for synchronized combos")
+                .defineInRange("cloneSyncComboCooldownTicks", 40, 10, 200);
         SERVER_BUILDER.pop();
 
         SERVER_BUILDER.push(CATEGORY_JUTSU);
@@ -290,6 +370,25 @@ public class NarutoConfig {
         ambushPlayerCooldownTicks = AMBUSH_PLAYER_COOLDOWN_TICKS_SPEC.get();
         ambushChanceMultiplier = AMBUSH_CHANCE_MULTIPLIER_SPEC.get();
 
+        aiLeadAimEnabled = AI_LEAD_AIM_ENABLED_SPEC.get();
+        aiLeadFactorBasicMob = AI_LEAD_FACTOR_BASIC_MOB_SPEC.get().floatValue();
+        aiLeadFactorClone = AI_LEAD_FACTOR_CLONE_SPEC.get().floatValue();
+        aiLeadFactorEliteBoss = AI_LEAD_FACTOR_ELITE_BOSS_SPEC.get().floatValue();
+        aiWindupStrafeEnabled = AI_WINDUP_STRAFE_ENABLED_SPEC.get();
+        aiWindupStrafeSpeed = AI_WINDUP_STRAFE_SPEED_SPEC.get().floatValue();
+        aiAllyLineOfFireCheck = AI_ALLY_LINE_OF_FIRE_CHECK_SPEC.get();
+        aiAllyLineOfFireRange = AI_ALLY_LINE_OF_FIRE_RANGE_SPEC.get();
+
+        cloneFormationRadius = CLONE_FORMATION_RADIUS_SPEC.get();
+        cloneHoldMaxDistance = CLONE_HOLD_MAX_DISTANCE_SPEC.get();
+        clonePatrolMinRadius = CLONE_PATROL_MIN_RADIUS_SPEC.get();
+        clonePatrolMaxRadius = CLONE_PATROL_MAX_RADIUS_SPEC.get();
+        cloneSyncComboEnabled = CLONE_SYNC_COMBO_ENABLED_SPEC.get();
+        cloneSyncComboRadius = CLONE_SYNC_COMBO_RADIUS_SPEC.get();
+        cloneSyncComboMaxClones = CLONE_SYNC_COMBO_MAX_CLONES_SPEC.get();
+        cloneSyncComboDamageMultiplier = CLONE_SYNC_COMBO_DAMAGE_MULT_SPEC.get().floatValue();
+        cloneSyncComboCooldownTicks = CLONE_SYNC_COMBO_COOLDOWN_TICKS_SPEC.get();
+
         jutsuWorldDamage = JUTSU_WORLD_DAMAGE_SPEC.get();
         amaterasuPlaceFire = AMATERASU_PLACE_FIRE_SPEC.get();
         amaterasuDurationTicks = AMATERASU_DURATION_TICKS_SPEC.get();
@@ -345,6 +444,25 @@ public class NarutoConfig {
         ambushCheckIntervalTicks = 6000;
         ambushPlayerCooldownTicks = 36000;
         ambushChanceMultiplier = 1.0D;
+
+        aiLeadAimEnabled = true;
+        aiLeadFactorBasicMob = 0.35F;
+        aiLeadFactorClone = 0.45F;
+        aiLeadFactorEliteBoss = 0.65F;
+        aiWindupStrafeEnabled = true;
+        aiWindupStrafeSpeed = 0.45F;
+        aiAllyLineOfFireCheck = true;
+        aiAllyLineOfFireRange = 3.5D;
+
+        cloneFormationRadius = 2.8D;
+        cloneHoldMaxDistance = 8.0D;
+        clonePatrolMinRadius = 5.0D;
+        clonePatrolMaxRadius = 12.0D;
+        cloneSyncComboEnabled = true;
+        cloneSyncComboRadius = 12.0D;
+        cloneSyncComboMaxClones = 2;
+        cloneSyncComboDamageMultiplier = 0.50F;
+        cloneSyncComboCooldownTicks = 40;
 
         jutsuWorldDamage = true;
         amaterasuPlaceFire = true;

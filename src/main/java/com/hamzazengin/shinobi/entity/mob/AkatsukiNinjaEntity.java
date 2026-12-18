@@ -214,21 +214,15 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser {
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new NinjaJutsuAttackGoal<>(this, () -> this.getArchetype().getJutsuProfile()));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.25D, false));
+        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.25D, true));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 16.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, RogueNinjaEntity.class, AkatsukiNinjaEntity.class).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, VillageNinjaEntity.class, true));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, ChuninChampionEntity.class, true));
-        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, ShadowCloneEntity.class, true));
-        this.targetSelector.addGoal(6, new NearestAttackableTargetGoal<>(this, AbstractGolem.class, true));
-        this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, ShinobiVillagerEntity.class, true));
-        this.targetSelector.addGoal(8, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
-        this.targetSelector.addGoal(9, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
-                (target, serverLevel) -> isValidHostileTarget(target)));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
+                (target, serverLevel) -> isHostileTarget(target)));
     }
 
     public static boolean isOutlawAlly(@Nullable Entity target) {
@@ -241,6 +235,10 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser {
 
     public static boolean isValidHostileTarget(@Nullable LivingEntity target) {
         return RogueNinjaEntity.isValidHostileTarget(target);
+    }
+
+    public static boolean isHostileTarget(@Nullable LivingEntity target) {
+        return RogueNinjaEntity.isHostileTarget(target);
     }
 
     public static boolean shouldTargetClass(@Nullable Class<?> targetClass) {
