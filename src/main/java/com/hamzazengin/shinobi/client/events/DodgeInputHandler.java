@@ -12,7 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ViewportEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Detects double-tap on Left (A), Right (D), and Back (S) movement keys to trigger stamina dodge,
@@ -44,7 +44,8 @@ public class DodgeInputHandler {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.player == null || mc.options == null || mc.screen != null || mc.isPaused()) {
+        if (mc == null || mc.player == null || mc.options == null || mc.gui == null
+                || mc.gui.screen() != null || mc.isPaused()) {
             wasLeftDown = false;
             wasRightDown = false;
             wasBackDown = false;
@@ -85,7 +86,7 @@ public class DodgeInputHandler {
             }
         }
         if (jumpDown && !wasJumpDown && !player.onGround() && WaterWalkAbility.canWallWalk(player)) {
-            PacketDistributor.sendToServer(new ServerWallJumpPacket());
+            ClientPacketDistributor.sendToServer(new ServerWallJumpPacket());
         }
 
         wasLeftDown = leftDown;
@@ -103,7 +104,7 @@ public class DodgeInputHandler {
             return;
         }
         triggerFovPulse();
-        PacketDistributor.sendToServer(new ServerDodgePacket(direction.ordinal()));
+        ClientPacketDistributor.sendToServer(new ServerDodgePacket(direction.ordinal()));
     }
 
     @SubscribeEvent

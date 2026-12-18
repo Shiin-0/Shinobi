@@ -93,8 +93,8 @@ public class ServerDodgePacket implements CustomPacketPayload {
 
             Vec3 vel = DodgeHelper.computeDodgeVelocity(player.getYRot(), dir);
             player.setDeltaMovement(vel);
-            player.hurtMarked = true;
-            PacketHandler.sendToPlayer(new ClientPlayerVelocityPacket(vel), player);
+            player.needsSync = true;
+            PacketHandler.sendToPlayer(new ClientPlayerVelocityPacket(vel.x, vel.y, vel.z, true), player);
 
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
                     SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 0.65F, 1.45F);
