@@ -848,5 +848,13 @@
   "naruto.gui.guide.title": "Shinobi Modガイド",
   "naruto.gui.guide.btn_short": "ガイド",
   "naruto.gui.guide.search": "検索...",
-  "naruto.gui.guide.empty": "ガイドの内容を読み込めませんでした。"
+  "naruto.gui.guide.empty": "ガイドの内容を読み込めませんでした。",
+  "shinobi.ability.dodge": "忍の回避",
+  "shinobi.combo.water_lightning": "⚡ 水遁＋雷遁 シナジー！",
+  "shinobi.combo.earth_lightning": "🪨 土遁・アース！",
+  "shinobi.combo.wind_fire": "🔥 風遁＋火遁 増幅！",
+  "shinobi.combo.fire_earth": "🌋 溶岩シナジー！",
+  "shinobi.combo.fire_water_clash": "💨 蒸気衝突！",
+  "shinobi.combo.wind_water": "🌊 霧波シナジー！",
+  "shinobi.combo.earth_water": "🟤 泥沼トラップ・シナジー！"
 }
