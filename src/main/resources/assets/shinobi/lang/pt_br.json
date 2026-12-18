@@ -848,5 +848,13 @@
   "naruto.gui.guide.title": "Guia do Mod Shinobi",
   "naruto.gui.guide.btn_short": "Guia",
   "naruto.gui.guide.search": "Pesquisar...",
-  "naruto.gui.guide.empty": "Não foi possível carregar o conteúdo do guia."
+  "naruto.gui.guide.empty": "Não foi possível carregar o conteúdo do guia.",
+  "shinobi.ability.dodge": "Esquiva Shinobi",
+  "shinobi.combo.water_lightning": "⚡ Sinergia Água + Raio!",
+  "shinobi.combo.earth_lightning": "🪨 Aterramento de Terra!",
+  "shinobi.combo.wind_fire": "🔥 Amplificação Vento + Fogo!",
+  "shinobi.combo.fire_earth": "🌋 Sinergia Terra Derretida!",
+  "shinobi.combo.fire_water_clash": "💨 Colisão de Vapor!",
+  "shinobi.combo.wind_water": "🌊 Sinergia Onda de Névoa!",
+  "shinobi.combo.earth_water": "🟤 Sinergia Armadilha de Lama!"
 }

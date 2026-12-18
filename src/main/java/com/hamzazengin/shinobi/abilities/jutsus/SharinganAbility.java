@@ -291,6 +291,15 @@ public class SharinganAbility extends Ability implements Ability.Toggled, Abilit
                             SoundEvents.ENDERMAN_SCREAM, net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 0.6f);
                 }
 
+                com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                        new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                                Identifier.fromNamespaceAndPath(com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "chakra_activation"),
+                                player.position(), net.minecraft.world.phys.Vec3.ZERO, 1.0F, 0xCC1122),
+                        player);
+                com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                        new com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket(0.25F, 5, player.position(), 6.0F),
+                        player);
+
                 double eyeY = player.getEyeY();
                 int count = (stage == SharinganStage.MANGEKYOU) ? 4 : 2;
                 for (int i = 0; i < count; i++) {

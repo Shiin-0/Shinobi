@@ -269,6 +269,14 @@ public class RinneganAbility extends Ability implements Ability.Toggled, Ability
                         SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.PLAYERS, 0.9f, 1.1f);
                 serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
                         SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.PLAYERS, 1.0f, 1.5f);
+                com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                        new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                                Identifier.fromNamespaceAndPath(com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "chakra_activation"),
+                                player.position(), net.minecraft.world.phys.Vec3.ZERO, 1.0F, 0x9B6BFF),
+                        player);
+                com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                        new com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket(0.30F, 6, player.position(), 8.0F),
+                        player);
 
                 double eyeY = player.getEyeY();
                 for (int i = 0; i < 6; i++) {

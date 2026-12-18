@@ -139,6 +139,16 @@ public class ByakuganAbility extends Ability implements Ability.Toggled, Ability
     public void performServer(Player player, INinjaData ninjaData, int ticksActive) {
         if (ticksActive == 1) {
             deactivateConflictingDojutsu(player, ninjaData);
+            if (player != null && !player.level().isClientSide()) {
+                com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                        new com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket(
+                                Identifier.fromNamespaceAndPath(com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "chakra_activation"),
+                                player.position(), net.minecraft.world.phys.Vec3.ZERO, 1.0F, 0xE6E6FA),
+                        player);
+                com.hamzazengin.shinobi.network.PacketHandler.sendToTrackingAndSelf(
+                        new com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket(0.25F, 5, player.position(), 6.0F),
+                        player);
+            }
         }
         // Passive battle experience / training while active (preserving ticksActive > 0)
         if (ticksActive > 0 && ninjaData != null) {

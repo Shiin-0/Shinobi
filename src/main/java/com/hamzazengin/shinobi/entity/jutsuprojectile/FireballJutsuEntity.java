@@ -299,6 +299,14 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
             if (checkWaterWallSweep(serverLevel, start, end)) {
                 return;
             }
+            if (this.tickCount % 2 == 0) {
+                var nearbyWaters = serverLevel.getEntitiesOfClass(WaterBulletEntity.class,
+                        this.getBoundingBox().inflate(1.25D), WaterBulletEntity::isAlive);
+                if (!nearbyWaters.isEmpty()
+                        && ElementalInteractionHandler.tryFireWaterClash(serverLevel, this, nearbyWaters.get(0))) {
+                    return;
+                }
+            }
             checkAlliedElementalSynergies(start, end);
 
             HitResult hitResult = findSweptHit(start, end);

@@ -2,11 +2,13 @@ package com.hamzazengin.shinobi.network;
 
 import com.hamzazengin.shinobi.network.c2s.ServerAbilityActivatePacket;
 import com.hamzazengin.shinobi.network.c2s.ServerAbilityChannelPacket;
+import com.hamzazengin.shinobi.network.c2s.ServerDodgePacket;
 import com.hamzazengin.shinobi.network.c2s.ServerMissionActionPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerRankUpPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerSelectClanPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerTriggerHandJutsuPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerUpdateJutsuLoadoutPacket;
+import com.hamzazengin.shinobi.network.c2s.ServerWallJumpPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
 import com.hamzazengin.shinobi.network.s2c.ClientFlashEffectPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
@@ -35,7 +37,7 @@ public class PacketHandler {
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
 
-        // --- C2S Payloads (7) ---
+        // --- C2S Payloads (8+) ---
         registrar.playToServer(ServerAbilityActivatePacket.TYPE, ServerAbilityActivatePacket.STREAM_CODEC,
                 ServerAbilityActivatePacket::handle);
         registrar.playToServer(ServerAbilityChannelPacket.TYPE, ServerAbilityChannelPacket.STREAM_CODEC,
@@ -50,6 +52,10 @@ public class PacketHandler {
                 ServerMissionActionPacket::handle);
         registrar.playToServer(ServerTriggerHandJutsuPacket.TYPE, ServerTriggerHandJutsuPacket.STREAM_CODEC,
                 ServerTriggerHandJutsuPacket::handle);
+        registrar.playToServer(ServerDodgePacket.TYPE, ServerDodgePacket.STREAM_CODEC,
+                ServerDodgePacket::handle);
+        registrar.playToServer(ServerWallJumpPacket.TYPE, ServerWallJumpPacket.STREAM_CODEC,
+                ServerWallJumpPacket::handle);
 
         // --- S2C Payloads (9; client handlers bound in ClientPayloadHandler via RegisterClientPayloadHandlersEvent) ---
         registrar.playToClient(ClientJutsuEffectPacket.TYPE, ClientJutsuEffectPacket.STREAM_CODEC);

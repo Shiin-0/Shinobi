@@ -848,5 +848,13 @@
   "naruto.gui.guide.title": "Руководство по моду Shinobi",
   "naruto.gui.guide.btn_short": "Гайд",
   "naruto.gui.guide.search": "Поиск...",
-  "naruto.gui.guide.empty": "Не удалось загрузить содержимое руководства."
+  "naruto.gui.guide.empty": "Не удалось загрузить содержимое руководства.",
+  "shinobi.ability.dodge": "Уклонение Синоби",
+  "shinobi.combo.water_lightning": "⚡ Синергия Воды и Молнии!",
+  "shinobi.combo.earth_lightning": "🪨 Заземление Земли!",
+  "shinobi.combo.wind_fire": "🔥 Усиление Ветра и Огня!",
+  "shinobi.combo.fire_earth": "🌋 Синергия Расплавленной Земли!",
+  "shinobi.combo.fire_water_clash": "💨 Столкновение Пара!",
+  "shinobi.combo.wind_water": "🌊 Синергия Волны Тумана!",
+  "shinobi.combo.earth_water": "🟤 Синергия Грязевой Ловушки!"
 }

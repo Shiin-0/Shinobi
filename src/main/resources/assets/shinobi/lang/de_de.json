@@ -848,5 +848,13 @@
   "naruto.gui.guide.title": "Shinobi Mod-Leitfaden",
   "naruto.gui.guide.btn_short": "Leitfaden",
   "naruto.gui.guide.search": "Suchen...",
-  "naruto.gui.guide.empty": "Leitfadeninhalt konnte nicht geladen werden."
+  "naruto.gui.guide.empty": "Leitfadeninhalt konnte nicht geladen werden.",
+  "shinobi.ability.dodge": "Shinobi-Ausweichen",
+  "shinobi.combo.water_lightning": "⚡ Wasser + Blitz Synergie!",
+  "shinobi.combo.earth_lightning": "🪨 Erd-Erdung!",
+  "shinobi.combo.wind_fire": "🔥 Wind + Feuer Verstärkung!",
+  "shinobi.combo.fire_earth": "🌋 Geschmolzene Erde Synergie!",
+  "shinobi.combo.fire_water_clash": "💨 Dampf-Kollision!",
+  "shinobi.combo.wind_water": "🌊 Nebelwellen-Synergie!",
+  "shinobi.combo.earth_water": "🟤 Schlammfallen-Synergie!"
 }

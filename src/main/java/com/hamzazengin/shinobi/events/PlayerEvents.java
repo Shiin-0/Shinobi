@@ -583,6 +583,14 @@ public class PlayerEvents {
         Entity causingEntity = source.getEntity();
         Entity directEntity = source.getDirectEntity();
 
+        if (victim instanceof net.minecraft.server.level.ServerPlayer sp
+                && victim.level() instanceof ServerLevel sl
+                && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                && com.hamzazengin.shinobi.abilities.utility.DodgeHelper.hasActiveIFrames(sp.getUUID(), sl.getGameTime())) {
+            event.setCanceled(true);
+            return;
+        }
+
         if (causingEntity != null && ShadowCloneEntity.areAllies(causingEntity, victim)) {
             event.setCanceled(true);
             return;
@@ -785,6 +793,8 @@ public class PlayerEvents {
         SHARINGAN_GENJUTSU_COOLDOWNS.remove(id);
         PRETA_PATH_COOLDOWNS.remove(id);
         HiraishinMarkerTracker.clearMarker(id);
+        com.hamzazengin.shinobi.abilities.utility.DodgeHelper.clearPlayerState(id);
+        com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(id);
         if (player.level() instanceof ServerLevel sl) {
             JutsuLightManager.removeLight(sl, id);
         }
