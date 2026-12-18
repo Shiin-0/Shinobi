@@ -856,5 +856,11 @@
   "shinobi.combo.fire_earth": "🌋 Синергия Расплавленной Земли!",
   "shinobi.combo.fire_water_clash": "💨 Столкновение Пара!",
   "shinobi.combo.wind_water": "🌊 Синергия Волны Тумана!",
-  "shinobi.combo.earth_water": "🟤 Синергия Грязевой Ловушки!"
+  "shinobi.combo.earth_water": "🟤 Синергия Грязевой Ловушки!",
+  "shinobi.ambush.warning": "⚠ Враждебные синоби устроили засаду!",
+  "shinobi.exam.started": "Экзаменационная дуэль на ранг %s началась! Победите всех противников за 5 минут.",
+  "shinobi.exam.already_active": "Ваша экзаменационная дуэль уже идёт!",
+  "shinobi.exam.failed": "Экзаменационная дуэль провалена — время истекло.",
+  "shinobi.board.ration_claimed": "Ежедневный паёк деревни получен: +1 Рамен Ичираку и +1 Военная пилюля!",
+  "shinobi.board.ration_cooldown": "Вы уже получили сегодняшний паёк деревни."
 }

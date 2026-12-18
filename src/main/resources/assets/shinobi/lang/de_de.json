@@ -856,5 +856,11 @@
   "shinobi.combo.fire_earth": "🌋 Geschmolzene Erde Synergie!",
   "shinobi.combo.fire_water_clash": "💨 Dampf-Kollision!",
   "shinobi.combo.wind_water": "🌊 Nebelwellen-Synergie!",
-  "shinobi.combo.earth_water": "🟤 Schlammfallen-Synergie!"
+  "shinobi.combo.earth_water": "🟤 Schlammfallen-Synergie!",
+  "shinobi.ambush.warning": "⚠ Feindliche Shinobi haben dich überfallen!",
+  "shinobi.exam.started": "Beförderungsprüfung für %s gestartet! Besiege alle Gegner in 5 Minuten.",
+  "shinobi.exam.already_active": "Dein Prüfungsduell läuft bereits!",
+  "shinobi.exam.failed": "Beförderungsprüfung fehlgeschlagen — Zeit abgelaufen.",
+  "shinobi.board.ration_claimed": "Tägliche Dorfration erhalten: +1 Ichiraku Ramen & +1 Militär-Rationspille!",
+  "shinobi.board.ration_cooldown": "Du hast die heutige Dorfration bereits abgeholt."
 }

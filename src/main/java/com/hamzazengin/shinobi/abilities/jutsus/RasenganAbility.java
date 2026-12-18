@@ -70,6 +70,9 @@ public class RasenganAbility extends Ability implements Ability.Cooldown {
         serverLevel.playSound(null, player.blockPosition(), NarutoSounds.RASENGAN.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
         serverLevel.playSound(null, player.blockPosition(), NarutoSounds.RASENGAN_LOOP.get(), SoundSource.PLAYERS, 0.9f, 1.0f);
         player.sendOverlayMessage(Component.translatable("jutsu.rasengan.ready").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator.triggerSynchronizedCloneCombo(sp, "rasengan", player.getLookAngle());
+        }
     }
 
     public static void executeStrike(Player player, INinjaData ninjaData, LivingEntity target) {

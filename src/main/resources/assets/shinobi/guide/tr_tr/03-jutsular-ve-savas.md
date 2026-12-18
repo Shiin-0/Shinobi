@@ -124,3 +124,24 @@ Aşağıdaki değerler `docs/JUTSU_BALANCE.md` ve jutsu JSON dosyalarındaki tem
 ---
 
 **Önceki Bölüm:** [← 2. Çakra, Stamina ve İlerleme](02-chakra-stamina-ve-ilerleme.md) | **Sonraki Bölüm:** [4. Eşyalar, Silahlar, Zırhlar ve Tarifler →](04-esya-silah-zirh-ve-tarifler.md)
+
+
+---
+
+## Yeni Hareket, Dodge ve Savaş Mekanikleri
+
+### Stamina Tabanlı Çift-Tık Dodge / Sidestep
+- **Kontrol:** `A` (Sol), `D` (Sağ) veya `S` (Geri) tuşlarına **`160 ms`** içinde (config'den `80–300 ms` ayarlanabilir) çift basıldığında yönlü kaçış yapılır. (`W` tuşu hariçtir.)
+- **Maliyet & Etki:** Yerde veya su yüzeyinde çalışır; `20` Stamina harcar, `30 tick` (`1.5 sn`) bekleme süresine ve `2 tick` (`0.1 sn`) kısa dokunulmazlık (i-frame) penceresine sahiptir. Tüm değerler `NarutoConfig` üzerinden özelleştirilebilir.
+
+### Duvar Yürüyüşü (`Ki Nobori`) — Ledge Vault & Wall Jump
+- **Tepeye Geçiş (Ledge Vault):** Duvarın en üst bloğuna ulaştığınızda takılmadan otomatik olarak üst yüzeye çıkarsınız.
+- **Duvardan Sıçrama (Wall Jump):** Duvara tutunurken `Space` tuşuna basarak zıt yöne sıçrayabilirsiniz (`6` Stamina, `10 tick` bekleme süresi).
+
+### Genişletilmiş Element Sinerjileri
+- **Ateş + Su (Buhar Çarpışması):** Havada çarpışan Fireball ve Water Bullet yok olup `4 sn` kör edici buhar bulutu oluşturur.
+- **Rüzgar + Su (Sis Dalgası):** Rüzgar şok dalgasıyla temas eden Water Bullet geniş alanda geri itme ve yavaşlatma uygular.
+- **Toprak + Su (Çamur Tuzağı):** Islak hedefe veya suya çarpan Earth Bullet `3 sn` Slowness II uygular.
+
+### Senkronize Klon Komboları
+- **Fireball**, **Water Bullet**, **Wind Breaker**, **Rasengan** veya **Chidori** kullandığınızda `12` blok içindeki en fazla `2` aktif Kagebunshin klonu `%50` hasarla eş zamanlı destek saldırısı yapar (klon başına `40 tick` bekleme süresi).

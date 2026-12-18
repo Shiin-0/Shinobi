@@ -17,6 +17,8 @@ public class NarutoConfig {
     public static final String CATEGORY_JUTSU = "jutsu";
     public static final String CATEGORY_WEAPONS = "weapons";
     public static final String CATEGORY_UI = "ui";
+    public static final String CATEGORY_DODGE = "dodge";
+    public static final String CATEGORY_AMBUSH = "ambush";
 
     private static final int BAR_DESIGN_COUNT = BarDesigns.BarInfo.values().length;
 
@@ -31,6 +33,18 @@ public class NarutoConfig {
     private static final ModConfigSpec.DoubleValue CHAKRA_REGEN_RATE_SPEC;
     private static final ModConfigSpec.DoubleValue STAMINA_REGEN_RATE_SPEC;
     private static final ModConfigSpec.DoubleValue WATER_WALK_SPEED_SPEC;
+
+    private static final ModConfigSpec.BooleanValue DODGE_ENABLED_SPEC;
+    private static final ModConfigSpec.DoubleValue DODGE_STAMINA_COST_SPEC;
+    private static final ModConfigSpec.IntValue DODGE_COOLDOWN_TICKS_SPEC;
+    private static final ModConfigSpec.IntValue DODGE_IFRAME_TICKS_SPEC;
+    private static final ModConfigSpec.DoubleValue DODGE_HORIZONTAL_SPEED_SPEC;
+    private static final ModConfigSpec.DoubleValue DODGE_VERTICAL_BOOST_SPEC;
+
+    private static final ModConfigSpec.BooleanValue AMBUSH_ENABLED_SPEC;
+    private static final ModConfigSpec.IntValue AMBUSH_CHECK_INTERVAL_TICKS_SPEC;
+    private static final ModConfigSpec.IntValue AMBUSH_PLAYER_COOLDOWN_TICKS_SPEC;
+    private static final ModConfigSpec.DoubleValue AMBUSH_CHANCE_MULTIPLIER_SPEC;
 
     private static final ModConfigSpec.BooleanValue JUTSU_WORLD_DAMAGE_SPEC;
     private static final ModConfigSpec.BooleanValue AMATERASU_PLACE_FIRE_SPEC;
@@ -60,6 +74,9 @@ public class NarutoConfig {
     private static final ModConfigSpec.DoubleValue CAMERA_SHAKE_MULTIPLIER_SPEC;
     private static final ModConfigSpec.BooleanValue SHOW_BAR_TEXT_SPEC;
     private static final ModConfigSpec.BooleanValue ENABLE_FIRST_PERSON_JUTSU_SPEC;
+    private static final ModConfigSpec.IntValue DODGE_DOUBLE_TAP_WINDOW_MS_SPEC;
+    private static final ModConfigSpec.BooleanValue DODGE_FOV_PULSE_ENABLED_SPEC;
+    private static final ModConfigSpec.DoubleValue DODGE_FOV_PULSE_STRENGTH_SPEC;
 
     public static final ModConfigSpec SERVER_CONFIG;
     public static final ModConfigSpec CLIENT_CONFIG;
@@ -72,6 +89,18 @@ public class NarutoConfig {
     public static float chakraRegenRate = 0.05F;
     public static float staminaRegenRate = 0.4F;
     public static double waterWalkSpeed = 1.0D;
+
+    public static boolean dodgeEnabled = true;
+    public static float dodgeStaminaCost = 20.0F;
+    public static int dodgeCooldownTicks = 30;
+    public static int dodgeIframeTicks = 2;
+    public static double dodgeHorizontalSpeed = 0.95D;
+    public static double dodgeVerticalBoost = 0.14D;
+
+    public static boolean ambushEnabled = true;
+    public static int ambushCheckIntervalTicks = 6000;
+    public static int ambushPlayerCooldownTicks = 36000;
+    public static double ambushChanceMultiplier = 1.0D;
 
     public static boolean jutsuWorldDamage = true;
     public static boolean amaterasuPlaceFire = true;
@@ -101,6 +130,9 @@ public class NarutoConfig {
     public static double cameraShakeMultiplier = 1.0D;
     public static boolean showBarText = true;
     public static boolean enableFirstPersonJutsu = true;
+    public static int dodgeDoubleTapWindowMs = 160;
+    public static boolean dodgeFovPulseEnabled = true;
+    public static float dodgeFovPulseStrength = 0.055F;
 
     static {
         SERVER_BUILDER.push(SERVER);
@@ -123,6 +155,32 @@ public class NarutoConfig {
 
         WATER_WALK_SPEED_SPEC = SERVER_BUILDER.comment("Horizontal speed multiplier while walking on water")
                 .defineInRange("waterWalkSpeed", 1.0D, 0.25D, 3.0D);
+
+        SERVER_BUILDER.push(CATEGORY_DODGE);
+        DODGE_ENABLED_SPEC = SERVER_BUILDER.comment("Enable stamina-based double-tap dodge/sidestep")
+                .define("dodgeEnabled", true);
+        DODGE_STAMINA_COST_SPEC = SERVER_BUILDER.comment("Stamina consumed per dodge")
+                .defineInRange("dodgeStaminaCost", 20.0D, 0.0D, 200.0D);
+        DODGE_COOLDOWN_TICKS_SPEC = SERVER_BUILDER.comment("Cooldown in ticks between dodges")
+                .defineInRange("dodgeCooldownTicks", 30, 5, 200);
+        DODGE_IFRAME_TICKS_SPEC = SERVER_BUILDER.comment("Invulnerability ticks granted on dodge start")
+                .defineInRange("dodgeIframeTicks", 2, 0, 20);
+        DODGE_HORIZONTAL_SPEED_SPEC = SERVER_BUILDER.comment("Horizontal velocity impulse of dodge")
+                .defineInRange("dodgeHorizontalSpeed", 0.95D, 0.3D, 2.5D);
+        DODGE_VERTICAL_BOOST_SPEC = SERVER_BUILDER.comment("Vertical hop impulse of dodge")
+                .defineInRange("dodgeVerticalBoost", 0.14D, 0.0D, 0.6D);
+        SERVER_BUILDER.pop();
+        SERVER_BUILDER.pop();
+
+        SERVER_BUILDER.push(CATEGORY_AMBUSH);
+        AMBUSH_ENABLED_SPEC = SERVER_BUILDER.comment("Enable rank-scaled dynamic night/open-field ninja ambushes")
+                .define("ambushEnabled", true);
+        AMBUSH_CHECK_INTERVAL_TICKS_SPEC = SERVER_BUILDER.comment("Interval in ticks between ambush checks (6000 = 5 min)")
+                .defineInRange("ambushCheckIntervalTicks", 6000, 1200, 72000);
+        AMBUSH_PLAYER_COOLDOWN_TICKS_SPEC = SERVER_BUILDER.comment("Minimum ticks between ambushes per player (36000 = 30 min)")
+                .defineInRange("ambushPlayerCooldownTicks", 36000, 6000, 144000);
+        AMBUSH_CHANCE_MULTIPLIER_SPEC = SERVER_BUILDER.comment("Multiplier applied to rank-based ambush trigger chances")
+                .defineInRange("ambushChanceMultiplier", 1.0D, 0.0D, 3.0D);
         SERVER_BUILDER.pop();
 
         SERVER_BUILDER.push(CATEGORY_JUTSU);
@@ -185,6 +243,16 @@ public class NarutoConfig {
                 .define("showBarText", true);
         ENABLE_FIRST_PERSON_JUTSU_SPEC = CLIENT_BUILDER.comment("Render first-person jutsu visual effects")
                 .define("enableFirstPersonJutsu", true);
+
+        CLIENT_BUILDER.push(CATEGORY_DODGE);
+        DODGE_DOUBLE_TAP_WINDOW_MS_SPEC = CLIENT_BUILDER.comment("Double-tap window in milliseconds for A/S/D dodge")
+                .defineInRange("dodgeDoubleTapWindowMs", 160, 80, 300);
+        DODGE_FOV_PULSE_ENABLED_SPEC = CLIENT_BUILDER.comment("Enable brief FOV pulse when dodging")
+                .define("dodgeFovPulseEnabled", true);
+        DODGE_FOV_PULSE_STRENGTH_SPEC = CLIENT_BUILDER.comment("FOV pulse multiplier strength on dodge")
+                .defineInRange("dodgeFovPulseStrength", 0.055D, 0.0D, 0.20D);
+        CLIENT_BUILDER.pop();
+
         CLIENT_BUILDER.pop();
         CLIENT_BUILDER.pop(); // client
 
@@ -209,6 +277,18 @@ public class NarutoConfig {
         chakraRegenRate = CHAKRA_REGEN_RATE_SPEC.get().floatValue();
         staminaRegenRate = STAMINA_REGEN_RATE_SPEC.get().floatValue();
         waterWalkSpeed = WATER_WALK_SPEED_SPEC.get();
+
+        dodgeEnabled = DODGE_ENABLED_SPEC.get();
+        dodgeStaminaCost = DODGE_STAMINA_COST_SPEC.get().floatValue();
+        dodgeCooldownTicks = DODGE_COOLDOWN_TICKS_SPEC.get();
+        dodgeIframeTicks = DODGE_IFRAME_TICKS_SPEC.get();
+        dodgeHorizontalSpeed = DODGE_HORIZONTAL_SPEED_SPEC.get();
+        dodgeVerticalBoost = DODGE_VERTICAL_BOOST_SPEC.get();
+
+        ambushEnabled = AMBUSH_ENABLED_SPEC.get();
+        ambushCheckIntervalTicks = AMBUSH_CHECK_INTERVAL_TICKS_SPEC.get();
+        ambushPlayerCooldownTicks = AMBUSH_PLAYER_COOLDOWN_TICKS_SPEC.get();
+        ambushChanceMultiplier = AMBUSH_CHANCE_MULTIPLIER_SPEC.get();
 
         jutsuWorldDamage = JUTSU_WORLD_DAMAGE_SPEC.get();
         amaterasuPlaceFire = AMATERASU_PLACE_FIRE_SPEC.get();
@@ -240,6 +320,9 @@ public class NarutoConfig {
         cameraShakeMultiplier = CAMERA_SHAKE_MULTIPLIER_SPEC.get();
         showBarText = SHOW_BAR_TEXT_SPEC.get();
         enableFirstPersonJutsu = ENABLE_FIRST_PERSON_JUTSU_SPEC.get();
+        dodgeDoubleTapWindowMs = DODGE_DOUBLE_TAP_WINDOW_MS_SPEC.get();
+        dodgeFovPulseEnabled = DODGE_FOV_PULSE_ENABLED_SPEC.get();
+        dodgeFovPulseStrength = DODGE_FOV_PULSE_STRENGTH_SPEC.get().floatValue();
     }
 
     public static void resetServerVariablesToDefaults() {
@@ -250,6 +333,18 @@ public class NarutoConfig {
         chakraRegenRate = 0.05F;
         staminaRegenRate = 0.4F;
         waterWalkSpeed = 1.0D;
+
+        dodgeEnabled = true;
+        dodgeStaminaCost = 20.0F;
+        dodgeCooldownTicks = 30;
+        dodgeIframeTicks = 2;
+        dodgeHorizontalSpeed = 0.95D;
+        dodgeVerticalBoost = 0.14D;
+
+        ambushEnabled = true;
+        ambushCheckIntervalTicks = 6000;
+        ambushPlayerCooldownTicks = 36000;
+        ambushChanceMultiplier = 1.0D;
 
         jutsuWorldDamage = true;
         amaterasuPlaceFire = true;

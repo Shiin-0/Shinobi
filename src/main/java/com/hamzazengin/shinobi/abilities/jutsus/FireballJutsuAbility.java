@@ -80,5 +80,8 @@ public class FireballJutsuAbility extends Ability implements Ability.Cooldown {
                 NarutoSounds.FIREBALL_CAST.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 0.85F, 1.0F);
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator.triggerSynchronizedCloneCombo(sp, "fireball", look);
+        }
     }
 }

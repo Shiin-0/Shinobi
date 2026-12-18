@@ -856,5 +856,11 @@
   "shinobi.combo.fire_earth": "🌋 ¡Sinergia Tierra Fundida!",
   "shinobi.combo.fire_water_clash": "💨 ¡Choque de Vapor!",
   "shinobi.combo.wind_water": "🌊 ¡Sinergia Ola de Niebla!",
-  "shinobi.combo.earth_water": "🟤 ¡Sinergia Trampa de Barro!"
+  "shinobi.combo.earth_water": "🟤 ¡Sinergia Trampa de Barro!",
+  "shinobi.ambush.warning": "⚠ ¡Shinobis hostiles te han emboscado!",
+  "shinobi.exam.started": "¡Comienza el Duelo de Examen para %s! Derrota a todos los rivales en 5 minutos.",
+  "shinobi.exam.already_active": "¡Tu duelo de examen de ascenso ya está en curso!",
+  "shinobi.exam.failed": "Duelo de Examen fallido — se acabó el tiempo.",
+  "shinobi.board.ration_claimed": "Ración diaria de la aldea obtenida: +1 Ramen de Ichiraku y +1 Píldora de Ración Militar!",
+  "shinobi.board.ration_cooldown": "Ya reclamaste la ración diaria de la aldea."
 }

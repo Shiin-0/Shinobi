@@ -107,6 +107,9 @@ public class WindBreakerAbility extends Ability implements Ability.Cooldown {
                 }
             }
         }
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator.triggerSynchronizedCloneCombo(sp, "wind_breaker", look);
+        }
     }
 
     @Override

@@ -54,31 +54,10 @@ public class ServerRankUpPacket implements CustomPacketPayload {
             NinjaData ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             NinjaRank currentRank = NinjaRank.fromString(ninjaData.getRank());
             if (ServerSecurityValidator.validateRankUp(player, ninjaData)) {
-                if (ninjaData.rankUp()) {
-                    NinjaRank newRank = NinjaRank.fromString(ninjaData.getRank());
-                    if (newRank == NinjaRank.KAGE) {
-                        net.minecraft.world.item.ItemStack kageHat = new net.minecraft.world.item.ItemStack(
-                                com.hamzazengin.shinobi.item.NarutoItems.KAGE_HAT.get());
-                        if (!player.getInventory().add(kageHat)
-                                && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
-                            player.spawnAtLocation(serverLevel, kageHat);
-                        }
-                    }
-                    if (shouldGrantWanderingClanAdvancement(newRank, ninjaData.getClan())) {
-                        com.hamzazengin.shinobi.registries.NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
-                                .trigger(player, com.hamzazengin.shinobi.advancements.NinjaProgressTrigger.Action.SELECT_CLAN, "shinobi");
-                    }
-                    com.hamzazengin.shinobi.registries.NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
-                            .trigger(player, com.hamzazengin.shinobi.advancements.NinjaProgressTrigger.Action.RANK_UP, newRank.name());
-                    player.sendSystemMessage(Component.translatable("naruto.rank.promoted",
-                            Component.translatable(newRank.getTranslationKey())
-                                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
-                    ).withStyle(ChatFormatting.GREEN));
-
-                    player.level().playSound(null, player.blockPosition(),
-                            SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
-                    player.level().playSound(null, player.blockPosition(),
-                            SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.2f, 1.0f);
+                if (com.hamzazengin.shinobi.events.RankExamDuelManager.requiresExamDuel(currentRank)) {
+                    com.hamzazengin.shinobi.events.RankExamDuelManager.startExamDuel(player, ninjaData, currentRank);
+                } else {
+                    promotePlayer(player, ninjaData);
                 }
             } else {
                 player.sendSystemMessage(Component.translatable("naruto.rank.not_ready").withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
@@ -89,6 +68,38 @@ public class ServerRankUpPacket implements CustomPacketPayload {
                 }
             }
         });
+    }
+
+    public static void promotePlayer(ServerPlayer player, NinjaData ninjaData) {
+        if (player == null || ninjaData == null) {
+            return;
+        }
+        if (ninjaData.rankUp()) {
+            NinjaRank newRank = NinjaRank.fromString(ninjaData.getRank());
+            if (newRank == NinjaRank.KAGE) {
+                net.minecraft.world.item.ItemStack kageHat = new net.minecraft.world.item.ItemStack(
+                        com.hamzazengin.shinobi.item.NarutoItems.KAGE_HAT.get());
+                if (!player.getInventory().add(kageHat)
+                        && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                    player.spawnAtLocation(serverLevel, kageHat);
+                }
+            }
+            if (shouldGrantWanderingClanAdvancement(newRank, ninjaData.getClan())) {
+                com.hamzazengin.shinobi.registries.NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+                        .trigger(player, com.hamzazengin.shinobi.advancements.NinjaProgressTrigger.Action.SELECT_CLAN, "shinobi");
+            }
+            com.hamzazengin.shinobi.registries.NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+                    .trigger(player, com.hamzazengin.shinobi.advancements.NinjaProgressTrigger.Action.RANK_UP, newRank.name());
+            player.sendSystemMessage(Component.translatable("naruto.rank.promoted",
+                    Component.translatable(newRank.getTranslationKey())
+                            .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD)
+            ).withStyle(ChatFormatting.GREEN));
+
+            player.level().playSound(null, player.blockPosition(),
+                    SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0f, 1.0f);
+            player.level().playSound(null, player.blockPosition(),
+                    SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.2f, 1.0f);
+        }
     }
 
     public static boolean shouldGrantWanderingClanAdvancement(NinjaRank newRank, Identifier clanId) {

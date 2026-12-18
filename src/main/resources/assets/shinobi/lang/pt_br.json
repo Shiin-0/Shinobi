@@ -856,5 +856,11 @@
   "shinobi.combo.fire_earth": "🌋 Sinergia Terra Derretida!",
   "shinobi.combo.fire_water_clash": "💨 Colisão de Vapor!",
   "shinobi.combo.wind_water": "🌊 Sinergia Onda de Névoa!",
-  "shinobi.combo.earth_water": "🟤 Sinergia Armadilha de Lama!"
+  "shinobi.combo.earth_water": "🟤 Sinergia Armadilha de Lama!",
+  "shinobi.ambush.warning": "⚠ Shinobis hostis emboscaram você!",
+  "shinobi.exam.started": "Duelo de Exame para %s iniciado! Derrote todos os oponentes em 5 minutos.",
+  "shinobi.exam.already_active": "Seu duelo de exame de promoção já está em andamento!",
+  "shinobi.exam.failed": "Duelo de Exame falhou — tempo esgotado.",
+  "shinobi.board.ration_claimed": "Ração diária da vila coletada: +1 Lámen do Ichiraku & +1 Pílula de Ração Militar!",
+  "shinobi.board.ration_cooldown": "Você já coletou a ração diária da vila hoje."
 }

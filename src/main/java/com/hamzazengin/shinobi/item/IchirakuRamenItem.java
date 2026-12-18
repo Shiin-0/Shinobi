@@ -24,6 +24,7 @@ public class IchirakuRamenItem extends Item {
 
     public static final float DIRECT_HEAL_AMOUNT = 4.0F;
     public static final int REGEN_DURATION_TICKS = 200;
+    public static final int WARMTH_BUFF_DURATION_TICKS = 3600; // 3 minutes
     public static final float CHAKRA_RESTORE = 60.0f;
     public static final float STAMINA_RESTORE = 60.0f;
     public static final int COOLDOWN_TICKS = 200;
@@ -45,6 +46,8 @@ public class IchirakuRamenItem extends Item {
         if (!level.isClientSide() && entity instanceof Player player) {
             player.heal(DIRECT_HEAL_AMOUNT);
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, REGEN_DURATION_TICKS, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.SPEED, WARMTH_BUFF_DURATION_TICKS, 0));
+            player.addEffect(new MobEffectInstance(MobEffects.HASTE, WARMTH_BUFF_DURATION_TICKS, 0));
             var ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             ninjaData.addChakra(CHAKRA_RESTORE);
             ninjaData.addStamina(STAMINA_RESTORE);

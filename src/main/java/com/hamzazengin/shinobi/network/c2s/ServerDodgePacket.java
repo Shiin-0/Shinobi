@@ -66,32 +66,40 @@ public class ServerDodgePacket implements CustomPacketPayload {
             }
             DodgeHelper.DodgeDirection dir = values[msg.directionOrdinal];
 
+            if (!com.hamzazengin.shinobi.config.NarutoConfig.dodgeEnabled) {
+                return;
+            }
             if (!(player.level() instanceof ServerLevel serverLevel)) {
                 return;
             }
             long gameTime = serverLevel.getGameTime();
             boolean onSurface = player.onGround() || WaterWalkAbility.isStandingOnWaterSurface(player);
             NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-            float effectiveStamina = player.isCreative() ? DodgeHelper.DODGE_STAMINA_COST : data.getStamina();
+            float staminaCost = com.hamzazengin.shinobi.config.NarutoConfig.dodgeStaminaCost;
+            int cooldownTicks = com.hamzazengin.shinobi.config.NarutoConfig.dodgeCooldownTicks;
+            int iframeTicks = com.hamzazengin.shinobi.config.NarutoConfig.dodgeIframeTicks;
+            float effectiveStamina = player.isCreative() ? staminaCost : data.getStamina();
             long lastDodgeTick = DodgeHelper.getLastDodgeTick(player.getUUID());
 
             if (!DodgeHelper.canDodge(onSurface, player.isInWater(), player.isSpectator(),
-                    player.getAbilities().flying, effectiveStamina, gameTime, lastDodgeTick)) {
+                    player.getAbilities().flying, effectiveStamina, staminaCost, gameTime, lastDodgeTick, cooldownTicks)) {
                 if (onSurface && !player.isInWater() && !player.isCreative()
-                        && data.getStamina() < DodgeHelper.DODGE_STAMINA_COST
-                        && (lastDodgeTick == Long.MIN_VALUE || (gameTime - lastDodgeTick) >= DodgeHelper.DODGE_COOLDOWN_TICKS)) {
+                        && data.getStamina() < staminaCost
+                        && (lastDodgeTick == Long.MIN_VALUE || (gameTime - lastDodgeTick) >= cooldownTicks)) {
                     player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughstamina",
                             Component.translatable("shinobi.ability.dodge")).withStyle(ChatFormatting.YELLOW));
                 }
                 return;
             }
 
-            if (!player.isCreative()) {
-                data.useStamina(DodgeHelper.DODGE_STAMINA_COST, 20);
+            if (!player.isCreative() && staminaCost > 0.0F) {
+                data.useStamina(staminaCost, 20);
             }
-            DodgeHelper.recordDodge(player.getUUID(), gameTime);
+            DodgeHelper.recordDodge(player.getUUID(), gameTime, iframeTicks);
 
-            Vec3 vel = DodgeHelper.computeDodgeVelocity(player.getYRot(), dir);
+            Vec3 vel = DodgeHelper.computeDodgeVelocity(player.getYRot(), dir,
+                    com.hamzazengin.shinobi.config.NarutoConfig.dodgeHorizontalSpeed,
+                    com.hamzazengin.shinobi.config.NarutoConfig.dodgeVerticalBoost);
             player.setDeltaMovement(vel);
             player.needsSync = true;
             PacketHandler.sendToPlayer(new ClientPlayerVelocityPacket(vel.x, vel.y, vel.z, true), player);

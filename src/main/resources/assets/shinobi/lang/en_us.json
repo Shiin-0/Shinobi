@@ -856,5 +856,11 @@
   "shinobi.combo.fire_earth": "🌋 Molten Earth Synergy!",
   "shinobi.combo.fire_water_clash": "💨 Steam Clash!",
   "shinobi.combo.wind_water": "🌊 Mist Wave Synergy!",
-  "shinobi.combo.earth_water": "🟤 Mud Trap Synergy!"
+  "shinobi.combo.earth_water": "🟤 Mud Trap Synergy!",
+  "shinobi.ambush.warning": "⚠ Hostile shinobi have ambushed you!",
+  "shinobi.exam.started": "Promotion Exam Duel started for %s! Defeat all opponents within 5 minutes.",
+  "shinobi.exam.already_active": "Your promotion exam duel is already in progress!",
+  "shinobi.exam.failed": "Promotion Exam Duel failed — time expired.",
+  "shinobi.board.ration_claimed": "Daily Village Ration claimed: +1 Ichiraku Ramen & +1 Military Rations Pill!",
+  "shinobi.board.ration_cooldown": "You have already claimed today's village ration."
 }
