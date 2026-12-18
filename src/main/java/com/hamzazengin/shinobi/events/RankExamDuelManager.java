@@ -70,7 +70,8 @@ public class RankExamDuelManager {
     public static boolean requiresExamDuel(NinjaRank currentRank) {
         return currentRank == NinjaRank.GENIN
                 || currentRank == NinjaRank.CHUNIN
-                || currentRank == NinjaRank.JONIN;
+                || currentRank == NinjaRank.JONIN
+                || currentRank == NinjaRank.ANBU;
     }
 
     public static ExamWave getExamWaveForCurrentRank(NinjaRank currentRank) {
@@ -80,7 +81,7 @@ public class RankExamDuelManager {
         return switch (currentRank) {
             case GENIN -> new ExamWave(1, 0, 0);
             case CHUNIN -> new ExamWave(1, 2, 0);
-            case JONIN -> new ExamWave(0, 0, 2);
+            case JONIN, ANBU -> new ExamWave(0, 0, 2);
             default -> new ExamWave(0, 0, 0);
         };
     }
@@ -101,7 +102,8 @@ public class RankExamDuelManager {
             return;
         }
 
-        NinjaRank targetRank = currentRank.getNextRank();
+        NinjaRank[] ranks = NinjaRank.values();
+        NinjaRank targetRank = ranks[Math.min(currentRank.ordinal() + 1, ranks.length - 1)];
         ActiveDuel duel = new ActiveDuel(player.getUUID(), targetRank,
                 serverLevel.getGameTime() + EXAM_TIME_LIMIT_TICKS);
 

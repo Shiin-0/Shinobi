@@ -94,7 +94,7 @@ public final class CloneComboCoordinator {
     private static void executeCloneSupportAttack(ServerLevel level, ShadowCloneEntity clone,
                                                   String jutsuPath, Vec3 ownerDir) {
         Vec3 launchDir = resolveCloneAim(clone, ownerDir);
-        clone.swing(InteractionHand.MAIN_HAND);
+        clone.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
 
         switch (jutsuPath) {
             case "fireball" -> {

@@ -59,7 +59,7 @@ public class DynamicAmbushHandler {
             case CHUNIN -> roll01 < (0.10D * chanceMultiplier)
                     ? new AmbushRoll(true, false, 2 + (int) (clampedCount * 2.0D)) // 2..3
                     : AmbushRoll.NONE;
-            case JONIN -> {
+            case JONIN, ANBU -> {
                 double akatsukiCutoff = 0.05D * chanceMultiplier;
                 double rogueCutoff = akatsukiCutoff + (0.15D * chanceMultiplier);
                 if (roll01 < akatsukiCutoff) {
@@ -102,8 +102,7 @@ public class DynamicAmbushHandler {
             if (!(player.level() instanceof ServerLevel serverLevel)) {
                 continue;
             }
-            long dayTime = serverLevel.getDayTime() % 24000L;
-            if (dayTime < 13000L || dayTime > 23000L) {
+            if (!serverLevel.isDarkOutside()) {
                 continue;
             }
             if (!serverLevel.canSeeSky(player.blockPosition())) {
