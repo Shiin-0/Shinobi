@@ -14,7 +14,7 @@ public final class DodgeHelper {
     public static final float DODGE_STAMINA_COST = 20.0F;
     public static final int DODGE_COOLDOWN_TICKS = 30; // 1.5s
     public static final int DODGE_IFRAME_TICKS = 2;    // 0.1s
-    public static final long DOUBLE_TAP_WINDOW_MS = 280L;
+    public static final long DOUBLE_TAP_WINDOW_MS = 160L;
     public static final double DODGE_HORIZONTAL_SPEED = 0.95D;
     public static final double DODGE_VERTICAL_BOOST = 0.14D;
 
@@ -30,6 +30,11 @@ public final class DodgeHelper {
     private DodgeHelper() {}
 
     public static Vec3 computeDodgeVelocity(float yRotDegrees, DodgeDirection dir) {
+        return computeDodgeVelocity(yRotDegrees, dir, DODGE_HORIZONTAL_SPEED, DODGE_VERTICAL_BOOST);
+    }
+
+    public static Vec3 computeDodgeVelocity(float yRotDegrees, DodgeDirection dir,
+                                            double horizontalSpeed, double verticalBoost) {
         if (dir == null) {
             return Vec3.ZERO;
         }
@@ -39,20 +44,27 @@ public final class DodgeHelper {
             case BACK -> 180.0F;
         };
         double yawRad = Math.toRadians(yRotDegrees + offsetDegrees);
-        double vx = -Math.sin(yawRad) * DODGE_HORIZONTAL_SPEED;
-        double vz = Math.cos(yawRad) * DODGE_HORIZONTAL_SPEED;
-        return new Vec3(vx, DODGE_VERTICAL_BOOST, vz);
+        double vx = -Math.sin(yawRad) * horizontalSpeed;
+        double vz = Math.cos(yawRad) * horizontalSpeed;
+        return new Vec3(vx, verticalBoost, vz);
     }
 
     public static boolean canDodge(boolean onGroundOrWater, boolean inWater, boolean isSpectator,
                                    boolean isFlying, float currentStamina, long currentTick, long lastDodgeTick) {
+        return canDodge(onGroundOrWater, inWater, isSpectator, isFlying, currentStamina,
+                DODGE_STAMINA_COST, currentTick, lastDodgeTick, DODGE_COOLDOWN_TICKS);
+    }
+
+    public static boolean canDodge(boolean onGroundOrWater, boolean inWater, boolean isSpectator,
+                                   boolean isFlying, float currentStamina, float requiredStamina,
+                                   long currentTick, long lastDodgeTick, int cooldownTicks) {
         if (!onGroundOrWater || inWater || isSpectator || isFlying) {
             return false;
         }
-        if (currentStamina < DODGE_STAMINA_COST) {
+        if (currentStamina < requiredStamina) {
             return false;
         }
-        return lastDodgeTick == Long.MIN_VALUE || (currentTick - lastDodgeTick) >= DODGE_COOLDOWN_TICKS;
+        return lastDodgeTick == Long.MIN_VALUE || (currentTick - lastDodgeTick) >= cooldownTicks;
     }
 
     public static long getLastDodgeTick(UUID playerId) {
@@ -63,11 +75,17 @@ public final class DodgeHelper {
     }
 
     public static void recordDodge(UUID playerId, long currentTick) {
+        recordDodge(playerId, currentTick, DODGE_IFRAME_TICKS);
+    }
+
+    public static void recordDodge(UUID playerId, long currentTick, int iframeTicks) {
         if (playerId == null) {
             return;
         }
         LAST_DODGE_TICK.put(playerId, currentTick);
-        IFRAME_UNTIL_TICK.put(playerId, currentTick + DODGE_IFRAME_TICKS);
+        if (iframeTicks > 0) {
+            IFRAME_UNTIL_TICK.put(playerId, currentTick + iframeTicks);
+        }
     }
 
     public static boolean hasActiveIFrames(UUID playerId, long currentTick) {

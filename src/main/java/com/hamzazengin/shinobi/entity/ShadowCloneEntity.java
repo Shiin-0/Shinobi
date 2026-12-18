@@ -1088,6 +1088,7 @@ public class ShadowCloneEntity extends PathfinderMob {
 
     @Override
     public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+        com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator.clearClone(this.getUUID());
         if (this.level() instanceof ServerLevel serverLevel
                 && com.hamzazengin.shinobi.events.JutsuLightManager.hasActiveLights()) {
             com.hamzazengin.shinobi.events.JutsuLightManager.removeLight(serverLevel, this.getUUID());

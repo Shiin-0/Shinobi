@@ -59,10 +59,11 @@ public class DodgeInputHandler {
         boolean backDown = mc.options.keyDown.isDown();
         boolean jumpDown = mc.options.keyJump.isDown();
 
+        long windowMs = com.hamzazengin.shinobi.config.NarutoConfig.dodgeDoubleTapWindowMs;
         long now = System.currentTimeMillis();
 
         if (leftDown && !wasLeftDown) {
-            if (now - lastLeftTapMs <= DodgeHelper.DOUBLE_TAP_WINDOW_MS) {
+            if (now - lastLeftTapMs <= windowMs) {
                 tryTriggerDodge(player, DodgeHelper.DodgeDirection.LEFT);
                 lastLeftTapMs = 0L;
             } else {
@@ -70,7 +71,7 @@ public class DodgeInputHandler {
             }
         }
         if (rightDown && !wasRightDown) {
-            if (now - lastRightTapMs <= DodgeHelper.DOUBLE_TAP_WINDOW_MS) {
+            if (now - lastRightTapMs <= windowMs) {
                 tryTriggerDodge(player, DodgeHelper.DodgeDirection.RIGHT);
                 lastRightTapMs = 0L;
             } else {
@@ -78,7 +79,7 @@ public class DodgeInputHandler {
             }
         }
         if (backDown && !wasBackDown) {
-            if (now - lastBackTapMs <= DodgeHelper.DOUBLE_TAP_WINDOW_MS) {
+            if (now - lastBackTapMs <= windowMs) {
                 tryTriggerDodge(player, DodgeHelper.DodgeDirection.BACK);
                 lastBackTapMs = 0L;
             } else {
@@ -103,16 +104,18 @@ public class DodgeInputHandler {
         if (!onSurface) {
             return;
         }
-        triggerFovPulse();
+        if (com.hamzazengin.shinobi.config.NarutoConfig.dodgeFovPulseEnabled) {
+            triggerFovPulse();
+        }
         ClientPacketDistributor.sendToServer(new ServerDodgePacket(direction.ordinal()));
     }
 
     @SubscribeEvent
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
-        if (fovPulseTicks <= 0) {
+        if (fovPulseTicks <= 0 || !com.hamzazengin.shinobi.config.NarutoConfig.dodgeFovPulseEnabled) {
             return;
         }
         float progress = (float) fovPulseTicks / (float) FOV_PULSE_TOTAL_TICKS;
-        event.setFOV(event.getFOV() * (1.0F + 0.055F * progress));
+        event.setFOV(event.getFOV() * (1.0F + com.hamzazengin.shinobi.config.NarutoConfig.dodgeFovPulseStrength * progress));
     }
 }

@@ -76,5 +76,8 @@ public class WaterBulletAbility extends Ability implements Ability.Cooldown {
                 net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         serverLevel.sendParticles(ParticleTypes.DRIPPING_WATER, spawnPos.x, spawnPos.y, spawnPos.z, 10, 0.3, 0.3, 0.3, 0.05,
                 net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator.triggerSynchronizedCloneCombo(sp, "water_bullet", look);
+        }
     }
 }

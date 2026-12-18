@@ -338,13 +338,53 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
         return BOTTOM_CENTER_NORTH;
     }
 
+    public static final long DAILY_RATION_COOLDOWN_TICKS = 24000L;
+    private static final Map<java.util.UUID, Long> LAST_RATION_CLAIM_TICK = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static boolean canClaimDailyRation(java.util.UUID playerId, long currentTick) {
+        if (playerId == null) {
+            return false;
+        }
+        Long last = LAST_RATION_CLAIM_TICK.get(playerId);
+        return last == null || (currentTick - last) >= DAILY_RATION_COOLDOWN_TICKS;
+    }
+
+    public static void clearRationCooldown(java.util.UUID playerId) {
+        if (playerId != null) {
+            LAST_RATION_CLAIM_TICK.remove(playerId);
+        }
+    }
+
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide()) {
-            ClientScreenBridge.openMissionsScreen();
+            if (player == null || !player.isShiftKeyDown()) {
+                ClientScreenBridge.openMissionsScreen();
+            }
             return InteractionResult.SUCCESS;
         }
         if (level instanceof ServerLevel serverLevel) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp && sp.isShiftKeyDown()) {
+                long now = serverLevel.getGameTime();
+                if (canClaimDailyRation(sp.getUUID(), now)) {
+                    LAST_RATION_CLAIM_TICK.put(sp.getUUID(), now);
+                    ItemStack ramen = new ItemStack(com.hamzazengin.shinobi.item.NarutoItems.ICHIRAKU_RAMEN.get());
+                    ItemStack pill = new ItemStack(com.hamzazengin.shinobi.item.NarutoItems.MILITARY_RATIONS_PILL.get());
+                    if (!sp.getInventory().add(ramen)) {
+                        sp.spawnAtLocation(serverLevel, ramen);
+                    }
+                    if (!sp.getInventory().add(pill)) {
+                        sp.spawnAtLocation(serverLevel, pill);
+                    }
+                    serverLevel.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.85F, 1.15F);
+                    sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("shinobi.board.ration_claimed")
+                            .withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD));
+                } else {
+                    sp.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("shinobi.board.ration_cooldown")
+                            .withStyle(net.minecraft.ChatFormatting.YELLOW));
+                }
+                return InteractionResult.SUCCESS_SERVER;
+            }
             serverLevel.playSound(null, pos, SoundEvents.BOOK_PAGE_TURN, SoundSource.BLOCKS, 0.85F, 1.05F);
             return InteractionResult.SUCCESS_SERVER;
         }

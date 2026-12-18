@@ -856,5 +856,11 @@
   "shinobi.combo.fire_earth": "🌋 Synergie Terre en Fusion !",
   "shinobi.combo.fire_water_clash": "💨 Choc de Vapeur !",
   "shinobi.combo.wind_water": "🌊 Synergie Vague de Brume !",
-  "shinobi.combo.earth_water": "🟤 Synergie Piège de Boue !"
+  "shinobi.combo.earth_water": "🟤 Synergie Piège de Boue !",
+  "shinobi.ambush.warning": "⚠ Des shinobis hostiles vous tendent une embuscade !",
+  "shinobi.exam.started": "Duel d'examen de promotion pour %s lancé ! Battez tous les adversaires en 5 minutes.",
+  "shinobi.exam.already_active": "Votre duel d'examen est déjà en cours !",
+  "shinobi.exam.failed": "Duel d'examen échoué — temps écoulé.",
+  "shinobi.board.ration_claimed": "Ration quotidienne du village récupérée : +1 Ramen d'Ichiraku & +1 Pilule de Ration !",
+  "shinobi.board.ration_cooldown": "Vous avez déjà récupéré la ration du village aujourd'hui."
 }

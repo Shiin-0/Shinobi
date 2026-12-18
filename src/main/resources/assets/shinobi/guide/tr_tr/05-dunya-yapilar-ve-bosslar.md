@@ -66,3 +66,23 @@ Yapıları kolayca bulmak için **Şinobi İzci Parşömeni** (*Shinobi Tracker 
 ---
 
 **Önceki Bölüm:** [← 4. Eşyalar, Silahlar, Zırhlar ve Tarifler](04-esya-silah-zirh-ve-tarifler.md) | **Sonraki Bölüm:** [6. Komutlar, Ayarlar ve SSS →](06-komutlar-ayarlar-ve-sss.md)
+
+
+---
+
+## Rütbe Sınavları, Dinamik Pusular ve Köy Etkileşimleri
+
+### Rütbe Sınavı Düellosu
+- **Academy → Genin** geçişi sınavsızdır.
+- **Genin → Chunin** (`1 Chunin Champion`), **Chunin → Jonin** (`2 Rogue Ninja + 1 Chunin Champion`) ve **Jonin → Kage** (`2 Akatsuki Ninja`) terfi taleplerinde `5 dakikalık` sınav düellosu başlar. Tüm rakipleri yendiğinizde otomatik olarak terfi edersiniz.
+
+### Dinamik Pusu Olayları
+- Gece vakti açık arazide (köyler dışında) her `5 dakikada` bir rütbenize göre pusu olasılığı kontrol edilir (oyuncu başına `30 dk` bekleme süresi, `NarutoConfig` üzerinden ayarlanabilir/kapatılabilir):
+  - **Genin:** `%5` (`1 Rogue Ninja`)
+  - **Chunin:** `%10` (`2–3 Rogue Ninja`)
+  - **Jonin:** `%15` (`3–5 Rogue Ninja`) veya `%5` (`1 Akatsuki Ninja`)
+  - **Kage:** `%25` (`5–10 Rogue Ninja`) veya `%10` (`1–2 Akatsuki Ninja`)
+
+### Köy Etkileşimleri
+- **Görev Panosu Günlük Kumanyası:** Köydeki `MissionBoardBlock` bloğuna **`Shift + Sağ Tık`** yaparak günde 1 kez (`24000 tick`) **1 Ichiraku Ramen + 1 Military Rations Pill** alabilirsiniz.
+- **Ichiraku Ramen Buff'ı:** Mevcut can/çakra/stamina yenilemesine ek olarak `3 dakika` (**Speed I + Haste I**) sağlar.

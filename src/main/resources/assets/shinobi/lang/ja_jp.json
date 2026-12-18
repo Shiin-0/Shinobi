@@ -856,5 +856,11 @@
   "shinobi.combo.fire_earth": "🌋 溶岩シナジー！",
   "shinobi.combo.fire_water_clash": "💨 蒸気衝突！",
   "shinobi.combo.wind_water": "🌊 霧波シナジー！",
-  "shinobi.combo.earth_water": "🟤 泥沼トラップ・シナジー！"
+  "shinobi.combo.earth_water": "🟤 泥沼トラップ・シナジー！",
+  "shinobi.ambush.warning": "⚠ 敵の忍に奇襲された！",
+  "shinobi.exam.started": "%s 昇格試験開始！5分以内に全ての相手を倒せ。",
+  "shinobi.exam.already_active": "昇格試験はすでに進行中です！",
+  "shinobi.exam.failed": "昇格試験失敗 — 制限時間切れ。",
+  "shinobi.board.ration_claimed": "本日の里の配給を受け取りました：一楽ラーメン×1 & 兵糧丸×1！",
+  "shinobi.board.ration_cooldown": "本日の配給はすでに受け取っています。"
 }

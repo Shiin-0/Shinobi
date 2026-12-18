@@ -856,5 +856,11 @@
   "shinobi.combo.fire_earth": "🌋 Erimiş Toprak Sinerjisi!",
   "shinobi.combo.fire_water_clash": "💨 Buhar Çarpışması!",
   "shinobi.combo.wind_water": "🌊 Sis Dalgası Sinerjisi!",
-  "shinobi.combo.earth_water": "🟤 Çamur Tuzağı Sinerjisi!"
+  "shinobi.combo.earth_water": "🟤 Çamur Tuzağı Sinerjisi!",
+  "shinobi.ambush.warning": "⚠ Düşman shinobiler pusuya düşürdü!",
+  "shinobi.exam.started": "%s Rütbe Sınavı Düellosu başladı! Tüm rakipleri 5 dakika içinde yen.",
+  "shinobi.exam.already_active": "Rütbe sınavı düellon zaten devam ediyor!",
+  "shinobi.exam.failed": "Rütbe Sınavı Düellosu başarısız — süre doldu.",
+  "shinobi.board.ration_claimed": "Günlük Köy Kumanyası alındı: +1 Ichiraku Ramen & +1 Askeri Kumanya Hapı!",
+  "shinobi.board.ration_cooldown": "Bugünkü köy kumanyasını zaten aldın."
 }
