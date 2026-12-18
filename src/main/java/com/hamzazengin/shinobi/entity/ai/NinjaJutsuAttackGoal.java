@@ -2,6 +2,9 @@ package com.hamzazengin.shinobi.entity.ai;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility;
+import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
+import com.hamzazengin.shinobi.entity.mob.UchihaGuardianBossEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.EarthBulletEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.MudWallEntity;
@@ -63,6 +66,7 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
     @Nullable
     private NinjaJutsuType pendingAction;
     private int windupTicksRemaining;
+    private float strafeDirection = 0.0F;
 
     public NinjaJutsuAttackGoal(T mob, NinjaJutsuProfile profile) {
         this(mob, () -> profile);
@@ -206,6 +210,9 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
         // Ranged jutsu: lock global cooldown immediately to prevent same-tick or overlapping casts
         this.state = State.HAND_SEAL_WINDUP;
         this.windupTicksRemaining = Math.max(1, profile.getHandSealWindupTicks());
+        this.strafeDirection = NarutoConfig.aiWindupStrafeEnabled
+                ? (this.mob.getRandom().nextBoolean() ? 1.0F : -1.0F)
+                : 0.0F;
         this.mob.getJutsuCooldowns().setGlobalJutsuCooldown(
                 profile.getGlobalCooldownTicks() + this.windupTicksRemaining);
 
@@ -231,7 +238,11 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
             return;
         }
 
-        this.mob.getNavigation().stop();
+        if (NarutoConfig.aiWindupStrafeEnabled && this.strafeDirection != 0.0F) {
+            this.mob.getMoveControl().strafe(0.0F, this.strafeDirection * NarutoConfig.aiWindupStrafeSpeed);
+        } else {
+            this.mob.getNavigation().stop();
+        }
         this.mob.getLookControl().setLookAt(target, 30.0F, 30.0F);
 
         if (this.windupTicksRemaining > 0) {
@@ -250,6 +261,7 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
 
     @Override
     public void stop() {
+        this.mob.getMoveControl().strafe(0.0F, 0.0F);
         this.resetState();
     }
 
@@ -257,15 +269,35 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
         this.state = State.IDLE;
         this.pendingAction = null;
         this.windupTicksRemaining = 0;
+        this.strafeDirection = 0.0F;
     }
 
     private void executeRangedJutsu(ServerLevel serverLevel, LivingEntity target, NinjaJutsuType type) {
         NinjaJutsuProfile profile = this.profileSupplier.get();
-        Vec3 dir = target.getEyePosition().subtract(this.mob.getEyePosition());
+        double projectileSpeed = switch (type) {
+            case WATER_BULLET -> profile.getWaterBulletSpeed();
+            case EARTH_BULLET -> profile.getEarthBulletSpeed();
+            case VACUUM_SPHERES -> profile.getVacuumSpheresSpeed();
+            case FIREBALL -> 1.6D;
+            default -> 1.5D;
+        };
+        float leadFactor = (this.mob instanceof AkatsukiNinjaEntity || this.mob instanceof UchihaGuardianBossEntity)
+                ? NarutoConfig.aiLeadFactorEliteBoss
+                : NarutoConfig.aiLeadFactorBasicMob;
+        Vec3 dir = NinjaTacticalAIHelper.computeLeadAimDirection(
+                this.mob.getEyePosition(),
+                target.getEyePosition(),
+                target.getDeltaMovement(),
+                projectileSpeed,
+                leadFactor);
         if (dir.lengthSqr() < 1.0E-5D) {
             dir = this.mob.getLookAngle();
-        } else {
-            dir = dir.normalize();
+        }
+
+        if (type != NinjaJutsuType.CHIDORI_SPARK
+                && NinjaTacticalAIHelper.isAllyInLineOfFire(serverLevel, this.mob, dir)) {
+            this.mob.getJutsuCooldowns().setGlobalJutsuCooldown(15);
+            return;
         }
 
         this.mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);

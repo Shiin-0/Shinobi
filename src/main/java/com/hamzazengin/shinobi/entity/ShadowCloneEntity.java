@@ -1,9 +1,11 @@
 package com.hamzazengin.shinobi.entity;
 
 import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.CloneFollowOwnerGoal;
+import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.CloneHoldPositionGoal;
 import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.CloneJutsuAttackGoal;
 import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.CloneOwnerHurtByTargetGoal;
 import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.CloneOwnerHurtTargetGoal;
+import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.ClonePatrolAroundOwnerGoal;
 import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -183,10 +185,13 @@ public class ShadowCloneEntity extends PathfinderMob {
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.25D, true));
         this.goalSelector.addGoal(2, new CloneJutsuAttackGoal(this));
         this.goalSelector.addGoal(3, new CloneFollowOwnerGoal(this, 1.25D));
+        this.goalSelector.addGoal(3, new ClonePatrolAroundOwnerGoal(this, 1.05D));
+        this.goalSelector.addGoal(3, new CloneHoldPositionGoal(this, 1.15D));
         this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0D) {
             @Override
             public boolean canUse() {
-                if (ShadowCloneEntity.this.getCommandMode() == MODE_HOLD) return false;
+                if (ShadowCloneEntity.this.getCommandMode() == MODE_HOLD
+                        || ShadowCloneEntity.this.getCommandMode() == MODE_PATROL) return false;
                 return super.canUse();
             }
         });
@@ -300,12 +305,23 @@ public class ShadowCloneEntity extends PathfinderMob {
         return this.level().getPlayerByUUID(uuid);
     }
 
+    @Nullable
+    private net.minecraft.core.BlockPos holdAnchorPos;
+
+    @Nullable
+    public net.minecraft.core.BlockPos getHoldAnchorPos() {
+        return this.holdAnchorPos;
+    }
+
     public int getCommandMode() {
         return this.entityData.get(DATA_COMMAND_MODE);
     }
 
     public void setCommandMode(int mode) {
         this.entityData.set(DATA_COMMAND_MODE, mode);
+        if (mode == MODE_HOLD) {
+            this.holdAnchorPos = this.blockPosition();
+        }
     }
 
     public void setIsSlim(boolean slim) {
