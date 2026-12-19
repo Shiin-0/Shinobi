@@ -31,15 +31,16 @@ public class NinjaMenuTabsTest {
     }
 
     @Test
-    @DisplayName("All 4 modular tabs implement NinjaMenuTab and expose distinct titles")
+    @DisplayName("All 5 modular tabs implement NinjaMenuTab and expose distinct titles")
     public void testTabImplementationsAndTitles() {
         List<NinjaMenuTab> tabs = List.of(
                 new ProfileTab(),
                 new ClanTab(),
                 new JutsuTab(),
-                new MissionsTab()
+                new MissionsTab(),
+                new SquadTab()
         );
-        assertEquals(4, tabs.size());
+        assertEquals(5, tabs.size());
         for (NinjaMenuTab tab : tabs) {
             assertNotNull(tab.getTitle(), tab.getClass().getSimpleName() + " must expose a title");
         }

@@ -74,6 +74,21 @@ public class RankExamDuelManager {
                 || currentRank == NinjaRank.ANBU;
     }
 
+    /**
+     * Checks whether two players are both eligible Genin candidates for a multiplayer Chunin exam duel.
+     */
+    public static boolean isEligibleForPvpChuninExam(ServerPlayer a, ServerPlayer b) {
+        if (a == null || b == null || a.getUUID().equals(b.getUUID())) {
+            return false;
+        }
+        NinjaData dataA = a.getData(NinjaCapabilityHandler.NINJA_DATA);
+        NinjaData dataB = b.getData(NinjaCapabilityHandler.NINJA_DATA);
+        return NinjaRank.fromString(dataA.getRank()) == NinjaRank.GENIN
+                && NinjaRank.fromString(dataB.getRank()) == NinjaRank.GENIN
+                && !ACTIVE_DUELS.containsKey(a.getUUID())
+                && !ACTIVE_DUELS.containsKey(b.getUUID());
+    }
+
     public static ExamWave getExamWaveForCurrentRank(NinjaRank currentRank) {
         if (currentRank == null) {
             return new ExamWave(0, 0, 0);

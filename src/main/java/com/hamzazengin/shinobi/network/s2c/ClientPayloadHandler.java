@@ -8,6 +8,7 @@ import com.hamzazengin.shinobi.client.events.CameraShakeManager;
 import com.hamzazengin.shinobi.client.events.ClientEffectHandler;
 import com.hamzazengin.shinobi.client.gui.BingoBookScreen;
 import com.hamzazengin.shinobi.client.gui.FlashOverlayManager;
+import com.hamzazengin.shinobi.client.squad.ClientSquadState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -31,6 +32,7 @@ public class ClientPayloadHandler {
         event.register(ClientNinjaDataSyncPacket.TYPE, ClientPayloadHandler::handleNinjaDataSync);
         event.register(ClientNinjaPublicSyncPacket.TYPE, ClientPayloadHandler::handleNinjaPublicSync);
         event.register(ClientPlayerVelocityPacket.TYPE, ClientPayloadHandler::handlePlayerVelocity);
+        event.register(ClientSquadSyncPacket.TYPE, ClientPayloadHandler::handleSquadSync);
     }
 
     public static void handleJutsuEffect(final ClientJutsuEffectPacket msg, final IPayloadContext context) {
@@ -92,5 +94,17 @@ public class ClientPayloadHandler {
                 msg.applyTo(player);
             }
         });
+    }
+
+    public static void handleSquadSync(final ClientSquadSyncPacket msg, final IPayloadContext context) {
+        context.enqueueWork(() -> ClientSquadState.update(
+                msg.inSquad(),
+                msg.squadId(),
+                msg.squadName(),
+                msg.leaderId(),
+                msg.friendlyFire(),
+                msg.sharedMissionId(),
+                msg.members()
+        ));
     }
 }

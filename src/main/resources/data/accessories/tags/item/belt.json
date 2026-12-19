@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "shinobi:medical_pouch",
+    "shinobi:sealed_ammo_scroll",
+    "shinobi:bingo_book",
+    "shinobi:shinobi_tracker_scroll"
+  ]
+}

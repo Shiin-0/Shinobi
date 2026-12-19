@@ -21,6 +21,8 @@ public class NarutoConfig {
     public static final String CATEGORY_AMBUSH = "ambush";
     public static final String CATEGORY_AI = "ai";
     public static final String CATEGORY_CLONES = "clones";
+    public static final String CATEGORY_SQUAD = "squad";
+    public static final String CATEGORY_DUEL = "duel";
 
     private static final int BAR_DESIGN_COUNT = BarDesigns.BarInfo.values().length;
 
@@ -99,6 +101,20 @@ public class NarutoConfig {
     private static final ModConfigSpec.BooleanValue DODGE_FOV_PULSE_ENABLED_SPEC;
     private static final ModConfigSpec.DoubleValue DODGE_FOV_PULSE_STRENGTH_SPEC;
 
+    private static final ModConfigSpec.IntValue SQUAD_MAX_SIZE_SPEC;
+    private static final ModConfigSpec.IntValue SQUAD_INVITE_TIMEOUT_SECONDS_SPEC;
+    private static final ModConfigSpec.BooleanValue SQUAD_DEFAULT_FRIENDLY_FIRE_SPEC;
+    private static final ModConfigSpec.DoubleValue SQUAD_MISSION_SHARE_RANGE_SPEC;
+
+    private static final ModConfigSpec.IntValue DUEL_COUNTDOWN_SECONDS_SPEC;
+    private static final ModConfigSpec.IntValue DUEL_MAX_DURATION_SECONDS_SPEC;
+    private static final ModConfigSpec.DoubleValue DUEL_ARENA_RADIUS_SPEC;
+    private static final ModConfigSpec.IntValue DUEL_OUT_OF_BOUNDS_GRACE_SECONDS_SPEC;
+
+    private static final ModConfigSpec.BooleanValue SHOW_TARGET_INFO_HUD_SPEC;
+    private static final ModConfigSpec.BooleanValue HIDE_TARGET_HUD_IF_EXTERNAL_SPEC;
+    private static final ModConfigSpec.DoubleValue TARGET_INFO_MAX_DISTANCE_SPEC;
+
     public static final ModConfigSpec SERVER_CONFIG;
     public static final ModConfigSpec CLIENT_CONFIG;
 
@@ -173,6 +189,20 @@ public class NarutoConfig {
     public static int dodgeDoubleTapWindowMs = 160;
     public static boolean dodgeFovPulseEnabled = true;
     public static float dodgeFovPulseStrength = 0.055F;
+
+    public static int squadMaxSize = 4;
+    public static int squadInviteTimeoutSeconds = 60;
+    public static boolean squadDefaultFriendlyFire = false;
+    public static double squadMissionShareRange = 64.0D;
+
+    public static int duelCountdownSeconds = 5;
+    public static int duelMaxDurationSeconds = 180;
+    public static double duelArenaRadius = 32.0D;
+    public static int duelOutOfBoundsGraceSeconds = 5;
+
+    public static boolean showTargetInfoHud = true;
+    public static boolean hideTargetHudIfExternalLoaded = true;
+    public static double targetInfoMaxDistance = 12.0D;
 
     static {
         SERVER_BUILDER.push(SERVER);
@@ -307,6 +337,28 @@ public class NarutoConfig {
                 .defineInRange("kunaiExplosionRadius", 2.0D, 0.5D, 16.0D);
         SERVER_BUILDER.pop();
 
+        SERVER_BUILDER.push(CATEGORY_SQUAD);
+        SQUAD_MAX_SIZE_SPEC = SERVER_BUILDER.comment("Maximum number of players allowed in a squad")
+                .defineInRange("squadMaxSize", 4, 2, 8);
+        SQUAD_INVITE_TIMEOUT_SECONDS_SPEC = SERVER_BUILDER.comment("Seconds before a pending squad invite expires")
+                .defineInRange("squadInviteTimeoutSeconds", 60, 15, 300);
+        SQUAD_DEFAULT_FRIENDLY_FIRE_SPEC = SERVER_BUILDER.comment("Whether newly created squads allow friendly fire by default")
+                .define("squadDefaultFriendlyFire", false);
+        SQUAD_MISSION_SHARE_RANGE_SPEC = SERVER_BUILDER.comment("Max distance in blocks for shared squad mission progress")
+                .defineInRange("squadMissionShareRange", 64.0D, 16.0D, 256.0D);
+        SERVER_BUILDER.pop();
+
+        SERVER_BUILDER.push(CATEGORY_DUEL);
+        DUEL_COUNTDOWN_SECONDS_SPEC = SERVER_BUILDER.comment("Countdown seconds before a 1v1 PvP duel begins")
+                .defineInRange("duelCountdownSeconds", 5, 3, 15);
+        DUEL_MAX_DURATION_SECONDS_SPEC = SERVER_BUILDER.comment("Maximum duration in seconds for a PvP duel")
+                .defineInRange("duelMaxDurationSeconds", 180, 60, 600);
+        DUEL_ARENA_RADIUS_SPEC = SERVER_BUILDER.comment("Allowed radius in blocks from duel center before out-of-bounds warning")
+                .defineInRange("duelArenaRadius", 32.0D, 12.0D, 96.0D);
+        DUEL_OUT_OF_BOUNDS_GRACE_SECONDS_SPEC = SERVER_BUILDER.comment("Grace seconds to return inside duel arena radius before forfeit")
+                .defineInRange("duelOutOfBoundsGraceSeconds", 5, 2, 15);
+        SERVER_BUILDER.pop();
+
         SERVER_BUILDER.pop(); // server
 
         CLIENT_BUILDER.push(CLIENT);
@@ -332,6 +384,13 @@ public class NarutoConfig {
         DODGE_FOV_PULSE_STRENGTH_SPEC = CLIENT_BUILDER.comment("FOV pulse multiplier strength on dodge")
                 .defineInRange("dodgeFovPulseStrength", 0.055D, 0.0D, 0.20D);
         CLIENT_BUILDER.pop();
+
+        SHOW_TARGET_INFO_HUD_SPEC = CLIENT_BUILDER.comment("Show compact shinobi target info HUD when looking at players or shinobi mobs")
+                .define("showTargetInfoHud", true);
+        HIDE_TARGET_HUD_IF_EXTERNAL_SPEC = CLIENT_BUILDER.comment("Hide Shinobi target info HUD automatically when Jade or WTHIT is loaded")
+                .define("hideTargetHudIfExternalLoaded", true);
+        TARGET_INFO_MAX_DISTANCE_SPEC = CLIENT_BUILDER.comment("Maximum distance in blocks for the target info HUD")
+                .defineInRange("targetInfoMaxDistance", 12.0D, 4.0D, 32.0D);
 
         CLIENT_BUILDER.pop();
         CLIENT_BUILDER.pop(); // client
@@ -410,6 +469,16 @@ public class NarutoConfig {
         paperbombExplosionRadius = PAPERBOMB_EXPLOSION_RADIUS_SPEC.get().floatValue();
         kunaiBlockDamage = KUNAI_BLOCK_DAMAGE_SPEC.get();
         kunaiExplosionRadius = KUNAI_EXPLOSION_RADIUS_SPEC.get().floatValue();
+
+        squadMaxSize = SQUAD_MAX_SIZE_SPEC.get();
+        squadInviteTimeoutSeconds = SQUAD_INVITE_TIMEOUT_SECONDS_SPEC.get();
+        squadDefaultFriendlyFire = SQUAD_DEFAULT_FRIENDLY_FIRE_SPEC.get();
+        squadMissionShareRange = SQUAD_MISSION_SHARE_RANGE_SPEC.get();
+
+        duelCountdownSeconds = DUEL_COUNTDOWN_SECONDS_SPEC.get();
+        duelMaxDurationSeconds = DUEL_MAX_DURATION_SECONDS_SPEC.get();
+        duelArenaRadius = DUEL_ARENA_RADIUS_SPEC.get();
+        duelOutOfBoundsGraceSeconds = DUEL_OUT_OF_BOUNDS_GRACE_SECONDS_SPEC.get();
     }
 
     public static void loadClientVariables() {
@@ -422,6 +491,9 @@ public class NarutoConfig {
         dodgeDoubleTapWindowMs = DODGE_DOUBLE_TAP_WINDOW_MS_SPEC.get();
         dodgeFovPulseEnabled = DODGE_FOV_PULSE_ENABLED_SPEC.get();
         dodgeFovPulseStrength = DODGE_FOV_PULSE_STRENGTH_SPEC.get().floatValue();
+        showTargetInfoHud = SHOW_TARGET_INFO_HUD_SPEC.get();
+        hideTargetHudIfExternalLoaded = HIDE_TARGET_HUD_IF_EXTERNAL_SPEC.get();
+        targetInfoMaxDistance = TARGET_INFO_MAX_DISTANCE_SPEC.get();
     }
 
     public static void resetServerVariablesToDefaults() {
@@ -485,6 +557,16 @@ public class NarutoConfig {
         paperbombExplosionRadius = 3.0F;
         kunaiBlockDamage = false;
         kunaiExplosionRadius = 2.0F;
+
+        squadMaxSize = 4;
+        squadInviteTimeoutSeconds = 60;
+        squadDefaultFriendlyFire = false;
+        squadMissionShareRange = 64.0D;
+
+        duelCountdownSeconds = 5;
+        duelMaxDurationSeconds = 180;
+        duelArenaRadius = 32.0D;
+        duelOutOfBoundsGraceSeconds = 5;
     }
 
     public static void loadVariables() {
