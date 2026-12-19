@@ -174,7 +174,7 @@
   "item.shinobi.bone_sword": "かぐやの骨剣",
   "item.shinobi.bone_sword.desc": "石灰化した骨細胞の刃。かぐや一族が装備すると貫通ボーナスダメージ。",
   "item.shinobi.ichiraku_ramen": "一楽ラーメン",
-  "item.shinobi.ichiraku_ramen.desc": "木ノ葉隠れの伝説の一杯！ ハート2（HP+4）、チャクラ+60、スタミナ+60回復し、再生能力I（10秒）を付与。",
+  "item.shinobi.ichiraku_ramen.desc": "木ノ葉隠れの伝説の一杯！ ハート2（HP+4）、チャクラ+60、スタミナ+60回復し、再生能力I（10秒）・移動速度上昇I＆採掘速度上昇I（3分）を付与。",
   "item.shinobi.chakra_metal": "チャクラ伝導金属",
   "item.shinobi.scroll_rasenshuriken": "S級の巻物: 風遁・螺旋手裏剣",
   "item.shinobi.chunin_vest": "中忍のタクティカルベスト",

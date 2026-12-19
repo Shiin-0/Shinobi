@@ -341,12 +341,16 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
     public static final long DAILY_RATION_COOLDOWN_TICKS = 24000L;
     private static final Map<java.util.UUID, Long> LAST_RATION_CLAIM_TICK = new java.util.concurrent.ConcurrentHashMap<>();
 
+    public static boolean canClaimDailyRation(long lastClaimTick, long currentTick) {
+        return lastClaimTick < 0L || (currentTick - lastClaimTick) >= DAILY_RATION_COOLDOWN_TICKS;
+    }
+
     public static boolean canClaimDailyRation(java.util.UUID playerId, long currentTick) {
         if (playerId == null) {
             return false;
         }
         Long last = LAST_RATION_CLAIM_TICK.get(playerId);
-        return last == null || (currentTick - last) >= DAILY_RATION_COOLDOWN_TICKS;
+        return last == null || canClaimDailyRation(last, currentTick);
     }
 
     public static void clearRationCooldown(java.util.UUID playerId) {
@@ -366,8 +370,9 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
         if (level instanceof ServerLevel serverLevel) {
             if (player instanceof net.minecraft.server.level.ServerPlayer sp && sp.isShiftKeyDown()) {
                 long now = serverLevel.getGameTime();
-                if (canClaimDailyRation(sp.getUUID(), now)) {
-                    LAST_RATION_CLAIM_TICK.put(sp.getUUID(), now);
+                var ninjaData = sp.getData(com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler.NINJA_DATA);
+                if (canClaimDailyRation(ninjaData.getLastRationClaimTick(), now)) {
+                    ninjaData.setLastRationClaimTick(now);
                     ItemStack ramen = new ItemStack(com.hamzazengin.shinobi.item.NarutoItems.ICHIRAKU_RAMEN.get());
                     ItemStack pill = new ItemStack(com.hamzazengin.shinobi.item.NarutoItems.MILITARY_RATIONS_PILL.get());
                     if (!sp.getInventory().add(ramen)) {
