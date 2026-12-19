@@ -371,6 +371,10 @@ public class AnchoredJigsawStructure extends Structure {
                     && UchihaShrinePostProcessor.isShrinePiece(poolPiece)) {
                 UchihaShrinePostProcessor.maybeSpawnUchihaBoss(level, pieceBox, chunkBox);
             }
+            if (piece instanceof PoolElementStructurePiece poolPiece
+                    && VillageMissionBoardPostProcessor.isVillageCenterPiece(poolPiece)) {
+                VillageMissionBoardPostProcessor.maybePlaceMissionBoard(level, poolPiece, pieceBox, chunkBox);
+            }
         }
     }
 

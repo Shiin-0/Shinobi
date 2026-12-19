@@ -76,6 +76,7 @@ public class NinjaData implements INinjaData {
     private int sRankMissionsCompleted;
     private String chakraNature = "";
     private boolean chakraNatureDiscovered;
+    private long lastRationClaimTick = -1L;
 
     // --- Derived Public Visual Stages (privacy-preserving sync for remote observers) ---
     private byte syncedSharinganStage = 0;
@@ -1173,6 +1174,14 @@ public class NinjaData implements INinjaData {
             this.chakraNatureDiscovered = discovered;
             markSelfDirty(NinjaSyncFields.SELF_NATURE_DISCOVERED);
         }
+    }
+
+    public long getLastRationClaimTick() {
+        return this.lastRationClaimTick;
+    }
+
+    public void setLastRationClaimTick(long tick) {
+        this.lastRationClaimTick = tick;
     }
 
     @Override

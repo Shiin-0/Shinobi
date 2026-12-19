@@ -44,6 +44,7 @@ public final class NinjaDataSerializer {
     private static final String S_RANK_MISSIONS_COMPLETED_TAG = "sRankMissionsCompleted";
     private static final String CHAKRA_NATURE_TAG = "chakraNature";
     private static final String CHAKRA_NATURE_DISCOVERED_TAG = "chakraNatureDiscovered";
+    private static final String LAST_RATION_CLAIM_TICK_TAG = "lastRationClaimTick";
     private static final String NINJA_DATA_WRAPPER_TAG = "ninjaData";
 
     private NinjaDataSerializer() {}
@@ -86,6 +87,9 @@ public final class NinjaDataSerializer {
         }
         if (data.isChakraNatureDiscovered()) {
             nbt.putBoolean(CHAKRA_NATURE_DISCOVERED_TAG, true);
+        }
+        if (data.getLastRationClaimTick() >= 0L) {
+            nbt.putLong(LAST_RATION_CLAIM_TICK_TAG, data.getLastRationClaimTick());
         }
 
         CompoundTag masteryTag = new CompoundTag();
@@ -204,6 +208,9 @@ public final class NinjaDataSerializer {
                 : "");
         data.setChakraNatureDiscovered(compoundTag.contains(CHAKRA_NATURE_DISCOVERED_TAG)
                 && compoundTag.getBooleanOr(CHAKRA_NATURE_DISCOVERED_TAG, false));
+        data.setLastRationClaimTick(compoundTag.contains(LAST_RATION_CLAIM_TICK_TAG)
+                ? compoundTag.getLongOr(LAST_RATION_CLAIM_TICK_TAG, -1L)
+                : -1L);
         if (compoundTag.contains(CHAKRA_REGEN_COOLDOWN_TAG)) {
             data.setRawChakraRegenCooldown(compoundTag.getIntOr(CHAKRA_REGEN_COOLDOWN_TAG, 0));
         }

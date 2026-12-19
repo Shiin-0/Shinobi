@@ -795,7 +795,6 @@ public class PlayerEvents {
         HiraishinMarkerTracker.clearMarker(id);
         com.hamzazengin.shinobi.abilities.utility.DodgeHelper.clearPlayerState(id);
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(id);
-        com.hamzazengin.shinobi.block.MissionBoardBlock.clearRationCooldown(id);
         if (player.level() instanceof ServerLevel sl) {
             JutsuLightManager.removeLight(sl, id);
         }
