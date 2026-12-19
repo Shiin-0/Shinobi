@@ -75,14 +75,33 @@ public class MissionsTab implements NinjaMenuTab {
                             context.closeScreen();
                         }).bounds(centerX - 80, btnY, 160, 22).build());
             } else {
-                context.addWidget(Button.builder(
-                        Component.translatable("naruto.gui.ninja_menu.mission.abandon"),
-                        b -> {
-                            ClientPacketDistributor.sendToServer(new ServerMissionActionPacket(
-                                    ServerMissionActionPacket.Action.ABANDON_MISSION,
-                                    active.id()));
-                            context.closeScreen();
-                        }).bounds(centerX - 80, btnY, 160, 22).build());
+                if (com.hamzazengin.shinobi.client.squad.ClientSquadState.isInSquad()) {
+                    context.addWidget(Button.builder(
+                            Component.translatable("naruto.gui.ninja_menu.mission.abandon"),
+                            b -> {
+                                ClientPacketDistributor.sendToServer(new ServerMissionActionPacket(
+                                        ServerMissionActionPacket.Action.ABANDON_MISSION,
+                                        active.id()));
+                                context.closeScreen();
+                            }).bounds(centerX - 115, btnY, 108, 22).build());
+                    context.addWidget(Button.builder(
+                            Component.translatable("shinobi.squad.btn.share_mission"),
+                            b -> {
+                                ClientPacketDistributor.sendToServer(new com.hamzazengin.shinobi.network.c2s.ServerSquadActionPacket(
+                                        com.hamzazengin.shinobi.network.c2s.ServerSquadActionPacket.Action.SHARE_MISSION,
+                                        active.id()));
+                                context.closeScreen();
+                            }).bounds(centerX + 7, btnY, 108, 22).build());
+                } else {
+                    context.addWidget(Button.builder(
+                            Component.translatable("naruto.gui.ninja_menu.mission.abandon"),
+                            b -> {
+                                ClientPacketDistributor.sendToServer(new ServerMissionActionPacket(
+                                        ServerMissionActionPacket.Action.ABANDON_MISSION,
+                                        active.id()));
+                                context.closeScreen();
+                            }).bounds(centerX - 80, btnY, 160, 22).build());
+                }
             }
         } else {
             NinjaRank playerRank = NinjaRank.fromString(ninjaData.getRank());

@@ -271,9 +271,12 @@ public class NinjaCapabilityHandler {
             default -> false;
         };
 
-        if (matches && data.incrementMissionProgress(1)) {
-            player.sendSystemMessage(Component.translatable("naruto.mission.completed", mission.getTitleComponent())
-                    .withStyle(ChatFormatting.GOLD));
+        if (matches) {
+            if (data.incrementMissionProgress(1)) {
+                player.sendSystemMessage(Component.translatable("naruto.mission.completed", mission.getTitleComponent())
+                        .withStyle(ChatFormatting.GOLD));
+            }
+            com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateMissionProgress(player, mission.id(), 1);
         }
     }
 

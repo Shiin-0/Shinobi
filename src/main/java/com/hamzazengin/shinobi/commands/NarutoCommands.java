@@ -229,6 +229,76 @@ public class NarutoCommands {
                                 .executes(ctx -> NarutoCommandHandlers.resetMission(ctx.getSource(), EntityArgument.getPlayer(ctx, "target"))))));
 
         event.getDispatcher().register(root);
+
+        // Player-accessible /shinobi squad and /shinobi duel commands (no GM permission required)
+        LiteralArgumentBuilder<CommandSourceStack> playerRoot = Commands.literal("shinobi");
+
+        playerRoot.then(Commands.literal("squad")
+                .then(Commands.literal("create")
+                        .then(Commands.argument("name", StringArgumentType.greedyString())
+                                .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.createSquad(
+                                        ctx.getSource().getPlayerOrException(),
+                                        StringArgumentType.getString(ctx, "name")) ? 1 : 0)))
+                .then(Commands.literal("invite")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.invitePlayer(
+                                        ctx.getSource().getPlayerOrException(),
+                                        EntityArgument.getPlayer(ctx, "player")) ? 1 : 0)))
+                .then(Commands.literal("accept")
+                        .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.acceptInvite(
+                                ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("decline")
+                        .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.declineInvite(
+                                ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("leave")
+                        .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.leaveSquad(
+                                ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("kick")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.kickMember(
+                                        ctx.getSource().getPlayerOrException(),
+                                        EntityArgument.getPlayer(ctx, "player")) ? 1 : 0)))
+                .then(Commands.literal("disband")
+                        .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.disbandSquad(
+                                ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("friendlyfire")
+                        .then(Commands.literal("on")
+                                .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.setFriendlyFire(
+                                        ctx.getSource().getPlayerOrException(), true) ? 1 : 0))
+                        .then(Commands.literal("off")
+                                .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.setFriendlyFire(
+                                        ctx.getSource().getPlayerOrException(), false) ? 1 : 0)))
+                .then(Commands.literal("info")
+                        .executes(ctx -> com.hamzazengin.shinobi.squad.SquadManager.showInfo(
+                                ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("share")
+                        .executes(ctx -> com.hamzazengin.shinobi.squad.SharedMissionHelper.shareMissionWithSquad(
+                                ctx.getSource().getPlayerOrException(), "") ? 1 : 0)));
+
+        playerRoot.then(Commands.literal("duel")
+                .then(Commands.literal("challenge")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> com.hamzazengin.shinobi.events.PvpDuelManager.sendChallenge(
+                                        ctx.getSource().getPlayerOrException(),
+                                        EntityArgument.getPlayer(ctx, "player"),
+                                        com.hamzazengin.shinobi.events.PvpDuelManager.DuelType.SPARRING_1V1) ? 1 : 0)))
+                .then(Commands.literal("exam")
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> com.hamzazengin.shinobi.events.PvpDuelManager.sendChallenge(
+                                        ctx.getSource().getPlayerOrException(),
+                                        EntityArgument.getPlayer(ctx, "player"),
+                                        com.hamzazengin.shinobi.events.PvpDuelManager.DuelType.CHUNIN_EXAM_PVP) ? 1 : 0)))
+                .then(Commands.literal("accept")
+                        .executes(ctx -> com.hamzazengin.shinobi.events.PvpDuelManager.acceptChallenge(
+                                ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("decline")
+                        .executes(ctx -> com.hamzazengin.shinobi.events.PvpDuelManager.declineChallenge(
+                                ctx.getSource().getPlayerOrException()) ? 1 : 0))
+                .then(Commands.literal("forfeit")
+                        .executes(ctx -> com.hamzazengin.shinobi.events.PvpDuelManager.forfeit(
+                                ctx.getSource().getPlayerOrException()) ? 1 : 0)));
+
+        event.getDispatcher().register(playerRoot);
     }
 
     private static Collection<ServerPlayer> singleSelf(CommandSourceStack source)

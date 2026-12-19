@@ -69,6 +69,8 @@ public class NarutoInGameGUI {
             this.chakraAndStaminaGUI.render(guiGraphics);
             renderSelectedJutsuHudBadge(guiGraphics);
             JutsuWheelOverlay.render(guiGraphics);
+            SquadHudOverlay.render(guiGraphics);
+            ShinobiTargetHudOverlay.render(guiGraphics);
         }
     }
 

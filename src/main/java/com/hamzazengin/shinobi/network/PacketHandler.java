@@ -6,6 +6,7 @@ import com.hamzazengin.shinobi.network.c2s.ServerDodgePacket;
 import com.hamzazengin.shinobi.network.c2s.ServerMissionActionPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerRankUpPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerSelectClanPacket;
+import com.hamzazengin.shinobi.network.c2s.ServerSquadActionPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerTriggerHandJutsuPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerUpdateJutsuLoadoutPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerWallJumpPacket;
@@ -18,6 +19,7 @@ import com.hamzazengin.shinobi.network.s2c.ClientNinjaDataSyncPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientNinjaPublicSyncPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientOpenBingoBookPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientPlayerVelocityPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientSquadSyncPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,17 +29,17 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 /**
- * Registers all C2S and S2C {@link CustomPacketPayload} definitions under protocol version 2
+ * Registers all C2S and S2C {@link CustomPacketPayload} definitions under protocol version 3
  * and provides safe server packet dispatch helpers.
  */
 public class PacketHandler {
 
-    public static final String PROTOCOL_VERSION = "2";
+    public static final String PROTOCOL_VERSION = "3";
 
     public static void registerPayloads(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL_VERSION);
 
-        // --- C2S Payloads (8+) ---
+        // --- C2S Payloads ---
         registrar.playToServer(ServerAbilityActivatePacket.TYPE, ServerAbilityActivatePacket.STREAM_CODEC,
                 ServerAbilityActivatePacket::handle);
         registrar.playToServer(ServerAbilityChannelPacket.TYPE, ServerAbilityChannelPacket.STREAM_CODEC,
@@ -56,8 +58,10 @@ public class PacketHandler {
                 ServerDodgePacket::handle);
         registrar.playToServer(ServerWallJumpPacket.TYPE, ServerWallJumpPacket.STREAM_CODEC,
                 ServerWallJumpPacket::handle);
+        registrar.playToServer(ServerSquadActionPacket.TYPE, ServerSquadActionPacket.STREAM_CODEC,
+                ServerSquadActionPacket::handle);
 
-        // --- S2C Payloads (9; client handlers bound in ClientPayloadHandler via RegisterClientPayloadHandlersEvent) ---
+        // --- S2C Payloads (client handlers bound in ClientPayloadHandler via RegisterClientPayloadHandlersEvent) ---
         registrar.playToClient(ClientJutsuEffectPacket.TYPE, ClientJutsuEffectPacket.STREAM_CODEC);
         registrar.playToClient(ClientCameraShakePacket.TYPE, ClientCameraShakePacket.STREAM_CODEC);
         registrar.playToClient(ClientFlashEffectPacket.TYPE, ClientFlashEffectPacket.STREAM_CODEC);
@@ -67,6 +71,7 @@ public class PacketHandler {
         registrar.playToClient(ClientNinjaDataSyncPacket.TYPE, ClientNinjaDataSyncPacket.STREAM_CODEC);
         registrar.playToClient(ClientNinjaPublicSyncPacket.TYPE, ClientNinjaPublicSyncPacket.STREAM_CODEC);
         registrar.playToClient(ClientPlayerVelocityPacket.TYPE, ClientPlayerVelocityPacket.STREAM_CODEC);
+        registrar.playToClient(ClientSquadSyncPacket.TYPE, ClientSquadSyncPacket.STREAM_CODEC);
     }
 
     public static void sendToPlayer(CustomPacketPayload obj, ServerPlayer player) {

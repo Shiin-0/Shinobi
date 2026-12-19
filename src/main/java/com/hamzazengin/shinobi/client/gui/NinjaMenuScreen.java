@@ -9,6 +9,7 @@ import com.hamzazengin.shinobi.client.gui.tabs.JutsuTab;
 import com.hamzazengin.shinobi.client.gui.tabs.MissionsTab;
 import com.hamzazengin.shinobi.client.gui.tabs.NinjaMenuTab;
 import com.hamzazengin.shinobi.client.gui.tabs.ProfileTab;
+import com.hamzazengin.shinobi.client.gui.tabs.SquadTab;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -34,7 +35,8 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
             new ProfileTab(),
             new ClanTab(),
             new JutsuTab(),
-            new MissionsTab()
+            new MissionsTab(),
+            new SquadTab()
     );
     private final List<Ability> allAbilities = new ArrayList<>();
     private int activeTab;
@@ -69,8 +71,8 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
         this.clearWidgets();
 
         int centerX = this.width / 2;
-        int tabBtnW = 80;
-        int tabGap = 5;
+        int tabBtnW = 64;
+        int tabGap = 4;
         int tabCount = this.tabs.size();
         int totalTabsW = tabBtnW * tabCount + tabGap * (tabCount - 1);
         int tabStartX = centerX - totalTabsW / 2;
