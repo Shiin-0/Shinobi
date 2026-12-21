@@ -20,6 +20,26 @@ Tüm `/shinobi` komutları yönetici (Gamemaster / OP seviye 2+) yetkisi gerekti
 | `/shinobi mission <assign\|complete\|reset> <hedef> [görevId]` | Oyuncuya görev atar, tamamlar veya sıfırlar. |
 | `/shinobi reset [hedef]` | Oyuncunun tüm Shinobi ilerlemesini sıfırlar. |
 
+## Oyuncu Komutları (OP Gerektirmez)
+
+Tüm oyuncular **Squad (Takım)** ve **PvP Düello** komutlarını doğrudan kullanabilir veya `Ninja Menüsü` içindeki **Takım (Squad)** sekmesinden yönetebilir:
+
+| Komut | Açıklama |
+| --- | --- |
+| `/shinobi squad create <isim>` | Yeni bir takım oluşturur (varsayılan maks. `4` üye). |
+| `/shinobi squad invite <oyuncu>` | Oyuncuyu takımınıza davet eder (GUI'de lider için `EditBox` + **Davet Et**). |
+| `/shinobi squad accept \| decline` | Bekleyen takım davetini kabul eder veya reddeder. |
+| `/shinobi squad leave \| disband` | Takımdan ayrılır veya lider olarak takımı dağıtır. |
+| `/shinobi squad kick <oyuncu>` | Takım üyesini çıkarır (GUI'de üye satırındaki **`✕`** butonu). |
+| `/shinobi squad friendlyfire <on\|off>` | Takım içi dost ateşini açıp kapatır (varsayılan kapalı). |
+| `/shinobi squad share` | Aktif görevinizi yakın (`64` blok) takım arkadaşlarınızla paylaşır. |
+| `/shinobi squad info` | Takım adı, üye sayısı ve dost ateşi durumunu gösterir. |
+| `/shinobi duel challenge <oyuncu>` | Ölümcül olmayan 1v1 arena düellosu teklif eder (`1 HP`'de biter, eşya kaybı yok). |
+| `/shinobi duel exam <oyuncu>` | İki uygun **Genin** oyuncu arasında çok oyunculu Chūnin Sınavı düellosu başlatır. |
+| `/shinobi duel accept \| decline \| forfeit` | Düello davetini kabul/reddeder veya aktif düellodan çekilir. |
+
+> **Arena Sınırı & Uyumluluk:** Düello sırasında yalnızca iki düellocunun gördüğü parçacık halkası arena yarıçapını (`duelArenaRadius`, varsayılan `32` blok) işaretler; sınıra `4` blok kala kırmızıya döner. Ayrıca tüm alın koruyucular ve ANBU maskeleri **Curios/Accessories** yuvalarıyla, silahlar **Better Combat** ile uyumludur; **Jade/WTHIT** kurulu değilse yerleşik **Hedef Bilgi HUD'u** otomatik devreye girer.
+
 ---
 
 ## Oyun Kuralı (GameRule) ve Yapılandırma (Config)

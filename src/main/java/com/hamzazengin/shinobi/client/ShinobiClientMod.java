@@ -7,6 +7,7 @@ import com.hamzazengin.shinobi.client.gui.FlashOverlayManager;
 import com.hamzazengin.shinobi.client.gui.JutsuWheelOverlay;
 import com.hamzazengin.shinobi.client.gui.NarutoInGameGUI;
 import com.hamzazengin.shinobi.client.keybinds.NarutoKeyHandler;
+import com.hamzazengin.shinobi.client.squad.ClientSquadState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -35,6 +36,7 @@ public class ShinobiClientMod {
         FlashOverlayManager.clear();
         JutsuWheelOverlay.close();
         NarutoKeyHandler.resetState();
+        ClientSquadState.clear();
         IN_GAME_GUI.resetHud();
     }
 }

@@ -925,5 +925,7 @@
   "shinobi.duel.fight": "BAŞLA!",
   "shinobi.duel.out_of_bounds": "Düello arenasına geri dön!",
   "shinobi.duel.draw": "Düello berabere bitti!",
-  "shinobi.duel.winner": "%s, %s oyuncusunu düelloda yendi!"
+  "shinobi.duel.winner": "%s, %s oyuncusunu düelloda yendi!",
+  "shinobi.squad.btn.invite": "Davet Et",
+  "shinobi.squad.input.player_hint": "Oyuncu adı..."
 }

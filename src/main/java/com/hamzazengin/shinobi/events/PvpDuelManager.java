@@ -8,8 +8,10 @@ import com.hamzazengin.shinobi.config.NarutoConfig;
 import com.hamzazengin.shinobi.network.c2s.ServerRankUpPacket;
 import com.hamzazengin.shinobi.squad.SquadFriendlyFireHandler;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -40,6 +42,9 @@ public final class PvpDuelManager {
 
     private static final long CHALLENGE_TIMEOUT_TICKS = 1200L; // 60s
     private static final int CONSOLATION_XP = 40;
+    public static final int ARENA_RING_INTERVAL_TICKS = 10;
+    public static final int ARENA_RING_POINTS = 32;
+    public static final double ARENA_WARN_MARGIN = 4.0D;
 
     public enum DuelType {
         SPARRING_1V1,
@@ -118,6 +123,25 @@ public final class PvpDuelManager {
         double dx = playerPos.x - centerPos.x;
         double dz = playerPos.z - centerPos.z;
         return (dx * dx + dz * dz) > (radius * radius);
+    }
+
+    public static boolean isNearOrOutsideArena(Vec3 playerPos, Vec3 centerPos, double radius, double warnMargin) {
+        double effectiveRadius = Math.max(0.0D, radius - Math.max(0.0D, warnMargin));
+        double dx = playerPos.x - centerPos.x;
+        double dz = playerPos.z - centerPos.z;
+        return (dx * dx + dz * dz) >= (effectiveRadius * effectiveRadius);
+    }
+
+    public static double[][] computeArenaRingPoints(double centerX, double centerZ, double radius, int count) {
+        int safeCount = Math.max(1, count);
+        double[][] points = new double[safeCount][2];
+        double step = (Math.PI * 2.0D) / safeCount;
+        for (int i = 0; i < safeCount; i++) {
+            double angle = i * step;
+            points[i][0] = centerX + Math.cos(angle) * radius;
+            points[i][1] = centerZ + Math.sin(angle) * radius;
+        }
+        return points;
     }
 
     public static boolean sendChallenge(ServerPlayer challenger, ServerPlayer target, DuelType type) {
@@ -375,6 +399,28 @@ public final class PvpDuelManager {
             } else {
                 duel.outOfBoundsTicksB = 0;
             }
+
+            if (levelTime % ARENA_RING_INTERVAL_TICKS == 0) {
+                spawnArenaRingForPlayer(a, duel, arenaRadius);
+                spawnArenaRingForPlayer(b, duel, arenaRadius);
+            }
+        }
+    }
+
+    private static void spawnArenaRingForPlayer(ServerPlayer viewer, ActiveDuel duel, double radius) {
+        if (viewer == null || viewer.connection == null) {
+            return;
+        }
+        boolean warn = !viewer.level().dimension().equals(duel.dimension)
+                || isNearOrOutsideArena(viewer.position(), duel.centerPos, radius, ARENA_WARN_MARGIN);
+        DustParticleOptions particle = warn
+                ? new DustParticleOptions(0xEF4444, 1.3F)
+                : new DustParticleOptions(0xFACC15, 1.1F);
+        double[][] points = computeArenaRingPoints(duel.centerPos.x, duel.centerPos.z, radius, ARENA_RING_POINTS);
+        double py = viewer.getY() + 0.35D;
+        for (double[] pt : points) {
+            viewer.connection.send(new ClientboundLevelParticlesPacket(
+                    particle, false, false, pt[0], py, pt[1], 0.0F, 0.05F, 0.0F, 0.0F, 1));
         }
     }
 
