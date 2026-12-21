@@ -1,6 +1,8 @@
 package com.hamzazengin.shinobi.item.weapons;
 
 import com.hamzazengin.shinobi.entity.projectile.SenbonEntity;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -10,16 +12,20 @@ import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Light-melee, rapid throwing senbon needle weapon item.
  */
-public class SenbonItem extends Item {
+public class SenbonItem extends Item implements ProjectileItem {
 
     private static final float THROW_VELOCITY = 3.0F;
     private static final float THROW_INACCURACY = 1.0F;
@@ -85,5 +91,22 @@ public class SenbonItem extends Item {
 
     public AbstractArrow createShootingEntity(Level worldIn, Player playerIn) {
         return new SenbonEntity(worldIn, playerIn);
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
+        SenbonEntity entity = new SenbonEntity(level, pos.x(), pos.y(), pos.z(), stack.copyWithCount(1));
+        entity.setBaseDamage(BASE_PROJECTILE_DAMAGE);
+        entity.pickup = AbstractArrow.Pickup.ALLOWED;
+        return entity;
+    }
+
+    @Override
+    public ProjectileItem.DispenseConfig createDispenseConfig() {
+        return ProjectileItem.DispenseConfig.builder()
+                .positionFunction((source, dir) -> DispenserBlock.getDispensePosition(source, 0.7D, new Vec3(0.0D, 0.1D, 0.0D)))
+                .power(2.4F)
+                .uncertainty(2.0F)
+                .build();
     }
 }

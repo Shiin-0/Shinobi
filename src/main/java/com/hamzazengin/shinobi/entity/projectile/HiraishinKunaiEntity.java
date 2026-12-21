@@ -37,6 +37,11 @@ public class HiraishinKunaiEntity extends KunaiEntity {
         super(NarutoEntities.HIRAISHIN_KUNAI.get(), shooter, worldIn, new ItemStack(NarutoItems.HIRAISHIN_KUNAI.get()));
     }
 
+    public HiraishinKunaiEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
+        super(NarutoEntities.HIRAISHIN_KUNAI.get(), x, y, z, worldIn, pickupItem);
+        this.pickup = Pickup.ALLOWED;
+    }
+
     @Override
     public void tick() {
         super.tick();

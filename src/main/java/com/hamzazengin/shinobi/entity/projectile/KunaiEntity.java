@@ -31,6 +31,15 @@ public class KunaiEntity extends AbstractArrow {
         super(type, shooter, worldIn, pickupItem, null);
     }
 
+    public KunaiEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
+        this(NarutoEntities.KUNAI.get(), x, y, z, worldIn, pickupItem);
+    }
+
+    protected KunaiEntity(EntityType<? extends KunaiEntity> type, double x, double y, double z, Level worldIn, ItemStack pickupItem) {
+        super(type, x, y, z, worldIn, pickupItem, null);
+        this.pickup = Pickup.ALLOWED;
+    }
+
     @Override
     protected SoundEvent getDefaultHitGroundSoundEvent() {
         return NarutoSounds.KUNAI_THUD.get();

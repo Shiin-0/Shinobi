@@ -23,10 +23,12 @@ import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import com.hamzazengin.shinobi.util.TemporaryLightManager;
 import com.hamzazengin.shinobi.worldgen.NarutoStructures;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
@@ -58,6 +60,7 @@ public class ShinobiMod {
         modEventBus.addListener(NarutoEntities::entityAttributes);
         modEventBus.addListener(NarutoEntities::registerSpawnPlacements);
         modEventBus.addListener(NarutoItems::addCreativeTabContents);
+        modEventBus.addListener(ShinobiMod::onCommonSetup);
 
         NarutoRegistries.register(modEventBus);
         NarutoDataSerialisers.register(modEventBus);
@@ -78,6 +81,21 @@ public class ShinobiMod {
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStarting);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStopping);
+    }
+
+    public static void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(ShinobiMod::registerDispenserBehaviors);
+    }
+
+    public static void registerDispenserBehaviors() {
+        DispenserBlock.registerProjectileBehavior(NarutoItems.KUNAI.get());
+        DispenserBlock.registerProjectileBehavior(NarutoItems.EXPLOSIVE_KUNAI.get());
+        DispenserBlock.registerProjectileBehavior(NarutoItems.HIRAISHIN_KUNAI.get());
+        DispenserBlock.registerProjectileBehavior(NarutoItems.SHURIKEN.get());
+        DispenserBlock.registerProjectileBehavior(NarutoItems.FUMA_SHURIKEN.get());
+        DispenserBlock.registerProjectileBehavior(NarutoItems.SENBON.get());
+        DispenserBlock.registerProjectileBehavior(NarutoItems.SMOKE_BOMB.get());
+        DispenserBlock.registerProjectileBehavior(NarutoItems.FLASH_BOMB.get());
     }
 
     public static void onServerStarting(@Nullable ServerStartingEvent event) {

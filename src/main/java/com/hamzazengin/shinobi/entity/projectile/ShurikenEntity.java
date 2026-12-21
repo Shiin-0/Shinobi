@@ -38,6 +38,14 @@ public class ShurikenEntity extends AbstractArrow {
         this.rotOffset = this.random.nextInt(100) - 50;
     }
 
+    public ShurikenEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
+        super(NarutoEntities.SHURIKEN.get(), x, y, z, worldIn, pickupItem, null);
+        this.pickup = Pickup.ALLOWED;
+        this.rotateTicks = this.random.nextInt(140);
+        this.prevRotateTicks = this.rotateTicks;
+        this.rotOffset = this.random.nextInt(100) - 50;
+    }
+
     @Override
     public void tick() {
         this.prevRotateTicks = this.rotateTicks;

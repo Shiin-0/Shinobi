@@ -2,6 +2,8 @@ package com.hamzazengin.shinobi.item.weapons;
 
 import com.hamzazengin.shinobi.entity.projectile.SmokeBombEntity;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -9,11 +11,15 @@ import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ProjectileItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.function.Consumer;
 
@@ -21,7 +27,7 @@ import java.util.function.Consumer;
  * Smoke Bomb Item (Kemuridama)
  * Tactical throwable item creating a blinding smoke screen.
  */
-public class SmokeBombItem extends Item {
+public class SmokeBombItem extends Item implements ProjectileItem {
 
     public SmokeBombItem(Properties properties) {
         super(properties);
@@ -51,6 +57,20 @@ public class SmokeBombItem extends Item {
         }
 
         return InteractionResult.SUCCESS;
+    }
+
+    @Override
+    public Projectile asProjectile(Level level, Position pos, ItemStack stack, Direction direction) {
+        return new SmokeBombEntity(level, pos.x(), pos.y(), pos.z());
+    }
+
+    @Override
+    public ProjectileItem.DispenseConfig createDispenseConfig() {
+        return ProjectileItem.DispenseConfig.builder()
+                .positionFunction((source, dir) -> DispenserBlock.getDispensePosition(source, 0.7D, new Vec3(0.0D, 0.1D, 0.0D)))
+                .power(1.4F)
+                .uncertainty(4.0F)
+                .build();
     }
 
     @Override

@@ -589,6 +589,30 @@ public class ShinobiModGameTests {
                 helper.getLevel(), testOrigin.getX(), testOrigin.getY() + 1.0D, testOrigin.getZ(), caster);
         helper.assertTrue(bomb.getOwner() == caster, "PaperBombEntity must resolve TraceableEntity owner");
 
+        // Dispenser support for all 8 throwable ninja items (owner == null safety)
+        net.minecraft.world.item.Item[] throwables = {
+                com.hamzazengin.shinobi.item.NarutoItems.KUNAI.get(),
+                com.hamzazengin.shinobi.item.NarutoItems.EXPLOSIVE_KUNAI.get(),
+                com.hamzazengin.shinobi.item.NarutoItems.HIRAISHIN_KUNAI.get(),
+                com.hamzazengin.shinobi.item.NarutoItems.SHURIKEN.get(),
+                com.hamzazengin.shinobi.item.NarutoItems.FUMA_SHURIKEN.get(),
+                com.hamzazengin.shinobi.item.NarutoItems.SENBON.get(),
+                com.hamzazengin.shinobi.item.NarutoItems.SMOKE_BOMB.get(),
+                com.hamzazengin.shinobi.item.NarutoItems.FLASH_BOMB.get()
+        };
+        net.minecraft.core.Position dispensePos = net.minecraft.world.phys.Vec3.atCenterOf(testOrigin.above(2));
+        for (net.minecraft.world.item.Item item : throwables) {
+            helper.assertTrue(item instanceof net.minecraft.world.item.ProjectileItem,
+                    item + " must implement ProjectileItem for dispenser support");
+            net.minecraft.world.item.ProjectileItem projItem = (net.minecraft.world.item.ProjectileItem) item;
+            net.minecraft.world.entity.projectile.Projectile proj = projItem.asProjectile(
+                    helper.getLevel(), dispensePos, new net.minecraft.world.item.ItemStack(item), net.minecraft.core.Direction.NORTH);
+            helper.assertTrue(proj != null, item + " asProjectile() must return a non-null projectile");
+            helper.assertTrue(proj.getOwner() == null, item + " dispensed projectile must have null owner");
+            helper.assertTrue(net.minecraft.world.level.block.DispenserBlock.DISPENSER_REGISTRY.containsKey(item),
+                    item + " must be registered in DispenserBlock.DISPENSER_REGISTRY");
+        }
+
         helper.succeed();
     }
 }

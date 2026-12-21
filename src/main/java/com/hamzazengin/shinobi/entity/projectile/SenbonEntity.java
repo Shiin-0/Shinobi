@@ -27,6 +27,11 @@ public class SenbonEntity extends AbstractArrow {
         super(type, shooter, worldIn, new ItemStack(NarutoItems.SENBON.get()), null);
     }
 
+    public SenbonEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
+        super(NarutoEntities.SENBON.get(), x, y, z, worldIn, pickupItem, null);
+        this.pickup = Pickup.ALLOWED;
+    }
+
     @Override
     protected SoundEvent getDefaultHitGroundSoundEvent() {
         return NarutoSounds.NEEDLE_HIT.get();
