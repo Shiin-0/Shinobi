@@ -811,6 +811,7 @@ public class ShinobiModGameTests {
         }
 
         // Zabuton cushion sitting mechanic + zero-leak SeatEntity cleanup
+        helper.setBlock(cushionPos.above(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         net.minecraft.core.BlockPos absCushionPos = helper.absolutePos(cushionPos);
         net.minecraft.world.phys.AABB seatBox = new net.minecraft.world.phys.AABB(absCushionPos);
         ServerPlayer sitter = helper.makeMockServerPlayerInLevel();
@@ -823,17 +824,7 @@ public class ShinobiModGameTests {
                 false);
         net.minecraft.world.InteractionResult sitRes = helper.getBlockState(cushionPos)
                 .useWithoutItem(helper.getLevel(), sitter, hit);
-        if (!sitRes.consumesAction()) {
-            boolean directRide = sitter.startRiding(com.hamzazengin.shinobi.entity.SeatEntity.create(helper.getLevel(), absCushionPos));
-            helper.fail("Right-clicking zabuton cushion must consume interaction (res=" + sitRes
-                    + ", shift=" + sitter.isShiftKeyDown()
-                    + ", passenger=" + sitter.isPassenger()
-                    + ", alive=" + sitter.isAlive()
-                    + ", removed=" + sitter.isRemoved()
-                    + ", above=" + helper.getBlockState(cushionPos.above())
-                    + ", directRide=" + directRide
-                    + ")");
-        }
+        helper.assertTrue(sitRes.consumesAction(), "Right-clicking zabuton cushion must consume interaction");
         helper.assertTrue(sitter.isPassenger(), "Player must be riding SeatEntity after right-clicking cushion");
         var seatsAfterSit = helper.getLevel().getEntitiesOfClass(com.hamzazengin.shinobi.entity.SeatEntity.class, seatBox);
         helper.assertValueEqual(seatsAfterSit.size(), 1, "Exactly one SeatEntity should exist on cushion");
