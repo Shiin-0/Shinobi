@@ -927,5 +927,11 @@
   "shinobi.duel.draw": "Le duel s'est terminé par une égalité !",
   "shinobi.duel.winner": "%s a vaincu %s en duel !",
   "shinobi.squad.btn.invite": "Inviter",
-  "shinobi.squad.input.player_hint": "Nom du joueur..."
+  "shinobi.squad.input.player_hint": "Nom du joueur...",
+  "item.shinobi.twin_tanto": "Tantō Jumeaux",
+  "item.shinobi.twin_tanto_offhand": "Tantō Jumeaux (Main Gauche)",
+  "item.shinobi.twin_tanto.desc": "Clic droit pour dégainer ou rengainer les lames shirasaya réunies.",
+  "item.shinobi.twin_tanto.state.sheathed": "Posture : Rengainé (Unifié)",
+  "item.shinobi.twin_tanto.state.drawn": "Posture : Double Lame",
+  "item.shinobi.twin_tanto.inventory_full": "Aucun emplacement libre pour ranger l’objet en main gauche !"
 }

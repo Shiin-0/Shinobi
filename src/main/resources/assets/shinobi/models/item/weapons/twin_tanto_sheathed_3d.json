@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "0": "shinobi:item/weapons/twin_tanto_3d",
+    "particle": "shinobi:item/weapons/twin_tanto_3d"
+  },
+  "elements": [
+    {
+      "name": "lower_scabbard",
+      "from": [7.0, 0.0, 7.25],
+      "to": [9.0, 7.5, 8.75],
+      "faces": {
+        "north": {"uv": [0.0, 0.0, 2.0, 7.5], "texture": "#0"},
+        "south": {"uv": [2.0, 0.0, 4.0, 7.5], "texture": "#0"},
+        "east": {"uv": [4.0, 0.0, 5.5, 7.5], "texture": "#0"},
+        "west": {"uv": [5.5, 0.0, 7.0, 7.5], "texture": "#0"},
+        "down": {"uv": [0.0, 0.0, 2.0, 1.5], "texture": "#0"}
+      }
+    },
+    {
+      "name": "seam_collar",
+      "from": [6.9, 7.5, 7.15],
+      "to": [9.1, 8.5, 8.85],
+      "faces": {
+        "north": {"uv": [8.0, 4.0, 10.2, 8.0], "texture": "#0"},
+        "south": {"uv": [10.2, 4.0, 12.4, 8.0], "texture": "#0"},
+        "east": {"uv": [12.4, 4.0, 14.1, 8.0], "texture": "#0"},
+        "west": {"uv": [14.1, 4.0, 15.8, 8.0], "texture": "#0"},
+        "up": {"uv": [8.0, 0.0, 10.2, 1.7], "texture": "#0"},
+        "down": {"uv": [8.0, 1.7, 10.2, 3.4], "texture": "#0"}
+      }
+    },
+    {
+      "name": "upper_scabbard",
+      "from": [7.0, 8.5, 7.25],
+      "to": [9.0, 16.0, 8.75],
+      "faces": {
+        "north": {"uv": [0.0, 0.0, 2.0, 7.5], "texture": "#0"},
+        "south": {"uv": [2.0, 0.0, 4.0, 7.5], "texture": "#0"},
+        "east": {"uv": [4.0, 0.0, 5.5, 7.5], "texture": "#0"},
+        "west": {"uv": [5.5, 0.0, 7.0, 7.5], "texture": "#0"},
+        "up": {"uv": [0.0, 0.0, 2.0, 1.5], "texture": "#0"}
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [0, 90, 55],
+      "translation": [0, 2.0, 1.5],
+      "scale": [0.75, 0.75, 0.75]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [0, -90, -55],
+      "translation": [0, 2.0, 1.5],
+      "scale": [0.75, 0.75, 0.75]
+    },
+    "firstperson_righthand": {
+      "rotation": [8, -75, 15],
+      "translation": [1.5, 2.5, 0.5],
+      "scale": [0.72, 0.72, 0.72]
+    },
+    "firstperson_lefthand": {
+      "rotation": [8, 75, -15],
+      "translation": [1.5, 2.5, 0.5],
+      "scale": [0.72, 0.72, 0.72]
+    },
+    "ground": {
+      "rotation": [90, 0, 45],
+      "translation": [0, 2.5, 0],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "fixed": {
+      "rotation": [0, 90, 45],
+      "translation": [0, 0, 0],
+      "scale": [0.9, 0.9, 0.9]
+    }
+  }
+}

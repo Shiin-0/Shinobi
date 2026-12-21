@@ -19,6 +19,8 @@ import com.hamzazengin.shinobi.item.weapons.SamehadaItem;
 import com.hamzazengin.shinobi.item.weapons.SenbonItem;
 import com.hamzazengin.shinobi.item.weapons.ShurikenItem;
 import com.hamzazengin.shinobi.item.weapons.SmokeBombItem;
+import com.hamzazengin.shinobi.item.weapons.TwinTantoItem;
+import com.hamzazengin.shinobi.item.weapons.TwinTantoOffhandItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -65,6 +67,8 @@ public class NarutoItems {
     public static final DeferredItem<Item> KUBIKIRIBOCHO = ITEMS.registerItem("kubikiribocho", KubikiribochoItem::new);
     public static final DeferredItem<Item> BONE_SWORD = ITEMS.registerItem("bone_sword", BoneSwordItem::new);
     public static final DeferredItem<Item> ANBU_TANTO = ITEMS.registerItem("anbu_tanto", AnbuTantoItem::new);
+    public static final DeferredItem<Item> TWIN_TANTO = ITEMS.registerItem("twin_tanto", TwinTantoItem::new);
+    public static final DeferredItem<Item> TWIN_TANTO_OFFHAND = ITEMS.registerItem("twin_tanto_offhand", TwinTantoOffhandItem::new);
     public static final DeferredItem<Item> GUNBAI_UCHIWA = ITEMS.registerItem("gunbai_uchiwa", GunbaiUchiwaItem::new);
     public static final DeferredItem<Item> SMOKE_BOMB = ITEMS.registerItem(
             "smoke_bomb", props -> new SmokeBombItem(props.stacksTo(16)));
@@ -251,6 +255,7 @@ public class NarutoItems {
                         output.accept(KUBIKIRIBOCHO.get());
                         output.accept(BONE_SWORD.get());
                         output.accept(ANBU_TANTO.get());
+                        output.accept(TWIN_TANTO.get());
                         output.accept(GUNBAI_UCHIWA.get());
                         output.accept(NarutoBlocks.ITEM_PAPER_BOMB.get());
                         output.accept(SMOKE_BOMB.get());

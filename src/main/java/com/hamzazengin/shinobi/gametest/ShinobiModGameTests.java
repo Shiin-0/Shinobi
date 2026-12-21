@@ -631,6 +631,34 @@ public class ShinobiModGameTests {
         helper.assertTrue(Math.abs(strafeVel.x) > 0.1D && Math.abs(strafeVel.y) < 1.0E-4D,
                 "Wall-walk strafe input must move horizontally along wall plane");
 
+        // Twin Tanto draw -> offhand spawn -> hotbar switch / sheathe -> dupe prevention
+        net.minecraft.world.item.ItemStack twinMain = new net.minecraft.world.item.ItemStack(
+                com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO.get());
+        helper.assertFalse(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(twinMain),
+                "Fresh Twin Tanto must start sheathed");
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, twinMain);
+        caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        boolean drew = com.hamzazengin.shinobi.item.weapons.TwinTantoItem.tryDraw(caster, caster.getMainHandItem());
+        helper.assertTrue(drew, "Twin Tanto must draw cleanly when offhand is empty");
+        helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getMainHandItem()),
+                "Twin Tanto must be marked drawn after tryDraw");
+        helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO_OFFHAND.get()),
+                "Drawing Twin Tanto must place linked offhand blade in offhand slot");
+        helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.areLinkedPair(
+                caster.getMainHandItem(), caster.getOffhandItem()),
+                "Main and offhand Twin Tanto blades must share pair ID");
+        // Simulate hotbar slot switch: swap mainhand to empty slot -> invariant must delete offhand & sheathe main
+        net.minecraft.world.item.ItemStack movedMain = caster.getMainHandItem().copy();
+        caster.getInventory().setItem(5, movedMain);
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        com.hamzazengin.shinobi.item.weapons.TwinTantoLifecycleHandler.enforceInventoryInvariant(caster);
+        helper.assertTrue(caster.getOffhandItem().isEmpty(),
+                "Offhand Twin Tanto must be removed when switching away from main blade");
+        helper.assertFalse(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getInventory().getItem(5)),
+                "Main Twin Tanto must revert to sheathed when not held");
+        // Cleanup test slot
+        caster.getInventory().setItem(5, net.minecraft.world.item.ItemStack.EMPTY);
+
         helper.succeed();
     }
 }

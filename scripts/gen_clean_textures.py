@@ -767,6 +767,169 @@ def generate_chakra_metal_3d_texture() -> Image.Image:
     return img
 
 
+def generate_twin_tanto_3d_texture() -> Image.Image:
+    """Clean 32x32 RGBA 1:1 texel-density texture for the minimal Twin Tanto 3D models.
+    UV space (0..16 -> 0..32 px):
+      - [0..16, 0..16]  (UV [0..8, 0..8]): matte dark ebony lacquer wood grain
+      - [16..32, 0..8]  (UV [8..16, 0..4]): brushed gold/brass habaki collar
+      - [16..32, 8..16] (UV [8..16, 4..8]): central gold/steel seam joint band
+      - [0..32, 16..32] (UV [0..16, 8..16]): bright satin silver-steel blade + hamon
+    """
+    W, H = 32, 32
+    ebony_deep = rgba("#141519")
+    ebony_dark = rgba("#1b1d23")
+    ebony_mid = rgba("#23262e")
+    ebony_hi = rgba("#303440")
+
+    gold_dark = rgba("#8e6c24")
+    gold_mid = rgba("#c49a3a")
+    gold_hi = rgba("#e6c968")
+    gold_edge = rgba("#f5e396")
+
+    steel_dark = rgba("#7f8998")
+    steel_mid = rgba("#b4becb")
+    steel_hi = rgba("#d8e0ea")
+    steel_hamon = rgba("#edf2f7")
+    steel_edge = rgba("#ffffff")
+
+    img = Image.new("RGBA", (W, H), ebony_dark)
+    d = ImageDraw.Draw(img)
+
+    # 1. Matte ebony wood / scabbard lacquer [0..15, 0..15]
+    d.rectangle([0, 0, 15, 15], fill=ebony_dark)
+    for x in range(0, 16):
+        if x % 3 == 0:
+            d.line([(x, 0), (x, 15)], fill=ebony_deep)
+        elif x % 5 == 1:
+            d.line([(x, 0), (x, 15)], fill=ebony_mid)
+    # Soft matte sheen along edge
+    d.line([(0, 0), (0, 15)], fill=ebony_hi)
+    d.line([(15, 0), (15, 15)], fill=ebony_deep)
+
+    # 2. Gold/brass habaki collar [16..31, 0..7]
+    d.rectangle([16, 0, 31, 7], fill=gold_mid)
+    d.line([(16, 0), (31, 0)], fill=gold_edge)
+    d.line([(16, 1), (31, 1)], fill=gold_hi)
+    d.line([(16, 6), (31, 6)], fill=gold_dark)
+    d.line([(16, 7), (31, 7)], fill=gold_dark)
+    for x in range(18, 32, 4):
+        d.line([(x, 1), (x, 5)], fill=gold_hi)
+
+    # 3. Unified scabbard center seam band [16..31, 8..15]
+    d.rectangle([16, 8, 31, 15], fill=gold_mid)
+    d.line([(16, 8), (31, 8)], fill=gold_edge)
+    d.line([(16, 9), (31, 9)], fill=gold_hi)
+    d.line([(16, 10), (31, 10)], fill=ebony_deep)
+    d.line([(16, 11), (31, 11)], fill=steel_edge)  # crisp thin steel join line
+    d.line([(16, 12), (31, 12)], fill=ebony_deep)
+    d.line([(16, 13), (31, 13)], fill=gold_hi)
+    d.line([(16, 14), (31, 14)], fill=gold_dark)
+    d.line([(16, 15), (31, 15)], fill=gold_dark)
+
+    # 4. Silver-steel blade [0..31, 16..31]
+    d.rectangle([0, 16, 31, 31], fill=steel_mid)
+    d.rectangle([0, 16, 31, 19], fill=steel_dark)
+    d.rectangle([0, 20, 31, 25], fill=steel_hi)
+    # Subtle wavy hamon temper line
+    for x in range(0, 32):
+        wy = 25 + (1 if (x // 3) % 2 == 0 else 0)
+        d.point((x, wy), fill=steel_hamon)
+    d.rectangle([0, 27, 31, 29], fill=steel_hamon)
+    d.rectangle([0, 30, 31, 31], fill=steel_edge)
+    # Fine diagonal polish glint
+    d.line([(4, 16), (12, 31)], fill=steel_hi)
+    d.line([(18, 16), (26, 31)], fill=steel_hamon)
+
+    return img
+
+
+def generate_twin_tanto_icon(variant: str) -> Image.Image:
+    """Clean 64x64 RGBA GUI icons for twin_tanto (sheathed / drawn / offhand)."""
+    S = 64
+    img = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+
+    outline = rgba("#0d0e12")
+    ebony_dark = rgba("#1a1c22")
+    ebony_mid = rgba("#262a33")
+    ebony_hi = rgba("#3c414f")
+    gold_dark = rgba("#8e6c24")
+    gold_mid = rgba("#c9a03d")
+    gold_hi = rgba("#f2db82")
+    steel_dark = rgba("#788394")
+    steel_mid = rgba("#aeb9c8")
+    steel_hi = rgba("#dce4ee")
+    steel_edge = rgba("#ffffff")
+
+    def draw_rotated_blade(cx: float, cy: float, angle_deg: float, blade_len: float, handle_len: float,
+                           curved: bool = False) -> None:
+        rad = math.radians(angle_deg)
+        dx, dy = math.cos(rad), math.sin(rad)
+        nx, ny = -dy, dx
+
+        def pt(along: float, across: float) -> tuple[float, float]:
+            curve_off = (0.012 * max(0.0, along - 2.0) ** 2) if curved else 0.0
+            return (cx + dx * along + nx * (across + curve_off),
+                    cy + dy * along + ny * (across + curve_off))
+
+        # Handle (ebony)
+        h_poly = [pt(-handle_len, -3.5), pt(-2.0, -3.5), pt(-2.0, 3.5), pt(-handle_len, 3.5)]
+        d.polygon(h_poly, fill=ebony_dark, outline=outline)
+        d.line([pt(-handle_len + 1.5, -1.5), pt(-3.0, -1.5)], fill=ebony_hi, width=2)
+        d.line([pt(-handle_len + 1.5, 1.5), pt(-3.0, 1.5)], fill=ebony_mid, width=1)
+
+        # Habaki collar (gold)
+        c_poly = [pt(-2.0, -4.0), pt(2.0, -4.0), pt(2.0, 4.0), pt(-2.0, 4.0)]
+        d.polygon(c_poly, fill=gold_mid, outline=outline)
+        d.line([pt(-1.0, -2.5), pt(1.0, -2.5)], fill=gold_hi, width=2)
+        d.line([pt(-1.0, 2.5), pt(1.0, 2.5)], fill=gold_dark, width=1)
+
+        # Steel blade + tanto tip
+        b_poly = [
+            pt(2.0, -3.2),
+            pt(blade_len - 5.0, -3.0),
+            pt(blade_len, -1.2),
+            pt(blade_len - 1.5, 2.6),
+            pt(2.0, 3.2),
+        ]
+        d.polygon(b_poly, fill=steel_mid, outline=outline)
+        d.line([pt(3.0, -1.6), pt(blade_len - 3.5, -1.4)], fill=steel_dark, width=2)
+        d.line([pt(3.0, 1.2), pt(blade_len - 2.0, 1.2)], fill=steel_hi, width=2)
+        d.line([pt(3.0, 2.2), pt(blade_len - 1.8, 2.0)], fill=steel_edge, width=1)
+
+    if variant == "sheathed":
+        # Unified hilt-to-hilt black shirasaya cylinder on clean 45° diagonal
+        cx, cy = 32.0, 32.0
+        rad = math.radians(-45.0)
+        dx, dy = math.cos(rad), math.sin(rad)
+        nx, ny = -dy, dx
+
+        def pt(along: float, across: float) -> tuple[float, float]:
+            return (cx + dx * along + nx * across, cy + dy * along + ny * across)
+
+        body = [pt(-26.0, -4.5), pt(26.0, -4.5), pt(26.0, 4.5), pt(-26.0, 4.5)]
+        d.polygon(body, fill=ebony_dark, outline=outline)
+        d.line([pt(-24.5, -2.0), pt(24.5, -2.0)], fill=ebony_hi, width=2)
+        d.line([pt(-24.5, 1.8), pt(24.5, 1.8)], fill=ebony_mid, width=2)
+        # End caps
+        d.polygon([pt(-27.0, -4.0), pt(-24.5, -4.5), pt(-24.5, 4.5), pt(-27.0, 4.0)], fill=ebony_mid, outline=outline)
+        d.polygon([pt(24.5, -4.5), pt(27.0, -4.0), pt(27.0, 4.0), pt(24.5, 4.5)], fill=ebony_mid, outline=outline)
+        # Central gold & steel seam ring
+        seam = [pt(-3.0, -5.2), pt(3.0, -5.2), pt(3.0, 5.2), pt(-3.0, 5.2)]
+        d.polygon(seam, fill=gold_mid, outline=outline)
+        d.line([pt(-1.8, -3.5), pt(-1.8, 3.5)], fill=gold_hi, width=2)
+        d.line([pt(1.8, -3.5), pt(1.8, 3.5)], fill=gold_dark, width=1)
+        d.line([pt(0.0, -4.5), pt(0.0, 4.5)], fill=steel_edge, width=2)
+    elif variant == "drawn":
+        # Crossed twin tanto blades indicating dual-wield active state
+        draw_rotated_blade(36.0, 36.0, -135.0, 26.0, 14.0, curved=True)
+        draw_rotated_blade(28.0, 36.0, -45.0, 28.0, 14.0, curved=False)
+    else:  # offhand
+        draw_rotated_blade(24.0, 41.0, -45.0, 29.0, 15.0, curved=True)
+
+    return img
+
+
 def main() -> None:
     count = 0
     # 1. 24 Headbands
@@ -793,9 +956,13 @@ def main() -> None:
         save_clean_png(generate_projectile_texture(kind), proj_dir / f"{kind}.png")
         count += 1
 
-    # 5. 3D chakra_metal ingot texture
+    # 5. 3D chakra_metal ingot texture & Twin Tanto textures/icons
     save_clean_png(generate_chakra_metal_3d_texture(), TEX_ROOT / "item/weapons/chakra_metal_3d.png")
-    count += 1
+    save_clean_png(generate_twin_tanto_3d_texture(), TEX_ROOT / "item/weapons/twin_tanto_3d.png")
+    save_clean_png(generate_twin_tanto_icon("sheathed"), TEX_ROOT / "item/weapons/twin_tanto.png")
+    save_clean_png(generate_twin_tanto_icon("drawn"), TEX_ROOT / "item/weapons/twin_tanto_drawn.png")
+    save_clean_png(generate_twin_tanto_icon("offhand"), TEX_ROOT / "item/weapons/twin_tanto_offhand.png")
+    count += 5
 
     # 6. 2 Brand images
     save_clean_png(generate_mod_logo(), REPO_ROOT / "src/main/resources/shinobi_logo.png")

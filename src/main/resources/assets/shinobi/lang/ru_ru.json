@@ -927,5 +927,11 @@
   "shinobi.duel.draw": "Дуэль завершилась ничьей!",
   "shinobi.duel.winner": "%s победил %s в дуэли!",
   "shinobi.squad.btn.invite": "Пригласить",
-  "shinobi.squad.input.player_hint": "Имя игрока..."
+  "shinobi.squad.input.player_hint": "Имя игрока...",
+  "item.shinobi.twin_tanto": "Парный Танто",
+  "item.shinobi.twin_tanto_offhand": "Парный Танто (Левая рука)",
+  "item.shinobi.twin_tanto.desc": "ПКМ — вытащить или убрать в ножны парные клинки сирасая.",
+  "item.shinobi.twin_tanto.state.sheathed": "Стойка: В ножнах (Слитный)",
+  "item.shinobi.twin_tanto.state.drawn": "Стойка: Парные клинки",
+  "item.shinobi.twin_tanto.inventory_full": "Нет свободного слота в инвентаре для предмета из левой руки!"
 }
