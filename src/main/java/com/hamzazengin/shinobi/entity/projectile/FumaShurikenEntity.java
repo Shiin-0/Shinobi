@@ -53,6 +53,11 @@ public class FumaShurikenEntity extends AbstractArrow {
         }
     }
 
+    public FumaShurikenEntity(Level level, double x, double y, double z, ItemStack pickupItem) {
+        super(NarutoEntities.FUMA_SHURIKEN.get(), x, y, z, level, pickupItem, null);
+        this.pickup = Pickup.ALLOWED;
+    }
+
     public static Vec3 computeSafeSpawnPosition(double originX, double originY, double originZ,
                                                 Vec3 lookDir,
                                                 double forwardOffset) {

@@ -32,6 +32,11 @@ public class ExplosiveKunaiEntity extends KunaiEntity {
         this.pickup = Pickup.DISALLOWED;
     }
 
+    public ExplosiveKunaiEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
+        super(NarutoEntities.EXPLOSIVE_KUNAI.get(), x, y, z, worldIn, pickupItem);
+        this.pickup = Pickup.DISALLOWED;
+    }
+
     public static void explodeKunai(Entity entity) {
         if (entity == null || entity.level().isClientSide()) {
             return;
