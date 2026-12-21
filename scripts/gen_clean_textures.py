@@ -703,7 +703,10 @@ def generate_readme_banner() -> Image.Image:
 
 
 def generate_chakra_metal_3d_texture() -> Image.Image:
-    """Clean 32x32 RGBA metallic ingot texture for the hybrid 3D chakra_metal JSON model."""
+    """Clean 32x32 RGBA single-atlas texture for the hybrid 3D chakra_metal JSON model.
+    Top region (y=0..23): brushed metallic ingot body.
+    Bottom strip (y=24..31): glowing turquoise chakra-conducting vein band.
+    """
     W, H = 32, 32
     base = rgba("#3f8ea8")
     hi = rgba("#92e6f5")
@@ -715,23 +718,37 @@ def generate_chakra_metal_3d_texture() -> Image.Image:
     img = Image.new("RGBA", (W, H), base)
     d = ImageDraw.Draw(img)
 
-    # Brushed diagonal metallic sheen bands
+    # Top region (y=0..23): brushed diagonal metallic sheen bands
+    body_h = 24
     for offset in (-8, 2, 14):
-        d.line([(offset, 0), (offset + 14, H - 1)], fill=mid_hi, width=3)
-    d.line([(4, 0), (14, H - 1)], fill=hi, width=2)
-    d.line([(16, 0), (20, H - 1)], fill=sheen, width=1)
+        d.line([(offset, 0), (offset + 12, body_h - 1)], fill=mid_hi, width=3)
+    d.line([(4, 0), (12, body_h - 1)], fill=hi, width=2)
+    d.line([(16, 0), (20, body_h - 1)], fill=sheen, width=1)
 
-    # Subtle forged surface bevel lines and dark outer frame
-    d.rectangle([0, 0, W - 1, 2], fill=hi)
-    d.rectangle([0, H - 3, W - 1, H - 1], fill=sh)
-    d.rectangle([0, 0, 1, H - 1], fill=mid_hi)
-    d.rectangle([W - 2, 0, W - 1, H - 1], fill=sh)
-    d.rectangle([0, 0, W - 1, H - 1], outline=out, width=1)
+    # Subtle forged surface bevel lines and dark outer frame on body region
+    d.rectangle([0, 0, W - 1, 1], fill=hi)
+    d.rectangle([0, body_h - 2, W - 1, body_h - 1], fill=sh)
+    d.rectangle([0, 0, 1, body_h - 1], fill=mid_hi)
+    d.rectangle([W - 2, 0, W - 1, body_h - 1], fill=sh)
+    d.rectangle([0, 0, W - 1, body_h - 1], outline=out, width=1)
 
-    # Subtle inner panel bevel highlight
-    d.rectangle([3, 3, W - 4, H - 4], outline=rgba("#28647a"), width=1)
+    # Inner panel bevel highlight on body region
+    d.rectangle([3, 3, W - 4, body_h - 4], outline=rgba("#28647a"), width=1)
     d.line([(4, 4), (W - 5, 4)], fill=hi, width=1)
-    d.line([(4, 4), (4, H - 5)], fill=mid_hi, width=1)
+    d.line([(4, 4), (4, body_h - 5)], fill=mid_hi, width=1)
+
+    # Bottom strip (y=24..31): glowing turquoise/cyan chakra vein texture (single items atlas)
+    vein_dark = rgba("#155a70")
+    vein_mid = rgba("#2cd4f0")
+    vein_core = rgba("#9ef8ff")
+    vein_hot = rgba("#ffffff")
+    d.rectangle([0, 24, W - 1, 31], fill=vein_dark)
+    d.rectangle([0, 25, W - 1, 30], fill=vein_mid)
+    d.rectangle([0, 27, W - 1, 28], fill=vein_core)
+    for px in range(2, W, 6):
+        d.rectangle([px, 27, min(px + 2, W - 1), 28], fill=vein_hot)
+        d.point((px + 1, 26), fill=vein_core)
+        d.point((px + 1, 29), fill=vein_core)
 
     return img
 

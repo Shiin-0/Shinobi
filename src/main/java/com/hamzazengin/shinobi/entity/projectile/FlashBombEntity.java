@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -38,11 +39,12 @@ import java.util.List;
 
 /**
  * Flash Bomb Entity (Hikaridama)
- * Detonates on impact in a blinding flash that illuminates the area and disorients/stuns hostile targets within 7.5 blocks.
+ * Detonates on impact in a blinding flash that illuminates the area and disorients/stuns targets within 12.0 blocks.
  */
 public class FlashBombEntity extends ThrowableItemProjectile {
 
-    public static final double FLASH_RADIUS = 7.5D;
+    public static final double FLASH_RADIUS = 12.0D;
+    public static final double CLOSE_FLASH_RADIUS = 3.0D;
     public static final double SELF_FLASH_RADIUS = 3.0D;
     public static final int MAX_FLASH_DURATION_TICKS = 40;
     public static final int FLASH_LIGHT_DURATION_TICKS = TemporaryLightManager.DEFAULT_DURATION_TICKS;
@@ -71,50 +73,91 @@ public class FlashBombEntity extends ThrowableItemProjectile {
         return NarutoItems.FLASH_BOMB.get();
     }
 
+    public static Vec3 computeFlashOrigin(Vec3 fallbackPos, HitResult result) {
+        if (result instanceof BlockHitResult blockHit) {
+            return blockHit.getLocation().add(Vec3.atLowerCornerOf(blockHit.getDirection().getUnitVec3i()).scale(0.25D));
+        }
+        return fallbackPos.add(0.0D, 0.25D, 0.0D);
+    }
+
     public static PlayerFlashParams computePlayerFlash(Vec3 eyePos, Vec3 lookAngle, Vec3 explosionCenter, double bodyDist) {
         Vec3 toExplosion = explosionCenter.subtract(eyePos);
         double eyeDistSq = toExplosion.lengthSqr();
-        double dot = 1.0D;
+        double dot3D = 1.0D;
+        double dotHoriz = 1.0D;
         if (eyeDistSq > 1.0E-6D && lookAngle != null && lookAngle.lengthSqr() > 1.0E-6D) {
-            dot = lookAngle.normalize().dot(toExplosion.scale(1.0D / Math.sqrt(eyeDistSq)));
+            Vec3 toFlash = toExplosion.scale(1.0D / Math.sqrt(eyeDistSq));
+            Vec3 look = lookAngle.normalize();
+            dot3D = look.dot(toFlash);
+
+            Vec3 toFlashHoriz = new Vec3(toExplosion.x, 0.0D, toExplosion.z);
+            Vec3 lookHoriz = new Vec3(lookAngle.x, 0.0D, lookAngle.z);
+            if (toFlashHoriz.lengthSqr() > 1.0E-6D && lookHoriz.lengthSqr() > 1.0E-6D) {
+                dotHoriz = lookHoriz.normalize().dot(toFlashHoriz.normalize());
+            } else {
+                dotHoriz = 1.0D;
+            }
         }
         float falloff = (float) Mth.clamp(1.0D - (bodyDist / FLASH_RADIUS), 0.0D, 1.0D);
-        boolean strong = dot > 0.25D || bodyDist < 3.0D;
+        boolean closeAndInFront = bodyDist <= CLOSE_FLASH_RADIUS && (dot3D > -0.1D || dotHoriz > 0.2D);
+        boolean strong = dot3D >= 0.25D || closeAndInFront;
         if (strong) {
-            float intensity = Mth.clamp(0.90F + 0.10F * falloff, 0.90F, 1.0F);
-            int durationTicks = Mth.clamp(Math.round(30.0F + 10.0F * falloff), 28, MAX_FLASH_DURATION_TICKS);
+            float intensity = Mth.clamp(0.85F + 0.15F * falloff, 0.85F, 1.0F);
+            int durationTicks = Mth.clamp(Math.round(28.0F + 12.0F * falloff), 24, MAX_FLASH_DURATION_TICKS);
             return new PlayerFlashParams(true, intensity, durationTicks);
         }
-        float facingFactor = Mth.clamp((float) ((dot + 1.0D) * 0.5D), 0.0F, 1.0F);
+        float facingFactor = Mth.clamp((float) ((dot3D + 1.0D) * 0.5D), 0.0F, 1.0F);
         float blend = 0.6F * falloff + 0.4F * facingFactor;
-        float intensity = Mth.clamp(0.25F + 0.30F * blend, 0.25F, 0.55F);
-        int durationTicks = Mth.clamp(Math.round(10.0F + 14.0F * blend), 10, 24);
-        return new PlayerFlashParams(false, intensity, Math.min(durationTicks, MAX_FLASH_DURATION_TICKS));
+        float intensity = Mth.clamp(0.15F + 0.10F * blend, 0.15F, 0.25F);
+        int durationTicks = Mth.clamp(Math.round(6.0F + 6.0F * blend), 6, 12);
+        return new PlayerFlashParams(false, intensity, durationTicks);
     }
 
-    private boolean hasLineOfSight(ServerLevel serverLevel, Vec3 explosionCenter, ServerPlayer player) {
+    private boolean hasLineOfSight(ServerLevel serverLevel, Vec3 flashOrigin, ServerPlayer player) {
+        Vec3 eyePos = player.getEyePosition();
+        Vec3 delta = eyePos.subtract(flashOrigin);
+        double dist = delta.length();
+        if (dist <= 0.35D) {
+            return true;
+        }
         HitResult hit = serverLevel.clip(new ClipContext(
-                explosionCenter,
-                player.getEyePosition(),
+                flashOrigin,
+                eyePos,
                 ClipContext.Block.VISUAL,
                 ClipContext.Fluid.NONE,
                 this
         ));
-        return hit.getType() == HitResult.Type.MISS;
+        if (hit.getType() == HitResult.Type.MISS) {
+            return true;
+        }
+        // Ignore the impact surface block itself if the clip hits within 0.35 blocks of flashOrigin.
+        if (hit.getLocation().distanceTo(flashOrigin) < 0.35D && dist > 0.36D) {
+            Vec3 nudgedStart = flashOrigin.add(delta.scale(0.35D / dist));
+            HitResult retry = serverLevel.clip(new ClipContext(
+                    nudgedStart,
+                    eyePos,
+                    ClipContext.Block.VISUAL,
+                    ClipContext.Fluid.NONE,
+                    this
+            ));
+            return retry.getType() == HitResult.Type.MISS;
+        }
+        return false;
     }
 
     @Override
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
-            double x = this.getX();
-            double y = this.getY();
-            double z = this.getZ();
+            Vec3 flashOrigin = computeFlashOrigin(this.position(), result);
+            double x = flashOrigin.x;
+            double y = flashOrigin.y;
+            double z = flashOrigin.z;
 
             // Place a real temporary level-15 light block at impact
-            BlockPos impactPos = this.blockPosition();
+            BlockPos impactPos = BlockPos.containing(flashOrigin);
             if (!TemporaryLightManager.placeTemporaryLight(serverLevel, impactPos, FLASH_LIGHT_DURATION_TICKS)) {
-                BlockPos fallbackPos = BlockPos.containing(this.position());
+                BlockPos fallbackPos = this.blockPosition();
                 if (!fallbackPos.equals(impactPos)) {
                     TemporaryLightManager.placeTemporaryLight(serverLevel, fallbackPos, FLASH_LIGHT_DURATION_TICKS);
                 }
@@ -127,19 +170,17 @@ public class FlashBombEntity extends ThrowableItemProjectile {
 
             // Radiant flash + spark burst particles
             serverLevel.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF),
-                    x, y + 0.5D, z, 3, 0.25D, 0.25D, 0.25D, 0.0D,
+                    x, y + 0.25D, z, 3, 0.25D, 0.25D, 0.25D, 0.0D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
             serverLevel.sendParticles(ParticleTypes.END_ROD,
-                    x, y + 0.4D, z, 44, 1.25D, 0.9D, 1.25D, 0.24D,
+                    x, y + 0.15D, z, 44, 1.25D, 0.9D, 1.25D, 0.24D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
             serverLevel.sendParticles(ParticleTypes.FIREWORK,
-                    x, y + 0.4D, z, 40, 1.0D, 0.8D, 1.0D, 0.30D,
+                    x, y + 0.15D, z, 40, 1.0D, 0.8D, 1.0D, 0.30D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
             Entity owner = this.getOwner();
             double maxDistSq = FLASH_RADIUS * FLASH_RADIUS;
-            double selfDistSq = SELF_FLASH_RADIUS * SELF_FLASH_RADIUS;
-            Vec3 explosionCenter = new Vec3(x, y + 0.3D, z);
             AABB area = new AABB(
                     x - FLASH_RADIUS, y - FLASH_RADIUS, z - FLASH_RADIUS,
                     x + FLASH_RADIUS, y + FLASH_RADIUS, z + FLASH_RADIUS);
@@ -148,13 +189,28 @@ public class FlashBombEntity extends ThrowableItemProjectile {
                             && target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D).distanceToSqr(x, y, z) <= maxDistSq);
 
             for (LivingEntity target : candidates) {
-                double distSq = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D).distanceToSqr(x, y, z);
+                if (target instanceof ServerPlayer serverPlayer) {
+                    // Only spectators are immune to the visual flash overlay; creative players and the thrower are affected.
+                    if (serverPlayer.isSpectator()) {
+                        continue;
+                    }
+                    if (!hasLineOfSight(serverLevel, flashOrigin, serverPlayer)) {
+                        continue;
+                    }
+                    double dist = serverPlayer.getEyePosition().distanceTo(flashOrigin);
+                    PlayerFlashParams flash = computePlayerFlash(
+                            serverPlayer.getEyePosition(), serverPlayer.getLookAngle(), flashOrigin, dist);
+                    sendFlashPacket(serverPlayer, flash.intensity(), Math.min(flash.durationTicks(), MAX_FLASH_DURATION_TICKS));
 
-                // Thrower self-protection: only mild brief flash within 3.0 blocks with LOS, zero debuffs
-                if (owner != null && target == owner) {
-                    if (distSq <= selfDistSq && !isProtectedFromFlash(target) && target instanceof ServerPlayer serverPlayer
-                            && hasLineOfSight(serverLevel, explosionCenter, serverPlayer)) {
-                        sendFlashPacket(serverPlayer, 0.35F, 16);
+                    // Apply mild movement/attack debuffs only to non-creative, non-owner targets; never apply vanilla Blindness to players.
+                    boolean isThrower = owner != null && target == owner;
+                    if (!isThrower && !serverPlayer.isCreative()) {
+                        if (flash.strongFlash()) {
+                            serverPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, 1));
+                            serverPlayer.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, MAX_FLASH_DURATION_TICKS, 0));
+                        } else {
+                            serverPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 12, 0));
+                        }
                     }
                     continue;
                 }
@@ -163,22 +219,7 @@ public class FlashBombEntity extends ThrowableItemProjectile {
                     continue;
                 }
 
-                if (target instanceof ServerPlayer serverPlayer) {
-                    if (!hasLineOfSight(serverLevel, explosionCenter, serverPlayer)) {
-                        continue;
-                    }
-                    double dist = Math.sqrt(distSq);
-                    PlayerFlashParams flash = computePlayerFlash(
-                            serverPlayer.getEyePosition(), serverPlayer.getLookAngle(), explosionCenter, dist);
-                    sendFlashPacket(serverPlayer, flash.intensity(), Math.min(flash.durationTicks(), MAX_FLASH_DURATION_TICKS));
-                    // Avoid vanilla Blindness black fog so the high-intensity white screen overlay stays clean.
-                    if (flash.strongFlash()) {
-                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, 1));
-                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, MAX_FLASH_DURATION_TICKS, 0));
-                    } else {
-                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 0));
-                    }
-                } else if (target instanceof Mob mob) {
+                if (target instanceof Mob mob) {
                     mob.setTarget(null);
                     mob.setLastHurtByMob(null);
                     mob.getNavigation().stop();
@@ -203,8 +244,8 @@ public class FlashBombEntity extends ThrowableItemProjectile {
     }
 
     private boolean isProtectedFromFlash(LivingEntity target) {
-        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) {
-            return true;
+        if (target instanceof Player player) {
+            return player.isSpectator();
         }
         Entity owner = this.getOwner();
         if (owner != null && target != owner && ShadowCloneEntity.areAllies(owner, target)) {

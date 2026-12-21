@@ -109,8 +109,8 @@ public class TemporaryLightManagerTest {
     @DisplayName("FlashBombEntity exposes updated radius/duration constants, class contracts, and facing-aware flash calculation")
     void testFlashBombConstantsAndPlayerFlashCalculation() {
         assertEquals(ThrowableItemProjectile.class, FlashBombEntity.class.getSuperclass());
-        assertEquals(7.5D, FlashBombEntity.FLASH_RADIUS, 1.0E-6D);
-        assertEquals(3.0D, FlashBombEntity.SELF_FLASH_RADIUS, 1.0E-6D);
+        assertEquals(12.0D, FlashBombEntity.FLASH_RADIUS, 1.0E-6D);
+        assertEquals(3.0D, FlashBombEntity.CLOSE_FLASH_RADIUS, 1.0E-6D);
         assertEquals(40, FlashBombEntity.MAX_FLASH_DURATION_TICKS);
         assertEquals(200, FlashBombEntity.FLASH_LIGHT_DURATION_TICKS);
 
@@ -120,43 +120,53 @@ public class TemporaryLightManagerTest {
         FlashBombEntity.PlayerFlashParams directFlash = FlashBombEntity.computePlayerFlash(
                 eyeLookingAtFlash, lookForward, explosion, 6.0D);
         assertTrue(directFlash.strongFlash());
-        assertTrue(directFlash.durationTicks() >= 28 && directFlash.durationTicks() <= 40);
-        assertTrue(directFlash.intensity() >= 0.90F && directFlash.intensity() <= 1.0F);
+        assertTrue(directFlash.durationTicks() >= 24 && directFlash.durationTicks() <= 40);
+        assertTrue(directFlash.intensity() >= 0.85F && directFlash.intensity() <= 1.0F);
 
         Vec3 eyeCloseDirect = new Vec3(9.5D, 64.0D, 10.0D);
         FlashBombEntity.PlayerFlashParams closeDirectFlash = FlashBombEntity.computePlayerFlash(
                 eyeCloseDirect, lookForward, explosion, 0.5D);
         assertTrue(closeDirectFlash.strongFlash());
         assertTrue(closeDirectFlash.durationTicks() <= 40);
-        assertEquals(39, closeDirectFlash.durationTicks());
+        assertTrue(closeDirectFlash.durationTicks() >= 38);
         assertTrue(closeDirectFlash.intensity() >= 0.98F && closeDirectFlash.intensity() <= 1.0F);
 
+        // Close flash at player's feet while looking straight ahead (horizontal dot > 0.2)
+        Vec3 eyeAboveFeet = new Vec3(8.5D, 65.62D, 10.0D);
+        FlashBombEntity.PlayerFlashParams closeFeetFlash = FlashBombEntity.computePlayerFlash(
+                eyeAboveFeet, lookForward, explosion, 2.2D);
+        assertTrue(closeFeetFlash.strongFlash(), "Close flash in front hemisphere at feet must trigger full blind");
+        assertTrue(closeFeetFlash.intensity() >= 0.85F && closeFeetFlash.intensity() <= 1.0F);
+        assertTrue(closeFeetFlash.durationTicks() <= 40);
+
+        // Far flash behind player -> mild short glint (<= 0.25 alpha, <= 12 ticks)
         Vec3 lookAway = new Vec3(-1.0D, 0.0D, 0.0D);
         FlashBombEntity.PlayerFlashParams awayFarFlash = FlashBombEntity.computePlayerFlash(
                 eyeLookingAtFlash, lookAway, explosion, 6.0D);
         assertFalse(awayFarFlash.strongFlash());
-        assertTrue(awayFarFlash.durationTicks() >= 10 && awayFarFlash.durationTicks() <= 24);
-        assertTrue(awayFarFlash.intensity() >= 0.25F && awayFarFlash.intensity() <= 0.55F);
+        assertTrue(awayFarFlash.durationTicks() >= 6 && awayFarFlash.durationTicks() <= 12);
+        assertTrue(awayFarFlash.intensity() >= 0.15F && awayFarFlash.intensity() <= 0.25F);
 
-        Vec3 eyeVeryClose = new Vec3(8.0D, 64.0D, 10.0D);
+        // Close flash completely behind player -> NOT strong, mild glint only
+        Vec3 eyeCloseFacingAway = new Vec3(8.0D, 64.0D, 10.0D);
         FlashBombEntity.PlayerFlashParams awayCloseFlash = FlashBombEntity.computePlayerFlash(
-                eyeVeryClose, lookAway, explosion, 2.0D);
-        assertTrue(awayCloseFlash.strongFlash(), "Very close targets (< 3.0 blocks) must still receive strong flash");
-        assertTrue(awayCloseFlash.durationTicks() >= 30 && awayCloseFlash.durationTicks() <= 40);
-        assertTrue(awayCloseFlash.intensity() >= 0.90F && awayCloseFlash.intensity() <= 1.0F);
+                eyeCloseFacingAway, lookAway, explosion, 2.0D);
+        assertFalse(awayCloseFlash.strongFlash(), "Behind-the-back flash must only give a mild glint");
+        assertTrue(awayCloseFlash.intensity() <= 0.25F);
+        assertTrue(awayCloseFlash.durationTicks() <= 12);
 
-        // Two-phase hold + smooth ease-out curve checks on FlashOverlayManager
+        // Two-phase hold + smooth ease-out curve checks on FlashOverlayManager (ms timer, max 2000ms)
         com.hamzazengin.shinobi.client.gui.FlashOverlayManager.clear();
-        assertEquals(1.0F, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.computeOverlayAlpha(1.0F, 40.0F, 40), 1.0E-5F);
-        assertEquals(1.0F, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.computeOverlayAlpha(1.0F, 27.0F, 40), 1.0E-5F);
-        float midFade = com.hamzazengin.shinobi.client.gui.FlashOverlayManager.computeOverlayAlpha(1.0F, 13.0F, 40);
+        assertEquals(1.0F, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.computeOverlayAlphaMs(1.0F, 0L, 2000L), 1.0E-5F);
+        assertEquals(1.0F, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.computeOverlayAlphaMs(1.0F, 650L, 2000L), 1.0E-5F);
+        float midFade = com.hamzazengin.shinobi.client.gui.FlashOverlayManager.computeOverlayAlphaMs(1.0F, 1350L, 2000L);
         assertTrue(midFade > 0.0F && midFade < 1.0F, "Fade phase must smoothly decay between 0 and 1");
-        assertEquals(0.0F, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.computeOverlayAlpha(1.0F, 0.0F, 40), 1.0E-5F);
+        assertEquals(0.0F, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.computeOverlayAlphaMs(1.0F, 2000L, 2000L), 1.0E-5F);
 
-        // Stacking uses max (never sums past 40 ticks)
+        // Stacking uses max (never sums past 2000ms / 40 ticks)
         com.hamzazengin.shinobi.client.gui.FlashOverlayManager.triggerFlash(0.9F, 30);
         com.hamzazengin.shinobi.client.gui.FlashOverlayManager.triggerFlash(1.0F, 999);
-        assertEquals(40, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.getRemainingTicks());
+        assertEquals(2000L, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.getDurationMs());
         assertEquals(40, com.hamzazengin.shinobi.client.gui.FlashOverlayManager.getTotalDurationTicks());
         com.hamzazengin.shinobi.client.gui.FlashOverlayManager.clear();
         assertFalse(com.hamzazengin.shinobi.client.gui.FlashOverlayManager.isActive());

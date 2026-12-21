@@ -64,7 +64,6 @@ public class NarutoInGameGUI {
 
         if (VanillaGuiLayers.CAMERA_OVERLAYS.equals(layerName)) {
             renderFirstPersonVignettes(guiGraphics, event.getPartialTick().getGameTimeDeltaPartialTick(true));
-            FlashOverlayManager.render(guiGraphics, event.getPartialTick().getGameTimeDeltaPartialTick(true));
         } else if (VanillaGuiLayers.HOTBAR.equals(layerName)) {
             this.chakraAndStaminaGUI.render(guiGraphics);
             renderSelectedJutsuHudBadge(guiGraphics);
