@@ -613,6 +613,24 @@ public class ShinobiModGameTests {
                     item + " must be registered in DispenserBlock.DISPENSER_REGISTRY");
         }
 
+        // 360-degree wall-walk tangent-space projection checks
+        net.minecraft.world.phys.Vec3 wallNormal = new net.minecraft.world.phys.Vec3(0.0D, 0.0D, 1.0D);
+        net.minecraft.world.phys.Vec3 lookAtWall = new net.minecraft.world.phys.Vec3(0.0D, 0.0D, -1.0D);
+        net.minecraft.world.phys.Vec3 idleVel = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility
+                .computeWallWalkVelocity(wallNormal, lookAtWall, 0.0F, 0.0F, 0.0F, 0.24D);
+        helper.assertTrue(Math.abs(idleVel.y) < 1.0E-4D && Math.abs(idleVel.x) < 1.0E-4D,
+                "Wall-walk idle input must cling without drifting");
+        net.minecraft.world.phys.Vec3 upVel = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility
+                .computeWallWalkVelocity(wallNormal, lookAtWall, 1.0F, 0.0F, 0.0F, 0.24D);
+        helper.assertTrue(upVel.y > 0.1D, "Wall-walk W looking at wall must climb up");
+        net.minecraft.world.phys.Vec3 downVel = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility
+                .computeWallWalkVelocity(wallNormal, lookAtWall, 1.0F, 0.0F, 45.0F, 0.24D);
+        helper.assertTrue(downVel.y < -0.1D, "Wall-walk W looking down must descend");
+        net.minecraft.world.phys.Vec3 strafeVel = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility
+                .computeWallWalkVelocity(wallNormal, lookAtWall, 0.0F, 1.0F, 0.0F, 0.24D);
+        helper.assertTrue(Math.abs(strafeVel.x) > 0.1D && Math.abs(strafeVel.y) < 1.0E-4D,
+                "Wall-walk strafe input must move horizontally along wall plane");
+
         helper.succeed();
     }
 }

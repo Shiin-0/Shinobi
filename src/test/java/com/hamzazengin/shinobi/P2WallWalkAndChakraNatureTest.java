@@ -18,6 +18,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -342,6 +343,33 @@ class P2WallWalkAndChakraNatureTest {
         // Server never injects artificial 0.28D climb and only clamps downward fall (< 0.0 -> 0.0)
         assertEquals(0.0D, WaterWalkAbility.computeWallWalkYSpeed(false, 0.0D, 1.0F, true, 0.2D), 0.0001D);
         assertEquals(0.0D, WaterWalkAbility.computeWallWalkYSpeed(false, -0.15D, 0.0F, false, 0.0D), 0.0001D);
+
+        // 360° tangent-space wall walk (wall normal points toward player: -Z)
+        Vec3 wallNormal = new Vec3(0.0D, 0.0D, -1.0D);
+        Vec3 lookIntoWall = new Vec3(0.0D, 0.0D, 1.0D);
+        // Idle clings firmly
+        assertEquals(Vec3.ZERO, WaterWalkAbility.computeWallWalkVelocity(wallNormal, lookIntoWall, 0.0F, 0.0F, 0.0F, 0.24D));
+        // Straight ahead + W climbs up
+        Vec3 climbUp = WaterWalkAbility.computeWallWalkVelocity(wallNormal, lookIntoWall, 1.0F, 0.0F, 0.0F, 0.24D);
+        assertTrue(climbUp.y > 0.20D && climbUp.z > 0.0D, "Facing wall + W must climb up with wall stickiness");
+        // Looking down (>25 deg) + W descends
+        Vec3 climbDown = WaterWalkAbility.computeWallWalkVelocity(wallNormal, new Vec3(0.0D, -0.64D, 0.77D), 1.0F, 0.0F, 40.0F, 0.24D);
+        assertTrue(climbDown.y < -0.20D, "Looking down + W must descend");
+        // Facing wall + S descends
+        Vec3 backDown = WaterWalkAbility.computeWallWalkVelocity(wallNormal, lookIntoWall, -1.0F, 0.0F, 0.0F, 0.24D);
+        assertTrue(backDown.y < -0.20D, "Facing wall + S must descend");
+        // Facing wall + A (xxa=+1) moves purely left (+X) without forced climb
+        Vec3 strafeLeft = WaterWalkAbility.computeWallWalkVelocity(wallNormal, lookIntoWall, 0.0F, 1.0F, 0.0F, 0.24D);
+        assertTrue(strafeLeft.x > 0.20D && Math.abs(strafeLeft.y) < 1.0E-4D, "Facing wall + A must strafe horizontally left");
+        // Facing wall + D (xxa=-1) moves purely right (-X) without forced climb
+        Vec3 strafeRight = WaterWalkAbility.computeWallWalkVelocity(wallNormal, lookIntoWall, 0.0F, -1.0F, 0.0F, 0.24D);
+        assertTrue(strafeRight.x < -0.20D && Math.abs(strafeRight.y) < 1.0E-4D, "Facing wall + D must strafe horizontally right");
+        // Diagonal W+A moves up AND left
+        Vec3 diagUpLeft = WaterWalkAbility.computeWallWalkVelocity(wallNormal, lookIntoWall, 1.0F, 1.0F, 0.0F, 0.24D);
+        assertTrue(diagUpLeft.x > 0.12D && diagUpLeft.y > 0.12D, "Facing wall + W+A must move diagonally up-left");
+        // Looking away + W detaches cleanly
+        assertTrue(WaterWalkAbility.shouldDetachFromWall(wallNormal, new Vec3(0.0D, 0.0D, -1.0D), 1.0F));
+        assertFalse(WaterWalkAbility.shouldDetachFromWall(wallNormal, lookIntoWall, 1.0F));
 
         String waterWalkSrc = Files.readString(Path.of(
                 "src/main/java/com/hamzazengin/shinobi/abilities/utility/WaterWalkAbility.java"));
