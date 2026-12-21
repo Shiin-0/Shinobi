@@ -69,7 +69,11 @@ public abstract class LiquidBlockWalkMixin {
                 double heightPixels = Math.max(2.0, fluid.getOwnHeight() * 16.0);
                 shape = Block.box(0.0, 0.0, 0.0, 16.0, heightPixels, 16.0);
             }
-            if (context.isAbove(shape, pos, true)) {
+            boolean isAboveSurface = entity instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker
+                    ? (entity.getY() >= pos.getY() + com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.SURFACE_COLLISION_MARGIN
+                            || context.isAbove(shape, pos, true))
+                    : context.isAbove(shape, pos, true);
+            if (isAboveSurface) {
                 cir.setReturnValue(shape);
             }
         }

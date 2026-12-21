@@ -268,7 +268,7 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
     @Override
     public void tick() {
         super.tick();
-        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
+        com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.tickWaterWalk(this);
         if (!this.level().isClientSide()) {
             if (this.tickCount == 1 && shouldEquipDefaultGear(
                     this.getMainHandItem().isEmpty(),

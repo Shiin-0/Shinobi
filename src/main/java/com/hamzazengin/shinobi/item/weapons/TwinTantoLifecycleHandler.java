@@ -75,11 +75,13 @@ public final class TwinTantoLifecycleHandler {
         }
 
         boolean validActivePair = TwinTantoItem.areLinkedPair(mainHand, offHand);
+        String activePairId = validActivePair ? TwinTantoItem.getPairId(mainHand) : null;
         if (validActivePair) {
             TwinTantoItem.syncOffhandFromMain(mainHand, offHand);
         }
 
-        // Sweep full inventory (including armor/offhand slots via getContainerSize)
+        // Sweep full inventory using pairId matching rather than brittle object reference identity
+        int selectedSlot = inv.getSelectedSlot();
         int size = inv.getContainerSize();
         for (int i = 0; i < size; i++) {
             ItemStack slotStack = inv.getItem(i);
@@ -87,11 +89,13 @@ public final class TwinTantoLifecycleHandler {
                 continue;
             }
             if (slotStack.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
-                if (!validActivePair || slotStack != offHand) {
+                boolean isActiveOffhandSlot = validActivePair && (i == 40 || slotStack == offHand);
+                if (!isActiveOffhandSlot || !java.util.Objects.equals(activePairId, TwinTantoItem.getPairId(slotStack))) {
                     inv.setItem(i, ItemStack.EMPTY);
                 }
             } else if (slotStack.is(NarutoItems.TWIN_TANTO.get()) && TwinTantoItem.isDrawn(slotStack)) {
-                if (!validActivePair || slotStack != mainHand) {
+                boolean isActiveMainSlot = validActivePair && (i == selectedSlot || slotStack == mainHand);
+                if (!isActiveMainSlot || !java.util.Objects.equals(activePairId, TwinTantoItem.getPairId(slotStack))) {
                     TwinTantoItem.markSheathed(slotStack);
                 }
             }

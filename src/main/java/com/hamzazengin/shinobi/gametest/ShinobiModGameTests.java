@@ -659,6 +659,60 @@ public class ShinobiModGameTests {
         // Cleanup test slot
         caster.getInventory().setItem(5, net.minecraft.world.item.ItemStack.EMPTY);
 
+        // Twin Tanto combat regression: hitting a mob (including Better Combat offhand swap) must keep it drawn
+        net.minecraft.world.item.ItemStack combatMain = new net.minecraft.world.item.ItemStack(
+                com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO.get());
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, combatMain);
+        caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.tryDraw(caster, caster.getMainHandItem()),
+                "Twin Tanto must draw cleanly for combat regression test");
+        com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity dummyTarget =
+                com.hamzazengin.shinobi.entity.NarutoEntities.VILLAGE_NINJA.get().create(
+                        helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        helper.assertTrue(dummyTarget != null, "Dummy target NPC must instantiate");
+        if (dummyTarget != null) {
+            // Simulate normal mainhand hit
+            caster.getMainHandItem().hurtEnemy(dummyTarget, caster);
+            com.hamzazengin.shinobi.item.weapons.TwinTantoLifecycleHandler.enforceInventoryInvariant(caster);
+            helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getMainHandItem()),
+                    "Twin Tanto must stay drawn after mainhand hit");
+            helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO_OFFHAND.get()),
+                    "Offhand Twin Tanto must remain present after mainhand hit");
+
+            // Simulate Better Combat temporary hand swap during offhand strike
+            net.minecraft.world.item.ItemStack origMain = caster.getMainHandItem();
+            net.minecraft.world.item.ItemStack origOff = caster.getOffhandItem();
+            caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, origOff);
+            caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, origMain);
+            origOff.hurtEnemy(dummyTarget, caster);
+            caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, origMain);
+            caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, origOff);
+            com.hamzazengin.shinobi.item.weapons.TwinTantoLifecycleHandler.enforceInventoryInvariant(caster);
+            helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getMainHandItem()),
+                    "Twin Tanto must stay drawn after Better Combat offhand strike");
+            helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO_OFFHAND.get()),
+                    "Offhand Twin Tanto must not self-delete on offhand strike");
+
+            // Underwater chakra NPC surfacing test
+            net.minecraft.core.BlockPos waterCol = testOrigin.above(1).east(4);
+            helper.setBlock(waterCol, net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+            helper.setBlock(waterCol.above(), net.minecraft.world.level.block.Blocks.WATER.defaultBlockState());
+            net.minecraft.core.BlockPos absWater = helper.absolutePos(waterCol);
+            dummyTarget.setPos(absWater.getX() + 0.5D, absWater.getY() + 0.1D, absWater.getZ() + 0.5D);
+            dummyTarget.setDeltaMovement(0.0D, -0.05D, 0.0D);
+            helper.assertTrue(dummyTarget.canWalkOnWater(),
+                    "Chakra NPC canWalkOnWater() must remain active while alive");
+            for (int t = 0; t < 15; t++) {
+                com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.tickWaterWalk(dummyTarget);
+                dummyTarget.setPos(dummyTarget.getX(), dummyTarget.getY() + dummyTarget.getDeltaMovement().y, dummyTarget.getZ());
+            }
+            helper.assertTrue(dummyTarget.getY() >= absWater.getY() + 1.8D,
+                    "Submerged chakra NPC must surface cleanly onto water column top, got Y=" + dummyTarget.getY());
+            dummyTarget.discard();
+        }
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+
         helper.succeed();
     }
 }

@@ -15,6 +15,7 @@ public class ShinobiWaterWalkNavigation extends GroundPathNavigation {
 
     public ShinobiWaterWalkNavigation(Mob mob, Level level) {
         super(mob, level);
+        this.setCanFloat(true);
     }
 
     @Override

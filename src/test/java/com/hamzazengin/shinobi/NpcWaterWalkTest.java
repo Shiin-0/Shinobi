@@ -47,4 +47,24 @@ public class NpcWaterWalkTest {
         assertTrue(WalkNodeEvaluator.class.isAssignableFrom(ShinobiWaterWalkNodeEvaluator.class));
         assertNotNull(ShinobiWaterWalkNavigation.class.getConstructor(net.minecraft.world.entity.Mob.class, Level.class));
     }
+
+    @Test
+    void testUnderwaterSurfacingVelocityAndSurfaceMargin() {
+        double fastLift = com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper
+                .computeVerticalVelocity(-0.1D, true, true, true, true);
+        assertTrue(fastLift > 0.15D && fastLift <= com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.FAST_ASCENT_CAP,
+                "Submerged NPC must receive positive upward lift");
+
+        double normalLift = com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper
+                .computeVerticalVelocity(-0.05D, true, false, true, true);
+        assertTrue(normalLift > 0.05D && normalLift <= com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.NORMAL_ASCENT_CAP,
+                "Partially submerged NPC must rise smoothly");
+
+        double steadySurface = com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper
+                .computeVerticalVelocity(-0.08D, false, false, false, true);
+        assertEquals(0.0D, steadySurface, 1.0E-6,
+                "Surface walker descending onto water must stabilize at Y=0");
+
+        assertEquals(0.85D, com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.SURFACE_COLLISION_MARGIN, 1.0E-6);
+    }
 }

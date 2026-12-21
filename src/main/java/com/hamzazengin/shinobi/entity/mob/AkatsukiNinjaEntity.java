@@ -351,7 +351,7 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser, com.
     @Override
     public void tick() {
         super.tick();
-        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
+        com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.tickWaterWalk(this);
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
             if (!this.isAlive() || this.isDeadOrDying()) {
                 this.clearTelegraph();
