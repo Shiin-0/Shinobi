@@ -39,4 +39,10 @@ public class ShinobiClientMod {
         ClientSquadState.clear();
         IN_GAME_GUI.resetHud();
     }
+
+    @SubscribeEvent
+    public static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event) {
+        CameraShakeManager.reset();
+        FlashOverlayManager.clear();
+    }
 }

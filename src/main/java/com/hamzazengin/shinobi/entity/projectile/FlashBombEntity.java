@@ -27,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -43,6 +44,7 @@ public class FlashBombEntity extends ThrowableItemProjectile {
 
     public static final double FLASH_RADIUS = 7.5D;
     public static final double SELF_FLASH_RADIUS = 3.0D;
+    public static final int MAX_FLASH_DURATION_TICKS = 40;
     public static final int FLASH_LIGHT_DURATION_TICKS = TemporaryLightManager.DEFAULT_DURATION_TICKS;
 
     public record PlayerFlashParams(boolean strongFlash, float intensity, int durationTicks) {
@@ -77,13 +79,28 @@ public class FlashBombEntity extends ThrowableItemProjectile {
             dot = lookAngle.normalize().dot(toExplosion.scale(1.0D / Math.sqrt(eyeDistSq)));
         }
         float falloff = (float) Mth.clamp(1.0D - (bodyDist / FLASH_RADIUS), 0.0D, 1.0D);
-        boolean strong = dot > 0.25D || bodyDist < 3.5D;
+        boolean strong = dot > 0.25D || bodyDist < 3.0D;
         if (strong) {
-            float intensity = Mth.clamp(0.85F + 0.15F * falloff, 0.85F, 1.0F);
-            return new PlayerFlashParams(true, intensity, 90);
+            float intensity = Mth.clamp(0.90F + 0.10F * falloff, 0.90F, 1.0F);
+            int durationTicks = Mth.clamp(Math.round(30.0F + 10.0F * falloff), 28, MAX_FLASH_DURATION_TICKS);
+            return new PlayerFlashParams(true, intensity, durationTicks);
         }
-        float intensity = Mth.clamp(0.55F + 0.25F * falloff, 0.55F, 0.80F);
-        return new PlayerFlashParams(false, intensity, 65);
+        float facingFactor = Mth.clamp((float) ((dot + 1.0D) * 0.5D), 0.0F, 1.0F);
+        float blend = 0.6F * falloff + 0.4F * facingFactor;
+        float intensity = Mth.clamp(0.25F + 0.30F * blend, 0.25F, 0.55F);
+        int durationTicks = Mth.clamp(Math.round(10.0F + 14.0F * blend), 10, 24);
+        return new PlayerFlashParams(false, intensity, Math.min(durationTicks, MAX_FLASH_DURATION_TICKS));
+    }
+
+    private boolean hasLineOfSight(ServerLevel serverLevel, Vec3 explosionCenter, ServerPlayer player) {
+        HitResult hit = serverLevel.clip(new ClipContext(
+                explosionCenter,
+                player.getEyePosition(),
+                ClipContext.Block.VISUAL,
+                ClipContext.Fluid.NONE,
+                this
+        ));
+        return hit.getType() == HitResult.Type.MISS;
     }
 
     @Override
@@ -133,10 +150,11 @@ public class FlashBombEntity extends ThrowableItemProjectile {
             for (LivingEntity target : candidates) {
                 double distSq = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D).distanceToSqr(x, y, z);
 
-                // Thrower self-protection: only mild brief flash within 3.0 blocks, zero debuffs
+                // Thrower self-protection: only mild brief flash within 3.0 blocks with LOS, zero debuffs
                 if (owner != null && target == owner) {
-                    if (distSq <= selfDistSq && !isProtectedFromFlash(target) && target instanceof ServerPlayer serverPlayer) {
-                        sendFlashPacket(serverPlayer, 0.40F, 20);
+                    if (distSq <= selfDistSq && !isProtectedFromFlash(target) && target instanceof ServerPlayer serverPlayer
+                            && hasLineOfSight(serverLevel, explosionCenter, serverPlayer)) {
+                        sendFlashPacket(serverPlayer, 0.35F, 16);
                     }
                     continue;
                 }
@@ -146,17 +164,19 @@ public class FlashBombEntity extends ThrowableItemProjectile {
                 }
 
                 if (target instanceof ServerPlayer serverPlayer) {
+                    if (!hasLineOfSight(serverLevel, explosionCenter, serverPlayer)) {
+                        continue;
+                    }
                     double dist = Math.sqrt(distSq);
                     PlayerFlashParams flash = computePlayerFlash(
                             serverPlayer.getEyePosition(), serverPlayer.getLookAngle(), explosionCenter, dist);
-                    sendFlashPacket(serverPlayer, flash.intensity(), flash.durationTicks());
+                    sendFlashPacket(serverPlayer, flash.intensity(), Math.min(flash.durationTicks(), MAX_FLASH_DURATION_TICKS));
+                    // Avoid vanilla Blindness black fog so the high-intensity white screen overlay stays clean.
                     if (flash.strongFlash()) {
-                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 100, 0));
-                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 70, 1));
-                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 90, 0));
+                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, 1));
+                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, MAX_FLASH_DURATION_TICKS, 0));
                     } else {
-                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0));
-                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0));
+                        serverPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 20, 0));
                     }
                 } else if (target instanceof Mob mob) {
                     mob.setTarget(null);

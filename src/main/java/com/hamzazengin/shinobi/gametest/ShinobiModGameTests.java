@@ -492,6 +492,20 @@ public class ShinobiModGameTests {
         helper.assertTrue(com.hamzazengin.shinobi.item.NarutoItems.SAGE_TRIAL_BOSS_SPAWN_EGG.get() != null, "Sage Trial Boss spawn egg must be registered");
         helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.MISSION_BOARD.get() != null, "Mission Board block must be registered");
         helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.FLASH_BOMB.get() != null, "Flash Bomb entity must be registered");
+        var directFlash = com.hamzazengin.shinobi.entity.projectile.FlashBombEntity.computePlayerFlash(
+                new net.minecraft.world.phys.Vec3(0.0D, 64.0D, 0.0D),
+                new net.minecraft.world.phys.Vec3(1.0D, 0.0D, 0.0D),
+                new net.minecraft.world.phys.Vec3(1.0D, 64.0D, 0.0D),
+                1.0D);
+        var awayFlash = com.hamzazengin.shinobi.entity.projectile.FlashBombEntity.computePlayerFlash(
+                new net.minecraft.world.phys.Vec3(0.0D, 64.0D, 0.0D),
+                new net.minecraft.world.phys.Vec3(-1.0D, 0.0D, 0.0D),
+                new net.minecraft.world.phys.Vec3(6.0D, 64.0D, 0.0D),
+                6.0D);
+        helper.assertTrue(directFlash.durationTicks() <= 40, "Direct flash duration must not exceed 40 ticks (2.0s)");
+        helper.assertTrue(directFlash.strongFlash() && directFlash.intensity() >= 0.90F, "Close direct flash must be high intensity");
+        helper.assertTrue(!awayFlash.strongFlash() && awayFlash.durationTicks() < directFlash.durationTicks(),
+                "Facing-away far flash must be weaker and shorter than close direct flash");
         helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.HIRAISHIN_KUNAI.get() != null, "Hiraishin Kunai entity must be registered");
         helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.SAGE_TRIAL_BOSS.get() != null, "Sage Trial Boss entity must be registered");
         helper.assertTrue(NarutoAbilities.HIRAISHIN.get() != null, "Hiraishin ability must be registered");

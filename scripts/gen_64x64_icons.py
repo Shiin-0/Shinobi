@@ -417,13 +417,13 @@ def make_headband(cloth_pal, symbol=None, scratched=False):
     # 4. Village symbol
     draw_village_emblem(img, symbol)
 
-    # 5. Rogue ninja diagonal gash if scratched
+    # 5. Rogue ninja horizontal gash if scratched
     if scratched:
-        gash = [(56, 160), (200, 96)]
+        gash = [(56, 128), (200, 128)]
         # Bright upper metallic scratch lip
-        stroke_smooth(d, [(58, 155), (198, 91)], 5, rgba("#f8fbff"))
+        stroke_smooth(d, [(58, 123), (198, 123)], 4.5, rgba("#f8fbff"))
         # Deep dark gash
-        stroke_smooth(d, gash, 8.5, rgba("#101319"))
+        stroke_smooth(d, gash, 8.0, rgba("#101319"))
 
     return downsample_64(img)
 

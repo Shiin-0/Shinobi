@@ -295,6 +295,27 @@ public class ModelPartsAuditTest {
         Assertions.assertEquals("bone_shrapnel", NarutoEntities.BONE_SHRAPNEL.getId().getPath());
     }
 
+    @Test
+    public void testHeadbandArmorTextureUvBounds() throws Exception {
+        ModelPart root = HeadbandModel.createLayer().bakeRoot();
+        ModelPart metalPlate = root.getChild("head").getChild("metal_plate");
+        Assertions.assertNotNull(metalPlate, "HeadbandModel must define head.metal_plate");
+
+        Path headbandDir = Paths.get("src/main/resources/assets/shinobi/textures/models/armor/headband");
+        Assertions.assertTrue(Files.isDirectory(headbandDir), "Headband armor texture directory must exist");
+        List<Path> textures;
+        try (var stream = Files.list(headbandDir)) {
+            textures = stream.filter(p -> p.toString().endsWith(".png")).sorted().toList();
+        }
+        Assertions.assertEquals(24, textures.size(), "Expected 24 headband armor textures");
+        for (Path texPath : textures) {
+            var img = javax.imageio.ImageIO.read(texPath.toFile());
+            Assertions.assertNotNull(img, "Failed to read " + texPath.getFileName());
+            Assertions.assertEquals(512, img.getWidth(), texPath.getFileName() + " width must be 512");
+            Assertions.assertEquals(256, img.getHeight(), texPath.getFileName() + " height must be 256");
+        }
+    }
+
     private static void assertHumanoidModel(Object instance, ModelPart root, String label) {
         Assertions.assertNotNull(instance, label + " should instantiate cleanly");
         ModelPart head = root.getChild("head");

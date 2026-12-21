@@ -253,7 +253,7 @@ public class P0NetworkAndTrackerTest {
 
         ClientFlashEffectPacket posInfPacket = new ClientFlashEffectPacket(Float.POSITIVE_INFINITY, 1500);
         assertEquals(0.0F, posInfPacket.intensity(), 1e-6F);
-        assertEquals(1200, posInfPacket.durationTicks());
+        assertEquals(ClientFlashEffectPacket.MAX_DURATION_TICKS, posInfPacket.durationTicks());
 
         ClientFlashEffectPacket negInfPacket = new ClientFlashEffectPacket(Float.NEGATIVE_INFINITY, -50);
         assertEquals(0.0F, negInfPacket.intensity(), 1e-6F);
@@ -261,20 +261,20 @@ public class P0NetworkAndTrackerTest {
 
         ClientFlashEffectPacket highPacket = new ClientFlashEffectPacket(5.0F, 9999);
         assertEquals(1.0F, highPacket.intensity(), 1e-6F);
-        assertEquals(1200, highPacket.durationTicks());
+        assertEquals(ClientFlashEffectPacket.MAX_DURATION_TICKS, highPacket.durationTicks());
 
         ClientFlashEffectPacket lowPacket = new ClientFlashEffectPacket(-2.0F, -1);
         assertEquals(0.0F, lowPacket.intensity(), 1e-6F);
         assertEquals(0, lowPacket.durationTicks());
 
         // Normal codec roundtrip
-        ClientFlashEffectPacket valid = new ClientFlashEffectPacket(0.75F, 85);
+        ClientFlashEffectPacket valid = new ClientFlashEffectPacket(0.75F, 35);
         ByteBuf validBuf = Unpooled.buffer();
         ClientFlashEffectPacket.STREAM_CODEC.encode(validBuf, valid);
         ClientFlashEffectPacket decodedValid = ClientFlashEffectPacket.STREAM_CODEC.decode(validBuf);
         assertEquals(0, validBuf.readableBytes());
         assertEquals(0.75F, decodedValid.intensity(), 1e-6F);
-        assertEquals(85, decodedValid.durationTicks());
+        assertEquals(35, decodedValid.durationTicks());
 
         // Raw wire decode clamping (malicious/corrupted packet stream)
         ByteBuf rawWireBuf = Unpooled.buffer();
@@ -283,7 +283,7 @@ public class P0NetworkAndTrackerTest {
         ClientFlashEffectPacket decodedWire = ClientFlashEffectPacket.STREAM_CODEC.decode(rawWireBuf);
         assertEquals(0, rawWireBuf.readableBytes());
         assertEquals(0.0F, decodedWire.intensity(), 1e-6F);
-        assertEquals(1200, decodedWire.durationTicks());
+        assertEquals(ClientFlashEffectPacket.MAX_DURATION_TICKS, decodedWire.durationTicks());
     }
 
     // === Invariants for ShinobiMod & ClientFlashEffectPacket ===
