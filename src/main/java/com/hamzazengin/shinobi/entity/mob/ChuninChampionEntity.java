@@ -67,7 +67,7 @@ import java.util.UUID;
  * Features a yellow notched Boss Bar, multi-element jutsu AI, Chakra Dash blitzes,
  * a Phase 2 chakra shockwave below 50% HP, and high-tier scroll rewards.
  */
-public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUser {
+public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUser, com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker {
 
     public static final int CHAKRA_DASH_WINDUP_TICKS =
             BossTelegraphHelper.TelegraphType.CHAKRA_DASH.getDefaultWindupTicks();
@@ -98,6 +98,12 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
         super(type, level);
         this.xpReward = 120;
         this.bossEvent.setVisible(false);
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
     }
 
     public BossTelegraphHelper.TelegraphType getActiveTelegraph() {
@@ -324,6 +330,7 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
     @Override
     public void tick() {
         super.tick();
+        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
             if (!this.isAlive() || this.isDeadOrDying()) {
                 this.clearTelegraph();

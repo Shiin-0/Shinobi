@@ -927,5 +927,11 @@
   "shinobi.duel.draw": "決闘は引き分けに終わりました！",
   "shinobi.duel.winner": "%s が決闘で %s に勝利しました！",
   "shinobi.squad.btn.invite": "招待",
-  "shinobi.squad.input.player_hint": "プレイヤー名..."
+  "shinobi.squad.input.player_hint": "プレイヤー名...",
+  "item.shinobi.twin_tanto": "双短刀",
+  "item.shinobi.twin_tanto_offhand": "双短刀（副手）",
+  "item.shinobi.twin_tanto.desc": "右クリックで白鞘の双短刀を抜刀・納刀します。",
+  "item.shinobi.twin_tanto.state.sheathed": "状態：納刀（連結）",
+  "item.shinobi.twin_tanto.state.drawn": "状態：二刀流",
+  "item.shinobi.twin_tanto.inventory_full": "副手のアイテムをしまう空きスロットがありません！"
 }

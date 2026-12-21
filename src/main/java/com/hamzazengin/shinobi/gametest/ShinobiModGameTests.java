@@ -613,6 +613,52 @@ public class ShinobiModGameTests {
                     item + " must be registered in DispenserBlock.DISPENSER_REGISTRY");
         }
 
+        // 360-degree wall-walk tangent-space projection checks
+        net.minecraft.world.phys.Vec3 wallNormal = new net.minecraft.world.phys.Vec3(0.0D, 0.0D, 1.0D);
+        net.minecraft.world.phys.Vec3 lookAtWall = new net.minecraft.world.phys.Vec3(0.0D, 0.0D, -1.0D);
+        net.minecraft.world.phys.Vec3 idleVel = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility
+                .computeWallWalkVelocity(wallNormal, lookAtWall, 0.0F, 0.0F, 0.0F, 0.24D);
+        helper.assertTrue(Math.abs(idleVel.y) < 1.0E-4D && Math.abs(idleVel.x) < 1.0E-4D,
+                "Wall-walk idle input must cling without drifting");
+        net.minecraft.world.phys.Vec3 upVel = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility
+                .computeWallWalkVelocity(wallNormal, lookAtWall, 1.0F, 0.0F, 0.0F, 0.24D);
+        helper.assertTrue(upVel.y > 0.1D, "Wall-walk W looking at wall must climb up");
+        net.minecraft.world.phys.Vec3 downVel = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility
+                .computeWallWalkVelocity(wallNormal, lookAtWall, 1.0F, 0.0F, 45.0F, 0.24D);
+        helper.assertTrue(downVel.y < -0.1D, "Wall-walk W looking down must descend");
+        net.minecraft.world.phys.Vec3 strafeVel = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility
+                .computeWallWalkVelocity(wallNormal, lookAtWall, 0.0F, 1.0F, 0.0F, 0.24D);
+        helper.assertTrue(Math.abs(strafeVel.x) > 0.1D && Math.abs(strafeVel.y) < 1.0E-4D,
+                "Wall-walk strafe input must move horizontally along wall plane");
+
+        // Twin Tanto draw -> offhand spawn -> hotbar switch / sheathe -> dupe prevention
+        net.minecraft.world.item.ItemStack twinMain = new net.minecraft.world.item.ItemStack(
+                com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO.get());
+        helper.assertFalse(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(twinMain),
+                "Fresh Twin Tanto must start sheathed");
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, twinMain);
+        caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        boolean drew = com.hamzazengin.shinobi.item.weapons.TwinTantoItem.tryDraw(caster, caster.getMainHandItem());
+        helper.assertTrue(drew, "Twin Tanto must draw cleanly when offhand is empty");
+        helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getMainHandItem()),
+                "Twin Tanto must be marked drawn after tryDraw");
+        helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO_OFFHAND.get()),
+                "Drawing Twin Tanto must place linked offhand blade in offhand slot");
+        helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.areLinkedPair(
+                caster.getMainHandItem(), caster.getOffhandItem()),
+                "Main and offhand Twin Tanto blades must share pair ID");
+        // Simulate hotbar slot switch: swap mainhand to empty slot -> invariant must delete offhand & sheathe main
+        net.minecraft.world.item.ItemStack movedMain = caster.getMainHandItem().copy();
+        caster.getInventory().setItem(5, movedMain);
+        caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        com.hamzazengin.shinobi.item.weapons.TwinTantoLifecycleHandler.enforceInventoryInvariant(caster);
+        helper.assertTrue(caster.getOffhandItem().isEmpty(),
+                "Offhand Twin Tanto must be removed when switching away from main blade");
+        helper.assertFalse(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getInventory().getItem(5)),
+                "Main Twin Tanto must revert to sheathed when not held");
+        // Cleanup test slot
+        caster.getInventory().setItem(5, net.minecraft.world.item.ItemStack.EMPTY);
+
         helper.succeed();
     }
 }

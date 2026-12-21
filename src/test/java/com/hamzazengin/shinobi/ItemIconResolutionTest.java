@@ -142,6 +142,13 @@ public class ItemIconResolutionTest {
                     }
                 }
             }
+        } else if ("minecraft:condition".equals(type)) {
+            if (modelObj.has("on_true")) {
+                collectClientModelRefs(modelObj.getAsJsonObject("on_true"), out);
+            }
+            if (modelObj.has("on_false")) {
+                collectClientModelRefs(modelObj.getAsJsonObject("on_false"), out);
+            }
         }
     }
 

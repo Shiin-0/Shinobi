@@ -44,8 +44,8 @@ public abstract class LiquidBlockWalkMixin {
         boolean isWaterWalker = false;
         if (entity instanceof Player player) {
             isWaterWalker = WaterWalkAbility.hasActiveWaterWalk(player);
-        } else if (entity instanceof com.hamzazengin.shinobi.entity.ShadowCloneEntity clone) {
-            isWaterWalker = !clone.isSpectator() && clone.isAlive();
+        } else if (entity instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker walker) {
+            isWaterWalker = walker.canWalkOnWater();
         }
         if (!isWaterWalker) {
             return;
@@ -61,7 +61,7 @@ public abstract class LiquidBlockWalkMixin {
                 return;
             }
             VoxelShape shape;
-            if (entity instanceof com.hamzazengin.shinobi.entity.ShadowCloneEntity) {
+            if (entity instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker) {
                 shape = net.minecraft.world.phys.shapes.Shapes.block();
             } else if (amount >= 0 && amount < shinobi$WATER_LEVEL_SHAPES.length) {
                 shape = shinobi$WATER_LEVEL_SHAPES[amount];

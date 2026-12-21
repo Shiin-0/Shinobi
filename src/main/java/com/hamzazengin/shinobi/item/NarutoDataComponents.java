@@ -50,6 +50,16 @@ public class NarutoDataComponents {
                     .persistent(Identifier.CODEC)
                     .networkSynchronized(Identifier.STREAM_CODEC));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> TWIN_TANTO_DRAWN =
+            DATA_COMPONENTS.registerComponentType("twin_tanto_drawn", builder -> builder
+                    .persistent(Codec.BOOL)
+                    .networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> TWIN_TANTO_PAIR_ID =
+            DATA_COMPONENTS.registerComponentType("twin_tanto_pair_id", builder -> builder
+                    .persistent(Codec.STRING)
+                    .networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
     public static void register(IEventBus eventBus) {
         DATA_COMPONENTS.register(eventBus);
     }

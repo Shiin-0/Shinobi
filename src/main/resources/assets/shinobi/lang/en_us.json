@@ -927,5 +927,11 @@
   "shinobi.duel.draw": "The duel ended in a draw!",
   "shinobi.duel.winner": "%s defeated %s in a duel!",
   "shinobi.squad.btn.invite": "Invite",
-  "shinobi.squad.input.player_hint": "Player name..."
+  "shinobi.squad.input.player_hint": "Player name...",
+  "item.shinobi.twin_tanto": "Twin Tantō",
+  "item.shinobi.twin_tanto_offhand": "Twin Tantō (Offhand)",
+  "item.shinobi.twin_tanto.desc": "Right-click to draw or sheathe the paired shirasaya blades.",
+  "item.shinobi.twin_tanto.state.sheathed": "Stance: Sheathed (Unified)",
+  "item.shinobi.twin_tanto.state.drawn": "Stance: Dual-Wield",
+  "item.shinobi.twin_tanto.inventory_full": "No free inventory slot to stow your offhand item!"
 }

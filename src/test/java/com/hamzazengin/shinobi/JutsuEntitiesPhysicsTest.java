@@ -140,6 +140,14 @@ public class JutsuEntitiesPhysicsTest {
         assertEquals(180.0F, Math.abs(WaterBulletEntity.computeYawFromMotion(new Vec3(0, 0, -1))), 0.01F);
         assertEquals(45.0F, WaterBulletEntity.computePitchFromMotion(new Vec3(0, 1, 1)), 0.01F);
         assertEquals(-45.0F, WaterBulletEntity.computePitchFromMotion(new Vec3(0, -1, 1)), 0.01F);
+
+        assertEquals(FireballJutsuEntity.ENTITY_SIZE, WaterBulletEntity.ENTITY_SIZE, 1.0E-4F);
+        assertEquals(FireballJutsuEntity.INITIAL_SCALE, WaterBulletEntity.INITIAL_SCALE, 1.0E-4F);
+        assertEquals(FireballJutsuEntity.GROW_SCALE, WaterBulletEntity.GROW_SCALE, 1.0E-4F);
+        assertEquals(0.35F, WaterBulletEntity.computeGrowthScale(0.0F), 1.0E-4F);
+        assertEquals(1.00F, WaterBulletEntity.computeGrowthScale(10.0F), 1.0E-4F);
+        assertEquals(0.65F, WaterBulletEntity.SPLASH_DAMAGE_RATIO, 1.0E-4F);
+        assertEquals(0, WaterBulletEntity.extinguishNearbyNormalFires(null, null, 2));
     }
 
     @Test

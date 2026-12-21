@@ -927,5 +927,11 @@
   "shinobi.duel.draw": "Düello berabere bitti!",
   "shinobi.duel.winner": "%s, %s oyuncusunu düelloda yendi!",
   "shinobi.squad.btn.invite": "Davet Et",
-  "shinobi.squad.input.player_hint": "Oyuncu adı..."
+  "shinobi.squad.input.player_hint": "Oyuncu adı...",
+  "item.shinobi.twin_tanto": "İkili Tantō",
+  "item.shinobi.twin_tanto_offhand": "İkili Tantō (Sol El)",
+  "item.shinobi.twin_tanto.desc": "Ortak shirasaya kılıfından çekmek veya kapatmak için sağ tıkla.",
+  "item.shinobi.twin_tanto.state.sheathed": "Durum: Kılıflı (Birleşik)",
+  "item.shinobi.twin_tanto.state.drawn": "Durum: Çift El",
+  "item.shinobi.twin_tanto.inventory_full": "Sol eldeki eşyayı taşımak için envanterde boş yer yok!"
 }

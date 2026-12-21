@@ -15,9 +15,14 @@ public abstract class LivingEntityWaterWalkMixin {
 
     @Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)
     private void shinobi$canStandOnWater(FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
-        if ((Object) this instanceof Player player
-                && (fluid.is(Fluids.WATER) || fluid.is(Fluids.FLOWING_WATER))
-                && WaterWalkAbility.hasActiveWaterWalk(player)) {
+        if (!(fluid.is(Fluids.WATER) || fluid.is(Fluids.FLOWING_WATER))) {
+            return;
+        }
+        Object self = this;
+        if (self instanceof Player player && WaterWalkAbility.hasActiveWaterWalk(player)) {
+            cir.setReturnValue(true);
+        } else if (self instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker walker
+                && walker.canWalkOnWater()) {
             cir.setReturnValue(true);
         }
     }

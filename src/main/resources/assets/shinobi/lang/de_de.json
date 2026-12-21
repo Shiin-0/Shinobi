@@ -927,5 +927,11 @@
   "shinobi.duel.draw": "Das Duell endete unentschieden!",
   "shinobi.duel.winner": "%s hat %s im Duell besiegt!",
   "shinobi.squad.btn.invite": "Einladen",
-  "shinobi.squad.input.player_hint": "Spielername..."
+  "shinobi.squad.input.player_hint": "Spielername...",
+  "item.shinobi.twin_tanto": "Zwillings-Tantō",
+  "item.shinobi.twin_tanto_offhand": "Zwillings-Tantō (Nebenhand)",
+  "item.shinobi.twin_tanto.desc": "Rechtsklick, um die verbundenen Shirasaya-Klingen zu ziehen oder einzustecken.",
+  "item.shinobi.twin_tanto.state.sheathed": "Haltung: Eingesteckt (Vereint)",
+  "item.shinobi.twin_tanto.state.drawn": "Haltung: Doppelklinge",
+  "item.shinobi.twin_tanto.inventory_full": "Kein freier Inventarplatz für den Gegenstand in der Nebenhand!"
 }

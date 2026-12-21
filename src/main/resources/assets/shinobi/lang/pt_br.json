@@ -927,5 +927,11 @@
   "shinobi.duel.draw": "O duelo terminou empatado!",
   "shinobi.duel.winner": "%s derrotou %s em um duelo!",
   "shinobi.squad.btn.invite": "Convidar",
-  "shinobi.squad.input.player_hint": "Nome do jogador..."
+  "shinobi.squad.input.player_hint": "Nome do jogador...",
+  "item.shinobi.twin_tanto": "Tantō Gêmeo",
+  "item.shinobi.twin_tanto_offhand": "Tantō Gêmeo (Mão Secundária)",
+  "item.shinobi.twin_tanto.desc": "Clique direito para sacar ou embainhar as lâminas shirasaya unidas.",
+  "item.shinobi.twin_tanto.state.sheathed": "Postura: Embainhado (Unificado)",
+  "item.shinobi.twin_tanto.state.drawn": "Postura: Lâmina Dupla",
+  "item.shinobi.twin_tanto.inventory_full": "Sem espaço livre no inventário para guardar o item da mão secundária!"
 }

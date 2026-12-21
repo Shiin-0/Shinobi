@@ -83,7 +83,7 @@ import java.util.function.BiConsumer;
  * Defeating this boss unlocks {@code shinobi:sage_mode} for participating duelists.
  * Entity drops are defined in {@code data/shinobi/loot_table/entities/sage_trial_boss.json}.
  */
-public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser {
+public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser, com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker {
 
     public static final Identifier SAGE_MODE_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "sage_mode");
     public static final double BOSS_PARTICIPATION_RADIUS = 32.0D;
@@ -134,6 +134,12 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
         super(type, level);
         this.xpReward = 200;
         this.bossEvent.setVisible(false);
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
     }
 
     public BossTelegraphHelper.TelegraphType getActiveTelegraph() {
@@ -450,6 +456,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
     public void tick() {
         this.prevLeapTicks = this.entityData.get(DATA_LEAP_TICKS);
         super.tick();
+        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
 
         if (this.level().isClientSide()) {
             this.spawnClientAmbientParticles();

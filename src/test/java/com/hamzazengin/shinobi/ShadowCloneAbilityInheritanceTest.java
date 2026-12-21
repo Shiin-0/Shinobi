@@ -253,8 +253,8 @@ public class ShadowCloneAbilityInheritanceTest {
                 ShadowCloneEntity.computeCloneJutsuDamageMultiplier(2, true), 0.0001F);
 
         String mixinSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/mixin/common/LiquidBlockWalkMixin.java"));
-        assertTrue(mixinSrc.contains("ShadowCloneEntity"),
-                "LiquidBlockWalkMixin must support ShadowCloneEntity water collision");
+        assertTrue(mixinSrc.contains("ChakraWaterWalker"),
+                "LiquidBlockWalkMixin must support ChakraWaterWalker water collision");
 
         String eyesLayerSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/client/renderer/entity/layers/SharinganEyesLayer.java"));
         assertTrue(eyesLayerSrc.contains("renderSagePigmentQuad") && !eyesLayerSrc.contains("renderSagePigmentQuad(poseStack, submitNodeCollector, packedLight);\n            Identifier sageEyeTexture"),
@@ -262,24 +262,25 @@ public class ShadowCloneAbilityInheritanceTest {
     }
 
     @Test
-    @DisplayName("ShadowCloneEntity uses CloneWaterWalkNavigation, underwater-only FloatGoal, 16px water collision, and non-conflicting follow AI")
+    @DisplayName("ShadowCloneEntity uses shared ShinobiWaterWalkNavigation, underwater-only FloatGoal, 16px water collision, and non-conflicting follow AI")
     void testCloneWaterWalkNavigationAndGoalPriorities() throws IOException {
         String entitySrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/entity/ShadowCloneEntity.java"));
-        assertTrue(entitySrc.contains("CloneWaterWalkNavigation"),
-                "ShadowCloneEntity must define CloneWaterWalkNavigation for water surface pathfinding");
-        assertTrue(entitySrc.contains("CloneWalkNodeEvaluator"),
-                "ShadowCloneEntity must define CloneWalkNodeEvaluator treating water surface as WALKABLE");
+        assertTrue(entitySrc.contains("ShinobiWaterWalkNavigation"),
+                "ShadowCloneEntity must use shared ShinobiWaterWalkNavigation for water surface pathfinding");
+        assertTrue(entitySrc.contains("ChakraWaterWalker"),
+                "ShadowCloneEntity must implement ChakraWaterWalker");
         assertTrue(entitySrc.contains("isUnderWater()"),
                 "FloatGoal on ShadowCloneEntity must only trigger when underwater, not on the water surface");
         assertTrue(entitySrc.contains("this.tickCount % 4 == 0"),
                 "ShadowCloneEntity must emit Sage Mode aura particles every 4 ticks matching player");
 
-        assertTrue(entitySrc.contains("getFloorLevel") && entitySrc.contains("PathType.OPEN"),
-                "CloneWalkNodeEvaluator must evaluate air above water as WALKABLE with floor level pos.getY()");
+        String evalSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/entity/ai/ShinobiWaterWalkNodeEvaluator.java"));
+        assertTrue(evalSrc.contains("getFloorLevel") && evalSrc.contains("PathType.OPEN"),
+                "ShinobiWaterWalkNodeEvaluator must evaluate air above water as WALKABLE with floor level pos.getY()");
 
         String mixinSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/mixin/common/LiquidBlockWalkMixin.java"));
         assertTrue(mixinSrc.contains("Shapes.block()"),
-                "LiquidBlockWalkMixin must return full 16px Shapes.block() for ShadowCloneEntity on surface water");
+                "LiquidBlockWalkMixin must return full 16px Shapes.block() for ChakraWaterWalker on surface water");
 
         String goalsSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/entity/ai/ShadowCloneGoals.java"));
         assertTrue(goalsSrc.contains("solidOrWaterBelow"),

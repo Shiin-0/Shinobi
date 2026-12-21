@@ -927,5 +927,11 @@
   "shinobi.duel.draw": "¡El duelo terminó en empate!",
   "shinobi.duel.winner": "¡%s derrotó a %s en un duelo!",
   "shinobi.squad.btn.invite": "Invitar",
-  "shinobi.squad.input.player_hint": "Nombre del jugador..."
+  "shinobi.squad.input.player_hint": "Nombre del jugador...",
+  "item.shinobi.twin_tanto": "Tantō Gemelo",
+  "item.shinobi.twin_tanto_offhand": "Tantō Gemelo (Mano Izquierda)",
+  "item.shinobi.twin_tanto.desc": "Clic derecho para desenfundar o envainar las hojas shirasaya unidas.",
+  "item.shinobi.twin_tanto.state.sheathed": "Postura: Envainada (Unificada)",
+  "item.shinobi.twin_tanto.state.drawn": "Postura: Doble Hoja",
+  "item.shinobi.twin_tanto.inventory_full": "¡No hay espacio libre en el inventario para guardar el objeto secundario!"
 }

@@ -181,6 +181,16 @@ public class RecipeGen extends RecipeProvider {
                 .unlockedBy("has_chakra_metal", has(NarutoItems.CHAKRA_METAL.get()))
                 .save(this.output);
 
+        shaped(RecipeCategory.COMBAT, NarutoItems.TWIN_TANTO.get())
+                .pattern(" CG")
+                .pattern("CDC")
+                .pattern("GC ")
+                .define('C', NarutoItems.CHAKRA_METAL.get())
+                .define('G', Items.GOLD_INGOT)
+                .define('D', Items.DARK_OAK_PLANKS)
+                .unlockedBy("has_chakra_metal", has(NarutoItems.CHAKRA_METAL.get()))
+                .save(this.output);
+
         shaped(RecipeCategory.COMBAT, NarutoItems.GUNBAI_UCHIWA.get())
                 .pattern("CRC")
                 .pattern("CCC")

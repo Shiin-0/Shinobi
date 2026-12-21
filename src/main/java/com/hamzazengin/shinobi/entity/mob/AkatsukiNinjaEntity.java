@@ -52,7 +52,7 @@ import java.util.Locale;
  * Features 3 distinct archetypes (Flame Illusion, Tide Shark, Clay Tempest) with dynamic Boss Bar titles,
  * specialized elemental Jutsu AI profiles, Chakra Dash blitzes, and +5 exam progress on defeat.
  */
-public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser {
+public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser, com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker {
 
     public enum AkatsukiArchetype {
         FLAME_ILLUSION("flame_illusion", 160.0D, 0.36D, 8.5D),
@@ -135,6 +135,12 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser {
     public AkatsukiNinjaEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.xpReward = 75;
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
     }
 
     public BossTelegraphHelper.TelegraphType getActiveTelegraph() {
@@ -345,6 +351,7 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser {
     @Override
     public void tick() {
         super.tick();
+        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
             if (!this.isAlive() || this.isDeadOrDying()) {
                 this.clearTelegraph();

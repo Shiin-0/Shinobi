@@ -41,7 +41,7 @@ import javax.annotation.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
-public class ShadowCloneEntity extends PathfinderMob {
+public class ShadowCloneEntity extends PathfinderMob implements com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker {
 
     public static final int MODE_FOLLOW = 0;
     public static final int MODE_PATROL = 1;
@@ -171,7 +171,7 @@ public class ShadowCloneEntity extends PathfinderMob {
 
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
-        return new CloneWaterWalkNavigation(this, level);
+        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
     }
 
     @Override
@@ -203,61 +203,6 @@ public class ShadowCloneEntity extends PathfinderMob {
         this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false,
                 (target, serverLevel) -> target instanceof Enemy && !(target instanceof ShadowCloneEntity) && (this.ownerUUID == null || !target.getUUID().equals(this.ownerUUID))));
-    }
-
-    private static final class CloneWalkNodeEvaluator extends net.minecraft.world.level.pathfinder.WalkNodeEvaluator {
-        @Override
-        public net.minecraft.world.level.pathfinder.PathType getPathType(
-                net.minecraft.world.level.pathfinder.PathfindingContext context, int x, int y, int z) {
-            net.minecraft.world.level.pathfinder.PathType type = super.getPathType(context, x, y, z);
-            if (type == net.minecraft.world.level.pathfinder.PathType.WATER) {
-                return net.minecraft.world.level.pathfinder.PathType.WALKABLE;
-            }
-            if (type == net.minecraft.world.level.pathfinder.PathType.OPEN) {
-                net.minecraft.core.BlockPos pos = new net.minecraft.core.BlockPos(x, y, z);
-                if (!context.level().getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
-                        && context.level().getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.WATER)) {
-                    return net.minecraft.world.level.pathfinder.PathType.WALKABLE;
-                }
-            }
-            return type;
-        }
-
-        @Override
-        protected double getFloorLevel(net.minecraft.core.BlockPos pos) {
-            if (this.currentContext != null
-                    && !this.currentContext.level().getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
-                    && this.currentContext.level().getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.WATER)) {
-                return (double) pos.getY();
-            }
-            return super.getFloorLevel(pos);
-        }
-    }
-
-    private static final class CloneWaterWalkNavigation extends net.minecraft.world.entity.ai.navigation.GroundPathNavigation {
-        CloneWaterWalkNavigation(ShadowCloneEntity clone, Level level) {
-            super(clone, level);
-        }
-
-        @Override
-        protected net.minecraft.world.level.pathfinder.PathFinder createPathFinder(int maxVisitedNodes) {
-            this.nodeEvaluator = new CloneWalkNodeEvaluator();
-            return new net.minecraft.world.level.pathfinder.PathFinder(this.nodeEvaluator, maxVisitedNodes);
-        }
-
-        @Override
-        protected boolean canUpdatePath() {
-            return this.mob.onGround() || this.mob.isInWater() || this.mob.isInLiquid();
-        }
-
-        @Override
-        public boolean isStableDestination(net.minecraft.core.BlockPos pos) {
-            if (!this.level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER)
-                    && this.level.getFluidState(pos.below()).is(net.minecraft.tags.FluidTags.WATER)) {
-                return true;
-            }
-            return this.level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER) || super.isStableDestination(pos);
-        }
     }
 
     public void setOwner(Player player) {
@@ -473,6 +418,7 @@ public class ShadowCloneEntity extends PathfinderMob {
     @Override
     public void tick() {
         super.tick();
+        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
         if (!this.isSpectator() && this.isAlive()) {
             this.updateWaterWalkMovement();
         }
