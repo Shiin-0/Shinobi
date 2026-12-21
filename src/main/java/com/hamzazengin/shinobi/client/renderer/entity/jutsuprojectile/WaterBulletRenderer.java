@@ -24,11 +24,14 @@ public class WaterBulletRenderer extends EntityRenderer<WaterBulletEntity, Water
     private static final RenderType RENDER_TYPE = RenderTypes.entityTranslucent(WATER_BULLET_TEX);
     private static final RenderType EYES_RENDER_TYPE = RenderTypes.eyes(WATER_BULLET_TEX);
 
+    public static final float STANDARD_BASE_SCALE = 2.55F;
+
     public static class WaterBulletRenderState extends EntityRenderState {
         public float yRot;
         public float xRot;
         public float age;
         public float progress;
+        public float scale = STANDARD_BASE_SCALE * WaterBulletEntity.INITIAL_SCALE;
         public boolean isDragon;
     }
 
@@ -64,6 +67,8 @@ public class WaterBulletRenderer extends EntityRenderer<WaterBulletEntity, Water
         state.age = age;
         state.progress = Mth.clamp(age / maxLife, 0.0F, 1.0F);
         state.isDragon = entity.isDragon();
+        float dragonMult = state.isDragon ? WaterBulletEntity.DRAGON_SIZE_MULT : 1.0F;
+        state.scale = STANDARD_BASE_SCALE * dragonMult * WaterBulletEntity.computeGrowthScale(age);
     }
 
     @Override
@@ -71,27 +76,47 @@ public class WaterBulletRenderer extends EntityRenderer<WaterBulletEntity, Water
                        CameraRenderState cameraRenderState) {
         JutsuObjMesh mesh = JutsuObjMesh.getOrLoad(WATER_BULLET_OBJ);
         float fadeOut = RenderMathUtil.fadeOut(state.progress, 0.82F);
-        float dragonSizeMult = state.isDragon ? 1.65F : 1.0F;
+        float age = state.age;
+        float scale = state.scale;
+        float pulse = 1.0F + 0.05F * Mth.sin(age * 0.55F);
 
         poseStack.pushPose();
         try {
+            poseStack.translate(0.0D, scale * 0.44D, 0.0D);
             poseStack.rotateDegrees(Axis.YP, 180.0F - state.yRot);
             poseStack.rotateDegrees(Axis.XP, state.xRot);
-            poseStack.translate(0.0D, 0.25D, 0.0D);
-            poseStack.scale(dragonSizeMult, dragonSizeMult, dragonSizeMult);
 
-            // Aligned OBJ water core
-            submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, consumer) ->
-                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                            1.0F, 1.0F, 1.0F, 0.90F * fadeOut)
-            );
-
-            // Subtle eyes glow outer layer (1.08x)
+            // 1. Dense swirling inner water core
             poseStack.pushPose();
-            poseStack.scale(1.08F, 1.08F, 1.08F);
+            float coreScale = scale * 0.72F * (1.0F - 0.04F * Mth.sin(age * 0.55F));
+            poseStack.scale(coreScale, coreScale, coreScale);
+            poseStack.rotateDegrees(Axis.ZP, age * 16.0F);
             submitNodeCollector.submitCustomGeometry(poseStack, EYES_RENDER_TYPE, (pose, consumer) ->
                     mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
-                            0.25F, 0.72F, 1.0F, 0.38F * fadeOut)
+                            0.35F, 0.82F, 1.0F, 0.52F * fadeOut)
+            );
+            poseStack.popPose();
+
+            // 2. Main heavy water mass (Fireball-matched scale)
+            poseStack.pushPose();
+            float bodyScale = scale * pulse;
+            poseStack.scale(bodyScale, bodyScale, bodyScale);
+            poseStack.rotateDegrees(Axis.ZP, -age * 10.5F);
+            submitNodeCollector.submitCustomGeometry(poseStack, RENDER_TYPE, (pose, consumer) ->
+                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                            0.92F, 0.98F, 1.0F, 0.92F * fadeOut)
+            );
+            poseStack.popPose();
+
+            // 3. Counter-rotating translucent foam/mist shell (1.16x)
+            poseStack.pushPose();
+            float shellScale = scale * 1.16F * pulse;
+            poseStack.scale(shellScale, shellScale, shellScale);
+            poseStack.rotateDegrees(Axis.ZP, age * 13.5F);
+            poseStack.rotateDegrees(Axis.XP, age * 6.0F);
+            submitNodeCollector.submitCustomGeometry(poseStack, EYES_RENDER_TYPE, (pose, consumer) ->
+                    mesh.render(pose, consumer, RenderMathUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY,
+                            0.55F, 0.90F, 1.0F, 0.34F * fadeOut)
             );
             poseStack.popPose();
         } finally {

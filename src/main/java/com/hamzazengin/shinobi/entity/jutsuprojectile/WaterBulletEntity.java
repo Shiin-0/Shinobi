@@ -1,7 +1,10 @@
 package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.abilities.ChakraElement;
+import com.hamzazengin.shinobi.block.NarutoBlocks;
 import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -11,13 +14,17 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -30,9 +37,20 @@ import java.util.List;
 
 /**
  * Suiton: Water Bullet Projectile Entity (Mizurappa / Suikōdan)
- * Physical water projectile derived from ThrowableItemProjectile with splash particles and impact damage.
+ * Heavy growing water projectile matching Fireball scale with splash AoE knockback,
+ * fire extinguishing (preserving Amaterasu), and zero block destruction.
  */
 public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuProjectile {
+
+    public static final float INITIAL_SCALE = 0.35F;
+    public static final float GROW_SCALE = 0.65F;
+    public static final float GROW_TIME = 10.0F;
+    public static final float ENTITY_SIZE = 2.4F;
+    public static final float DRAGON_SIZE_MULT = 1.35F;
+    public static final double SPLASH_RADIUS = 3.2D;
+    public static final double DRAGON_SPLASH_RADIUS = 4.2D;
+    public static final float SPLASH_DAMAGE_RATIO = 0.65F;
+    public static final int EXTINGUISH_RADIUS = 2;
 
     private static final EntityDataAccessor<Integer> DATA_MAX_LIFE =
             SynchedEntityData.defineId(WaterBulletEntity.class, EntityDataSerializers.INT);
@@ -48,6 +66,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
     private float motionPitch;
     private boolean hasMotionRot = false;
     private int lockedTargetId = -1;
+    private int directHitEntityId = -1;
 
     public static float computeYawFromMotion(Vec3 motion) {
         return (float) (Mth.atan2(-motion.x, motion.z) * (180.0D / Math.PI));
@@ -55,6 +74,11 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
 
     public static float computePitchFromMotion(Vec3 motion) {
         return (float) (Mth.atan2(motion.y, motion.horizontalDistance()) * (180.0D / Math.PI));
+    }
+
+    public static float computeGrowthScale(float ageTicks) {
+        float growth = Mth.clamp(ageTicks / GROW_TIME, 0.0F, 1.0F);
+        return INITIAL_SCALE + GROW_SCALE * growth;
     }
 
     public void alignRotationToMovement() {
@@ -120,17 +144,45 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
     @Override
     public void explodeAndDiscard() {
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
+            extinguishNearbyNormalFires(serverLevel, this.blockPosition(), EXTINGUISH_RADIUS);
             serverLevel.playSound(null, this.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.5F, 1.0F);
             serverLevel.sendParticles(ParticleTypes.SPLASH,
-                    this.getX(), this.getY() + 0.4D, this.getZ(),
-                    25, 0.5D, 0.5D, 0.5D, 0.15D,
+                    this.getX(), this.getY() + 0.6D, this.getZ(),
+                    28, 0.7D, 0.6D, 0.7D, 0.16D,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            serverLevel.sendParticles(ParticleTypes.BUBBLE,
-                    this.getX(), this.getY() + 0.4D, this.getZ(),
-                    15, 0.4D, 0.4D, 0.4D, 0.1D,
+            serverLevel.sendParticles(ParticleTypes.BUBBLE_POP,
+                    this.getX(), this.getY() + 0.6D, this.getZ(),
+                    14, 0.6D, 0.5D, 0.6D, 0.08D,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
         this.discard();
+    }
+
+    public static int extinguishNearbyNormalFires(ServerLevel serverLevel, BlockPos center, int radius) {
+        if (serverLevel == null || center == null || radius < 0) {
+            return 0;
+        }
+        int extinguished = 0;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dx = -radius; dx <= radius; dx++) {
+            for (int dy = -radius; dy <= radius; dy++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    cursor.set(center.getX() + dx, center.getY() + dy, center.getZ() + dz);
+                    if (!serverLevel.isLoaded(cursor)) {
+                        continue;
+                    }
+                    BlockState state = serverLevel.getBlockState(cursor);
+                    if (state.is(NarutoBlocks.AMATERASU_FIRE.get())) {
+                        continue;
+                    }
+                    if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) {
+                        serverLevel.removeBlock(cursor, false);
+                        extinguished++;
+                    }
+                }
+            }
+        }
+        return extinguished;
     }
 
     public WaterBulletEntity(EntityType<? extends WaterBulletEntity> type, Level level) {
@@ -156,13 +208,29 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
     }
 
     @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (DATA_IS_DRAGON.equals(key)) {
+            this.refreshDimensions();
+        }
+    }
+
+    @Override
+    public EntityDimensions getDimensions(Pose pose) {
+        float scale = computeGrowthScale(this.tickCount);
+        float base = this.isDragon() ? ENTITY_SIZE * DRAGON_SIZE_MULT : ENTITY_SIZE;
+        float size = Math.max(0.35F, base * scale);
+        return EntityDimensions.scalable(size, size);
+    }
+
+    @Override
     protected boolean canHitEntity(Entity target) {
         if (target instanceof JutsuVisualEffectEntity visual) {
             return JutsuProjectile.isBarrierForProjectile(visual, this.getOwner());
         }
         Entity owner = this.getOwner();
         if (target == owner || (owner != null && target.getUUID().equals(owner.getUUID()))
-                || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(owner, target)) {
+                || ShadowCloneEntity.areAllies(owner, target)) {
             return false;
         }
         return super.canHitEntity(target);
@@ -198,6 +266,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
         if (dragon) {
             this.jutsuPower = 90;
         }
+        this.refreshDimensions();
     }
 
     @Override
@@ -217,21 +286,29 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
 
         super.tick();
 
+        if (this.tickCount <= 12) {
+            this.refreshDimensions();
+        }
+
         if (this.level().isClientSide()) {
             this.syncRotationFromMotion();
-            int particleCount = this.isDragon() ? 5 : 3;
-            for (int i = 0; i < particleCount; i++) {
+            float spread = 0.45F + 0.55F * computeGrowthScale(this.tickCount);
+            double centerY = this.getY() + this.getBbHeight() * 0.45D;
+            int splashCount = this.isDragon() ? 3 : 2;
+            for (int i = 0; i < splashCount; i++) {
+                double angle = (this.tickCount * 0.6D) + (i * Math.PI * 2.0D / splashCount);
                 this.level().addParticle(ParticleTypes.SPLASH,
-                        this.getX() + (this.random.nextDouble() - 0.5D) * 0.6D,
-                        this.getY() + 0.3D + (this.random.nextDouble() - 0.5D) * 0.6D,
-                        this.getZ() + (this.random.nextDouble() - 0.5D) * 0.6D,
-                        0.0D, 0.05D, 0.0D);
-                this.level().addParticle(ParticleTypes.DRIPPING_WATER,
-                        this.getX() + (this.random.nextDouble() - 0.5D) * 0.4D,
-                        this.getY() + 0.2D,
-                        this.getZ() + (this.random.nextDouble() - 0.5D) * 0.4D,
-                        0.0D, -0.02D, 0.0D);
+                        this.getX() + Math.cos(angle) * spread * 0.55D,
+                        centerY + (this.random.nextDouble() - 0.5D) * spread * 0.5D,
+                        this.getZ() + Math.sin(angle) * spread * 0.55D,
+                        0.0D, 0.06D, 0.0D);
             }
+            this.level().addParticle(
+                    (this.tickCount & 1) == 0 ? ParticleTypes.BUBBLE_POP : ParticleTypes.DRIPPING_WATER,
+                    this.getX() + (this.random.nextDouble() - 0.5D) * spread,
+                    centerY + (this.random.nextDouble() - 0.5D) * spread * 0.4D,
+                    this.getZ() + (this.random.nextDouble() - 0.5D) * spread,
+                    0.0D, -0.02D, 0.0D);
         } else if (this.level() instanceof ServerLevel serverLevel) {
             if (this.isDragon() && this.tickCount > 2) {
                 this.steerTowardNearestTarget(serverLevel);
@@ -248,7 +325,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
                 for (Entity e : others) {
                     if (e instanceof JutsuProjectile other && this.isAlive() && e.isAlive()) {
                         if (other instanceof net.minecraft.world.entity.projectile.Projectile p && owner != null && p.getOwner() != null
-                                && (p.getOwner() == owner || com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(owner, p.getOwner()))) {
+                                && (p.getOwner() == owner || ShadowCloneEntity.areAllies(owner, p.getOwner()))) {
                             continue;
                         }
                         this.handleClash(other);
@@ -335,6 +412,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
             if (hitEntity == owner) {
                 return;
             }
+            this.directHitEntityId = hitEntity.getId();
 
             float dmg = this.getDamage();
             if (owner instanceof LivingEntity livingOwner) {
@@ -345,7 +423,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
 
             hitEntity.clearFire();
             if (hitEntity instanceof LivingEntity livingTarget) {
-                double pushScale = this.isDragon() ? 1.85D : 1.4D;
+                double pushScale = this.isDragon() ? 1.85D : 1.45D;
                 Vec3 motion = this.getDeltaMovement();
                 Vec3 dir = motion.lengthSqr() > 1.0E-4D ? motion.normalize() : new Vec3(0, 0, 1);
                 Vec3 push = dir.scale(pushScale).add(0.0D, this.isDragon() ? 0.45D : 0.35D, 0.0D);
@@ -364,14 +442,45 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
     protected void onHit(HitResult result) {
         super.onHit(result);
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, this.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.5F, 1.0F);
+            Vec3 impactPos = result != null && result.getLocation() != null ? result.getLocation() : this.position();
+            BlockPos impactBlock = BlockPos.containing(impactPos);
+            extinguishNearbyNormalFires(serverLevel, impactBlock, EXTINGUISH_RADIUS);
+
+            double splashRadius = this.isDragon() ? DRAGON_SPLASH_RADIUS : SPLASH_RADIUS;
+            float splashDamage = this.getDamage() * SPLASH_DAMAGE_RATIO;
+            Entity owner = this.getOwner();
+            AABB splashBox = new AABB(
+                    impactPos.x - splashRadius, impactPos.y - splashRadius, impactPos.z - splashRadius,
+                    impactPos.x + splashRadius, impactPos.y + splashRadius, impactPos.z + splashRadius);
+            List<LivingEntity> splashTargets = serverLevel.getEntitiesOfClass(LivingEntity.class, splashBox,
+                    e -> e.isAlive()
+                            && e.getId() != this.directHitEntityId
+                            && e != owner
+                            && !(owner != null && ShadowCloneEntity.areAllies(owner, e))
+                            && e.position().add(0.0D, e.getBbHeight() * 0.5D, 0.0D).distanceToSqr(impactPos) <= splashRadius * splashRadius);
+            for (LivingEntity splashTarget : splashTargets) {
+                if (owner instanceof LivingEntity livingOwner) {
+                    splashTarget.hurtServer(serverLevel, serverLevel.damageSources().mobProjectile(this, livingOwner), splashDamage);
+                } else {
+                    splashTarget.hurtServer(serverLevel, serverLevel.damageSources().drown(), splashDamage);
+                }
+                splashTarget.clearFire();
+                Vec3 away = splashTarget.position().subtract(impactPos);
+                Vec3 horizAway = new Vec3(away.x, 0.0D, away.z);
+                Vec3 pushDir = horizAway.lengthSqr() > 1.0E-4D ? horizAway.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+                double knock = this.isDragon() ? 1.15D : 0.85D;
+                splashTarget.setDeltaMovement(splashTarget.getDeltaMovement().add(pushDir.x * knock, 0.28D, pushDir.z * knock));
+                splashTarget.needsSync = true;
+            }
+
+            serverLevel.playSound(null, impactBlock, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.6F, 0.92F);
             serverLevel.sendParticles(ParticleTypes.SPLASH,
-                    this.getX(), this.getY() + 0.5D, this.getZ(),
-                    this.isDragon() ? 45 : 25, 0.5D, 0.5D, 0.5D, 0.15D,
+                    impactPos.x, impactPos.y + 0.45D, impactPos.z,
+                    this.isDragon() ? 45 : 32, 0.9D, 0.6D, 0.9D, 0.18D,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            serverLevel.sendParticles(ParticleTypes.BUBBLE,
-                    this.getX(), this.getY() + 0.5D, this.getZ(),
-                    this.isDragon() ? 24 : 12, 0.4D, 0.4D, 0.4D, 0.1D,
+            serverLevel.sendParticles(ParticleTypes.BUBBLE_POP,
+                    impactPos.x, impactPos.y + 0.45D, impactPos.z,
+                    this.isDragon() ? 22 : 14, 0.7D, 0.5D, 0.7D, 0.10D,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
             this.discard();
         }
