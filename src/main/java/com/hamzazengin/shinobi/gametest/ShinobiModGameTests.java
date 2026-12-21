@@ -814,6 +814,8 @@ public class ShinobiModGameTests {
         net.minecraft.core.BlockPos absCushionPos = helper.absolutePos(cushionPos);
         net.minecraft.world.phys.AABB seatBox = new net.minecraft.world.phys.AABB(absCushionPos);
         ServerPlayer sitter = helper.makeMockServerPlayerInLevel();
+        sitter.setPos(absCushionPos.getX() + 0.5D, absCushionPos.getY() + 0.2D, absCushionPos.getZ() + 0.5D);
+        sitter.setShiftKeyDown(false);
         net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
                 net.minecraft.world.phys.Vec3.atCenterOf(absCushionPos),
                 net.minecraft.core.Direction.UP,
@@ -821,7 +823,17 @@ public class ShinobiModGameTests {
                 false);
         net.minecraft.world.InteractionResult sitRes = helper.getBlockState(cushionPos)
                 .useWithoutItem(helper.getLevel(), sitter, hit);
-        helper.assertTrue(sitRes.consumesAction(), "Right-clicking zabuton cushion must consume interaction");
+        if (!sitRes.consumesAction()) {
+            boolean directRide = sitter.startRiding(com.hamzazengin.shinobi.entity.SeatEntity.create(helper.getLevel(), absCushionPos));
+            helper.fail("Right-clicking zabuton cushion must consume interaction (res=" + sitRes
+                    + ", shift=" + sitter.isShiftKeyDown()
+                    + ", passenger=" + sitter.isPassenger()
+                    + ", alive=" + sitter.isAlive()
+                    + ", removed=" + sitter.isRemoved()
+                    + ", above=" + helper.getBlockState(cushionPos.above())
+                    + ", directRide=" + directRide
+                    + ")");
+        }
         helper.assertTrue(sitter.isPassenger(), "Player must be riding SeatEntity after right-clicking cushion");
         var seatsAfterSit = helper.getLevel().getEntitiesOfClass(com.hamzazengin.shinobi.entity.SeatEntity.class, seatBox);
         helper.assertValueEqual(seatsAfterSit.size(), 1, "Exactly one SeatEntity should exist on cushion");

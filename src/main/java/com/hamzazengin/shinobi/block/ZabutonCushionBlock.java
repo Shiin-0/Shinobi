@@ -46,7 +46,9 @@ public class ZabutonCushionBlock extends RotatableDecorativeBlock {
         }
         if (!level.isClientSide()) {
             SeatEntity seat = SeatEntity.create(level, pos);
-            level.addFreshEntity(seat);
+            if (!level.addFreshEntity(seat)) {
+                return InteractionResult.PASS;
+            }
             if (!player.startRiding(seat)) {
                 seat.discard();
                 return InteractionResult.PASS;
