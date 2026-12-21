@@ -304,6 +304,17 @@ public class NarutoItems {
                         output.accept(NarutoBlocks.ITEM_TATAMI_SLAB.get());
                         output.accept(NarutoBlocks.ITEM_SHOJI_PANEL.get());
                         output.accept(NarutoBlocks.ITEM_STONE_LANTERN.get());
+                        output.accept(NarutoBlocks.ITEM_KAWARA_TILES.get());
+                        output.accept(NarutoBlocks.ITEM_KAWARA_STAIRS.get());
+                        output.accept(NarutoBlocks.ITEM_KAWARA_SLAB.get());
+                        output.accept(NarutoBlocks.ITEM_SHIKKUI_PLASTER.get());
+                        output.accept(NarutoBlocks.ITEM_SHIKKUI_TIMBER_WALL.get());
+                        output.accept(NarutoBlocks.ITEM_SHOJI_DOOR.get());
+                        output.accept(NarutoBlocks.ITEM_PAPER_LANTERN.get());
+                        output.accept(NarutoBlocks.ITEM_CHABUDAI_TABLE.get());
+                        output.accept(NarutoBlocks.ITEM_ZABUTON_CUSHION.get());
+                        output.accept(NarutoBlocks.ITEM_SCROLL_SHELF.get());
+                        output.accept(NarutoBlocks.ITEM_NOREN_CURTAIN.get());
                     })
                     .build()
     );

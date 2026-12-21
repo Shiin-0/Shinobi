@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "KKK"
+  ],
+  "key": {
+    "K": "shinobi:kawara_tiles"
+  },
+  "result": {
+    "id": "shinobi:kawara_slab",
+    "count": 6
+  }
+}

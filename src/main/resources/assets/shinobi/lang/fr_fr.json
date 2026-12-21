@@ -933,5 +933,16 @@
   "item.shinobi.twin_tanto.desc": "Clic droit pour dégainer ou rengainer les lames shirasaya réunies.",
   "item.shinobi.twin_tanto.state.sheathed": "Posture : Rengainé (Unifié)",
   "item.shinobi.twin_tanto.state.drawn": "Posture : Double Lame",
-  "item.shinobi.twin_tanto.inventory_full": "Aucun emplacement libre pour ranger l’objet en main gauche !"
+  "item.shinobi.twin_tanto.inventory_full": "Aucun emplacement libre pour ranger l’objet en main gauche !",
+  "block.shinobi.kawara_tiles": "Tuiles Kawara",
+  "block.shinobi.kawara_stairs": "Escalier en tuiles Kawara",
+  "block.shinobi.kawara_slab": "Dalle en tuiles Kawara",
+  "block.shinobi.shikkui_plaster": "Enduit Shikkui",
+  "block.shinobi.shikkui_timber_wall": "Mur Shikkui à colombages",
+  "block.shinobi.shoji_door": "Porte Shoji",
+  "block.shinobi.paper_lantern": "Lanterne en papier",
+  "block.shinobi.chabudai_table": "Table Chabudai",
+  "block.shinobi.zabuton_cushion": "Coussin Zabuton",
+  "block.shinobi.scroll_shelf": "Étagère à parchemins",
+  "block.shinobi.noren_curtain": "Rideau Noren"
 }

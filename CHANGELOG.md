@@ -5,6 +5,9 @@ All notable changes to **Shinobi** will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 3A Building & Interior Blocks Palette:**
+  - Added 11 pure vanilla-JSON Japanese/shinobi architectural blocks (zero `BlockEntity`, zero `.obj`): `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall`, `shoji_door`, `paper_lantern` (ceiling/wall/floor + waterloggable, light 14), `chabudai_table`, `zabuton_cushion`, `scroll_shelf`, and `noren_curtain` (walk-through, no collision).
+  - Added cohesive 16×16 textures, 64×64 GUI icons (`scripts/gen_phase3a_textures.py`), NeoForge 26.3 hybrid item models, survival crafting/stonecutting recipes, recipe advancements, loot tables, block/item tags (including `wooden_doors`/`doors` for NPC navigation), 8-language translations, and GameTest coverage.
 - **Mod Ecosystem Compatibility:**
   - Better Combat `weapon_attributes` support for all 10 melee-capable shinobi weapons (#22).
   - Central optional-mod guard (`ShinobiCompat`) with zero external compile dependencies (#31).

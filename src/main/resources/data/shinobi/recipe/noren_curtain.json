@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "WDW"
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "W": "#minecraft:wool",
+    "D": "minecraft:blue_dye"
+  },
+  "result": {
+    "id": "shinobi:noren_curtain",
+    "count": 2
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "K  ",
+    "KK ",
+    "KKK"
+  ],
+  "key": {
+    "K": "shinobi:kawara_tiles"
+  },
+  "result": {
+    "id": "shinobi:kawara_stairs",
+    "count": 4
+  }
+}

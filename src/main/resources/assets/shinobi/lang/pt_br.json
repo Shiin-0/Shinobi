@@ -933,5 +933,16 @@
   "item.shinobi.twin_tanto.desc": "Clique direito para sacar ou embainhar as lâminas shirasaya unidas.",
   "item.shinobi.twin_tanto.state.sheathed": "Postura: Embainhado (Unificado)",
   "item.shinobi.twin_tanto.state.drawn": "Postura: Lâmina Dupla",
-  "item.shinobi.twin_tanto.inventory_full": "Sem espaço livre no inventário para guardar o item da mão secundária!"
+  "item.shinobi.twin_tanto.inventory_full": "Sem espaço livre no inventário para guardar o item da mão secundária!",
+  "block.shinobi.kawara_tiles": "Telhas Kawara",
+  "block.shinobi.kawara_stairs": "Escadas de telhas Kawara",
+  "block.shinobi.kawara_slab": "Laje de telhas Kawara",
+  "block.shinobi.shikkui_plaster": "Reboco Shikkui",
+  "block.shinobi.shikkui_timber_wall": "Parede Shikkui em madeira",
+  "block.shinobi.shoji_door": "Porta Shoji",
+  "block.shinobi.paper_lantern": "Lanterna de papel",
+  "block.shinobi.chabudai_table": "Mesa Chabudai",
+  "block.shinobi.zabuton_cushion": "Almofada Zabuton",
+  "block.shinobi.scroll_shelf": "Estante de pergaminhos",
+  "block.shinobi.noren_curtain": "Cortina Noren"
 }

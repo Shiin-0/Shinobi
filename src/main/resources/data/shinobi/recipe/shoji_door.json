@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SS",
+    "SS",
+    "PP"
+  ],
+  "key": {
+    "S": "shinobi:shoji_panel",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "shinobi:shoji_door",
+    "count": 2
+  }
+}

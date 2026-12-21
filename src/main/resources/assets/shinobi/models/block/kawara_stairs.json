@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "shinobi:block/deco/kawara_tiles",
+    "top": "shinobi:block/deco/kawara_tiles",
+    "side": "shinobi:block/deco/kawara_tiles"
+  }
+}

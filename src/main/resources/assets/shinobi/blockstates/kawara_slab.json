@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "shinobi:block/kawara_slab"
+    },
+    "type=double": {
+      "model": "shinobi:block/kawara_tiles"
+    },
+    "type=top": {
+      "model": "shinobi:block/kawara_slab_top"
+    }
+  }
+}

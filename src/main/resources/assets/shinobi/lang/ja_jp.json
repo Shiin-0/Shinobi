@@ -933,5 +933,16 @@
   "item.shinobi.twin_tanto.desc": "右クリックで白鞘の双短刀を抜刀・納刀します。",
   "item.shinobi.twin_tanto.state.sheathed": "状態：納刀（連結）",
   "item.shinobi.twin_tanto.state.drawn": "状態：二刀流",
-  "item.shinobi.twin_tanto.inventory_full": "副手のアイテムをしまう空きスロットがありません！"
+  "item.shinobi.twin_tanto.inventory_full": "副手のアイテムをしまう空きスロットがありません！",
+  "block.shinobi.kawara_tiles": "瓦",
+  "block.shinobi.kawara_stairs": "瓦の階段",
+  "block.shinobi.kawara_slab": "瓦のハーフブロック",
+  "block.shinobi.shikkui_plaster": "漆喰",
+  "block.shinobi.shikkui_timber_wall": "真壁造りの漆喰壁",
+  "block.shinobi.shoji_door": "障子戸",
+  "block.shinobi.paper_lantern": "提灯",
+  "block.shinobi.chabudai_table": "ちゃぶ台",
+  "block.shinobi.zabuton_cushion": "座布団",
+  "block.shinobi.scroll_shelf": "巻物棚",
+  "block.shinobi.noren_curtain": "暖簾"
 }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "shinobi:tatami_slab"
+    "shinobi:tatami_slab",
+    "shinobi:kawara_slab"
   ]
 }

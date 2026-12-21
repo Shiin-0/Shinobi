@@ -1,0 +1,137 @@
+{
+  "textures": {
+    "noren": "shinobi:block/deco/noren_curtain",
+    "wood": "shinobi:block/deco/chabudai_wood",
+    "particle": "shinobi:block/deco/noren_curtain"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        14.5,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        0.5,
+        6,
+        14.5
+      ],
+      "to": [
+        4.8,
+        14.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#noren"
+        },
+        "south": {
+          "texture": "#noren"
+        },
+        "east": {
+          "texture": "#noren"
+        },
+        "west": {
+          "texture": "#noren"
+        },
+        "up": {
+          "texture": "#noren"
+        },
+        "down": {
+          "texture": "#noren"
+        }
+      }
+    },
+    {
+      "from": [
+        5.85,
+        6,
+        14.5
+      ],
+      "to": [
+        10.15,
+        14.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#noren"
+        },
+        "south": {
+          "texture": "#noren"
+        },
+        "east": {
+          "texture": "#noren"
+        },
+        "west": {
+          "texture": "#noren"
+        },
+        "up": {
+          "texture": "#noren"
+        },
+        "down": {
+          "texture": "#noren"
+        }
+      }
+    },
+    {
+      "from": [
+        11.2,
+        6,
+        14.5
+      ],
+      "to": [
+        15.5,
+        14.5,
+        15.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#noren"
+        },
+        "south": {
+          "texture": "#noren"
+        },
+        "east": {
+          "texture": "#noren"
+        },
+        "west": {
+          "texture": "#noren"
+        },
+        "up": {
+          "texture": "#noren"
+        },
+        "down": {
+          "texture": "#noren"
+        }
+      }
+    }
+  ]
+}

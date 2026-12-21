@@ -933,5 +933,16 @@
   "item.shinobi.twin_tanto.desc": "Rechtsklick, um die verbundenen Shirasaya-Klingen zu ziehen oder einzustecken.",
   "item.shinobi.twin_tanto.state.sheathed": "Haltung: Eingesteckt (Vereint)",
   "item.shinobi.twin_tanto.state.drawn": "Haltung: Doppelklinge",
-  "item.shinobi.twin_tanto.inventory_full": "Kein freier Inventarplatz für den Gegenstand in der Nebenhand!"
+  "item.shinobi.twin_tanto.inventory_full": "Kein freier Inventarplatz für den Gegenstand in der Nebenhand!",
+  "block.shinobi.kawara_tiles": "Kawara-Dachziegel",
+  "block.shinobi.kawara_stairs": "Kawara-Dachziegeltreppe",
+  "block.shinobi.kawara_slab": "Kawara-Dachziegelstufe",
+  "block.shinobi.shikkui_plaster": "Shikkui-Kalkputz",
+  "block.shinobi.shikkui_timber_wall": "Shikkui-Fachwerkwand",
+  "block.shinobi.shoji_door": "Shoji-Tür",
+  "block.shinobi.paper_lantern": "Papierlaterne",
+  "block.shinobi.chabudai_table": "Chabudai-Tisch",
+  "block.shinobi.zabuton_cushion": "Zabuton-Kissen",
+  "block.shinobi.scroll_shelf": "Schriftrollenregal",
+  "block.shinobi.noren_curtain": "Noren-Vorhang"
 }

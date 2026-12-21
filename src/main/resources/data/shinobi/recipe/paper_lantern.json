@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "PTP",
+    " S "
+  ],
+  "key": {
+    "S": "minecraft:stick",
+    "P": "minecraft:paper",
+    "T": "minecraft:torch"
+  },
+  "result": {
+    "id": "shinobi:paper_lantern",
+    "count": 2
+  }
+}
