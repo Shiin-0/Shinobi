@@ -8,12 +8,14 @@ import com.hamzazengin.shinobi.client.gui.JutsuWheelOverlay;
 import com.hamzazengin.shinobi.client.gui.NarutoInGameGUI;
 import com.hamzazengin.shinobi.client.keybinds.NarutoKeyHandler;
 import com.hamzazengin.shinobi.client.squad.ClientSquadState;
+import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -25,9 +27,16 @@ import net.neoforged.neoforge.common.NeoForge;
 public class ShinobiClientMod {
 
     public static final NarutoInGameGUI IN_GAME_GUI = new NarutoInGameGUI();
+    public static final Identifier FLASH_OVERLAY_LAYER_ID =
+            Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "flash_overlay");
 
     public ShinobiClientMod(IEventBus modEventBus) {
         NeoForge.EVENT_BUS.register(IN_GAME_GUI);
+        modEventBus.addListener(ShinobiClientMod::registerGuiLayers);
+    }
+
+    public static void registerGuiLayers(RegisterGuiLayersEvent event) {
+        event.registerAboveAll(FLASH_OVERLAY_LAYER_ID, (guiGraphics, deltaTracker) -> FlashOverlayManager.render(guiGraphics));
     }
 
     @SubscribeEvent

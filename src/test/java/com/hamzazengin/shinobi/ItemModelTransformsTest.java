@@ -235,4 +235,39 @@ public class ItemModelTransformsTest {
                     weapon + "_3d.png must be a square texture >= 128px, found " + img.getWidth() + "x" + img.getHeight());
         }
     }
+
+    @Test
+    public void testNoMixedAtlasesInItemModels() throws IOException {
+        List<String> errors = new ArrayList<>();
+        try (Stream<Path> stream = Files.walk(MODELS_ITEM_DIR)) {
+            for (Path modelPath : stream.filter(p -> p.toString().endsWith(".json")).toList()) {
+                try (Reader reader = Files.newBufferedReader(modelPath)) {
+                    JsonObject json = JsonParser.parseReader(reader).getAsJsonObject();
+                    if (!json.has("textures") || !json.get("textures").isJsonObject()) {
+                        continue;
+                    }
+                    boolean hasItemTex = false;
+                    boolean hasBlockTex = false;
+                    JsonObject textures = json.getAsJsonObject("textures");
+                    for (var entry : textures.entrySet()) {
+                        if ("particle".equals(entry.getKey()) || !entry.getValue().isJsonPrimitive()) {
+                            continue;
+                        }
+                        String val = entry.getValue().getAsString();
+                        String path = val.contains(":") ? val.substring(val.indexOf(':') + 1) : val;
+                        if (path.startsWith("item/")) {
+                            hasItemTex = true;
+                        } else if (path.startsWith("block/")) {
+                            hasBlockTex = true;
+                        }
+                    }
+                    if (hasItemTex && hasBlockTex) {
+                        errors.add(MODELS_ITEM_DIR.relativize(modelPath)
+                                + ": Mixes 'item/' and 'block/' texture atlases (breaks MC 26.3 CuboidItemModelWrapper!)");
+                    }
+                }
+            }
+        }
+        Assertions.assertTrue(errors.isEmpty(), "Mixed atlas errors found:\n" + String.join("\n", errors));
+    }
 }

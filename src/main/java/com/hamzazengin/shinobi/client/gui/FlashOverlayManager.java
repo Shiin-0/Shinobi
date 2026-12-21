@@ -2,26 +2,30 @@ package com.hamzazengin.shinobi.client.gui;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 /**
  * Client-only overlay state manager for the Flash Bomb (Hikaridama) high-intensity white screen flash.
- * Capped strictly at 2.0 seconds (40 ticks): 35% full-blind hold phase + 65% smooth ease-out fade.
+ * Uses monotonic system time capped strictly at 2000 ms (2.0 s):
+ * 35% full-blind hold phase + 65% smooth ease-out fade.
  */
 public final class FlashOverlayManager {
 
     public static final int MAX_DURATION_TICKS = 40;
+    public static final long MAX_DURATION_MS = 2000L;
     public static final float HOLD_RATIO = 0.35F;
-    private static final float MAX_PEAK_ALPHA = 1.0F;
 
-    private static float flashAlpha = 0.0F;
-    private static int remainingTicks = 0;
-    private static int totalDurationTicks = 0;
+    private static float peakIntensity = 0.0F;
+    private static long startTimeMs = 0L;
+    private static long durationMs = 0L;
     private static ResourceKey<Level> lastDimension = null;
 
     private FlashOverlayManager() {
+    }
+
+    private static long nowMs() {
+        return System.nanoTime() / 1_000_000L;
     }
 
     public static void triggerFlash(float intensity, int durationTicks) {
@@ -29,26 +33,30 @@ public final class FlashOverlayManager {
             return;
         }
         float clampedIntensity = Mth.clamp(intensity, 0.0F, 1.0F);
-        int clampedDuration = Mth.clamp(durationTicks, 1, MAX_DURATION_TICKS);
+        int clampedTicks = Mth.clamp(durationTicks, 1, MAX_DURATION_TICKS);
+        long requestedMs = Math.min(clampedTicks * 50L, MAX_DURATION_MS);
+        long now = nowMs();
 
-        if (remainingTicks <= 0 || totalDurationTicks <= 0) {
-            flashAlpha = clampedIntensity;
-            remainingTicks = clampedDuration;
-            totalDurationTicks = clampedDuration;
+        if (!isActiveAt(now)) {
+            peakIntensity = clampedIntensity;
+            startTimeMs = now;
+            durationMs = requestedMs;
             return;
         }
 
-        float currentEffectiveIntensity = computeOverlayAlpha(flashAlpha, remainingTicks, totalDurationTicks);
-        int refreshedRemaining = Math.min(MAX_DURATION_TICKS, Math.max(remainingTicks, clampedDuration));
+        long elapsedMs = Math.max(0L, now - startTimeMs);
+        long remainingMs = Math.max(0L, durationMs - elapsedMs);
+        float currentEffective = computeOverlayAlphaMs(peakIntensity, elapsedMs, durationMs);
+        long refreshedDurationMs = Math.min(MAX_DURATION_MS, Math.max(remainingMs, requestedMs));
 
-        if (clampedIntensity >= currentEffectiveIntensity) {
-            flashAlpha = clampedIntensity;
-            remainingTicks = refreshedRemaining;
-            totalDurationTicks = refreshedRemaining;
-        } else if (clampedDuration > remainingTicks) {
-            flashAlpha = Math.max(currentEffectiveIntensity, clampedIntensity);
-            remainingTicks = refreshedRemaining;
-            totalDurationTicks = refreshedRemaining;
+        if (clampedIntensity >= currentEffective) {
+            peakIntensity = clampedIntensity;
+            startTimeMs = now;
+            durationMs = refreshedDurationMs;
+        } else if (requestedMs > remainingMs) {
+            peakIntensity = Math.max(currentEffective, clampedIntensity);
+            startTimeMs = now;
+            durationMs = refreshedDurationMs;
         }
     }
 
@@ -65,58 +73,47 @@ public final class FlashOverlayManager {
         }
         lastDimension = dim;
 
-        if (mc.isPaused()) {
+        if (!isActiveAt(nowMs())) {
+            clear();
+        }
+    }
+
+    public static void render(GuiGraphicsExtractor guiGraphics) {
+        if (guiGraphics == null) {
             return;
         }
-        if (remainingTicks > 0) {
-            remainingTicks--;
-            if (remainingTicks <= 0) {
-                clear();
-            }
+        long now = nowMs();
+        if (!isActiveAt(now)) {
+            clear();
+            return;
         }
+        long elapsedMs = Math.max(0L, now - startTimeMs);
+        float alpha = computeOverlayAlphaMs(peakIntensity, elapsedMs, durationMs);
+        int alphaByte = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
+        if (alphaByte <= 0) {
+            return;
+        }
+        int argb = (alphaByte << 24) | 0x00FFFFFF;
+        guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), argb);
     }
 
     public static void render(GuiGraphicsExtractor guiGraphics, float partialTick) {
-        if (guiGraphics == null || remainingTicks <= 0 || totalDurationTicks <= 0 || flashAlpha <= 0.0F) {
-            return;
-        }
-        float clampedPartial = Mth.clamp(partialTick, 0.0F, 1.0F);
-        float remainingWithPartial = Math.max(0.0F, remainingTicks - clampedPartial);
-        if (remainingWithPartial <= 0.0F) {
-            return;
-        }
-
-        float alpha = computeOverlayAlpha(flashAlpha, remainingWithPartial, totalDurationTicks);
-        if (alpha <= 0.001F) {
-            return;
-        }
-
-        float elapsedRatio = 1.0F - Mth.clamp(remainingWithPartial / (float) totalDurationTicks, 0.0F, 1.0F);
-        float fadeBlend = elapsedRatio <= HOLD_RATIO
-                ? 0.0F
-                : Mth.clamp((elapsedRatio - HOLD_RATIO) / (1.0F - HOLD_RATIO), 0.0F, 1.0F);
-        float r = 1.0F;
-        float g = Mth.lerp(fadeBlend, 1.0F, 0.96F);
-        float b = Mth.lerp(fadeBlend, 1.0F, 0.90F);
-
-        int color = ARGB.colorFromFloat(alpha, r, g, b);
-        guiGraphics.fill(0, 0, guiGraphics.guiWidth(), guiGraphics.guiHeight(), color);
+        render(guiGraphics);
     }
 
     /**
-     * Computes the two-phase overlay alpha:
+     * Two-phase overlay alpha curve using elapsed milliseconds:
      * <ul>
      *     <li>Hold phase (first {@link #HOLD_RATIO} of duration): constant peak intensity.</li>
      *     <li>Fade phase (remaining 65%): smooth ease-out decay to 0.</li>
      * </ul>
      */
-    public static float computeOverlayAlpha(float peakIntensity, float remainingWithPartial, int totalTicks) {
-        if (!Float.isFinite(peakIntensity) || peakIntensity <= 0.0F || totalTicks <= 0 || remainingWithPartial <= 0.0F) {
+    public static float computeOverlayAlphaMs(float peak, long elapsedMs, long totalDurationMs) {
+        if (!Float.isFinite(peak) || peak <= 0.0F || totalDurationMs <= 0L || elapsedMs >= totalDurationMs) {
             return 0.0F;
         }
-        float clampedPeak = Mth.clamp(peakIntensity, 0.0F, 1.0F) * MAX_PEAK_ALPHA;
-        float remainingRatio = Mth.clamp(remainingWithPartial / (float) totalTicks, 0.0F, 1.0F);
-        float elapsedRatio = 1.0F - remainingRatio;
+        float clampedPeak = Mth.clamp(peak, 0.0F, 1.0F);
+        float elapsedRatio = Mth.clamp((float) Math.max(0L, elapsedMs) / (float) totalDurationMs, 0.0F, 1.0F);
         if (elapsedRatio <= HOLD_RATIO) {
             return clampedPeak;
         }
@@ -124,22 +121,44 @@ public final class FlashOverlayManager {
         return Mth.clamp(clampedPeak * easeOutSmooth(fadeRemaining), 0.0F, 1.0F);
     }
 
+    public static float computeOverlayAlpha(float peak, float remainingWithPartial, int totalTicks) {
+        if (totalTicks <= 0 || remainingWithPartial <= 0.0F) {
+            return 0.0F;
+        }
+        long totalMs = Math.min(totalTicks * 50L, MAX_DURATION_MS);
+        long remainingMs = Math.round(Mth.clamp(remainingWithPartial / (float) totalTicks, 0.0F, 1.0F) * totalMs);
+        return computeOverlayAlphaMs(peak, Math.max(0L, totalMs - remainingMs), totalMs);
+    }
+
     public static void clear() {
-        flashAlpha = 0.0F;
-        remainingTicks = 0;
-        totalDurationTicks = 0;
+        peakIntensity = 0.0F;
+        startTimeMs = 0L;
+        durationMs = 0L;
+    }
+
+    private static boolean isActiveAt(long now) {
+        return durationMs > 0L && peakIntensity > 0.0F && (now - startTimeMs) < durationMs;
     }
 
     public static boolean isActive() {
-        return remainingTicks > 0 && totalDurationTicks > 0 && flashAlpha > 0.0F;
+        return isActiveAt(nowMs());
+    }
+
+    public static long getDurationMs() {
+        return durationMs;
     }
 
     public static int getRemainingTicks() {
-        return remainingTicks;
+        long now = nowMs();
+        if (!isActiveAt(now)) {
+            return 0;
+        }
+        long remainingMs = Math.max(0L, durationMs - Math.max(0L, now - startTimeMs));
+        return (int) Math.min(MAX_DURATION_TICKS, (remainingMs + 49L) / 50L);
     }
 
     public static int getTotalDurationTicks() {
-        return totalDurationTicks;
+        return (int) Math.min(MAX_DURATION_TICKS, (durationMs + 49L) / 50L);
     }
 
     private static float easeOutSmooth(float progress) {
