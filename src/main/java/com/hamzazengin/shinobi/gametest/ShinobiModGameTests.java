@@ -797,6 +797,50 @@ public class ShinobiModGameTests {
         helper.assertTrue(cushionShape.max(net.minecraft.core.Direction.Axis.Y) <= 0.2D,
                 "Zabuton cushion must be a low floor cushion (<= 0.2 blocks tall)");
 
+        // Shikkui timber wall supports X, Y, Z pillar axes
+        net.minecraft.core.BlockPos pillarPos = origin.south(2).east(4);
+        net.minecraft.world.level.block.Block timberBlock = com.hamzazengin.shinobi.block.NarutoBlocks.SHIKKUI_TIMBER_WALL.get();
+        helper.assertTrue(timberBlock instanceof net.minecraft.world.level.block.RotatedPillarBlock,
+                "shikkui_timber_wall must be a RotatedPillarBlock");
+        for (net.minecraft.core.Direction.Axis axis : net.minecraft.core.Direction.Axis.values()) {
+            helper.setBlock(pillarPos, timberBlock.defaultBlockState().setValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS, axis));
+            helper.assertValueEqual(
+                    helper.getBlockState(pillarPos).getValue(net.minecraft.world.level.block.RotatedPillarBlock.AXIS),
+                    axis,
+                    "shikkui_timber_wall axis");
+        }
+
+        // Zabuton cushion sitting mechanic + zero-leak SeatEntity cleanup
+        net.minecraft.core.BlockPos absCushionPos = helper.absolutePos(cushionPos);
+        net.minecraft.world.phys.AABB seatBox = new net.minecraft.world.phys.AABB(absCushionPos);
+        ServerPlayer sitter = helper.makeMockServerPlayerInLevel();
+        net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(absCushionPos),
+                net.minecraft.core.Direction.UP,
+                absCushionPos,
+                false);
+        net.minecraft.world.InteractionResult sitRes = helper.getBlockState(cushionPos)
+                .useWithoutItem(helper.getLevel(), sitter, hit);
+        helper.assertTrue(sitRes.consumesAction(), "Right-clicking zabuton cushion must consume interaction");
+        helper.assertTrue(sitter.isPassenger(), "Player must be riding SeatEntity after right-clicking cushion");
+        var seatsAfterSit = helper.getLevel().getEntitiesOfClass(com.hamzazengin.shinobi.entity.SeatEntity.class, seatBox);
+        helper.assertValueEqual(seatsAfterSit.size(), 1, "Exactly one SeatEntity should exist on cushion");
+        helper.assertFalse(seatsAfterSit.getFirst().shouldBeSaved(), "SeatEntity must not be saved to chunk NBT");
+
+        // Dismounting discards the SeatEntity immediately
+        sitter.stopRiding();
+        helper.assertFalse(sitter.isPassenger(), "Player must dismount cleanly");
+        var seatsAfterDismount = helper.getLevel().getEntitiesOfClass(com.hamzazengin.shinobi.entity.SeatEntity.class, seatBox);
+        helper.assertTrue(seatsAfterDismount.isEmpty(), "SeatEntity must be discarded immediately on dismount");
+
+        // Breaking the cushion while occupied ejects passenger and discards SeatEntity
+        helper.getBlockState(cushionPos).useWithoutItem(helper.getLevel(), sitter, hit);
+        helper.assertTrue(sitter.isPassenger(), "Player must sit again before break test");
+        helper.setBlock(cushionPos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+        helper.assertFalse(sitter.isPassenger(), "Breaking cushion must eject seated passenger");
+        var seatsAfterBreak = helper.getLevel().getEntitiesOfClass(com.hamzazengin.shinobi.entity.SeatEntity.class, seatBox);
+        helper.assertTrue(seatsAfterBreak.isEmpty(), "Breaking cushion must discard SeatEntity immediately");
+
         helper.succeed();
     }
 }

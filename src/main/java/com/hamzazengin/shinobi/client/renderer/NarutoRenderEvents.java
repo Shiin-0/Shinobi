@@ -314,6 +314,9 @@ public class NarutoRenderEvents {
         event.registerEntityRenderer(NarutoEntities.KUMO_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kumo_villager"));
         event.registerEntityRenderer(NarutoEntities.IWA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "iwa_villager"));
 
+        // Utility Entities
+        event.registerEntityRenderer(NarutoEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+
         // Block Entities
         event.registerBlockEntityRenderer(NarutoBlockEntities.WEAPON_RACK.get(), WeaponRackRenderer::new);
     }

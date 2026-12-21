@@ -9,6 +9,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.StairBlock;
@@ -290,7 +291,7 @@ public class NarutoBlocks {
 
     public static final DeferredBlock<Block> SHIKKUI_TIMBER_WALL = BLOCKS.registerBlock(
             "shikkui_timber_wall",
-            Block::new,
+            RotatedPillarBlock::new,
             props -> props
                     .mapColor(MapColor.QUARTZ)
                     .requiresCorrectToolForDrops()
@@ -339,7 +340,7 @@ public class NarutoBlocks {
 
     public static final DeferredBlock<Block> ZABUTON_CUSHION = BLOCKS.registerBlock(
             "zabuton_cushion",
-            props -> new RotatableDecorativeBlock(props, ZABUTON_SHAPE),
+            props -> new ZabutonCushionBlock(props, ZABUTON_SHAPE),
             props -> props
                     .mapColor(MapColor.COLOR_BLUE)
                     .strength(0.4F)
