@@ -20,4 +20,20 @@ class PvpDuelManagerTest {
         assertFalse(PvpDuelManager.isOutsideArena(new Vec3(32.0, 90.0, 0.0), center, 32.0));
         assertTrue(PvpDuelManager.isOutsideArena(new Vec3(32.1, 64.0, 0.0), center, 32.0));
     }
+
+    @Test
+    void arenaWarningAndRingPointsWorkCorrectly() {
+        Vec3 center = new Vec3(10.0, 64.0, -20.0);
+        assertFalse(PvpDuelManager.isNearOrOutsideArena(new Vec3(37.9, 64.0, -20.0), center, 32.0, 4.0));
+        assertTrue(PvpDuelManager.isNearOrOutsideArena(new Vec3(38.0, 64.0, -20.0), center, 32.0, 4.0));
+        assertTrue(PvpDuelManager.isNearOrOutsideArena(new Vec3(45.0, 64.0, -20.0), center, 32.0, 4.0));
+
+        double[][] points = PvpDuelManager.computeArenaRingPoints(10.0, -20.0, 32.0, 32);
+        assertEquals(32, points.length);
+        for (double[] pt : points) {
+            double dx = pt[0] - 10.0;
+            double dz = pt[1] + 20.0;
+            assertEquals(32.0, Math.hypot(dx, dz), 1e-6);
+        }
+    }
 }

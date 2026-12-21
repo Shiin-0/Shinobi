@@ -925,5 +925,7 @@
   "shinobi.duel.fight": "FIGHT!",
   "shinobi.duel.out_of_bounds": "Return to the duel arena!",
   "shinobi.duel.draw": "The duel ended in a draw!",
-  "shinobi.duel.winner": "%s defeated %s in a duel!"
+  "shinobi.duel.winner": "%s defeated %s in a duel!",
+  "shinobi.squad.btn.invite": "Invite",
+  "shinobi.squad.input.player_hint": "Player name..."
 }

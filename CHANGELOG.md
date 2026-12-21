@@ -5,9 +5,33 @@ All notable changes to **Shinobi** will be documented in this file.
 ## [Unreleased]
 
 ### Added
-- GitHub issue/PR templates, CONTRIBUTING, Code of Conduct, Dependabot, release note categories, English quick guide.
+- **Mod Ecosystem Compatibility:**
+  - Better Combat `weapon_attributes` support for all 10 melee-capable shinobi weapons (#22).
+  - Central optional-mod guard (`ShinobiCompat`) with zero external compile dependencies (#31).
+  - Data-driven Curios/Accessories item tags (`head`/`hat` for 5 ANBU masks + 24 headbands, `belt` for 4 utility items) with `replace: false` (#31).
+  - Built-in privacy-safe `ShinobiTargetHudOverlay` (auto-hides when Jade or WTHIT is loaded) (#31).
+- **Multiplayer Squad System & Shared Missions:**
+  - Persistent compressed-NBT Squad storage (`SquadSavedData`), `SquadManager`, `ServerSquadActionPacket`/`ClientSquadSyncPacket` (protocol version `3`), `SquadHudOverlay`, and 5th `SquadTab` in `NinjaMenuScreen` (#31).
+  - In-GUI player invite `EditBox` + **Invite** button and per-member **Kick (`✕`)** buttons for squad leaders.
+  - Squad friendly-fire protection covering direct attacks, projectiles, `OwnableEntity`, and `ShadowCloneEntity` (overridden during active PvP duels; toggleable by leader) (#31).
+  - Proximity-based shared mission progress (`squadMissionShareRange`, default 64 blocks) with per-player cooldowns and **Share w/ Squad** button in `MissionsTab` (#31).
+- **PvP & Multiplayer Chūnin Exam Duels:**
+  - Non-lethal 1v1 arena duels (`/shinobi duel challenge|accept|decline|forfeit`) ending at 1 HP with no item loss, countdown, arena radius enforcement, and timeout HP% winner (#31).
+  - Multiplayer Genin vs. Genin Chūnin Exam duels (`/shinobi duel exam <player>`) with solo NPC fallback preserved (#31).
+  - Visual per-duelist particle ring marking the PvP duel arena boundary (gold; turns red within 4 blocks of the edge or out of bounds).
+- **Gameplay, AI & Visuals (PR #21–#30):**
+  - Shadow Clone parity, innate water walking, Strider-style water-surface pathfinding, and Sage particle parity (#21, #24, #26).
+  - Full-Eye Rinnegan rendering refinement (#21, #23, #25).
+  - In-game Mod Guide (`ShinobiGuideScreen`) bundling TR/EN Markdown docs (#21).
+  - Stamina-based double-tap dodge (160ms configurable window), elemental synergies, wall jump/vault, and combat juice (#27, #28).
+  - Synchronized clone combos, rank-scaled ambushes, promotion exam duels, village rations/ramen (#28).
+  - Tactical clone & mob AI upgrades with predictive lead aiming, windup strafing, and ally line-of-fire checks (#29).
+  - `MissionBoardBlock` placed in all 5 hidden villages, persisted ration cooldown, and updated ramen tooltips (#30).
+- GitHub issue/PR templates, CONTRIBUTING, Code of Conduct, Dependabot, release note categories, and English quick guide.
 
 ### Fixed
+- Cleared `ClientSquadState` on client logout to prevent stale squad HUD/UI cache across worlds and servers.
+- Completed native translations for all 64 `shinobi.target.*`, `shinobi.squad.*`, and `shinobi.duel.*` localization keys across `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, and `ru_ru` (929 keys exact parity across all 8 languages).
 - Repository links now point to `Shiin-0/Shinobi`.
 
 ## [1.0.0] - 2026-12-08
