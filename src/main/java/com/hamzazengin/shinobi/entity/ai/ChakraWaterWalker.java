@@ -10,8 +10,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Shared contract for chakra-using mobs and clones capable of walking on water surfaces
- * ({@code Suimen Hoko}). Entities pushed underwater return {@code false} from
- * {@link #canWalkOnWater()} so they can swim back up without getting pinned below the surface.
+ * ({@code Suimen Hoko}). Always active while the entity is alive and conscious — even
+ * when spawned or knocked underwater, {@link ShinobiWaterWalkHelper#tickWaterWalk(Mob)}
+ * smoothly lifts it back to the water surface without pinning it below.
  */
 public interface ChakraWaterWalker {
 
@@ -19,7 +20,6 @@ public interface ChakraWaterWalker {
         if (this instanceof Mob mob) {
             return mob.isAlive()
                     && !mob.isSpectator()
-                    && !mob.isUnderWater()
                     && !mob.isNoAi();
         }
         return false;

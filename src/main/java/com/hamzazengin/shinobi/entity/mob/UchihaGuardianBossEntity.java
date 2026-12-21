@@ -481,7 +481,7 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
     @Override
     public void tick() {
         super.tick();
-        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
+        com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.tickWaterWalk(this);
 
         if (this.level().isClientSide()) {
             this.spawnClientAmbientParticles();

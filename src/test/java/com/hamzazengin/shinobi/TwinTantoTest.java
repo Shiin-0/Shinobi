@@ -1,7 +1,6 @@
 package com.hamzazengin.shinobi;
 
 import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hamzazengin.shinobi.item.weapons.TwinTantoItem;
@@ -11,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -35,6 +35,8 @@ class TwinTantoTest {
 
     @Test
     void drawnStatsExceedSheathedStats() {
+        assertEquals(2.0D, TwinTantoItem.SHEATHED_ATTACK_DAMAGE_BONUS, 1.0E-6); // 3.0 total
+        assertEquals(5.5D, TwinTantoItem.DRAWN_ATTACK_DAMAGE_BONUS, 1.0E-6);    // 6.5 total
         assertTrue(TwinTantoItem.DRAWN_ATTACK_DAMAGE_BONUS > TwinTantoItem.SHEATHED_ATTACK_DAMAGE_BONUS);
         assertTrue(TwinTantoItem.DRAWN_ATTACK_SPEED_BONUS > TwinTantoItem.SHEATHED_ATTACK_SPEED_BONUS);
         assertEquals(6, TwinTantoItem.TOGGLE_COOLDOWN_TICKS);
@@ -55,39 +57,46 @@ class TwinTantoTest {
     }
 
     @Test
-    void minimal3dModelsStayWithinBudgetAndUseItemsAtlas() throws IOException {
-        for (String name : new String[]{
-                "twin_tanto_sheathed_3d.json",
-                "twin_tanto_drawn_3d.json",
-                "twin_tanto_offhand_3d.json"
+    void obj3dModelsAreOptimizedManifoldAndSymmetricallyOriented() throws IOException {
+        for (String stem : new String[]{
+                "twin_tanto_sheathed",
+                "twin_tanto_drawn",
+                "twin_tanto_offhand"
         }) {
-            JsonObject json = JsonParser.parseString(Files.readString(WEAPONS_MODEL_DIR.resolve(name))).getAsJsonObject();
-            JsonArray elements = json.getAsJsonArray("elements");
-            assertNotNull(elements, name + " must have elements");
-            assertTrue(elements.size() <= 8, name + " must stay <= 8 elements, got " + elements.size());
+            Path jsonPath = WEAPONS_MODEL_DIR.resolve(stem + "_3d.json");
+            JsonObject json = JsonParser.parseString(Files.readString(jsonPath)).getAsJsonObject();
+            assertEquals("neoforge:obj", json.get("loader").getAsString(), stem + " must use neoforge:obj");
+            assertTrue(json.get("flip_v").getAsBoolean(), stem + " must set flip_v=true");
+
+            Path objPath = WEAPONS_MODEL_DIR.resolve(stem + ".obj");
+            Path mtlPath = WEAPONS_MODEL_DIR.resolve(stem + ".mtl");
+            assertTrue(Files.isRegularFile(objPath), objPath + " must exist");
+            assertTrue(Files.isRegularFile(mtlPath), mtlPath + " must exist");
+
+            List<String> lines = Files.readAllLines(objPath);
+            long tris = lines.stream().filter(l -> l.startsWith("f ")).count();
+            long norms = lines.stream().filter(l -> l.startsWith("vn ")).count();
+            assertTrue(tris >= 100 && tris <= 250, stem + " expected 100-250 tris, got " + tris);
+            assertTrue(norms > 0, stem + " must include outward normals");
 
             JsonObject textures = json.getAsJsonObject("textures");
-            assertTrue(textures.has("particle"), name + " must define particle texture");
+            assertTrue(textures.has("particle"), stem + " must define particle texture");
+            assertTrue(textures.has("texture"), stem + " must define OBJ #texture");
             for (var entry : textures.entrySet()) {
                 String tex = entry.getValue().getAsString();
                 assertTrue(tex.startsWith("shinobi:item/"),
-                        name + " texture must stay in minecraft:items atlas: " + tex);
+                        stem + " texture must stay in minecraft:items atlas: " + tex);
             }
 
             JsonObject display = json.getAsJsonObject("display");
             for (String ctx : new String[]{"firstperson_righthand", "firstperson_lefthand", "thirdperson_righthand", "thirdperson_lefthand", "ground", "fixed"}) {
-                assertTrue(display.has(ctx), name + " missing display context " + ctx);
+                assertTrue(display.has(ctx), stem + " missing display context " + ctx);
             }
 
-            for (JsonElement elem : elements) {
-                JsonObject obj = elem.getAsJsonObject();
-                JsonArray from = obj.getAsJsonArray("from");
-                JsonArray to = obj.getAsJsonArray("to");
-                for (int i = 0; i < 3; i++) {
-                    assertTrue(from.get(i).getAsDouble() >= -16.0 && to.get(i).getAsDouble() <= 32.0,
-                            name + " element out of bounds");
-                }
-            }
+            // Ensure thirdperson_lefthand X rotation is NOT flipped 180 degrees
+            JsonArray tpLeftRot = display.getAsJsonObject("thirdperson_lefthand").getAsJsonArray("rotation");
+            assertEquals(0.0, tpLeftRot.get(0).getAsDouble(), 1.0E-4,
+                    stem + " thirdperson_lefthand X rotation must stay upright (not inverted 180)");
         }
     }
 

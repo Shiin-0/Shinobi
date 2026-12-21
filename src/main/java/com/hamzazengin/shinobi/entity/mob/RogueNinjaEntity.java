@@ -271,7 +271,7 @@ public class RogueNinjaEntity extends Monster implements NinjaJutsuUser, com.ham
     @Override
     public void tick() {
         super.tick();
-        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
+        com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.tickWaterWalk(this);
         if (!this.level().isClientSide()) {
             if (this.tickCount == 1 && shouldEquipDefaultGear(
                     this.getMainHandItem().isEmpty(),

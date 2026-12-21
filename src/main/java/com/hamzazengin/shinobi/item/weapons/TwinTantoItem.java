@@ -44,8 +44,8 @@ public class TwinTantoItem extends Item {
     public static final double SHEATHED_ATTACK_DAMAGE_BONUS = 2.0D; // 1.0 base + 2.0 = 3.0
     public static final double SHEATHED_ATTACK_SPEED_BONUS = -2.2D; // 4.0 - 2.2 = 1.8
 
-    // Drawn (dual-wielded sharp tanto): fast 2.3 attacks/sec tempo, ANBU-aligned damage
-    public static final double DRAWN_ATTACK_DAMAGE_BONUS = 4.5D; // 1.0 base + 4.5 = 5.5
+    // Drawn (dual-wielded sharp tanto): fast 2.3 attacks/sec tempo, 6.5 total damage (ANBU-aligned+)
+    public static final double DRAWN_ATTACK_DAMAGE_BONUS = 5.5D; // 1.0 base + 5.5 = 6.5
     public static final double DRAWN_ATTACK_SPEED_BONUS = -1.7D; // 4.0 - 1.7 = 2.3
 
     public static final float CROSS_SLASH_BONUS_DAMAGE = 2.0F;
@@ -53,7 +53,7 @@ public class TwinTantoItem extends Item {
 
     public TwinTantoItem(Properties properties) {
         super(properties
-                .sword(ToolMaterial.DIAMOND, 1.5F, -1.7F)
+                .sword(ToolMaterial.DIAMOND, 2.5F, -1.7F)
                 .rarity(Rarity.RARE)
                 .component(DataComponents.ATTRIBUTE_MODIFIERS, createSheathedModifiers()));
     }
@@ -110,6 +110,32 @@ public class TwinTantoItem extends Item {
         String mainId = getPairId(mainStack);
         String offId = getPairId(offhandStack);
         return mainId != null && Objects.equals(mainId, offId);
+    }
+
+    /**
+     * Locates the drawn mainhand Twin Tantō matching the given {@code pairId} anywhere
+     * on the player (mainhand first, then offhand for Better Combat swaps, then inventory).
+     */
+    public static ItemStack findPairedMainHand(Player player, String pairId) {
+        if (player == null || pairId == null || pairId.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack main = player.getMainHandItem();
+        if (isDrawn(main) && Objects.equals(pairId, getPairId(main))) {
+            return main;
+        }
+        ItemStack off = player.getOffhandItem();
+        if (isDrawn(off) && Objects.equals(pairId, getPairId(off))) {
+            return off;
+        }
+        Inventory inv = player.getInventory();
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            ItemStack candidate = inv.getItem(i);
+            if (isDrawn(candidate) && Objects.equals(pairId, getPairId(candidate))) {
+                return candidate;
+            }
+        }
+        return ItemStack.EMPTY;
     }
 
     public static void markSheathed(ItemStack stack) {

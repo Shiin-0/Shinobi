@@ -456,7 +456,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
     public void tick() {
         this.prevLeapTicks = this.entityData.get(DATA_LEAP_TICKS);
         super.tick();
-        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
+        com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.tickWaterWalk(this);
 
         if (this.level().isClientSide()) {
             this.spawnClientAmbientParticles();

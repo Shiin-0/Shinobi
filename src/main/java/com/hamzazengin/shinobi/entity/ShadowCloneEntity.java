@@ -388,40 +388,10 @@ public class ShadowCloneEntity extends PathfinderMob implements com.hamzazengin.
         return isWaterBlock(justBelow);
     }
 
-    private void updateWaterWalkMovement() {
-        int blockX = (int) Math.floor(this.getX());
-        int blockZ = (int) Math.floor(this.getZ());
-        net.minecraft.core.BlockPos.MutableBlockPos mutablePos = this.waterWalkCheckPos;
-
-        boolean steadyCheck = isWaterBlock(mutablePos.set(blockX, (int) Math.round(this.getY() - 0.56f), blockZ));
-        boolean pushUpFast = isWaterBlock(mutablePos.set(blockX, (int) Math.round(this.getY()), blockZ));
-        boolean pushUpNormal = isWaterBlock(mutablePos.set(blockX, (int) Math.round(this.getY() - 0.47f), blockZ));
-
-        if (!steadyCheck && !pushUpFast && !pushUpNormal) {
-            return;
-        }
-
-        net.minecraft.world.phys.Vec3 vec = this.getDeltaMovement();
-        double resultingYSpeed = vec.y();
-        if (this.isInWater() && pushUpFast) {
-            resultingYSpeed = Math.min(0.6D, resultingYSpeed + 0.2D);
-        } else if (this.isInWater() && pushUpNormal) {
-            resultingYSpeed = Math.min(0.2D, resultingYSpeed + 0.1D);
-        } else if (steadyCheck && resultingYSpeed < 0.0D) {
-            resultingYSpeed = 0.0D;
-            this.resetFallDistance();
-            this.setOnGround(true);
-        }
-        this.setDeltaMovement(vec.x(), resultingYSpeed, vec.z());
-    }
-
     @Override
     public void tick() {
         super.tick();
-        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
-        if (!this.isSpectator() && this.isAlive()) {
-            this.updateWaterWalkMovement();
-        }
+        com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.tickWaterWalk(this);
         if (!this.level().isClientSide()) {
             if (this.cloneJutsuCooldown > 0) {
                 this.cloneJutsuCooldown--;
