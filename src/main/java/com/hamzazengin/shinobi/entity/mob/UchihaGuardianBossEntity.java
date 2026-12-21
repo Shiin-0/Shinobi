@@ -84,7 +84,7 @@ import java.util.UUID;
  *   Susanoo Slash energy waves, and knockback shockwaves.
  * Entity drops are defined in {@code data/shinobi/loot_table/entities/uchiha_boss.json}.
  */
-public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJutsuUser {
+public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJutsuUser, com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker {
 
     public static final Identifier SHARINGAN_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "sharingan");
     public static final double BOSS_PARTICIPATION_RADIUS = 32.0D;
@@ -142,6 +142,12 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         super(type, level);
         this.xpReward = 220;
         this.bossEvent.setVisible(false);
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
     }
 
     public BossTelegraphHelper.TelegraphType getActiveTelegraph() {
@@ -475,6 +481,7 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
     @Override
     public void tick() {
         super.tick();
+        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
 
         if (this.level().isClientSide()) {
             this.spawnClientAmbientParticles();

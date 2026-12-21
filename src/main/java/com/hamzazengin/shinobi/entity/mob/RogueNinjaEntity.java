@@ -41,7 +41,7 @@ import javax.annotation.Nullable;
  * throws kunai at medium range, closes in with melee strikes, and executes safe Kawarimi evasion at low health.
  * May spawn as an A-Rank or S-Rank Bingo Book mini-boss with elemental jutsu mastery and bounty loot.
  */
-public class RogueNinjaEntity extends Monster implements NinjaJutsuUser {
+public class RogueNinjaEntity extends Monster implements NinjaJutsuUser, com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker {
 
     private static final EntityDataAccessor<Boolean> DATA_IS_BINGO_TARGET =
             SynchedEntityData.defineId(RogueNinjaEntity.class, EntityDataSerializers.BOOLEAN);
@@ -59,6 +59,12 @@ public class RogueNinjaEntity extends Monster implements NinjaJutsuUser {
     public RogueNinjaEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
         this.xpReward = 15;
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
     }
 
     @Override
@@ -265,6 +271,7 @@ public class RogueNinjaEntity extends Monster implements NinjaJutsuUser {
     @Override
     public void tick() {
         super.tick();
+        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
         if (!this.level().isClientSide()) {
             if (this.tickCount == 1 && shouldEquipDefaultGear(
                     this.getMainHandItem().isEmpty(),

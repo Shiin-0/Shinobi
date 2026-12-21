@@ -266,20 +266,41 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         }
 
         if (canWallWalk(player)) {
-            double horizSpeedSqr = vx * vx + vz * vz;
-            double nextY = computeWallWalkYSpeed(isClientSide, vy, player.zza, player.horizontalCollision, horizSpeedSqr);
-            if (shouldLedgeVault(hasSolidWallAtFeet(player), hasSolidWallAtUpperBody(player), nextY, player.zza)) {
-                nextY = Math.max(nextY, 0.34D);
-                Vec3 look = player.getLookAngle();
-                Vec3 horizLook = new Vec3(look.x, 0.0D, look.z);
-                if (horizLook.lengthSqr() > 1.0E-4D) {
-                    Vec3 nudge = horizLook.normalize().scale(0.18D);
-                    vx += nudge.x;
-                    vz += nudge.z;
+            Vec3 wallNormal = findWallNormal(player);
+            if (isClientSide && shouldDetachFromWall(wallNormal, player.getLookAngle(), player.zza)) {
+                return false;
+            }
+            if (isClientSide) {
+                double powerMult = Ability.getPowerMultiplier(ninjaData.getAbilityMastery(this));
+                double moveSpeed = WALL_WALK_SPEED * (1.0D + (powerMult - 1.0D) * 0.2D);
+                Vec3 wallVel = computeWallWalkVelocity(
+                        wallNormal,
+                        player.getLookAngle(),
+                        player.zza,
+                        player.xxa,
+                        player.getXRot(),
+                        moveSpeed
+                );
+                vx = wallVel.x;
+                vy = wallVel.y;
+                vz = wallVel.z;
+                if (shouldLedgeVault(hasSolidWallAtFeet(player), hasSolidWallAtUpperBody(player), vy, player.zza)
+                        && vy > 0.05D) {
+                    vy = Math.max(vy, 0.34D);
+                    Vec3 look = player.getLookAngle();
+                    Vec3 horizLook = new Vec3(look.x, 0.0D, look.z);
+                    if (horizLook.lengthSqr() > 1.0E-4D) {
+                        Vec3 nudge = horizLook.normalize().scale(0.18D);
+                        vx += nudge.x;
+                        vz += nudge.z;
+                    }
                 }
+            } else {
+                // Server avoids injecting artificial upward climb and only clamps steep falls while clinging.
+                vy = Math.max(vy, -0.35D);
             }
             player.resetFallDistance();
-            player.setDeltaMovement(vx, nextY, vz);
+            player.setDeltaMovement(vx, vy, vz);
             return true;
         }
         return false;

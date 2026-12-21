@@ -51,7 +51,7 @@ import java.util.Locale;
  * Neutral to peaceful players, defends villages from Rogue Ninjas, Akatsuki, and hostile monsters.
  * Uses village-specific headband, Jonin flak vest, and elemental jutsu AI profile.
  */
-public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser {
+public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser, com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker {
 
     public enum VillageType {
         KONOHA("konoha"),
@@ -142,6 +142,7 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser 
         super(type, level);
         this.xpReward = 18;
         this.fixedVillageType = fixedVillageType;
+        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
         if (fixedVillageType != null) {
             this.setVillageType(fixedVillageType);
         }
@@ -260,8 +261,14 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser 
     }
 
     @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker.spawnWaterWalkRipples(this);
         if (!this.level().isClientSide()) {
             if (this.tickCount == 1 && shouldEquipDefaultGear(
                     this.getMainHandItem().isEmpty(),
