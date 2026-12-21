@@ -599,6 +599,28 @@ class HouseBuilder:
             elif xw == xe:
                 self.fill(xw, y, z1, xe, y, z2, slab, {"type": "bottom"})
 
+    # --- Phase 3A Helpers ---
+    def paper_lantern(self, x, y, z, face="ceiling", facing="north"):
+        self.set(x, y, z, "shinobi:paper_lantern", {"face": face, "facing": facing, "waterlogged": "false"})
+
+    def chabudai(self, x, y, z, facing="north"):
+        self.set(x, y, z, "shinobi:chabudai_table", {"facing": facing})
+
+    def zabuton(self, x, y, z, facing="north"):
+        self.set(x, y, z, "shinobi:zabuton_cushion", {"facing": facing})
+
+    def scroll_shelf(self, x, y, z, facing="south"):
+        self.set(x, y, z, "shinobi:scroll_shelf", {"facing": facing})
+
+    def noren(self, x, y, z, facing="south"):
+        self.set(x, y, z, "shinobi:noren_curtain", {"facing": facing})
+
+    def shoji_door(self, x, y, z, facing="south", hinge="left"):
+        self.set(x, y, z, "shinobi:shoji_door",
+                 {"facing": facing, "half": "lower", "hinge": hinge, "open": "false", "powered": "false"})
+        self.set(x, y + 1, z, "shinobi:shoji_door",
+                 {"facing": facing, "half": "upper", "hinge": hinge, "open": "false", "powered": "false"})
+
     def validate(self):
         assert max(self.sx, self.sz) >= 15 and min(self.sx, self.sz) >= 13
         assert self.sy >= 10 and self.sx * self.sy * self.sz >= 2000
@@ -613,7 +635,8 @@ class HouseBuilder:
         assert len(self.grid) >= 450, f"{self.filename}: too few blocks ({len(self.grid)})"
 
         lights = {"minecraft:lantern", "minecraft:soul_lantern", "minecraft:sea_lantern",
-                  "minecraft:ochre_froglight", "minecraft:shroomlight", "minecraft:glowstone", "minecraft:torch"}
+                  "minecraft:ochre_froglight", "minecraft:shroomlight", "minecraft:glowstone", "minecraft:torch",
+                  "shinobi:paper_lantern", "shinobi:stone_lantern"}
         assert any(n in lights for n in non_air_names), f"{self.filename}: missing illumination block"
 
         # Check lantern & stone_lantern & sea_lantern support (mirrors check_structure_lanterns.py)
@@ -727,16 +750,17 @@ def gen_konoha_two_story():
 
     # Walls Ground Floor (y=2..5)
     b.ring_rect(3, 2, 13, 12, 2, 2, "minecraft:stone_bricks")
-    b.ring_rect(3, 2, 13, 12, 3, 4, "minecraft:white_terracotta")
-    b.ring_rect(3, 2, 13, 12, 5, 5, "minecraft:dark_oak_log", {"axis": "y"})
+    b.ring_rect(3, 2, 13, 12, 3, 4, "shinobi:shikkui_plaster")
+    b.ring_rect(3, 2, 13, 12, 5, 5, "shinobi:shikkui_timber_wall", {"axis": "y"})
     b.pillars([3, 8, 13], [2, 12], 2, 5, "minecraft:dark_oak_log", {"axis": "y"})
     b.pillars([3, 13], [7], 2, 5, "minecraft:dark_oak_log", {"axis": "y"})
 
-    # Front porch & open entryway
+    # Front porch & shoji doorway
     b.clear(7, 2, 12, 9, 4, 12)
-    b.fill(6, 5, 13, 10, 5, 13, "minecraft:dark_oak_slab", {"type": "top"})
-    b.lantern(6, 4, 13, hanging=True)
-    b.lantern(10, 4, 13, hanging=True)
+    b.shoji_door(8, 2, 12, facing="south", hinge="left")
+    b.fill(6, 5, 13, 10, 5, 13, "shinobi:kawara_slab", {"type": "top"})
+    b.paper_lantern(6, 4, 13, face="ceiling", facing="south")
+    b.paper_lantern(10, 4, 13, face="ceiling", facing="south")
 
     # Ground windows (shoji + full glass)
     for z in (4, 5, 9, 10):
@@ -755,16 +779,21 @@ def gen_konoha_two_story():
     b.set(13, 2, 14, "minecraft:cobblestone")
     b.stone_lantern(13, 3, 14, facing="south")
 
-    # Ground floor furnishings
+    # Ground floor furnishings (with tea corner & scroll shelf)
     b.set(4, 2, 3, "minecraft:crafting_table")
     b.set(5, 2, 3, "minecraft:furnace", {"facing": "south"})
     b.set(6, 2, 3, "minecraft:barrel", {"facing": "up"})
+    b.scroll_shelf(7, 2, 3, facing="south")
     b.weapon_rack(4, 2, 6, facing="east")
+    b.chabudai(7, 2, 5, facing="south")
+    b.zabuton(6, 2, 5, facing="east")
+    b.zabuton(8, 2, 5, facing="west")
+    b.zabuton(7, 2, 6, facing="north")
     b.set(4, 2, 9, "minecraft:oak_fence")
     b.set(4, 3, 9, "minecraft:oak_slab", {"type": "bottom"})
     b.bonsai(4, 4, 9, facing="east")
     b.stone_lantern(4, 2, 11, facing="east")
-    b.lantern(8, 5, 7, hanging=False)  # on beam? wait, floor below is empty! Wait: let's hang lantern at y=5 under y=6 floor!
+    b.paper_lantern(12, 5, 3, face="ceiling", facing="south")
 
     # Second floor slab (y=6)
     b.fill(3, 6, 2, 13, 6, 12, "minecraft:spruce_planks")
@@ -777,10 +806,10 @@ def gen_konoha_two_story():
         y_st = 2 + step_i
         b.set(11, y_st, z_st, "minecraft:oak_stairs", {"facing": "north", "half": "bottom"})
         b.set(12, y_st, z_st, "minecraft:oak_stairs", {"facing": "north", "half": "bottom"})
-    # Hanging lanterns on ceiling under 2nd floor
+    # Hanging paper lanterns on ceiling under 2nd floor
     b.clear(8, 5, 7, 8, 5, 7)
-    b.lantern(8, 5, 7, hanging=True)
-    b.lantern(6, 5, 5, hanging=True)
+    b.paper_lantern(8, 5, 7, face="ceiling", facing="south")
+    b.paper_lantern(6, 5, 5, face="ceiling", facing="south")
 
     # Cantilevered balcony (z=13..14, x=5..11, y=6)
     b.fill(5, 6, 13, 11, 6, 14, "minecraft:oak_planks")
@@ -788,14 +817,15 @@ def gen_konoha_two_story():
         b.set(x, 7, 14, "minecraft:dark_oak_fence")
     b.set(5, 7, 13, "minecraft:dark_oak_fence")
     b.set(11, 7, 13, "minecraft:dark_oak_fence")
-    b.lantern(5, 8, 14, hanging=False)
-    b.lantern(11, 8, 14, hanging=False)
+    b.paper_lantern(5, 8, 14, face="floor", facing="south")
+    b.paper_lantern(11, 8, 14, face="floor", facing="south")
 
     # Upper walls (y=7..9)
-    b.ring_rect(3, 2, 13, 12, 7, 8, "minecraft:white_terracotta")
-    b.ring_rect(3, 2, 13, 12, 9, 9, "minecraft:green_terracotta")
+    b.ring_rect(3, 2, 13, 12, 7, 8, "shinobi:shikkui_plaster")
+    b.ring_rect(3, 2, 13, 12, 9, 9, "shinobi:shikkui_timber_wall", {"axis": "y"})
     b.pillars([3, 13], [2, 7, 12], 7, 9, "minecraft:dark_oak_log", {"axis": "y"})
     b.clear(7, 7, 12, 9, 8, 12)  # Balcony doorway
+    b.shoji_door(8, 7, 12, facing="south", hinge="right")
     for z in (4, 5, 9, 10):
         b.set(3, 8, z, "minecraft:glass")
         b.shoji_ns(13, 8, z)
@@ -805,16 +835,16 @@ def gen_konoha_two_story():
     # Upstairs furnishings
     b.bed(4, 7, 3, "green", facing="north")
     b.bed(6, 7, 3, "green", facing="north")
-    b.set(4, 7, 8, "minecraft:bookshelf")
-    b.set(4, 7, 9, "minecraft:bookshelf")
+    b.scroll_shelf(4, 7, 8, facing="east")
+    b.scroll_shelf(4, 7, 9, facing="east")
     b.chest(8, 7, 3, facing="south")
     b.stone_lantern(5, 7, 11, facing="south")
     b.fill(3, 9, 2, 13, 9, 12, "minecraft:oak_planks")  # Attic ceiling supporting hanging lanterns
-    b.lantern(8, 8, 7, hanging=True)
+    b.paper_lantern(8, 8, 7, face="ceiling", facing="south")
 
-    # Pitched roof (y=10..14)
-    b.gable_roof_ns_ridge(2, 14, 1, 13, 10, "minecraft:dark_oak_stairs", "minecraft:dark_oak_slab",
-                          "minecraft:green_terracotta", 3, 13)
+    # Pitched kawara roof (y=10..14)
+    b.gable_roof_ns_ridge(2, 14, 1, 13, 10, "shinobi:kawara_stairs", "shinobi:kawara_slab",
+                          "shinobi:shikkui_plaster", 3, 13)
 
     b.entry_jigsaw(8, 2, 16)
     b.villager(7, 2, 9)
@@ -852,33 +882,34 @@ def gen_konoha_courtyard():
     # Outer U-wing walls (y=2..5)
     # North wing outer
     b.fill(2, 2, 2, 14, 2, 2, "minecraft:stone_bricks")
-    b.fill(2, 3, 2, 14, 4, 2, "minecraft:white_terracotta")
-    b.fill(2, 5, 2, 14, 5, 2, "minecraft:dark_oak_log", {"axis": "x"})
+    b.fill(2, 3, 2, 14, 4, 2, "shinobi:shikkui_plaster")
+    b.fill(2, 5, 2, 14, 5, 2, "shinobi:shikkui_timber_wall", {"axis": "x"})
     # West wing outer
     b.fill(2, 2, 2, 2, 2, 12, "minecraft:stone_bricks")
-    b.fill(2, 3, 2, 2, 4, 12, "minecraft:white_terracotta")
-    b.fill(2, 5, 2, 2, 5, 12, "minecraft:dark_oak_log", {"axis": "z"})
+    b.fill(2, 3, 2, 2, 4, 12, "shinobi:shikkui_plaster")
+    b.fill(2, 5, 2, 2, 5, 12, "shinobi:shikkui_timber_wall", {"axis": "z"})
     # East wing outer
     b.fill(14, 2, 2, 14, 2, 12, "minecraft:stone_bricks")
-    b.fill(14, 3, 2, 14, 4, 12, "minecraft:white_terracotta")
-    b.fill(14, 5, 2, 14, 5, 12, "minecraft:dark_oak_log", {"axis": "z"})
+    b.fill(14, 3, 2, 14, 4, 12, "shinobi:shikkui_plaster")
+    b.fill(14, 5, 2, 14, 5, 12, "shinobi:shikkui_timber_wall", {"axis": "z"})
 
     # Courtyard-facing walls with shoji panels & open verandas
     for x in (6, 7, 9, 10):
         b.shoji_ew(x, 2, 6)
         b.shoji_ew(x, 3, 6)
-        b.set(x, 4, 6, "minecraft:white_terracotta")
+        b.set(x, 4, 6, "shinobi:shikkui_plaster")
     b.fill(5, 5, 6, 11, 5, 6, "minecraft:dark_oak_log", {"axis": "x"})
-    # Clear center opening into north hall (x=8, z=6)
+    # Shoji doorway into north hall (x=8, z=6)
     b.clear(8, 2, 6, 8, 3, 6)
+    b.shoji_door(8, 2, 6, facing="south", hinge="left")
     # West & East wing inner courtyard walls
     for z in (8, 9, 11):
         b.shoji_ns(5, 2, z)
         b.shoji_ns(5, 3, z)
-        b.set(5, 4, z, "minecraft:white_terracotta")
+        b.set(5, 4, z, "shinobi:shikkui_plaster")
         b.shoji_ns(11, 2, z)
         b.shoji_ns(11, 3, z)
-        b.set(11, 4, z, "minecraft:white_terracotta")
+        b.set(11, 4, z, "shinobi:shikkui_plaster")
     b.fill(5, 5, 6, 5, 5, 12, "minecraft:dark_oak_log", {"axis": "z"})
     b.fill(11, 5, 6, 11, 5, 12, "minecraft:dark_oak_log", {"axis": "z"})
 
@@ -892,40 +923,43 @@ def gen_konoha_courtyard():
 
     # South courtyard gate wall (z=12..13) with roofed timber gate
     b.fill(2, 2, 12, 5, 2, 12, "minecraft:stone_bricks")
-    b.fill(2, 3, 12, 5, 4, 12, "minecraft:white_terracotta")
+    b.fill(2, 3, 12, 5, 4, 12, "shinobi:shikkui_plaster")
     b.fill(11, 2, 12, 14, 2, 12, "minecraft:stone_bricks")
-    b.fill(11, 3, 12, 14, 4, 12, "minecraft:white_terracotta")
-    b.fill(2, 5, 12, 5, 5, 12, "minecraft:dark_oak_log", {"axis": "x"})
-    b.fill(11, 5, 12, 14, 5, 12, "minecraft:dark_oak_log", {"axis": "x"})
+    b.fill(11, 3, 12, 14, 4, 12, "shinobi:shikkui_plaster")
+    b.fill(2, 5, 12, 5, 5, 12, "shinobi:shikkui_timber_wall", {"axis": "x"})
+    b.fill(11, 5, 12, 14, 5, 12, "shinobi:shikkui_timber_wall", {"axis": "x"})
     # Gate pillars at x=6,10 z=13
     b.pillars([6, 10], [13], 2, 5, "minecraft:dark_oak_log", {"axis": "y"})
     b.fill(6, 5, 13, 10, 5, 13, "minecraft:dark_oak_log", {"axis": "x"})
-    b.fill(5, 6, 12, 11, 6, 14, "minecraft:dark_oak_slab", {"type": "bottom"})
-    b.fill(6, 7, 13, 10, 7, 13, "minecraft:green_terracotta")
-    b.lantern(6, 4, 14, hanging=False)  # wait: (6,3,14) is air! Fix: hang from y=6 slab at z=14!
+    b.fill(5, 6, 12, 11, 6, 14, "shinobi:kawara_slab", {"type": "bottom"})
+    b.fill(6, 7, 13, 10, 7, 13, "shinobi:kawara_tiles")
     b.clear(6, 4, 14, 6, 4, 14)
-    b.lantern(6, 5, 14, hanging=True)
-    b.lantern(10, 5, 14, hanging=True)
+    b.paper_lantern(6, 5, 14, face="ceiling", facing="south")
+    b.paper_lantern(10, 5, 14, face="ceiling", facing="south")
 
-    # Ceilings & Roofs over U-wings (y=6..10)
+    # Ceilings & Kawara Roofs over U-wings (y=6..10)
     b.fill(2, 6, 2, 14, 6, 6, "minecraft:oak_planks")
     b.fill(2, 6, 7, 5, 6, 12, "minecraft:oak_planks")
     b.fill(11, 6, 7, 14, 6, 12, "minecraft:oak_planks")
-    # North wing pitched roof
-    b.gable_roof_ns_ridge(1, 15, 1, 7, 7, "minecraft:dark_oak_stairs", "minecraft:dark_oak_slab",
-                          "minecraft:green_terracotta", 2, 14)
-    # West & East wing pitched roofs (along Z)
+    # North wing pitched kawara roof
+    b.gable_roof_ns_ridge(1, 15, 1, 7, 7, "shinobi:kawara_stairs", "shinobi:kawara_slab",
+                          "shinobi:shikkui_plaster", 2, 14)
+    # West & East wing pitched kawara roofs (along Z)
     for wing_x1, wing_x2 in ((1, 5), (11, 15)):
-        b.gable_roof_ew_ridge(wing_x1, wing_x2, 7, 13, 7, "minecraft:dark_oak_stairs", "minecraft:dark_oak_slab",
-                              "minecraft:green_terracotta", 7, 12)
+        b.gable_roof_ew_ridge(wing_x1, wing_x2, 7, 13, 7, "shinobi:kawara_stairs", "shinobi:kawara_slab",
+                              "shinobi:shikkui_plaster", 7, 12)
 
     # Interior furnishings
     b.set(4, 2, 3, "minecraft:crafting_table")
     b.set(5, 2, 3, "minecraft:furnace", {"facing": "south"})
-    b.set(11, 2, 3, "minecraft:bookshelf")
-    b.set(12, 2, 3, "minecraft:bookshelf")
+    b.scroll_shelf(11, 2, 3, facing="south")
+    b.scroll_shelf(12, 2, 3, facing="south")
     b.weapon_rack(13, 2, 3, facing="south")
-    b.set(3, 2, 3, "minecraft:bookshelf")
+    b.scroll_shelf(3, 2, 3, facing="south")
+    # North hall tea corner
+    b.chabudai(7, 2, 4, facing="south")
+    b.zabuton(6, 2, 4, facing="east")
+    b.zabuton(8, 2, 4, facing="west")
     # West tea room
     b.set(3, 2, 9, "minecraft:oak_slab", {"type": "top"})
     b.bonsai(3, 3, 9, facing="east")
@@ -933,13 +967,13 @@ def gen_konoha_courtyard():
     # East bedroom
     b.bed(13, 2, 8, "green", facing="north")
     b.set(13, 2, 11, "minecraft:barrel", {"facing": "up"})
-    # Hanging lanterns inside wings (under y=6 oak_planks ceiling)
-    b.lantern(8, 5, 4, hanging=True)
-    b.lantern(4, 5, 9, hanging=True)
-    b.lantern(12, 5, 9, hanging=True)
+    # Hanging paper lanterns inside wings (under y=6 oak_planks ceiling)
+    b.paper_lantern(8, 5, 4, face="ceiling", facing="south")
+    b.paper_lantern(4, 5, 9, face="ceiling", facing="south")
+    b.paper_lantern(12, 5, 9, face="ceiling", facing="south")
 
     b.entry_jigsaw(8, 2, 16)
-    b.villager(8, 2, 4)
+    b.villager(9, 2, 5)
     b.save()
 
 
@@ -982,19 +1016,24 @@ def gen_suna_terrace():
     b.bed(4, 2, 3, "orange", facing="north")
     b.set(6, 2, 3, "minecraft:crafting_table")
     b.set(7, 2, 3, "minecraft:furnace", {"facing": "south"})
-    b.set(4, 2, 6, "minecraft:bookshelf")
+    b.scroll_shelf(4, 2, 6, facing="east")
     b.set(4, 2, 7, "minecraft:barrel", {"facing": "up"})
+    b.chabudai(7, 2, 6, facing="south")
+    b.zabuton(6, 2, 6, facing="east")
+    b.zabuton(8, 2, 6, facing="west")
+    b.set(3, 3, 6, "shinobi:shikkui_plaster")
+    b.set(3, 4, 6, "shinobi:shikkui_plaster")
     b.stone_lantern(4, 2, 10, facing="east")
     b.set(10, 2, 3, "minecraft:cut_sandstone")
     b.bonsai(10, 3, 3, facing="south")
     b.chest(8, 2, 3, facing="south")
 
-    # Rooftop deck at y=6 (open stairs along east x=12, z=6..10)
+    # Rooftop deck at y=6 (open stairs along east x=11, z=6..10 — clear of x=12 pergola post!)
     b.fill(3, 6, 2, 13, 6, 12, "minecraft:smooth_sandstone")
-    b.clear(12, 6, 5, 12, 6, 9)
+    b.clear(11, 6, 5, 11, 6, 9)
     for i in range(5):
-        b.set(12, 2 + i, 10 - i, "minecraft:sandstone_stairs", {"facing": "north", "half": "bottom"})
-    b.lantern(8, 5, 7, hanging=True)
+        b.set(11, 2 + i, 10 - i, "minecraft:sandstone_stairs", {"facing": "north", "half": "bottom"})
+    b.paper_lantern(8, 5, 7, face="ceiling", facing="south")
 
     # Rooftop lattice parapet around front terrace (z=7..12)
     for x in range(3, 14):
@@ -1008,14 +1047,15 @@ def gen_suna_terrace():
     for x in range(4, 13):
         wool = "minecraft:yellow_wool" if x % 2 == 0 else "minecraft:orange_wool"
         b.fill(x, 10, 7, x, 10, 11, wool)
-    b.lantern(4, 9, 11, hanging=True)
-    b.lantern(12, 9, 11, hanging=True)
+    b.paper_lantern(4, 9, 11, face="ceiling", facing="south")
+    b.paper_lantern(12, 9, 11, face="ceiling", facing="south")
 
     # Stepped upper windcatcher pavilion (x=4..12, z=2..6, y=7..13)
     b.ring_rect(4, 2, 12, 6, 7, 9, "minecraft:sandstone")
     b.ring_rect(4, 2, 12, 6, 10, 10, "minecraft:terracotta")
     b.pillars([4, 12], [2, 6], 7, 10, "minecraft:chiseled_sandstone")
     b.clear(7, 7, 6, 9, 8, 6)  # Door onto rooftop terrace
+    b.clear(11, 7, 6, 11, 8, 6)  # Clear head clearance above top stair landing
     b.set(8, 7, 4, "minecraft:ochre_froglight")
     b.fill(4, 11, 2, 12, 11, 6, "minecraft:cut_sandstone")
     b.fill(5, 12, 3, 11, 12, 5, "minecraft:sandstone_stairs", {"facing": "south", "half": "bottom"})
@@ -1076,9 +1116,10 @@ def gen_suna_bazaar():
         b.set(x, 6, 12, cloth)
         b.set(x, 5, 13, cloth)
         b.set(x, 5, 14, cloth)
-    b.lantern(4, 4, 14, hanging=True)
-    b.lantern(12, 4, 14, hanging=True)
-    b.lantern(8, 5, 11, hanging=True)
+    b.paper_lantern(4, 4, 14, face="ceiling", facing="south")
+    b.paper_lantern(12, 4, 14, face="ceiling", facing="south")
+    b.paper_lantern(8, 5, 11, face="ceiling", facing="south")
+    b.noren(8, 4, 10, facing="south")
 
     # Roof & desert dome crown (y=7..12)
     b.fill(3, 7, 2, 13, 7, 10, "minecraft:smooth_sandstone")
@@ -1101,14 +1142,17 @@ def gen_suna_bazaar():
     b.bed(4, 2, 3, "orange", facing="north")
     b.set(6, 2, 3, "minecraft:smithing_table")
     b.set(7, 2, 3, "minecraft:crafting_table")
-    b.set(10, 2, 3, "minecraft:bookshelf")
-    b.set(11, 2, 3, "minecraft:bookshelf")
+    b.scroll_shelf(10, 2, 3, facing="south")
+    b.scroll_shelf(11, 2, 3, facing="south")
     b.weapon_rack(12, 2, 3, facing="south")
     b.set(8, 2, 3, "minecraft:barrel", {"facing": "up", "open": "false"})
+    b.chabudai(6, 2, 6, facing="south")
+    b.zabuton(5, 2, 6, facing="east")
+    b.zabuton(7, 2, 6, facing="west")
     b.stone_lantern(4, 2, 8, facing="east")
     b.set(12, 2, 8, "minecraft:cut_sandstone")
     b.bonsai(12, 3, 8, facing="west")
-    b.lantern(8, 6, 6, hanging=True)
+    b.paper_lantern(8, 6, 6, face="ceiling", facing="south")
 
     b.entry_jigsaw(8, 2, 16)
     b.villager(8, 2, 6)
@@ -1163,9 +1207,10 @@ def gen_kiri_stilt():
     # Elevated cabin walls (x=3..13, z=2..10, y=5..8)
     b.ring_rect(3, 2, 13, 10, 5, 5, "minecraft:prismarine_bricks")
     b.ring_rect(3, 2, 13, 10, 6, 7, "minecraft:cyan_terracotta")
-    b.ring_rect(3, 2, 13, 10, 8, 8, "minecraft:spruce_planks")
+    b.ring_rect(3, 2, 13, 10, 8, 8, "shinobi:shikkui_timber_wall", {"axis": "y"})
     b.pillars([3, 13], [2, 6, 10], 5, 8, "minecraft:dark_oak_log", {"axis": "y"})
     b.clear(7, 5, 10, 9, 7, 10)  # Open veranda doorway
+    b.shoji_door(8, 5, 10, facing="south", hinge="left")
     for z in (4, 8):
         b.shoji_ns(3, 6, z)
         b.set(13, 6, z, "minecraft:cyan_stained_glass")
@@ -1174,14 +1219,14 @@ def gen_kiri_stilt():
     for x in (5, 11):
         b.shoji_ew(x, 6, 10)
 
-    # Ceiling & gable roof (y=9..14)
+    # Ceiling & gable kawara roof (y=9..14)
     b.fill(2, 9, 2, 14, 9, 11, "minecraft:spruce_planks")
-    b.gable_roof_ns_ridge(2, 14, 1, 12, 10, "minecraft:dark_prismarine_stairs", "minecraft:dark_prismarine_slab",
+    b.gable_roof_ns_ridge(2, 14, 1, 12, 10, "shinobi:kawara_stairs", "shinobi:kawara_slab",
                           "minecraft:cyan_terracotta", 3, 13)
-    # Hanging soul lanterns under front veranda & inside cabin
-    b.lantern(4, 8, 11, hanging=True, soul=True)
-    b.lantern(12, 8, 11, hanging=True, soul=True)
-    b.lantern(8, 8, 6, hanging=True, soul=True)
+    # Hanging paper lanterns under front veranda & inside cabin
+    b.paper_lantern(4, 8, 11, face="ceiling", facing="south")
+    b.paper_lantern(12, 8, 11, face="ceiling", facing="south")
+    b.paper_lantern(8, 8, 6, face="ceiling", facing="south")
 
     # Interior furnishings (at y=5)
     b.bed(4, 5, 3, "blue", facing="north")
@@ -1189,8 +1234,11 @@ def gen_kiri_stilt():
     b.set(7, 5, 3, "minecraft:furnace", {"facing": "south"})
     b.set(8, 5, 3, "minecraft:barrel", {"facing": "up"})
     b.chest(10, 5, 3, facing="south")
-    b.set(12, 5, 3, "minecraft:bookshelf")
+    b.scroll_shelf(12, 5, 3, facing="south")
     b.weapon_rack(12, 5, 5, facing="west")
+    b.chabudai(7, 5, 6, facing="south")
+    b.zabuton(6, 5, 6, facing="east")
+    b.zabuton(8, 5, 6, facing="west")
     b.stone_lantern(4, 5, 9, facing="east")
     b.set(12, 5, 9, "minecraft:spruce_slab", {"type": "top"})
     b.bonsai(12, 6, 9, facing="west")
@@ -1228,6 +1276,8 @@ def gen_kiri_teahouse():
     b.pillars([3, 7, 9, 13], [2, 10], 2, 5, "minecraft:dark_oak_log", {"axis": "y"})
     b.pillars([3, 13], [6], 2, 5, "minecraft:dark_oak_log", {"axis": "y"})
     b.clear(7, 2, 10, 9, 4, 10)  # Wide teahouse entrance
+    b.shoji_door(8, 2, 10, facing="south", hinge="left")
+    b.noren(8, 4, 10, facing="south")
     for x in (4, 5, 11, 12):
         b.shoji_ew(x, 2, 10)
         b.shoji_ew(x, 3, 10)
@@ -1237,46 +1287,47 @@ def gen_kiri_teahouse():
     for x in (5, 8, 11):
         b.set(x, 3, 2, "minecraft:cyan_stained_glass")
 
-    # Lower eave roof skirt (y=6) & upper clerestory (y=7..9)
+    # Lower eave kawara roof skirt (y=6) & upper clerestory (y=7..9)
     b.fill(2, 6, 1, 14, 6, 11, "minecraft:spruce_planks")
     for x in range(2, 15):
-        b.set(x, 6, 1, "minecraft:dark_prismarine_stairs", {"facing": "south", "half": "bottom"})
-        b.set(x, 6, 11, "minecraft:dark_prismarine_stairs", {"facing": "north", "half": "bottom"})
+        b.set(x, 6, 1, "shinobi:kawara_stairs", {"facing": "south", "half": "bottom"})
+        b.set(x, 6, 11, "shinobi:kawara_stairs", {"facing": "north", "half": "bottom"})
     for z in range(2, 11):
-        b.set(2, 6, z, "minecraft:dark_prismarine_stairs", {"facing": "east", "half": "bottom"})
-        b.set(14, 6, z, "minecraft:dark_prismarine_stairs", {"facing": "west", "half": "bottom"})
-    b.lantern(2, 5, 11, hanging=True, soul=True)
-    b.lantern(14, 5, 11, hanging=True, soul=True)
-    b.lantern(7, 5, 11, hanging=True, soul=True)
-    b.lantern(9, 5, 11, hanging=True, soul=True)
+        b.set(2, 6, z, "shinobi:kawara_stairs", {"facing": "east", "half": "bottom"})
+        b.set(14, 6, z, "shinobi:kawara_stairs", {"facing": "west", "half": "bottom"})
+    b.paper_lantern(2, 5, 11, face="ceiling", facing="south")
+    b.paper_lantern(14, 5, 11, face="ceiling", facing="south")
+    b.paper_lantern(7, 5, 11, face="ceiling", facing="south")
+    b.paper_lantern(9, 5, 11, face="ceiling", facing="south")
 
-    # Clerestory tier (x=4..12, z=3..9, y=7..8) & upper gable roof (y=9..13)
-    b.ring_rect(4, 3, 12, 9, 7, 8, "minecraft:cyan_terracotta")
+    # Clerestory tier (x=4..12, z=3..9, y=7..8) & upper gable kawara roof (y=9..13)
+    b.ring_rect(4, 3, 12, 9, 7, 8, "shinobi:shikkui_plaster")
     b.pillars([4, 12], [3, 9], 7, 8, "minecraft:dark_oak_log", {"axis": "y"})
     for x in (6, 8, 10):
         b.set(x, 7, 9, "minecraft:cyan_stained_glass")
         b.set(x, 7, 3, "minecraft:cyan_stained_glass")
     b.fill(4, 9, 3, 12, 9, 9, "minecraft:spruce_planks")
-    b.gable_roof_ns_ridge(3, 13, 2, 10, 9, "minecraft:dark_prismarine_stairs", "minecraft:dark_prismarine_slab",
-                          "minecraft:cyan_terracotta", 4, 12)
+    b.gable_roof_ns_ridge(3, 13, 2, 10, 9, "shinobi:kawara_stairs", "shinobi:kawara_slab",
+                          "shinobi:shikkui_timber_wall", 4, 12)
 
     # Teahouse interior furnishings
-    # Tea lounge table & tatami cushions
-    b.set(6, 2, 6, "minecraft:dark_oak_slab", {"type": "bottom"})
-    b.set(7, 2, 6, "minecraft:dark_oak_slab", {"type": "bottom"})
-    b.set(6, 2, 5, "shinobi:tatami_slab", {"type": "bottom"})
-    b.set(7, 2, 7, "shinobi:tatami_slab", {"type": "bottom"})
+    # Tea lounge chabudai & zabuton cushions
+    b.chabudai(6, 2, 6, facing="south")
+    b.zabuton(5, 2, 6, facing="east")
+    b.zabuton(7, 2, 6, facing="west")
+    b.zabuton(6, 2, 5, facing="south")
+    b.zabuton(6, 2, 7, facing="north")
     # Hearth & tea casks
     b.set(4, 2, 3, "minecraft:furnace", {"facing": "south"})
     b.set(5, 2, 3, "minecraft:barrel", {"facing": "up"})
     b.set(6, 2, 3, "minecraft:crafting_table")
     b.bed(12, 2, 3, "blue", facing="north")
     b.set(10, 2, 3, "minecraft:barrel", {"facing": "up", "open": "false"})
-    b.set(4, 2, 8, "minecraft:bookshelf")
+    b.scroll_shelf(4, 2, 8, facing="east")
     b.set(12, 2, 8, "minecraft:spruce_slab", {"type": "top"})
     b.bonsai(12, 3, 8, facing="west")
     b.stone_lantern(12, 2, 6, facing="west")
-    b.lantern(8, 5, 6, hanging=True, soul=True)
+    b.paper_lantern(8, 5, 6, face="ceiling", facing="south")
 
     b.entry_jigsaw(8, 2, 16)
     b.villager(8, 2, 8)
@@ -1300,16 +1351,17 @@ def gen_kumo_loft():
 
     # Tall double-height walls (y=2..9)
     b.ring_rect(3, 2, 13, 12, 2, 3, "minecraft:polished_diorite")
-    b.ring_rect(3, 2, 13, 12, 4, 5, "minecraft:quartz_bricks")
-    b.ring_rect(3, 2, 13, 12, 6, 6, "minecraft:blue_terracotta")
-    b.ring_rect(3, 2, 13, 12, 7, 9, "minecraft:quartz_bricks")
+    b.ring_rect(3, 2, 13, 12, 4, 5, "shinobi:shikkui_plaster")
+    b.ring_rect(3, 2, 13, 12, 6, 6, "shinobi:shikkui_timber_wall", {"axis": "y"})
+    b.ring_rect(3, 2, 13, 12, 7, 9, "shinobi:shikkui_plaster")
     b.pillars([3, 13], [2, 7, 12], 2, 9, "minecraft:quartz_pillar", {"axis": "y"})
     b.pillars([7, 9], [12], 2, 9, "minecraft:quartz_pillar", {"axis": "y"})
 
-    # Front open entryway & tall clerestory glass windows
+    # Front shoji doorway & tall clerestory glass windows
     b.clear(8, 2, 12, 8, 4, 12)
-    b.set(8, 5, 13, "minecraft:quartz_slab", {"type": "top"})
-    b.lantern(8, 4, 13, hanging=True)
+    b.shoji_door(8, 2, 12, facing="south", hinge="left")
+    b.set(8, 5, 13, "shinobi:kawara_slab", {"type": "top"})
+    b.paper_lantern(8, 4, 13, face="ceiling", facing="south")
     for x in (5, 11):
         b.set(x, 3, 12, "minecraft:glass")
         b.set(x, 4, 12, "minecraft:glass")
@@ -1336,22 +1388,26 @@ def gen_kumo_loft():
     # Ground & loft furnishings
     b.set(4, 2, 3, "minecraft:crafting_table")
     b.set(5, 2, 3, "minecraft:furnace", {"facing": "south"})
-    b.set(6, 2, 3, "minecraft:bookshelf")
+    b.scroll_shelf(6, 2, 3, facing="south")
     b.weapon_rack(4, 2, 6, facing="east")
+    b.chabudai(7, 2, 7, facing="south")
+    b.zabuton(6, 2, 7, facing="east")
+    b.zabuton(8, 2, 7, facing="west")
     b.set(4, 2, 10, "minecraft:quartz_slab", {"type": "top"})
     b.bonsai(4, 3, 10, facing="east")
     b.stone_lantern(12, 2, 11, facing="west")
+    b.paper_lantern(4, 5, 4, face="ceiling", facing="south")
     # Loft bedroom furnishings (y=7)
     b.bed(4, 7, 3, "light_blue", facing="north")
     b.chest(8, 7, 3, facing="south")
     b.stone_lantern(6, 7, 3, facing="south")
 
-    # Ceiling & Steep Alpine Peaked Roof + Lightning Spire (y=10..15)
+    # Ceiling & Steep Alpine Peaked Kawara Roof + Lightning Spire (y=10..15)
     b.fill(3, 10, 2, 13, 10, 12, "minecraft:blue_terracotta")
-    b.lantern(8, 9, 8, hanging=True)
-    b.lantern(6, 9, 4, hanging=True)
-    b.gable_roof_ns_ridge(2, 14, 2, 12, 10, "minecraft:quartz_stairs", "minecraft:quartz_slab",
-                          "minecraft:blue_terracotta", 3, 13)
+    b.paper_lantern(8, 9, 8, face="ceiling", facing="south")
+    b.paper_lantern(6, 9, 4, face="ceiling", facing="south")
+    b.gable_roof_ns_ridge(2, 14, 2, 12, 10, "shinobi:kawara_stairs", "shinobi:kawara_slab",
+                          "shinobi:shikkui_plaster", 3, 13)
     # Central spire accent
     b.set(8, 14, 7, "minecraft:quartz_pillar", {"axis": "y"})
     b.set(8, 15, 7, "minecraft:lightning_rod", {"facing": "up"})
@@ -1387,10 +1443,11 @@ def gen_kumo_veranda():
     b.fill(3, 1, 2, 13, 1, 9, "minecraft:quartz_bricks")
     b.fill(4, 1, 3, 12, 1, 8, "shinobi:tatami")
     b.ring_rect(3, 2, 13, 9, 2, 2, "minecraft:polished_diorite")
-    b.ring_rect(3, 2, 13, 9, 3, 5, "minecraft:quartz_bricks")
-    b.ring_rect(3, 2, 13, 9, 6, 6, "minecraft:blue_terracotta")
+    b.ring_rect(3, 2, 13, 9, 3, 5, "shinobi:shikkui_plaster")
+    b.ring_rect(3, 2, 13, 9, 6, 6, "shinobi:shikkui_timber_wall", {"axis": "y"})
     b.pillars([3, 13], [2, 9], 2, 6, "minecraft:quartz_pillar", {"axis": "y"})
     b.clear(7, 2, 9, 9, 4, 9)  # Open veranda portal
+    b.shoji_door(8, 2, 9, facing="south", hinge="left")
     for x in (4, 5, 11, 12):
         b.shoji_ew(x, 3, 9)
         b.set(x, 4, 9, "minecraft:glass")
@@ -1402,25 +1459,32 @@ def gen_kumo_veranda():
 
     # Roof with veranda overhang (y=7..13)
     b.fill(2, 7, 2, 14, 7, 11, "minecraft:quartz_bricks")
-    b.lantern(5, 6, 10, hanging=True)
-    b.lantern(11, 6, 10, hanging=True)
-    b.lantern(8, 6, 5, hanging=True)
-    b.gable_roof_ns_ridge(2, 14, 1, 11, 8, "minecraft:quartz_stairs", "minecraft:quartz_slab",
-                          "minecraft:blue_terracotta", 3, 13)
+    b.paper_lantern(5, 6, 10, face="ceiling", facing="south")
+    b.paper_lantern(11, 6, 10, face="ceiling", facing="south")
+    b.paper_lantern(8, 6, 5, face="ceiling", facing="south")
+    b.gable_roof_ns_ridge(2, 14, 1, 11, 8, "shinobi:kawara_stairs", "shinobi:kawara_slab",
+                          "shinobi:shikkui_plaster", 3, 13)
     b.set(8, 13, 6, "minecraft:lightning_rod", {"facing": "up"})
 
-    # Interior furnishings
+    # Interior & veranda furnishings
     b.bed(4, 2, 3, "light_blue", facing="north")
-    b.set(6, 2, 3, "minecraft:bookshelf")
+    b.scroll_shelf(6, 2, 3, facing="south")
     b.set(7, 2, 3, "minecraft:crafting_table")
     b.set(9, 2, 3, "minecraft:barrel", {"facing": "up"})
-    b.set(11, 2, 3, "minecraft:bookshelf")
+    b.scroll_shelf(11, 2, 3, facing="south")
+    b.chabudai(8, 2, 6, facing="south")
+    b.zabuton(7, 2, 6, facing="east")
+    b.zabuton(9, 2, 6, facing="west")
     b.stone_lantern(12, 2, 7, facing="west")
     b.set(4, 2, 7, "minecraft:quartz_slab", {"type": "top"})
     b.bonsai(4, 3, 7, facing="east")
+    # Veranda tea corner
+    b.chabudai(11, 2, 11, facing="south")
+    b.zabuton(10, 2, 11, facing="east")
+    b.zabuton(12, 2, 11, facing="west")
 
     b.entry_jigsaw(8, 2, 16)
-    b.villager(8, 2, 6)
+    b.villager(8, 2, 7)
     b.save()
 
 
@@ -1461,13 +1525,14 @@ def gen_iwa_citadel():
     for x in (6, 10):
         b.set(x, 3, 2, "minecraft:glass")
 
-    # Floor slab y=6 + stairs east side (x=11..12, z=5..9)
+    # Floor slab y=6 + stairs east side inside upper keep footprint (x=10..11, z=5..9)
     b.fill(3, 6, 2, 13, 6, 12, "minecraft:stone_bricks")
-    b.clear(11, 6, 5, 12, 6, 8)
+    b.clear(10, 6, 5, 11, 6, 8)
     for step_i in range(5):
+        b.set(10, 2 + step_i, 9 - step_i, "minecraft:polished_granite_stairs", {"facing": "north", "half": "bottom"})
         b.set(11, 2 + step_i, 9 - step_i, "minecraft:polished_granite_stairs", {"facing": "north", "half": "bottom"})
-        b.set(12, 2 + step_i, 9 - step_i, "minecraft:polished_granite_stairs", {"facing": "north", "half": "bottom"})
-    b.lantern(7, 5, 7, hanging=True)
+    b.paper_lantern(7, 5, 7, face="ceiling", facing="south")
+    b.paper_lantern(12, 5, 4, face="ceiling", facing="south")
 
     # Lower battlements on front terrace (y=7, z=12, x=4..12)
     for x in range(3, 14):
@@ -1481,6 +1546,7 @@ def gen_iwa_citadel():
     b.ring_rect(4, 2, 12, 9, 11, 11, "minecraft:polished_granite")
     b.pillars([4, 12], [2, 9], 7, 11, "minecraft:stone_bricks")
     b.clear(7, 7, 9, 9, 9, 9)  # Door onto battlement walk
+    b.clear(10, 7, 5, 11, 8, 9)  # Ensure clean 2-block stair headroom
     for x in (6, 10):
         b.shoji_ew(x, 8, 9)
         b.set(x, 8, 2, "minecraft:glass")
@@ -1492,20 +1558,26 @@ def gen_iwa_citadel():
     for z in range(3, 9):
         b.set(4, 13, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
         b.set(12, 13, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
-    b.lantern(4, 14, 9, hanging=False)
-    b.lantern(12, 14, 9, hanging=False)
-    b.lantern(8, 11, 6, hanging=True)
+    b.paper_lantern(4, 14, 9, face="floor", facing="south")
+    b.paper_lantern(12, 14, 9, face="floor", facing="south")
+    b.paper_lantern(8, 11, 6, face="ceiling", facing="south")
 
-    # Interior furnishings (ground & upper)
+    # Interior furnishings (ground & upper) with warm shikkui timber beam accents
     b.set(4, 2, 3, "minecraft:crafting_table")
     b.set(5, 2, 3, "minecraft:furnace", {"facing": "south"})
     b.set(6, 2, 3, "minecraft:anvil")
     b.weapon_rack(4, 2, 6, facing="east")
-    b.set(4, 2, 10, "minecraft:bookshelf")
+    b.scroll_shelf(4, 2, 10, facing="east")
+    b.set(3, 3, 10, "shinobi:shikkui_timber_wall", {"axis": "y"})
+    b.set(3, 4, 10, "shinobi:shikkui_timber_wall", {"axis": "y"})
+    b.chabudai(7, 2, 6, facing="south")
+    b.zabuton(6, 2, 6, facing="east")
+    b.zabuton(8, 2, 6, facing="west")
     b.stone_lantern(9, 2, 10, facing="north")
     # Upper bedroom
     b.bed(5, 7, 3, "red", facing="north")
     b.chest(8, 7, 3, facing="south")
+    b.scroll_shelf(6, 7, 3, facing="south")
     b.set(10, 7, 3, "minecraft:polished_granite_slab", {"type": "top"})
     b.bonsai(10, 8, 3, facing="south")
 
@@ -1560,8 +1632,11 @@ def gen_iwa_terrace():
     b.bed(12, 2, 3, "red", facing="north")
     b.set(6, 2, 3, "minecraft:crafting_table")
     b.set(7, 2, 3, "minecraft:barrel", {"facing": "up"})
-    b.set(9, 2, 3, "minecraft:bookshelf")
+    b.scroll_shelf(9, 2, 3, facing="south")
     b.set(10, 2, 3, "minecraft:barrel", {"facing": "up", "open": "false"})
+    b.chabudai(8, 2, 6, facing="south")
+    b.zabuton(7, 2, 6, facing="east")
+    b.zabuton(9, 2, 6, facing="west")
     b.weapon_rack(4, 2, 9, facing="east")
     b.shoji_ns(6, 2, 7)
     b.shoji_ns(6, 3, 7)
@@ -1571,29 +1646,33 @@ def gen_iwa_terrace():
 
     # Floor slab y=6 + stairs up to front granite balcony
     b.fill(3, 6, 2, 13, 6, 11, "minecraft:stone_bricks")
-    b.clear(11, 6, 6, 12, 6, 9)
     for step_i in range(4):
         b.set(11, 2 + step_i, 10 - step_i, "minecraft:polished_granite_stairs", {"facing": "north", "half": "bottom"})
-    b.lantern(8, 5, 7, hanging=True)
+    b.paper_lantern(8, 5, 7, face="ceiling", facing="south")
+    b.paper_lantern(4, 5, 3, face="ceiling", facing="south")
 
     # Front Granite Balcony (z=8..11, x=4..12, y=7) & Stepped Canyon Roof (z=2..7, y=7..12)
     b.fill(4, 6, 8, 12, 6, 11, "minecraft:polished_granite")
+    # Re-clear stairwell opening AFTER granite balcony fill so stairs have full 2-block headroom!
+    b.clear(11, 6, 6, 11, 6, 9)
     for x in range(4, 13):
         b.set(x, 7, 11, "minecraft:stone_brick_wall" if x % 2 == 1 else "minecraft:polished_granite")
     for z in range(8, 11):
         b.set(4, 7, z, "minecraft:stone_brick_wall")
         b.set(12, 7, z, "minecraft:stone_brick_wall")
-    b.lantern(4, 8, 11, hanging=False)
-    b.lantern(12, 8, 11, hanging=False)
+    b.paper_lantern(4, 8, 11, face="floor", facing="south")
+    b.paper_lantern(12, 8, 11, face="floor", facing="south")
 
     # Upper stepped roof studio (x=4..12, z=2..7, y=7..12)
     b.ring_rect(4, 2, 12, 7, 7, 9, "minecraft:red_terracotta")
+    b.ring_rect(4, 2, 12, 7, 7, 7, "shinobi:shikkui_timber_wall", {"axis": "y"})
     b.pillars([4, 12], [2, 7], 7, 9, "minecraft:polished_granite")
     b.clear(7, 7, 7, 9, 8, 7)
+    b.clear(11, 7, 6, 11, 8, 7)
     b.fill(4, 10, 2, 12, 10, 7, "minecraft:polished_granite")
     b.fill(5, 11, 3, 11, 11, 6, "minecraft:red_terracotta")
     b.fill(6, 12, 4, 10, 12, 5, "minecraft:polished_granite_slab", {"type": "bottom"})
-    b.lantern(8, 9, 5, hanging=True)
+    b.paper_lantern(8, 9, 5, face="ceiling", facing="south")
 
     b.entry_jigsaw(8, 2, 16)
     b.villager(8, 2, 7)
