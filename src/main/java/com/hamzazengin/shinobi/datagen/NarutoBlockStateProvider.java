@@ -19,6 +19,7 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
@@ -38,7 +39,8 @@ public class NarutoBlockStateProvider extends ModelProvider {
                 NarutoBlocks.PAPER_BOMB,
                 NarutoBlocks.WIRE_TRAP,
                 NarutoBlocks.WEAPON_RACK,
-                NarutoBlocks.MAKIBISHI
+                NarutoBlocks.MAKIBISHI,
+                NarutoBlocks.SHIKKUI_TIMBER_WALL
         );
     }
 
@@ -179,6 +181,19 @@ public class NarutoBlockStateProvider extends ModelProvider {
                                     }
                                     return BlockModelGenerators.variant(variant);
                                 }))
+        );
+
+        // Shikkui Timber Wall (RotatedPillarBlock: X, Y, Z axes)
+        Identifier timberVertical = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/shikkui_timber_wall");
+        Identifier timberHorizontal = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/shikkui_timber_wall_horizontal");
+        blockModels.blockStateOutput.accept(
+                MultiVariantGenerator.dispatch(NarutoBlocks.SHIKKUI_TIMBER_WALL.get())
+                        .with(PropertyDispatch.initial(RotatedPillarBlock.AXIS)
+                                .select(Direction.Axis.Y, BlockModelGenerators.plainVariant(timberVertical))
+                                .select(Direction.Axis.Z, BlockModelGenerators.variant(
+                                        BlockModelGenerators.plainModel(timberHorizontal).withXRot(Quadrant.R90)))
+                                .select(Direction.Axis.X, BlockModelGenerators.variant(
+                                        BlockModelGenerators.plainModel(timberHorizontal).withXRot(Quadrant.R90).withYRot(Quadrant.R90))))
         );
     }
 }

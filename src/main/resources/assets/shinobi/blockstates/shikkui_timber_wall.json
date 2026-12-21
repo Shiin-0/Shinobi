@@ -1,7 +1,16 @@
 {
   "variants": {
-    "": {
+    "axis=x": {
+      "model": "shinobi:block/shikkui_timber_wall_horizontal",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
       "model": "shinobi:block/shikkui_timber_wall"
+    },
+    "axis=z": {
+      "model": "shinobi:block/shikkui_timber_wall_horizontal",
+      "x": 90
     }
   }
 }

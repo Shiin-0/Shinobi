@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column_horizontal",
+  "textures": {
+    "end": "shinobi:block/deco/shikkui_plaster",
+    "side": "shinobi:block/deco/shikkui_timber_wall_side"
+  }
+}

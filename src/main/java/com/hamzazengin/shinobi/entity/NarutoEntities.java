@@ -189,6 +189,11 @@ public class NarutoEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<ShinobiVillagerEntity>> IWA_VILLAGER =
             registerVillager("iwa_villager", VillageNinjaEntity.VillageType.IWA);
 
+    // --- Utility Entities (1) ---
+    public static final DeferredHolder<EntityType<?>, EntityType<SeatEntity>> SEAT =
+            register("seat", SeatEntity::new, MobCategory.MISC,
+                    b -> b.sized(0.01F, 0.01F).noSummon().fireImmune().clientTrackingRange(4).updateInterval(20));
+
     private static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(
             String name,
             EntityType.EntityFactory<T> factory,
