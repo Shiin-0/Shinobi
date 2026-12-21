@@ -12,6 +12,8 @@ import net.minecraft.resources.Identifier;
  */
 public record ClientFlashEffectPacket(float intensity, int durationTicks) implements CustomPacketPayload {
 
+    public static final int MAX_DURATION_TICKS = 40;
+
     public static final CustomPacketPayload.Type<ClientFlashEffectPacket> TYPE =
             new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "client_flash_effect"));
 
@@ -28,7 +30,7 @@ public record ClientFlashEffectPacket(float intensity, int durationTicks) implem
             intensity = 0.0F;
         }
         intensity = Math.max(0.0F, Math.min(1.0F, intensity));
-        durationTicks = Math.max(0, Math.min(1200, durationTicks));
+        durationTicks = Math.max(0, Math.min(MAX_DURATION_TICKS, durationTicks));
     }
 
     @Override

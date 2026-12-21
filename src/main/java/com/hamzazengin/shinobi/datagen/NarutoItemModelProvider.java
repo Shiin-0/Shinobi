@@ -41,7 +41,8 @@ public class NarutoItemModelProvider extends ModelProvider {
         simpleItemWithTexture(itemModels, NarutoItems.SCROLL_RASENSHURIKEN.get(), "item/scrolls/scroll_rasenshuriken");
 
         // --- Basic Items & Weapons (2D items) ---
-        simpleItemWithTexture(itemModels, NarutoItems.CHAKRA_METAL.get(), "item/weapons/chakra_metal");
+        // CHAKRA_METAL uses a hybrid 2D GUI / 3D JSON ingot definition in assets/shinobi/items/chakra_metal.json
+        // (referencing item/weapons/chakra_metal_gui and item/weapons/chakra_metal_3d).
         simpleItemWithTexture(itemModels, NarutoItems.RAW_CHAKRA_METAL.get(), "item/weapons/raw_chakra_metal");
         simpleItemWithTexture(itemModels, NarutoItems.ICHIRAKU_RAMEN.get(), "item/weapons/ichiraku_ramen");
         simpleItemWithTexture(itemModels, NarutoItems.MILITARY_RATIONS_PILL.get(), "item/weapons/military_rations_pill");

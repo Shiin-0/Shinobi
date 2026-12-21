@@ -68,66 +68,152 @@ HEADBAND_SPECS = [
 ]
 
 
-def draw_village_emblem(d: ImageDraw.ImageDraw, cx: int, cy: int, emblem: str) -> None:
-    ink = rgba("#1e2430")
-    hi = rgba("#e4eaf4")
-
+def _draw_emblem_canvas(emblem: str, w: int, h: int) -> Image.Image:
+    """Draw a crisp, high-contrast, centered village emblem on a 4x supersampled RGBA canvas."""
+    S = 4
+    cw, ch = w * S, h * S
+    canvas = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
     if emblem == "blank":
-        return
-    elif emblem == "leaf":
-        # Crisp stylized spiral + triangular tip
-        d.arc([cx - 6, cy - 4, cx + 4, cy + 5], start=30, end=330, fill=ink, width=2)
-        d.arc([cx - 4, cy - 2, cx + 2, cy + 3], start=180, end=360, fill=ink, width=1)
-        d.line([(cx + 3, cy - 3), (cx + 8, cy - 4)], fill=ink, width=2)
-        d.line([(cx - 6, cy + 2), (cx - 9, cy + 4)], fill=ink, width=2)
+        return canvas.resize((w, h), Image.Resampling.LANCZOS)
+
+    d = ImageDraw.Draw(canvas)
+    cx, cy = cw // 2, ch // 2
+    ink = rgba("#10141c")
+    # Use thick strokes (roughly 1.5–1.8 px after 4x downsample) for razor-sharp readability at 12px height.
+    sw = 7
+
+    def cubic(p0, p1, p2, p3, steps=24):
+        pts = []
+        for i in range(steps + 1):
+            t = i / steps
+            mt = 1.0 - t
+            x = mt**3 * p0[0] + 3 * mt**2 * t * p1[0] + 3 * mt * t**2 * p2[0] + t**3 * p3[0]
+            y = mt**3 * p0[1] + 3 * mt**2 * t * p1[1] + 3 * mt * t**2 * p2[1] + t**3 * p3[1]
+            pts.append((x, y))
+        return pts
+
+    def stroke(pts, width=sw, col=ink, closed=False):
+        if closed:
+            pts = list(pts) + [pts[0]]
+        d.line(pts, fill=col, width=width, joint="curve")
+        r = width / 2.0
+        for px, py in (pts[0], pts[-1]):
+            d.ellipse([px - r, py - r, px + r, py + r], fill=col)
+
+    if emblem == "leaf":
+        # Konohagakure: canonical inward spiral + right triangular beak + lower-left stem
+        spiral = []
+        for i in range(60):
+            t = i / 59.0
+            ang = math.radians(15 + 470 * t)
+            rad = 18.0 * (1.0 - 0.72 * t)
+            spiral.append((cx - 4 + rad * math.cos(ang), cy + 1 + rad * math.sin(ang)))
+        stroke(spiral, width=6)
+        # Triangular leaf tip on top-right
+        d.polygon([(cx + 10, cy - 10), (cx + 28, cy - 4), (cx + 12, cy + 2)], fill=ink)
+        # Lower-left tail stem
+        stroke([(cx - 18, cy + 10), (cx - 28, cy + 15)], width=6)
+
     elif emblem == "sand":
-        # Stylized hourglass / desert glyph
-        d.line([(cx - 6, cy - 4), (cx + 6, cy - 4)], fill=ink, width=2)
-        d.line([(cx - 6, cy + 4), (cx + 6, cy + 4)], fill=ink, width=2)
-        d.line([(cx - 5, cy - 4), (cx + 5, cy + 4)], fill=ink, width=2)
-        d.line([(cx + 5, cy - 4), (cx - 5, cy + 4)], fill=ink, width=2)
+        # Sunagakure: clean hourglass silhouette
+        top_bar = [(cx - 20, cy - 16), (cx + 20, cy - 16)]
+        bot_bar = [(cx - 20, cy + 16), (cx + 20, cy + 16)]
+        left_s = cubic((cx - 18, cy - 15), (cx - 20, cy - 4), (cx - 5, cy - 3), (cx - 5, cy))
+        left_s2 = cubic((cx - 5, cy), (cx - 5, cy + 3), (cx - 20, cy + 4), (cx - 18, cy + 15))
+        right_s = cubic((cx + 18, cy - 15), (cx + 20, cy - 4), (cx + 5, cy - 3), (cx + 5, cy))
+        right_s2 = cubic((cx + 5, cy), (cx + 5, cy + 3), (cx + 20, cy + 4), (cx + 18, cy + 15))
+        stroke(top_bar, width=6)
+        stroke(bot_bar, width=6)
+        stroke(left_s + left_s2, width=6)
+        stroke(right_s + right_s2, width=6)
+
     elif emblem == "mist":
-        # 4 diagonal mist slashes
-        for i in range(-1, 3):
-            ox = cx - 7 + i * 4
-            d.line([(ox, cy + 4), (ox + 3, cy - 4)], fill=ink, width=2)
+        # Kirigakure: 4 clean diagonal wave slashes in 2x2 layout
+        for ox, oy in [(-20, -8), (12, -8), (-12, 8), (20, 8)]:
+            pts = cubic(
+                (cx + ox - 10, cy + oy + 5),
+                (cx + ox - 2, cy + oy + 7),
+                (cx + ox + 2, cy + oy - 7),
+                (cx + ox + 10, cy + oy - 5),
+                steps=16,
+            )
+            stroke(pts, width=6)
+
     elif emblem == "cloud":
-        # Twin coiled cloud peaks
-        d.arc([cx - 8, cy - 4, cx, cy + 4], start=160, end=360, fill=ink, width=2)
-        d.arc([cx - 2, cy - 4, cx + 8, cy + 4], start=180, end=380, fill=ink, width=2)
-        d.line([(cx - 8, cy + 3), (cx + 8, cy + 3)], fill=ink, width=2)
+        # Kumogakure: twin interlocking coiled cloud loops with flat bridge
+        left_loop = []
+        for i in range(40):
+            t = i / 39.0
+            ang = math.radians(150 + 300 * t)
+            r = 14.0 - 7.5 * t
+            left_loop.append((cx - 14 + r * math.cos(ang), cy + 1 + r * math.sin(ang)))
+        right_loop = []
+        for i in range(40):
+            t = i / 39.0
+            ang = math.radians(30 - 300 * t)
+            r = 14.0 - 7.5 * t
+            right_loop.append((cx + 14 + r * math.cos(ang), cy + 1 + r * math.sin(ang)))
+        stroke(left_loop, width=6)
+        stroke(right_loop, width=6)
+        stroke([(cx - 16, cy - 13), (cx + 16, cy - 13)], width=6)
+        stroke([(cx - 18, cy + 14), (cx + 18, cy + 14)], width=5)
+
     elif emblem == "rock":
-        # Layered angular mountain/stone crest
-        d.polygon([(cx - 7, cy + 4), (cx - 2, cy - 4), (cx + 3, cy + 4)], outline=ink)
-        d.polygon([(cx - 1, cy + 4), (cx + 4, cy - 3), (cx + 8, cy + 4)], outline=ink)
-        d.line([(cx - 7, cy + 4), (cx + 8, cy + 4)], fill=ink, width=2)
+        # Iwagakure: twin stacked angular boulder outlines
+        top_stone = [(cx - 14, cy - 2), (cx - 8, cy - 16), (cx + 10, cy - 16), (cx + 16, cy - 2)]
+        bot_stone = [(cx - 26, cy + 16), (cx - 18, cy + 2), (cx + 18, cy + 2), (cx + 26, cy + 16)]
+        stroke(top_stone, width=6, closed=True)
+        stroke(bot_stone, width=6, closed=True)
+
     elif emblem == "rain":
-        # 4 vertical rain pillars
-        for ox in (cx - 6, cx - 2, cx + 2, cx + 6):
-            d.line([(ox, cy - 4), (ox, cy + 4)], fill=ink, width=2)
+        # Amegakure: 4 evenly spaced crisp vertical pillars
+        for xoff in (-22, -7, 7, 22):
+            stroke([(cx + xoff, cy - 16), (cx + xoff, cy + 16)], width=7)
+
     elif emblem == "grass":
-        # 3 curved grass blades
-        d.line([(cx - 6, cy + 4), (cx - 8, cy - 3)], fill=ink, width=2)
-        d.line([(cx, cy + 4), (cx, cy - 4)], fill=ink, width=2)
-        d.line([(cx + 6, cy + 4), (cx + 8, cy - 3)], fill=ink, width=2)
+        # Kusagakure: 3 curved grass blades rising from curved base
+        base = [(cx - 24, cy + 15), (cx, cy + 17), (cx + 24, cy + 15)]
+        stroke(base, width=6)
+        stroke(cubic((cx, cy + 15), (cx - 2, cy), (cx + 2, cy - 8), (cx, cy - 17), 16), width=6)
+        stroke(cubic((cx - 10, cy + 15), (cx - 15, cy + 4), (cx - 20, cy - 6), (cx - 26, cy - 13), 16), width=6)
+        stroke(cubic((cx + 10, cy + 15), (cx + 15, cy + 4), (cx + 20, cy - 6), (cx + 26, cy - 13), 16), width=6)
+
     elif emblem == "waterfall":
-        # Flowing cascade arcs
-        for dy in (-3, 0, 3):
-            d.line([(cx - 6, cy + dy), (cx + 2, cy + dy)], fill=ink, width=1)
-        d.line([(cx + 2, cy - 3), (cx + 6, cy + 4)], fill=ink, width=2)
-        d.line([(cx - 1, cy - 2), (cx + 3, cy + 4)], fill=ink, width=2)
+        # Takigakure: cascading swirling water crest
+        outer = cubic((cx - 22, cy - 10), (cx + 6, cy - 22), (cx + 30, cy - 2), (cx + 10, cy + 14), 20)
+        tail = cubic((cx + 10, cy + 14), (cx - 4, cy + 20), (cx - 16, cy + 16), (cx - 22, cy + 11), 12)
+        inner = cubic((cx - 10, cy - 2), (cx + 8, cy - 7), (cx + 12, cy + 4), (cx - 2, cy + 8), 16)
+        stroke(outer + tail, width=6)
+        stroke(inner, width=5)
+
     elif emblem == "sound":
-        # Eighth-note / wave crest
-        d.ellipse([cx - 6, cy, cx - 1, cy + 4], fill=ink)
-        d.line([(cx - 1, cy + 2), (cx - 1, cy - 4)], fill=ink, width=2)
-        d.line([(cx - 1, cy - 4), (cx + 6, cy - 2)], fill=ink, width=2)
-        d.line([(cx + 6, cy - 2), (cx + 6, cy + 2)], fill=ink, width=1)
+        # Otogakure: crisp eighth musical note with double flag
+        d.ellipse([cx - 22, cy + 2, cx - 2, cy + 16], fill=ink)
+        stroke([(cx - 4, cy + 9), (cx - 4, cy - 16)], width=6)
+        stroke(cubic((cx - 4, cy - 16), (cx + 12, cy - 14), (cx + 24, cy - 7), (cx + 18, cy + 2), 16), width=6)
+        stroke(cubic((cx - 4, cy - 7), (cx + 10, cy - 5), (cx + 18, cy + 1), (cx + 12, cy + 8), 16), width=5)
+
     elif emblem == "lava":
-        # Jagged flame/volcano twin peaks
-        d.line([(cx - 7, cy + 4), (cx - 3, cy - 4), (cx, cy + 1), (cx + 3, cy - 4), (cx + 7, cy + 4)],
-               fill=ink, width=2)
-    # Subtle bevel highlight below center
-    d.point((cx, cy + 5), fill=hi)
+        # Volcanic triangle peak with bright magma core
+        tri = [(cx, cy - 16), (cx + 24, cy + 15), (cx - 24, cy + 15)]
+        stroke(tri, width=6, closed=True)
+        magma = [(cx, cy - 5), (cx + 10, cy + 11), (cx - 10, cy + 11)]
+        d.polygon(magma, fill=rgba("#e04e16"))
+        d.ellipse([cx - 4, cy + 2, cx + 4, cy + 10], fill=rgba("#ff9e38"))
+
+    # Downsample to plate resolution with crisp contrast boost
+    small = canvas.resize((w, h), Image.Resampling.LANCZOS)
+    px = small.load()
+    for y in range(h):
+        for x in range(w):
+            r, g, b, a = px[x, y]
+            if a < 55:
+                px[x, y] = (0, 0, 0, 0)
+            else:
+                # Sharpen alpha for clean engraved look against bright steel
+                na = min(255, int(a * 1.45))
+                px[x, y] = (r, g, b, na)
+    return small
 
 
 def generate_headband(name: str, cloth_key: str, emblem: str, scratched: bool) -> Image.Image:
@@ -151,37 +237,44 @@ def generate_headband(name: str, cloth_key: str, emblem: str, scratched: bool) -
         d.line([(272, y), (396, y)], fill=dark, width=2)
     d.rectangle([272, 0, 396, 96], outline=out, width=2)
 
-    # Metal plate UV area: texOffs(20,0), size(5.2, 1.8, 0.5) -> x=[160..256], y=[0..24]
-    plate_bg = rgba("#a8b4c4")
-    plate_hi = rgba("#dbe4f0")
-    plate_sh = rgba("#687488")
-    plate_out = rgba("#1e2430")
+    # Metal plate full box UV area: texOffs(20,0), size(5.2, 1.8, 0.5) -> x=[160..249], y=[0..18]
+    plate_bg = rgba("#bcc8d8")
+    plate_hi = rgba("#e8f0f8")
+    plate_sh = rgba("#707e94")
+    plate_out = rgba("#1b212d")
 
-    d.rectangle([160, 0, 255, 23], fill=plate_bg)
-    # Brushed steel horizontal sheen
-    d.rectangle([160, 0, 255, 5], fill=plate_hi)
-    d.rectangle([160, 17, 255, 23], fill=plate_sh)
+    d.rectangle([160, 0, 251, 22], fill=plate_bg)
+    # Brushed steel horizontal sheen on side/top/bottom faces
+    d.rectangle([160, 0, 251, 3], fill=plate_hi)
+    d.rectangle([160, 18, 251, 22], fill=plate_sh)
 
-    # Front face of metal_plate: u=[20.5..25.7]*8=[164..206], v=[0.5..2.3]*8=[4..19]
-    fx0, fy0, fx1, fy1 = 164, 4, 206, 19
+    # Front face of metal_plate: u=[20.5..25.7]*8=[164..205.6], v=[0.5..2.3]*8=[4..18.4]
+    # Keep inclusive border strictly inside [164..204, 4..17] (41x14 px) so zero UV overflow occurs.
+    fx0, fy0, fx1, fy1 = 164, 4, 204, 17
     d.rectangle([fx0, fy0, fx1, fy1], fill=plate_bg, outline=plate_out, width=1)
-    # Diagonal specular sheen stripe
-    d.line([(fx0 + 4, fy0 + 1), (fx0 + 11, fy1 - 1)], fill=plate_hi, width=2)
-    d.line([(fx0 + 14, fy0 + 1), (fx0 + 18, fy1 - 1)], fill=rgba("#edf2fa"), width=1)
-    # 6 corner rivets (3 left, 3 right)
-    for rx in (fx0 + 3, fx1 - 3):
-        for ry in (fy0 + 3, (fy0 + fy1) // 2, fy1 - 3):
-            d.rectangle([rx - 1, ry - 1, rx, ry], fill=plate_sh)
-            d.point((rx - 1, ry - 1), fill=plate_hi)
+    # Subtle diagonal specular sheen stripe (soft so emblem stays high-contrast)
+    d.line([(fx0 + 4, fy0 + 1), (fx0 + 10, fy1 - 1)], fill=plate_hi, width=2)
+    d.line([(fx0 + 13, fy0 + 1), (fx0 + 16, fy1 - 1)], fill=rgba("#f4f8ff"), width=1)
 
-    # Village emblem centered on front plate
-    cx, cy = (fx0 + fx1) // 2, (fy0 + fy1) // 2
-    draw_village_emblem(d, cx, cy, emblem)
+    # 6 corner rivets (3 left, 3 right) placed inside the 1px frame margin
+    for rx in (fx0 + 2, fx1 - 2):
+        for ry in (fy0 + 2, (fy0 + fy1) // 2, fy1 - 2):
+            d.point((rx, ry), fill=plate_sh)
+            d.point((rx, ry - 1 if ry == fy1 - 2 else ry + 1), fill=rgba("#8f9cb0"))
 
-    # Rogue-nin deep horizontal scratch across emblem
+    # Village emblem centered strictly inside the inner safe area (leaving >= 1px frame + rivets clear)
+    emb_x0, emb_y0 = fx0 + 5, fy0 + 1
+    emb_w = (fx1 - 5) - emb_x0 + 1   # 31 px
+    emb_h = (fy1 - 1) - emb_y0 + 1   # 12 px
+    if emblem != "blank":
+        emblem_img = _draw_emblem_canvas(emblem, emb_w, emb_h)
+        img.alpha_composite(emblem_img, (emb_x0, emb_y0))
+
+    # Rogue-nin crisp single horizontal scratch straight across the emblem center
     if scratched:
-        d.line([(fx0 + 6, cy + 1), (fx1 - 6, cy - 1)], fill=rgba("#0e1016"), width=2)
-        d.line([(fx0 + 7, cy + 2), (fx1 - 5, cy)], fill=plate_hi, width=1)
+        cy = (fy0 + fy1) // 2
+        d.line([(fx0 + 4, cy), (fx1 - 4, cy)], fill=rgba("#0b0d12"), width=1)
+        d.line([(fx0 + 5, cy + 1), (fx1 - 5, cy + 1)], fill=rgba("#f2f6fc"), width=1)
 
     return img
 
@@ -609,6 +702,40 @@ def generate_readme_banner() -> Image.Image:
     return img
 
 
+def generate_chakra_metal_3d_texture() -> Image.Image:
+    """Clean 32x32 RGBA metallic ingot texture for the hybrid 3D chakra_metal JSON model."""
+    W, H = 32, 32
+    base = rgba("#3f8ea8")
+    hi = rgba("#92e6f5")
+    mid_hi = rgba("#62bcd4")
+    sh = rgba("#1e4c60")
+    out = rgba("#10222e")
+    sheen = rgba("#d2fbff")
+
+    img = Image.new("RGBA", (W, H), base)
+    d = ImageDraw.Draw(img)
+
+    # Brushed diagonal metallic sheen bands
+    for offset in (-8, 2, 14):
+        d.line([(offset, 0), (offset + 14, H - 1)], fill=mid_hi, width=3)
+    d.line([(4, 0), (14, H - 1)], fill=hi, width=2)
+    d.line([(16, 0), (20, H - 1)], fill=sheen, width=1)
+
+    # Subtle forged surface bevel lines and dark outer frame
+    d.rectangle([0, 0, W - 1, 2], fill=hi)
+    d.rectangle([0, H - 3, W - 1, H - 1], fill=sh)
+    d.rectangle([0, 0, 1, H - 1], fill=mid_hi)
+    d.rectangle([W - 2, 0, W - 1, H - 1], fill=sh)
+    d.rectangle([0, 0, W - 1, H - 1], outline=out, width=1)
+
+    # Subtle inner panel bevel highlight
+    d.rectangle([3, 3, W - 4, H - 4], outline=rgba("#28647a"), width=1)
+    d.line([(4, 4), (W - 5, 4)], fill=hi, width=1)
+    d.line([(4, 4), (4, H - 5)], fill=mid_hi, width=1)
+
+    return img
+
+
 def main() -> None:
     count = 0
     # 1. 24 Headbands
@@ -634,6 +761,10 @@ def main() -> None:
     for kind in ("kunai", "explosive_kunai", "senbon"):
         save_clean_png(generate_projectile_texture(kind), proj_dir / f"{kind}.png")
         count += 1
+
+    # 5. 3D chakra_metal ingot texture
+    save_clean_png(generate_chakra_metal_3d_texture(), TEX_ROOT / "item/weapons/chakra_metal_3d.png")
+    count += 1
 
     # 6. 2 Brand images
     save_clean_png(generate_mod_logo(), REPO_ROOT / "src/main/resources/shinobi_logo.png")

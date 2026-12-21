@@ -81,17 +81,17 @@ public class S2CPacketBoundsTest {
     void testClientFlashEffectPacketRoundTripAndClamping() {
         ClientFlashEffectPacket clampedHigh = new ClientFlashEffectPacket(2.5f, 5000);
         assertEquals(1.0f, clampedHigh.intensity(), 1e-6);
-        assertEquals(1200, clampedHigh.durationTicks());
+        assertEquals(ClientFlashEffectPacket.MAX_DURATION_TICKS, clampedHigh.durationTicks());
 
         ClientFlashEffectPacket clampedLow = new ClientFlashEffectPacket(-0.5f, -15);
         assertEquals(0.0f, clampedLow.intensity(), 1e-6);
         assertEquals(0, clampedLow.durationTicks());
 
-        ClientFlashEffectPacket original = new ClientFlashEffectPacket(0.85f, 70);
+        ClientFlashEffectPacket original = new ClientFlashEffectPacket(0.85f, 36);
         ByteBuf buf = Unpooled.buffer();
         ClientFlashEffectPacket.STREAM_CODEC.encode(buf, original);
         ClientFlashEffectPacket decoded = ClientFlashEffectPacket.STREAM_CODEC.decode(buf);
         assertEquals(0.85f, decoded.intensity(), 1e-6);
-        assertEquals(70, decoded.durationTicks());
+        assertEquals(36, decoded.durationTicks());
     }
 }
