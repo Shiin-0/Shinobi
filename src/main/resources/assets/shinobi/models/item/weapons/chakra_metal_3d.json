@@ -1,107 +1,82 @@
 {
   "textures": {
     "ingot": "shinobi:item/weapons/chakra_metal_3d",
-    "vein": "shinobi:item/weapons/chakra_metal_3d",
     "particle": "shinobi:item/weapons/chakra_metal_3d"
   },
   "elements": [
     {
-      "name": "base",
-      "from": [4, 5, 2],
-      "to": [12, 7.5, 14],
+      "name": "bottom_bevel",
+      "from": [5.0, 0.0, 2.5],
+      "to": [11.0, 0.5, 13.5],
       "faces": {
-        "north": {"uv": [0, 6, 16, 12], "texture": "#ingot"},
-        "south": {"uv": [0, 6, 16, 12], "texture": "#ingot"},
-        "east":  {"uv": [0, 6, 16, 12], "texture": "#ingot"},
-        "west":  {"uv": [0, 6, 16, 12], "texture": "#ingot"},
-        "up":    {"uv": [0, 0, 16, 12], "texture": "#ingot"},
-        "down":  {"uv": [0, 0, 16, 12], "texture": "#ingot"}
+        "north": {"uv": [0.0, 15.5, 6.0, 16.0], "texture": "#ingot"},
+        "south": {"uv": [0.0, 15.5, 6.0, 16.0], "texture": "#ingot"},
+        "east":  {"uv": [0.0, 15.5, 11.0, 16.0], "texture": "#ingot"},
+        "west":  {"uv": [0.0, 15.5, 11.0, 16.0], "texture": "#ingot"},
+        "down":  {"uv": [0.0, 0.0, 6.0, 11.0], "texture": "#ingot"}
       }
     },
     {
-      "name": "upper_body",
-      "from": [4.8, 7.5, 2.8],
-      "to": [11.2, 9.5, 13.2],
+      "name": "main_body",
+      "from": [4.5, 0.5, 2.0],
+      "to": [11.5, 2.5, 14.0],
       "faces": {
-        "north": {"uv": [2, 2, 14, 9], "texture": "#ingot"},
-        "south": {"uv": [2, 2, 14, 9], "texture": "#ingot"},
-        "east":  {"uv": [2, 2, 14, 9], "texture": "#ingot"},
-        "west":  {"uv": [2, 2, 14, 9], "texture": "#ingot"},
-        "up":    {"uv": [1, 1, 15, 11], "texture": "#ingot"}
+        "north": {"uv": [0.0, 12.0, 7.0, 14.0], "texture": "#ingot"},
+        "south": {"uv": [0.0, 12.0, 7.0, 14.0], "texture": "#ingot"},
+        "east":  {"uv": [0.0, 12.0, 12.0, 14.0], "texture": "#ingot"},
+        "west":  {"uv": [0.0, 12.0, 12.0, 14.0], "texture": "#ingot"},
+        "up":    {"uv": [0.0, 0.0, 7.0, 12.0], "texture": "#ingot"},
+        "down":  {"uv": [0.0, 0.0, 7.0, 12.0], "texture": "#ingot"}
       }
     },
     {
-      "name": "chakra_vein",
-      "from": [7.1, 7.3, 2.5],
-      "to": [8.9, 9.75, 13.5],
+      "name": "top_bevel",
+      "from": [5.25, 2.5, 2.75],
+      "to": [10.75, 3.5, 13.25],
       "faces": {
-        "north": {"uv": [0, 12, 16, 16], "texture": "#vein"},
-        "south": {"uv": [0, 12, 16, 16], "texture": "#vein"},
-        "east":  {"uv": [0, 12, 16, 16], "texture": "#vein"},
-        "west":  {"uv": [0, 12, 16, 16], "texture": "#vein"},
-        "up":    {"uv": [0, 12, 16, 16], "texture": "#vein"}
-      }
-    },
-    {
-      "name": "front_band",
-      "from": [4.6, 6.2, 4.4],
-      "to": [11.4, 9.6, 5.4],
-      "faces": {
-        "north": {"uv": [2, 0, 14, 6], "texture": "#ingot"},
-        "south": {"uv": [2, 0, 14, 6], "texture": "#ingot"},
-        "east":  {"uv": [0, 0, 4, 6], "texture": "#ingot"},
-        "west":  {"uv": [0, 0, 4, 6], "texture": "#ingot"},
-        "up":    {"uv": [2, 0, 14, 4], "texture": "#ingot"}
-      }
-    },
-    {
-      "name": "back_band",
-      "from": [4.6, 6.2, 10.6],
-      "to": [11.4, 9.6, 11.6],
-      "faces": {
-        "north": {"uv": [2, 0, 14, 6], "texture": "#ingot"},
-        "south": {"uv": [2, 0, 14, 6], "texture": "#ingot"},
-        "east":  {"uv": [0, 0, 4, 6], "texture": "#ingot"},
-        "west":  {"uv": [0, 0, 4, 6], "texture": "#ingot"},
-        "up":    {"uv": [2, 0, 14, 4], "texture": "#ingot"}
+        "north": {"uv": [0.0, 14.0, 5.5, 15.0], "texture": "#ingot"},
+        "south": {"uv": [0.0, 14.0, 5.5, 15.0], "texture": "#ingot"},
+        "east":  {"uv": [0.0, 14.0, 10.5, 15.0], "texture": "#ingot"},
+        "west":  {"uv": [0.0, 14.0, 10.5, 15.0], "texture": "#ingot"},
+        "up":    {"uv": [8.0, 0.0, 13.5, 10.5], "texture": "#ingot"}
       }
     }
   ],
   "display": {
     "thirdperson_righthand": {
-      "rotation": [65, 25, 0],
-      "translation": [0, 2.0, 1.0],
-      "scale": [0.55, 0.55, 0.55]
+      "rotation": [68, 25, 0],
+      "translation": [0, 2.25, 1.5],
+      "scale": [0.48, 0.48, 0.48]
     },
     "thirdperson_lefthand": {
-      "rotation": [65, -25, 0],
-      "translation": [0, 2.0, 1.0],
-      "scale": [0.55, 0.55, 0.55]
+      "rotation": [68, -25, 0],
+      "translation": [0, 2.25, 1.5],
+      "scale": [0.48, 0.48, 0.48]
     },
     "firstperson_righthand": {
-      "rotation": [20, 45, 0],
-      "translation": [1.0, 3.0, 1.0],
+      "rotation": [12, 32, -8],
+      "translation": [1.25, 3.0, 0.5],
       "scale": [0.55, 0.55, 0.55]
     },
     "firstperson_lefthand": {
-      "rotation": [20, -45, 0],
-      "translation": [1.0, 3.0, 1.0],
+      "rotation": [12, -32, 8],
+      "translation": [1.25, 3.0, 0.5],
       "scale": [0.55, 0.55, 0.55]
     },
     "ground": {
       "rotation": [0, 0, 0],
-      "translation": [0, 2.5, 0],
-      "scale": [0.5, 0.5, 0.5]
+      "translation": [0, 3.0, 0],
+      "scale": [0.42, 0.42, 0.42]
     },
     "fixed": {
       "rotation": [90, 0, 0],
-      "translation": [0, 0, 0],
-      "scale": [0.85, 0.85, 0.85]
+      "translation": [0, 0, -2.0],
+      "scale": [0.65, 0.65, 0.65]
     },
     "gui": {
       "rotation": [30, 225, 0],
       "translation": [0, 0, 0],
-      "scale": [0.75, 0.75, 0.75]
+      "scale": [0.65, 0.65, 0.65]
     }
   }
 }
