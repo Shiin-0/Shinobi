@@ -703,52 +703,66 @@ def generate_readme_banner() -> Image.Image:
 
 
 def generate_chakra_metal_3d_texture() -> Image.Image:
-    """Clean 32x32 RGBA single-atlas texture for the hybrid 3D chakra_metal JSON model.
-    Top region (y=0..23): brushed metallic ingot body.
-    Bottom strip (y=24..31): glowing turquoise chakra-conducting vein band.
+    """Clean 32x32 RGBA 1:1 texel-density texture for the minimal 3-element chakra_metal 3D ingot.
+    UV space (0..16 -> 0..32 px):
+      - [0..14, 0..24]  (UV [0..7, 0..12]): main_body & bottom_bevel top/bottom metal surface
+      - [16..27, 0..21] (UV [8..13.5, 0..10.5]): top_bevel crown with subtle inlaid cyan chakra vein
+      - [0..24, 24..28] (UV [0..12, 12..14]): main_body side bevel gradient
+      - [0..21, 28..30] (UV [0..10.5, 14..15]): top_bevel side highlight strip
+      - [0..22, 31..32] (UV [0..11, 15.5..16]): bottom_bevel dark underside rim
     """
     W, H = 32, 32
-    base = rgba("#3f8ea8")
-    hi = rgba("#92e6f5")
-    mid_hi = rgba("#62bcd4")
-    sh = rgba("#1e4c60")
-    out = rgba("#10222e")
-    sheen = rgba("#d2fbff")
+    # Palette derived directly from 2D chakra_metal.png (brushed steel-blue + subtle cyan vein)
+    steel_deep = rgba("#1e4356")
+    steel_dark = rgba("#26566c")
+    steel_mid = rgba("#327894")
+    steel_light = rgba("#4da4be")
+    steel_hi = rgba("#7ed4e6")
+    bevel_edge = rgba("#b4f0fc")
+    vein_glow = rgba("#62e2f6")
+    vein_core = rgba("#a6f6ff")
 
-    img = Image.new("RGBA", (W, H), base)
+    img = Image.new("RGBA", (W, H), steel_mid)
     d = ImageDraw.Draw(img)
 
-    # Top region (y=0..23): brushed diagonal metallic sheen bands
-    body_h = 24
-    for offset in (-8, 2, 14):
-        d.line([(offset, 0), (offset + 12, body_h - 1)], fill=mid_hi, width=3)
-    d.line([(4, 0), (12, body_h - 1)], fill=hi, width=2)
-    d.line([(16, 0), (20, body_h - 1)], fill=sheen, width=1)
+    # 1. Main body / underside surface [0..13, 0..23] (14x24 px = 7x12 UV)
+    d.rectangle([0, 0, 13, 23], fill=steel_mid)
+    for y in range(0, 24):
+        if y % 4 == 0:
+            d.line([(0, y), (13, y)], fill=steel_light)
+        elif y % 4 == 2:
+            d.line([(0, y), (13, y)], fill=steel_dark)
+    # Subtle metallic rim highlight along the exposed bevel lip
+    d.rectangle([0, 0, 13, 23], outline=steel_hi, width=1)
 
-    # Subtle forged surface bevel lines and dark outer frame on body region
-    d.rectangle([0, 0, W - 1, 1], fill=hi)
-    d.rectangle([0, body_h - 2, W - 1, body_h - 1], fill=sh)
-    d.rectangle([0, 0, 1, body_h - 1], fill=mid_hi)
-    d.rectangle([W - 2, 0, W - 1, body_h - 1], fill=sh)
-    d.rectangle([0, 0, W - 1, body_h - 1], outline=out, width=1)
+    # 2. Top crown surface [16..26, 0..20] (11x21 px = 5.5x10.5 UV)
+    d.rectangle([16, 0, 26, 20], fill=steel_light)
+    # Soft diagonal brushed-metal sheen (no heavy black borders)
+    for offset in (-4, 4, 12):
+        d.line([(16, offset), (26, offset + 7)], fill=steel_hi, width=1)
+    # Clean bright metallic highlight around the bevel crown edge
+    d.rectangle([16, 0, 26, 20], outline=steel_hi, width=1)
+    d.line([(16, 0), (26, 0)], fill=bevel_edge)
+    d.line([(16, 0), (16, 20)], fill=bevel_edge)
+    # Refined inlaid turquoise/cyan chakra vein along center (x=21, y=3..17)
+    d.line([(20, 4), (20, 16)], fill=steel_mid)
+    d.line([(22, 4), (22, 16)], fill=steel_mid)
+    d.line([(21, 3), (21, 17)], fill=vein_glow)
+    d.line([(21, 5), (21, 15)], fill=vein_core)
 
-    # Inner panel bevel highlight on body region
-    d.rectangle([3, 3, W - 4, body_h - 4], outline=rgba("#28647a"), width=1)
-    d.line([(4, 4), (W - 5, 4)], fill=hi, width=1)
-    d.line([(4, 4), (4, body_h - 5)], fill=mid_hi, width=1)
+    # 3. Main body sides [0..23, 24..27] (24x4 px = 12x2 UV)
+    d.line([(0, 24), (23, 24)], fill=steel_hi)
+    d.line([(0, 25), (23, 25)], fill=steel_light)
+    d.line([(0, 26), (23, 26)], fill=steel_mid)
+    d.line([(0, 27), (23, 27)], fill=steel_dark)
 
-    # Bottom strip (y=24..31): glowing turquoise/cyan chakra vein texture (single items atlas)
-    vein_dark = rgba("#155a70")
-    vein_mid = rgba("#2cd4f0")
-    vein_core = rgba("#9ef8ff")
-    vein_hot = rgba("#ffffff")
-    d.rectangle([0, 24, W - 1, 31], fill=vein_dark)
-    d.rectangle([0, 25, W - 1, 30], fill=vein_mid)
-    d.rectangle([0, 27, W - 1, 28], fill=vein_core)
-    for px in range(2, W, 6):
-        d.rectangle([px, 27, min(px + 2, W - 1), 28], fill=vein_hot)
-        d.point((px + 1, 26), fill=vein_core)
-        d.point((px + 1, 29), fill=vein_core)
+    # 4. Top bevel sides [0..20, 28..29] (21x2 px = 10.5x1 UV)
+    d.line([(0, 28), (20, 28)], fill=bevel_edge)
+    d.line([(0, 29), (20, 29)], fill=steel_hi)
+
+    # 5. Bottom bevel sides [0..21, 31..31] (22x1 px = 11x0.5 UV)
+    d.line([(0, 30), (21, 30)], fill=steel_dark)
+    d.line([(0, 31), (21, 31)], fill=steel_deep)
 
     return img
 
