@@ -6,6 +6,11 @@
     "shinobi:chakra_metal_block",
     "shinobi:makibishi",
     "shinobi:wire_trap",
-    "shinobi:stone_lantern"
+    "shinobi:stone_lantern",
+    "shinobi:kawara_tiles",
+    "shinobi:kawara_stairs",
+    "shinobi:kawara_slab",
+    "shinobi:shikkui_plaster",
+    "shinobi:shikkui_timber_wall"
   ]
 }

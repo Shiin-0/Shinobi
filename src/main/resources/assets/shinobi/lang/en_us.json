@@ -933,5 +933,16 @@
   "item.shinobi.twin_tanto.desc": "Right-click to draw or sheathe the paired shirasaya blades.",
   "item.shinobi.twin_tanto.state.sheathed": "Stance: Sheathed (Unified)",
   "item.shinobi.twin_tanto.state.drawn": "Stance: Dual-Wield",
-  "item.shinobi.twin_tanto.inventory_full": "No free inventory slot to stow your offhand item!"
+  "item.shinobi.twin_tanto.inventory_full": "No free inventory slot to stow your offhand item!",
+  "block.shinobi.kawara_tiles": "Kawara Roof Tiles",
+  "block.shinobi.kawara_stairs": "Kawara Roof Stairs",
+  "block.shinobi.kawara_slab": "Kawara Roof Slab",
+  "block.shinobi.shikkui_plaster": "Shikkui Plaster",
+  "block.shinobi.shikkui_timber_wall": "Timber-Framed Shikkui Wall",
+  "block.shinobi.shoji_door": "Shoji Door",
+  "block.shinobi.paper_lantern": "Paper Lantern",
+  "block.shinobi.chabudai_table": "Chabudai Table",
+  "block.shinobi.zabuton_cushion": "Zabuton Cushion",
+  "block.shinobi.scroll_shelf": "Scroll Shelf",
+  "block.shinobi.noren_curtain": "Noren Curtain"
 }

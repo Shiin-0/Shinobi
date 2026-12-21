@@ -7,10 +7,13 @@ import com.hamzazengin.shinobi.block.weapons.WireTrapBlock;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -21,7 +24,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Central NeoForge registry for all 15 Shinobi blocks and 14 corresponding {@link BlockItem}s.
+ * Central NeoForge registry for all 26 Shinobi blocks and 25 corresponding {@link BlockItem}s.
  */
 public class NarutoBlocks {
 
@@ -37,6 +40,16 @@ public class NarutoBlocks {
             Block.box(2.0D, 12.0D, 2.0D, 14.0D, 14.0D, 14.0D),
             Block.box(5.0D, 14.0D, 5.0D, 11.0D, 16.0D, 11.0D)
     );
+
+    private static final VoxelShape CHABUDAI_SHAPE = Shapes.or(
+            Block.box(0.0D, 5.0D, 0.0D, 16.0D, 7.0D, 16.0D),
+            Block.box(1.0D, 0.0D, 1.0D, 3.0D, 5.0D, 3.0D),
+            Block.box(13.0D, 0.0D, 1.0D, 15.0D, 5.0D, 3.0D),
+            Block.box(1.0D, 0.0D, 13.0D, 3.0D, 5.0D, 15.0D),
+            Block.box(13.0D, 0.0D, 13.0D, 15.0D, 5.0D, 15.0D)
+    );
+
+    private static final VoxelShape ZABUTON_SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 2.5D, 14.0D);
 
     public static final DeferredBlock<Block> PAPER_BOMB = BLOCKS.registerBlock(
             "paper_bomb",
@@ -226,6 +239,139 @@ public class NarutoBlocks {
     );
     public static final DeferredItem<BlockItem> ITEM_STONE_LANTERN =
             BLOCK_ITEMS.registerSimpleBlockItem("stone_lantern", STONE_LANTERN);
+
+    public static final DeferredBlock<Block> KAWARA_TILES = BLOCKS.registerBlock(
+            "kawara_tiles",
+            Block::new,
+            props -> props
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.DEEPSLATE_TILES)
+    );
+    public static final DeferredItem<BlockItem> ITEM_KAWARA_TILES =
+            BLOCK_ITEMS.registerSimpleBlockItem("kawara_tiles", KAWARA_TILES);
+
+    public static final DeferredBlock<Block> KAWARA_STAIRS = BLOCKS.registerBlock(
+            "kawara_stairs",
+            props -> new StairBlock(KAWARA_TILES.get().defaultBlockState(), props),
+            props -> props
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.DEEPSLATE_TILES)
+    );
+    public static final DeferredItem<BlockItem> ITEM_KAWARA_STAIRS =
+            BLOCK_ITEMS.registerSimpleBlockItem("kawara_stairs", KAWARA_STAIRS);
+
+    public static final DeferredBlock<Block> KAWARA_SLAB = BLOCKS.registerBlock(
+            "kawara_slab",
+            SlabBlock::new,
+            props -> props
+                    .mapColor(MapColor.DEEPSLATE)
+                    .requiresCorrectToolForDrops()
+                    .strength(2.0F, 6.0F)
+                    .sound(SoundType.DEEPSLATE_TILES)
+    );
+    public static final DeferredItem<BlockItem> ITEM_KAWARA_SLAB =
+            BLOCK_ITEMS.registerSimpleBlockItem("kawara_slab", KAWARA_SLAB);
+
+    public static final DeferredBlock<Block> SHIKKUI_PLASTER = BLOCKS.registerBlock(
+            "shikkui_plaster",
+            Block::new,
+            props -> props
+                    .mapColor(MapColor.QUARTZ)
+                    .requiresCorrectToolForDrops()
+                    .strength(1.5F, 4.5F)
+                    .sound(SoundType.CALCITE)
+    );
+    public static final DeferredItem<BlockItem> ITEM_SHIKKUI_PLASTER =
+            BLOCK_ITEMS.registerSimpleBlockItem("shikkui_plaster", SHIKKUI_PLASTER);
+
+    public static final DeferredBlock<Block> SHIKKUI_TIMBER_WALL = BLOCKS.registerBlock(
+            "shikkui_timber_wall",
+            Block::new,
+            props -> props
+                    .mapColor(MapColor.QUARTZ)
+                    .requiresCorrectToolForDrops()
+                    .strength(1.5F, 4.5F)
+                    .sound(SoundType.CALCITE)
+    );
+    public static final DeferredItem<BlockItem> ITEM_SHIKKUI_TIMBER_WALL =
+            BLOCK_ITEMS.registerSimpleBlockItem("shikkui_timber_wall", SHIKKUI_TIMBER_WALL);
+
+    public static final DeferredBlock<Block> SHOJI_DOOR = BLOCKS.registerBlock(
+            "shoji_door",
+            props -> new DoorBlock(BlockSetType.OAK, props),
+            props -> props
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.5F)
+                    .noOcclusion()
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> ITEM_SHOJI_DOOR =
+            BLOCK_ITEMS.registerSimpleBlockItem("shoji_door", SHOJI_DOOR);
+
+    public static final DeferredBlock<Block> PAPER_LANTERN = BLOCKS.registerBlock(
+            "paper_lantern",
+            PaperLanternBlock::new,
+            props -> props
+                    .mapColor(MapColor.SAND)
+                    .strength(0.5F)
+                    .noOcclusion()
+                    .lightLevel(state -> 14)
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> ITEM_PAPER_LANTERN =
+            BLOCK_ITEMS.registerSimpleBlockItem("paper_lantern", PAPER_LANTERN);
+
+    public static final DeferredBlock<Block> CHABUDAI_TABLE = BLOCKS.registerBlock(
+            "chabudai_table",
+            props -> new RotatableDecorativeBlock(props, CHABUDAI_SHAPE),
+            props -> props
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.2F)
+                    .noOcclusion()
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> ITEM_CHABUDAI_TABLE =
+            BLOCK_ITEMS.registerSimpleBlockItem("chabudai_table", CHABUDAI_TABLE);
+
+    public static final DeferredBlock<Block> ZABUTON_CUSHION = BLOCKS.registerBlock(
+            "zabuton_cushion",
+            props -> new RotatableDecorativeBlock(props, ZABUTON_SHAPE),
+            props -> props
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(0.4F)
+                    .noOcclusion()
+                    .sound(SoundType.WOOL)
+    );
+    public static final DeferredItem<BlockItem> ITEM_ZABUTON_CUSHION =
+            BLOCK_ITEMS.registerSimpleBlockItem("zabuton_cushion", ZABUTON_CUSHION);
+
+    public static final DeferredBlock<Block> SCROLL_SHELF = BLOCKS.registerBlock(
+            "scroll_shelf",
+            props -> new RotatableDecorativeBlock(props, Shapes.block()),
+            props -> props
+                    .mapColor(MapColor.WOOD)
+                    .strength(1.5F)
+                    .sound(SoundType.WOOD)
+    );
+    public static final DeferredItem<BlockItem> ITEM_SCROLL_SHELF =
+            BLOCK_ITEMS.registerSimpleBlockItem("scroll_shelf", SCROLL_SHELF);
+
+    public static final DeferredBlock<Block> NOREN_CURTAIN = BLOCKS.registerBlock(
+            "noren_curtain",
+            NorenCurtainBlock::new,
+            props -> props
+                    .mapColor(MapColor.COLOR_BLUE)
+                    .strength(0.4F)
+                    .noOcclusion()
+                    .noCollision()
+                    .sound(SoundType.WOOL)
+    );
+    public static final DeferredItem<BlockItem> ITEM_NOREN_CURTAIN =
+            BLOCK_ITEMS.registerSimpleBlockItem("noren_curtain", NOREN_CURTAIN);
 
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);

@@ -1,0 +1,43 @@
+{
+  "variants": {
+    "face=ceiling,facing=north": {
+      "model": "shinobi:block/paper_lantern_hanging"
+    },
+    "face=floor,facing=north": {
+      "model": "shinobi:block/paper_lantern_floor"
+    },
+    "face=wall,facing=north": {
+      "model": "shinobi:block/paper_lantern_wall"
+    },
+    "face=ceiling,facing=east": {
+      "model": "shinobi:block/paper_lantern_hanging"
+    },
+    "face=floor,facing=east": {
+      "model": "shinobi:block/paper_lantern_floor"
+    },
+    "face=wall,facing=east": {
+      "model": "shinobi:block/paper_lantern_wall",
+      "y": 90
+    },
+    "face=ceiling,facing=south": {
+      "model": "shinobi:block/paper_lantern_hanging"
+    },
+    "face=floor,facing=south": {
+      "model": "shinobi:block/paper_lantern_floor"
+    },
+    "face=wall,facing=south": {
+      "model": "shinobi:block/paper_lantern_wall",
+      "y": 180
+    },
+    "face=ceiling,facing=west": {
+      "model": "shinobi:block/paper_lantern_hanging"
+    },
+    "face=floor,facing=west": {
+      "model": "shinobi:block/paper_lantern_floor"
+    },
+    "face=wall,facing=west": {
+      "model": "shinobi:block/paper_lantern_wall",
+      "y": 270
+    }
+  }
+}

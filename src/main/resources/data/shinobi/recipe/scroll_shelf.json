@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WWW",
+    "PPP",
+    "WWW"
+  ],
+  "key": {
+    "W": "#minecraft:planks",
+    "P": "minecraft:paper"
+  },
+  "result": {
+    "id": "shinobi:scroll_shelf",
+    "count": 1
+  }
+}

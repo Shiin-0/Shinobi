@@ -46,6 +46,8 @@ public class ShinobiModGameTests {
             ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "mission_and_packet_codecs"));
     private static final ResourceKey<Consumer<GameTestHelper>> FN_EXPANSION_INTEGRATION =
             ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "expansion_structures_and_entities"));
+    private static final ResourceKey<Consumer<GameTestHelper>> FN_PHASE3A_BUILDING_MATERIALS =
+            ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "phase3a_building_materials"));
 
     public static boolean isGameTestEnabled() {
         return isGameTestEnabled(
@@ -79,6 +81,7 @@ public class ShinobiModGameTests {
             helper.register(FN_JUTSU_CHAKRA_AND_COOLDOWN, ShinobiModGameTests::testJutsuChakraAndCooldown);
             helper.register(FN_MISSION_AND_PACKET_CODECS, ShinobiModGameTests::testMissionAndPacketCodecs);
             helper.register(FN_EXPANSION_INTEGRATION, ShinobiModGameTests::testExpansionStructuresAndEntities);
+            helper.register(FN_PHASE3A_BUILDING_MATERIALS, ShinobiModGameTests::testPhase3ABuildingMaterials);
         });
     }
 
@@ -106,6 +109,10 @@ public class ShinobiModGameTests {
         event.registerTest(
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "expansion_structures_and_entities"),
                 new FunctionGameTestInstance(FN_EXPANSION_INTEGRATION, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
+        );
+        event.registerTest(
+                Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "phase3a_building_materials"),
+                new FunctionGameTestInstance(FN_PHASE3A_BUILDING_MATERIALS, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
         );
     }
 
@@ -712,6 +719,83 @@ public class ShinobiModGameTests {
         }
         caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+
+        helper.succeed();
+    }
+
+    private static void testPhase3ABuildingMaterials(GameTestHelper helper) {
+        java.util.List<net.neoforged.neoforge.registries.DeferredBlock<net.minecraft.world.level.block.Block>> phase3aBlocks =
+                java.util.List.of(
+                        com.hamzazengin.shinobi.block.NarutoBlocks.KAWARA_TILES,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.KAWARA_STAIRS,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.KAWARA_SLAB,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.SHIKKUI_PLASTER,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.SHIKKUI_TIMBER_WALL,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.SHOJI_DOOR,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.PAPER_LANTERN,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.CHABUDAI_TABLE,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.ZABUTON_CUSHION,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.SCROLL_SHELF,
+                        com.hamzazengin.shinobi.block.NarutoBlocks.NOREN_CURTAIN
+                );
+        for (var ref : phase3aBlocks) {
+            helper.assertTrue(ref.get() != null, "Phase 3A block must be registered: " + ref.getId());
+        }
+
+        net.minecraft.core.BlockPos origin = new net.minecraft.core.BlockPos(1, 2, 1);
+
+        // Shoji door opens and closes properly
+        net.minecraft.core.BlockPos doorPos = origin;
+        net.minecraft.world.level.block.DoorBlock shojiDoor =
+                (net.minecraft.world.level.block.DoorBlock) com.hamzazengin.shinobi.block.NarutoBlocks.SHOJI_DOOR.get();
+        net.minecraft.world.level.block.state.BlockState doorLower = shojiDoor.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
+                .setValue(net.minecraft.world.level.block.DoorBlock.OPEN, false);
+        net.minecraft.world.level.block.state.BlockState doorUpper = doorLower
+                .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER);
+        helper.setBlock(doorPos, doorLower);
+        helper.setBlock(doorPos.above(), doorUpper);
+        shojiDoor.setOpen(null, helper.getLevel(), helper.getBlockState(doorPos), helper.absolutePos(doorPos), true);
+        helper.assertTrue(helper.getBlockState(doorPos).getValue(net.minecraft.world.level.block.DoorBlock.OPEN),
+                "Shoji door must open when setOpen(..., true) is called");
+        shojiDoor.setOpen(null, helper.getLevel(), helper.getBlockState(doorPos), helper.absolutePos(doorPos), false);
+        helper.assertFalse(helper.getBlockState(doorPos).getValue(net.minecraft.world.level.block.DoorBlock.OPEN),
+                "Shoji door must close when setOpen(..., false) is called");
+
+        // Paper lantern emits light >= 14 across ceiling, wall, and floor attachments
+        net.minecraft.core.BlockPos lanternPos = origin.east(2);
+        for (net.minecraft.world.level.block.state.properties.AttachFace face :
+                net.minecraft.world.level.block.state.properties.AttachFace.values()) {
+            net.minecraft.world.level.block.state.BlockState lanternState =
+                    com.hamzazengin.shinobi.block.NarutoBlocks.PAPER_LANTERN.get().defaultBlockState()
+                            .setValue(com.hamzazengin.shinobi.block.PaperLanternBlock.FACE, face);
+            helper.setBlock(lanternPos, lanternState);
+            int light = helper.getBlockState(lanternPos).getLightEmission(helper.getLevel(), helper.absolutePos(lanternPos));
+            helper.assertTrue(light >= 14,
+                    "Paper lantern light level must be >= 14 for face=" + face + ", got " + light);
+        }
+
+        // Noren curtain has an empty collision shape so entities walk straight through
+        net.minecraft.core.BlockPos norenPos = origin.east(4);
+        helper.setBlock(norenPos, com.hamzazengin.shinobi.block.NarutoBlocks.NOREN_CURTAIN.get().defaultBlockState());
+        helper.assertTrue(
+                helper.getBlockState(norenPos).getCollisionShape(helper.getLevel(), helper.absolutePos(norenPos)).isEmpty(),
+                "Noren curtain must have an empty collision shape");
+
+        // Chabudai table and zabuton cushion have low non-empty shapes
+        net.minecraft.core.BlockPos tablePos = origin.south(2);
+        helper.setBlock(tablePos, com.hamzazengin.shinobi.block.NarutoBlocks.CHABUDAI_TABLE.get().defaultBlockState());
+        var tableShape = helper.getBlockState(tablePos).getShape(helper.getLevel(), helper.absolutePos(tablePos));
+        helper.assertFalse(tableShape.isEmpty(), "Chabudai table shape must not be empty");
+        helper.assertTrue(tableShape.max(net.minecraft.core.Direction.Axis.Y) < 0.6D,
+                "Chabudai table must be a low table (< 0.6 blocks tall)");
+
+        net.minecraft.core.BlockPos cushionPos = origin.south(2).east(2);
+        helper.setBlock(cushionPos, com.hamzazengin.shinobi.block.NarutoBlocks.ZABUTON_CUSHION.get().defaultBlockState());
+        var cushionShape = helper.getBlockState(cushionPos).getShape(helper.getLevel(), helper.absolutePos(cushionPos));
+        helper.assertFalse(cushionShape.isEmpty(), "Zabuton cushion shape must not be empty");
+        helper.assertTrue(cushionShape.max(net.minecraft.core.Direction.Axis.Y) <= 0.2D,
+                "Zabuton cushion must be a low floor cushion (<= 0.2 blocks tall)");
 
         helper.succeed();
     }

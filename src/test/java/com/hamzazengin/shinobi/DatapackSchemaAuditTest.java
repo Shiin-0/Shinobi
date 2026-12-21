@@ -400,7 +400,7 @@ public class DatapackSchemaAuditTest {
                     .sorted()
                     .toList();
         }
-        Assertions.assertEquals(89, recipeFiles.size(), "Expected 89 Shinobi recipe JSON files!");
+        Assertions.assertEquals(102, recipeFiles.size(), "Expected 102 Shinobi recipe JSON files!");
         Assertions.assertTrue(Files.isRegularFile(recipeDir.resolve("bonsai_tree.json")),
                 "recipe/bonsai_tree.json must exist!");
 

@@ -933,5 +933,16 @@
   "item.shinobi.twin_tanto.desc": "Clic derecho para desenfundar o envainar las hojas shirasaya unidas.",
   "item.shinobi.twin_tanto.state.sheathed": "Postura: Envainada (Unificada)",
   "item.shinobi.twin_tanto.state.drawn": "Postura: Doble Hoja",
-  "item.shinobi.twin_tanto.inventory_full": "¡No hay espacio libre en el inventario para guardar el objeto secundario!"
+  "item.shinobi.twin_tanto.inventory_full": "¡No hay espacio libre en el inventario para guardar el objeto secundario!",
+  "block.shinobi.kawara_tiles": "Tejas Kawara",
+  "block.shinobi.kawara_stairs": "Escaleras de tejas Kawara",
+  "block.shinobi.kawara_slab": "Losa de tejas Kawara",
+  "block.shinobi.shikkui_plaster": "Estuco Shikkui",
+  "block.shinobi.shikkui_timber_wall": "Muro Shikkui con entramado",
+  "block.shinobi.shoji_door": "Puerta Shoji",
+  "block.shinobi.paper_lantern": "Farol de papel",
+  "block.shinobi.chabudai_table": "Mesa Chabudai",
+  "block.shinobi.zabuton_cushion": "Cojín Zabuton",
+  "block.shinobi.scroll_shelf": "Estantería de pergaminos",
+  "block.shinobi.noren_curtain": "Cortina Noren"
 }

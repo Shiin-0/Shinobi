@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "shinobi:block/deco/scroll_shelf_side",
+    "front": "shinobi:block/deco/scroll_shelf_front",
+    "side": "shinobi:block/deco/scroll_shelf_side"
+  }
+}

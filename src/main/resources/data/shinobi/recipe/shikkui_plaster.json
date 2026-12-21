@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CS ",
+    "SB ",
+    "   "
+  ],
+  "key": {
+    "C": "minecraft:clay_ball",
+    "S": "minecraft:sand",
+    "B": "minecraft:bone_meal"
+  },
+  "result": {
+    "id": "shinobi:shikkui_plaster",
+    "count": 8
+  }
+}

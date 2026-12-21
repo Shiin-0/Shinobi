@@ -933,5 +933,16 @@
   "item.shinobi.twin_tanto.desc": "ПКМ — вытащить или убрать в ножны парные клинки сирасая.",
   "item.shinobi.twin_tanto.state.sheathed": "Стойка: В ножнах (Слитный)",
   "item.shinobi.twin_tanto.state.drawn": "Стойка: Парные клинки",
-  "item.shinobi.twin_tanto.inventory_full": "Нет свободного слота в инвентаре для предмета из левой руки!"
+  "item.shinobi.twin_tanto.inventory_full": "Нет свободного слота в инвентаре для предмета из левой руки!",
+  "block.shinobi.kawara_tiles": "Черепица кавара",
+  "block.shinobi.kawara_stairs": "Ступеньки из черепицы кавара",
+  "block.shinobi.kawara_slab": "Плита из черепицы кавара",
+  "block.shinobi.shikkui_plaster": "Штукатурка сиккуй",
+  "block.shinobi.shikkui_timber_wall": "Каркасная стена сиккуй",
+  "block.shinobi.shoji_door": "Дверь сёдзи",
+  "block.shinobi.paper_lantern": "Бумажный фонарь",
+  "block.shinobi.chabudai_table": "Столик тябудай",
+  "block.shinobi.zabuton_cushion": "Подушка дзабутон",
+  "block.shinobi.scroll_shelf": "Полка для свитков",
+  "block.shinobi.noren_curtain": "Занавес норэн"
 }

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WDW"
+  ],
+  "key": {
+    "W": "#minecraft:wool",
+    "D": "minecraft:blue_dye"
+  },
+  "result": {
+    "id": "shinobi:zabuton_cushion",
+    "count": 2
+  }
+}

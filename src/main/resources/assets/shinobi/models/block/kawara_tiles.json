@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "shinobi:block/deco/kawara_tiles"
+  }
+}

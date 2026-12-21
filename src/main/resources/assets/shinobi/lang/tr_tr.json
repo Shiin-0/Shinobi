@@ -933,5 +933,16 @@
   "item.shinobi.twin_tanto.desc": "Ortak shirasaya kılıfından çekmek veya kapatmak için sağ tıkla.",
   "item.shinobi.twin_tanto.state.sheathed": "Durum: Kılıflı (Birleşik)",
   "item.shinobi.twin_tanto.state.drawn": "Durum: Çift El",
-  "item.shinobi.twin_tanto.inventory_full": "Sol eldeki eşyayı taşımak için envanterde boş yer yok!"
+  "item.shinobi.twin_tanto.inventory_full": "Sol eldeki eşyayı taşımak için envanterde boş yer yok!",
+  "block.shinobi.kawara_tiles": "Kawara Çatı Kiremidi",
+  "block.shinobi.kawara_stairs": "Kawara Kiremit Merdiven",
+  "block.shinobi.kawara_slab": "Kawara Kiremit Basamak",
+  "block.shinobi.shikkui_plaster": "Shikkui Kireç Sıva",
+  "block.shinobi.shikkui_timber_wall": "Ahşap Kirişli Shikkui Duvar",
+  "block.shinobi.shoji_door": "Shoji Kapısı",
+  "block.shinobi.paper_lantern": "Kağıt Fener",
+  "block.shinobi.chabudai_table": "Chabudai Masası",
+  "block.shinobi.zabuton_cushion": "Zabuton Minderi",
+  "block.shinobi.scroll_shelf": "Parşömen Rafı",
+  "block.shinobi.noren_curtain": "Noren Perdesi"
 }

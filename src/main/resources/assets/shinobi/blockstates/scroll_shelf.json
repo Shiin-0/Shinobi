@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "shinobi:block/scroll_shelf"
+    },
+    "facing=east": {
+      "model": "shinobi:block/scroll_shelf",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "shinobi:block/scroll_shelf",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "shinobi:block/scroll_shelf",
+      "y": 270
+    }
+  }
+}

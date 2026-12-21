@@ -339,5 +339,103 @@ public class RecipeGen extends RecipeProvider {
                 100,
                 "chakra_metal"
         );
+
+        // --- Phase 3A Building & Interior Blocks ---
+        shaped(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_KAWARA_TILES.get(), 8)
+                .pattern("BBB")
+                .pattern("BCB")
+                .pattern("BBB")
+                .define('B', Items.STONE_BRICKS)
+                .define('C', Items.COAL)
+                .unlockedBy("has_stone_bricks", has(Items.STONE_BRICKS))
+                .save(this.output);
+
+        shaped(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_KAWARA_STAIRS.get(), 4)
+                .pattern("K  ")
+                .pattern("KK ")
+                .pattern("KKK")
+                .define('K', NarutoBlocks.ITEM_KAWARA_TILES.get())
+                .unlockedBy("has_kawara_tiles", has(NarutoBlocks.ITEM_KAWARA_TILES.get()))
+                .save(this.output);
+
+        shaped(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_KAWARA_SLAB.get(), 6)
+                .pattern("KKK")
+                .define('K', NarutoBlocks.ITEM_KAWARA_TILES.get())
+                .unlockedBy("has_kawara_tiles", has(NarutoBlocks.ITEM_KAWARA_TILES.get()))
+                .save(this.output);
+
+        stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_KAWARA_STAIRS.get(), NarutoBlocks.ITEM_KAWARA_TILES.get());
+        stonecutterResultFromBase(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_KAWARA_SLAB.get(), NarutoBlocks.ITEM_KAWARA_TILES.get(), 2);
+
+        shaped(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_SHIKKUI_PLASTER.get(), 8)
+                .pattern("CS ")
+                .pattern("SB ")
+                .define('C', Items.CLAY_BALL)
+                .define('S', Items.SAND)
+                .define('B', Items.BONE_MEAL)
+                .unlockedBy("has_clay_ball", has(Items.CLAY_BALL))
+                .save(this.output);
+
+        shaped(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_SHIKKUI_TIMBER_WALL.get(), 4)
+                .pattern("PWP")
+                .pattern("WSW")
+                .pattern("PWP")
+                .define('P', NarutoBlocks.ITEM_SHIKKUI_PLASTER.get())
+                .define('W', net.minecraft.tags.ItemTags.PLANKS)
+                .define('S', Items.STICK)
+                .unlockedBy("has_shikkui_plaster", has(NarutoBlocks.ITEM_SHIKKUI_PLASTER.get()))
+                .save(this.output);
+
+        shaped(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_SHOJI_DOOR.get(), 2)
+                .pattern("SS")
+                .pattern("SS")
+                .pattern("PP")
+                .define('S', NarutoBlocks.ITEM_SHOJI_PANEL.get())
+                .define('P', net.minecraft.tags.ItemTags.PLANKS)
+                .unlockedBy("has_shoji_panel", has(NarutoBlocks.ITEM_SHOJI_PANEL.get()))
+                .save(this.output);
+
+        shaped(RecipeCategory.DECORATIONS, NarutoBlocks.ITEM_PAPER_LANTERN.get(), 2)
+                .pattern(" S ")
+                .pattern("PTP")
+                .pattern(" S ")
+                .define('S', Items.STICK)
+                .define('P', Items.PAPER)
+                .define('T', Items.TORCH)
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(this.output);
+
+        shaped(RecipeCategory.DECORATIONS, NarutoBlocks.ITEM_CHABUDAI_TABLE.get())
+                .pattern("WWW")
+                .pattern("S S")
+                .define('W', net.minecraft.tags.ItemTags.WOODEN_SLABS)
+                .define('S', Items.STICK)
+                .unlockedBy("has_wooden_slabs", has(net.minecraft.tags.ItemTags.WOODEN_SLABS))
+                .save(this.output);
+
+        shaped(RecipeCategory.DECORATIONS, NarutoBlocks.ITEM_ZABUTON_CUSHION.get(), 2)
+                .pattern("WDW")
+                .define('W', net.minecraft.tags.ItemTags.WOOL)
+                .define('D', Items.DYE.blue())
+                .unlockedBy("has_wool", has(net.minecraft.tags.ItemTags.WOOL))
+                .save(this.output);
+
+        shaped(RecipeCategory.BUILDING_BLOCKS, NarutoBlocks.ITEM_SCROLL_SHELF.get())
+                .pattern("WWW")
+                .pattern("PPP")
+                .pattern("WWW")
+                .define('W', net.minecraft.tags.ItemTags.PLANKS)
+                .define('P', Items.PAPER)
+                .unlockedBy("has_paper", has(Items.PAPER))
+                .save(this.output);
+
+        shaped(RecipeCategory.DECORATIONS, NarutoBlocks.ITEM_NOREN_CURTAIN.get(), 2)
+                .pattern("SSS")
+                .pattern("WDW")
+                .define('S', Items.STICK)
+                .define('W', net.minecraft.tags.ItemTags.WOOL)
+                .define('D', Items.DYE.blue())
+                .unlockedBy("has_wool", has(net.minecraft.tags.ItemTags.WOOL))
+                .save(this.output);
     }
 }

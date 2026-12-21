@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "S S"
+  ],
+  "key": {
+    "W": "#minecraft:wooden_slabs",
+    "S": "minecraft:stick"
+  },
+  "result": {
+    "id": "shinobi:chabudai_table",
+    "count": 1
+  }
+}

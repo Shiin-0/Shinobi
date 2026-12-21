@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "shinobi:block/zabuton_cushion"
+    },
+    "facing=east": {
+      "model": "shinobi:block/zabuton_cushion",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "shinobi:block/zabuton_cushion",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "shinobi:block/zabuton_cushion",
+      "y": 270
+    }
+  }
+}

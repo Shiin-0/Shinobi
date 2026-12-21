@@ -7,6 +7,10 @@
     "shinobi:shoji_panel",
     "shinobi:training_dummy",
     "shinobi:mission_board",
-    "shinobi:bonsai_tree"
+    "shinobi:bonsai_tree",
+    "shinobi:shoji_door",
+    "shinobi:chabudai_table",
+    "shinobi:scroll_shelf",
+    "shinobi:paper_lantern"
   ]
 }

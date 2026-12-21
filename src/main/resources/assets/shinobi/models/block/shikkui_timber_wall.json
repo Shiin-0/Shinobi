@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "shinobi:block/deco/shikkui_plaster",
+    "bottom": "shinobi:block/deco/shikkui_plaster",
+    "side": "shinobi:block/deco/shikkui_timber_wall_side"
+  }
+}

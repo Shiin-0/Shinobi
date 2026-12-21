@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "shinobi:block/chabudai_table"
+    },
+    "facing=east": {
+      "model": "shinobi:block/chabudai_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "shinobi:block/chabudai_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "shinobi:block/chabudai_table",
+      "y": 270
+    }
+  }
+}
