@@ -3,9 +3,9 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.WaterBulletEntity;
+import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -50,7 +50,7 @@ public class WaterBulletAbility extends Ability implements Ability.Cooldown {
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
 
         Vec3 look = player.getLookAngle();
-        serverLevel.playSound(null, player.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.5f, 1.0f);
+        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.WATER_BULLET_CAST.get(), SoundSource.PLAYERS, 1.45f, 1.0f);
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float bulletDamage = this.getDamage(ninjaData);

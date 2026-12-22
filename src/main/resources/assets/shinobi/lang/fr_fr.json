@@ -944,5 +944,10 @@
   "block.shinobi.chabudai_table": "Table Chabudai",
   "block.shinobi.zabuton_cushion": "Coussin Zabuton",
   "block.shinobi.scroll_shelf": "Étagère à parchemins",
-  "block.shinobi.noren_curtain": "Rideau Noren"
+  "block.shinobi.noren_curtain": "Rideau Noren",
+  "shinobi.subtitle.water_bullet_cast": "Balle d'eau lancée",
+  "shinobi.subtitle.water_bullet_impact": "Balle d'eau percute",
+  "shinobi.subtitle.twin_tanto_draw": "Tantō jumeaux dégainés",
+  "shinobi.subtitle.twin_tanto_sheathe": "Tantō jumeaux rengainés",
+  "shinobi.subtitle.flash_bomb_detonate": "Bombe éclair détone"
 }

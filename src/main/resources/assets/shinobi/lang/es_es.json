@@ -944,5 +944,10 @@
   "block.shinobi.chabudai_table": "Mesa Chabudai",
   "block.shinobi.zabuton_cushion": "Cojín Zabuton",
   "block.shinobi.scroll_shelf": "Estantería de pergaminos",
-  "block.shinobi.noren_curtain": "Cortina Noren"
+  "block.shinobi.noren_curtain": "Cortina Noren",
+  "shinobi.subtitle.water_bullet_cast": "Bala de Agua lanzada",
+  "shinobi.subtitle.water_bullet_impact": "Bala de Agua impacta",
+  "shinobi.subtitle.twin_tanto_draw": "Tantō gemelos desenvainados",
+  "shinobi.subtitle.twin_tanto_sheathe": "Tantō gemelos envainados",
+  "shinobi.subtitle.flash_bomb_detonate": "Bomba de Luz detona"
 }

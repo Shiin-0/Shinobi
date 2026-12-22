@@ -2,10 +2,10 @@ package com.hamzazengin.shinobi.item.weapons;
 
 import com.hamzazengin.shinobi.item.NarutoDataComponents;
 import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -200,10 +200,8 @@ public class TwinTantoItem extends Item {
 
         ItemStack offhandStack = createLinkedOffhand(mainStack, pairId);
         player.setItemInHand(InteractionHand.OFF_HAND, offhandStack);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.GRINDSTONE_USE,
-                SoundSource.PLAYERS, 0.55F, 1.85F);
-        player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP,
-                SoundSource.PLAYERS, 0.65F, 1.55F);
+        player.level().playSound(null, player.blockPosition(), NarutoSounds.TWIN_TANTO_DRAW.get(),
+                SoundSource.PLAYERS, 0.85F, 1.0F);
         return true;
     }
 
@@ -223,8 +221,8 @@ public class TwinTantoItem extends Item {
         }
         markSheathed(mainStack);
         if (playSound && player != null) {
-            player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_IRON.value(),
-                    SoundSource.PLAYERS, 0.65F, 1.35F);
+            player.level().playSound(null, player.blockPosition(), NarutoSounds.TWIN_TANTO_SHEATHE.get(),
+                    SoundSource.PLAYERS, 0.85F, 1.0F);
         }
     }
 

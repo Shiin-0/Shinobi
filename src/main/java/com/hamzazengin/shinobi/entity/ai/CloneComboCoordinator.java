@@ -122,7 +122,7 @@ public final class CloneComboCoordinator {
                 water.alignRotationToMovement();
                 level.addFreshEntity(water);
                 level.playSound(null, clone.getX(), clone.getY(), clone.getZ(),
-                        SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 0.7F, 1.2F);
+                        com.hamzazengin.shinobi.sounds.NarutoSounds.WATER_BULLET_CAST.get(), SoundSource.PLAYERS, 0.8F, 1.12F);
             }
             case "wind_breaker" -> {
                 AABB hitBox = clone.getBoundingBox().inflate(5.0D);

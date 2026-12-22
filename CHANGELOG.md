@@ -5,6 +5,11 @@ All notable changes to **Shinobi** will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- **Phase 4A Anime-Authentic & Realistic Foley Sound Overhaul:**
+  - Created shared zero-dependency pure-Python DSP engine (`scripts/sound_dsp.py`) with white/pink/brown noise, static & swept biquad filters, Karplus-Strong & modal physical resonators, deterministic granular micro-transients, early reflections, equal-power seamless loop builder, and `-1.0 dBFS` brickwall mastering.
+  - Re-synthesized all 54 mono 44.1 kHz OGG Vorbis (`-q 5`) audio files across `abilities/`, `weapons/`, `jutsu/`, and `boss/` via `scripts/gen_core_sounds.py` and `scripts/gen_boss_sounds.py`, including original anime audio for `chidori`, `rasengan`, and `clone_poof`.
+  - Added 5 new `NarutoSounds` events (`jutsu.water_bullet.cast`, `jutsu.water_bullet.impact`, `twin_tanto_draw`, `twin_tanto_sheathe`, `flash_bomb_detonate`) wired server-side into `WaterBulletAbility`, `WaterDragonAbility`, `WaterBulletEntity`, `NinjaJutsuAttackGoal`, `CloneComboCoordinator`, `TwinTantoItem`, and `FlashBombEntity`.
+  - Added hybrid `.ogg` + pitch/volume variations in `sounds.json`, complete 8-language `shinobi.subtitle.*` translations, hardened `scripts/check_sounds.py` (bidirectional parity, orphan detection, mono Vorbis header validation, 8-lang subtitle parity), and unit/GameTest coverage.
 - **Phase 3A Building & Interior Blocks Palette:**
   - Added 11 pure vanilla-JSON Japanese/shinobi architectural blocks (zero `BlockEntity`, zero `.obj`): `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall`, `shoji_door`, `paper_lantern` (ceiling/wall/floor + waterloggable, light 14), `chabudai_table`, `zabuton_cushion`, `scroll_shelf`, and `noren_curtain` (walk-through, no collision).
   - Added cohesive 16×16 textures, 64×64 GUI icons (`scripts/gen_phase3a_textures.py`), NeoForge 26.3 hybrid item models, survival crafting/stonecutting recipes, recipe advancements, loot tables, block/item tags (including `wooden_doors`/`doors` for NPC navigation), 8-language translations, and GameTest coverage.

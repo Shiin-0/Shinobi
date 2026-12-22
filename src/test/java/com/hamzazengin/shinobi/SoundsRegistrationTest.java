@@ -148,4 +148,67 @@ public class SoundsRegistrationTest {
             }
         }
     }
+
+    @Test
+    public void testPhase4aNewSoundsRegisteredAndValidMonoOgg() throws IOException {
+        List<String> expectedKeys = List.of(
+                "jutsu.water_bullet.cast",
+                "jutsu.water_bullet.impact",
+                "twin_tanto_draw",
+                "twin_tanto_sheathe",
+                "flash_bomb_detonate",
+                "chidori",
+                "rasengan",
+                "clone_poof"
+        );
+
+        Set<String> registeredPaths = new HashSet<>();
+        NarutoSounds.SOUNDS.getEntries().forEach(entry -> registeredPaths.add(entry.getId().getPath()));
+
+        JsonObject soundsJson = JsonParser.parseString(Files.readString(SOUNDS_JSON)).getAsJsonObject();
+
+        for (String key : expectedKeys) {
+            Assertions.assertTrue(registeredPaths.contains(key), "NarutoSounds must register: " + key);
+            Assertions.assertTrue(soundsJson.has(key), "sounds.json must define: " + key);
+
+            JsonObject entry = soundsJson.getAsJsonObject(key);
+            Assertions.assertTrue(entry.has("subtitle"), "Sound must define subtitle: " + key);
+            var arr = entry.getAsJsonArray("sounds");
+            Assertions.assertFalse(arr.isEmpty(), "Sound must list at least one entry: " + key);
+            for (var el : arr) {
+                String ref = el.isJsonPrimitive() ? el.getAsString() : el.getAsJsonObject().get("name").getAsString();
+                Assertions.assertTrue(ref.startsWith("shinobi:"),
+                        "Phase 4A sound must reference custom shinobi:* asset, got: " + ref);
+                Path oggPath = SOUNDS_DIR.resolve(ref.substring("shinobi:".length()) + ".ogg");
+                Assertions.assertTrue(Files.isRegularFile(oggPath), "Missing .ogg file: " + oggPath);
+                byte[] bytes = Files.readAllBytes(oggPath);
+                Assertions.assertTrue(bytes.length > 64, "Non-empty .ogg expected: " + oggPath);
+                Assertions.assertEquals('O', (char) bytes[0]);
+                Assertions.assertEquals('g', (char) bytes[1]);
+                Assertions.assertEquals('g', (char) bytes[2]);
+                Assertions.assertEquals('S', (char) bytes[3]);
+
+                // Verify Vorbis identification header indicates mono (1 channel)
+                byte[] marker = new byte[]{0x01, 'v', 'o', 'r', 'b', 'i', 's'};
+                int idx = -1;
+                for (int i = 0; i <= Math.min(bytes.length, 4096) - marker.length; i++) {
+                    boolean match = true;
+                    for (int j = 0; j < marker.length; j++) {
+                        if (bytes[i + j] != marker[j]) {
+                            match = false;
+                            break;
+                        }
+                    }
+                    if (match) {
+                        idx = i;
+                        break;
+                    }
+                }
+                Assertions.assertTrue(idx >= 0 && idx + 12 < bytes.length,
+                        "Missing Vorbis ID header in: " + oggPath);
+                Assertions.assertEquals(1, bytes[idx + 11] & 0xFF,
+                        "Sound must be mono (1 channel) for 3D positional audio: " + oggPath);
+            }
+        }
+    }
 }

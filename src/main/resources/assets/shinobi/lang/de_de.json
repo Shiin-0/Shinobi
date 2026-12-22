@@ -944,5 +944,10 @@
   "block.shinobi.chabudai_table": "Chabudai-Tisch",
   "block.shinobi.zabuton_cushion": "Zabuton-Kissen",
   "block.shinobi.scroll_shelf": "Schriftrollenregal",
-  "block.shinobi.noren_curtain": "Noren-Vorhang"
+  "block.shinobi.noren_curtain": "Noren-Vorhang",
+  "shinobi.subtitle.water_bullet_cast": "Wassergeschoss abgefeuert",
+  "shinobi.subtitle.water_bullet_impact": "Wassergeschoss schlägt ein",
+  "shinobi.subtitle.twin_tanto_draw": "Zwillings-Tantō gezogen",
+  "shinobi.subtitle.twin_tanto_sheathe": "Zwillings-Tantō weggesteckt",
+  "shinobi.subtitle.flash_bomb_detonate": "Blendgranate detoniert"
 }

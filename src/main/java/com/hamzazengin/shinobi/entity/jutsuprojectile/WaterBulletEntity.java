@@ -4,13 +4,13 @@ import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.block.NarutoBlocks;
 import com.hamzazengin.shinobi.entity.NarutoEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
+import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -145,7 +145,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
     public void explodeAndDiscard() {
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
             extinguishNearbyNormalFires(serverLevel, this.blockPosition(), EXTINGUISH_RADIUS);
-            serverLevel.playSound(null, this.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.5F, 1.0F);
+            serverLevel.playSound(null, this.blockPosition(), NarutoSounds.WATER_BULLET_IMPACT.get(), SoundSource.PLAYERS, 1.45F, 1.0F);
             serverLevel.sendParticles(ParticleTypes.SPLASH,
                     this.getX(), this.getY() + 0.6D, this.getZ(),
                     28, 0.7D, 0.6D, 0.7D, 0.16D,
@@ -473,7 +473,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
                 splashTarget.needsSync = true;
             }
 
-            serverLevel.playSound(null, impactBlock, SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 1.6F, 0.92F);
+            serverLevel.playSound(null, impactBlock, NarutoSounds.WATER_BULLET_IMPACT.get(), SoundSource.PLAYERS, 1.55F, this.isDragon() ? 0.85F : 0.96F);
             serverLevel.sendParticles(ParticleTypes.SPLASH,
                     impactPos.x, impactPos.y + 0.45D, impactPos.z,
                     this.isDragon() ? 45 : 32, 0.9D, 0.6D, 0.9D, 0.18D,

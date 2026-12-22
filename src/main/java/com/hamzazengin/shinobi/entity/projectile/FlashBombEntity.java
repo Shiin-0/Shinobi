@@ -6,6 +6,7 @@ import com.hamzazengin.shinobi.entity.mob.ShinobiVillagerEntity;
 import com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity;
 import com.hamzazengin.shinobi.item.NarutoItems;
 import com.hamzazengin.shinobi.network.s2c.ClientFlashEffectPacket;
+import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import com.hamzazengin.shinobi.util.TemporaryLightManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -13,7 +14,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -163,10 +163,8 @@ public class FlashBombEntity extends ThrowableItemProjectile {
                 }
             }
 
-            // Sharp flashbang pop & high-pitched ringing burst
-            serverLevel.playSound(null, impactPos, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 2.0F, 1.45F);
-            serverLevel.playSound(null, impactPos, SoundEvents.FIREWORK_ROCKET_TWINKLE, SoundSource.PLAYERS, 1.6F, 1.7F);
-            serverLevel.playSound(null, impactPos, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.8F, 1.85F);
+            // Ear-safe Hikaridama flash burst
+            serverLevel.playSound(null, impactPos, NarutoSounds.FLASH_BOMB_DETONATE.get(), SoundSource.PLAYERS, 1.85F, 1.0F);
 
             // Radiant flash + spark burst particles
             serverLevel.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF),

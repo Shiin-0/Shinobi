@@ -944,5 +944,10 @@
   "block.shinobi.chabudai_table": "Chabudai Masası",
   "block.shinobi.zabuton_cushion": "Zabuton Minderi",
   "block.shinobi.scroll_shelf": "Parşömen Rafı",
-  "block.shinobi.noren_curtain": "Noren Perdesi"
+  "block.shinobi.noren_curtain": "Noren Perdesi",
+  "shinobi.subtitle.water_bullet_cast": "Su Mermisi Fırlatıldı",
+  "shinobi.subtitle.water_bullet_impact": "Su Mermisi Çarptı",
+  "shinobi.subtitle.twin_tanto_draw": "İkili Tantō Çekildi",
+  "shinobi.subtitle.twin_tanto_sheathe": "İkili Tantō Kınına Kondu",
+  "shinobi.subtitle.flash_bomb_detonate": "Işık Bombası Patladı"
 }
