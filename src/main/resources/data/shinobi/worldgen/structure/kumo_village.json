@@ -5,7 +5,7 @@
   "spawn_overrides": {},
   "terrain_adaptation": "beard_box",
   "start_pool": "shinobi:kumo_village",
-  "size": 6,
+  "size": 7,
   "start_height": {
     "absolute": 0
   },

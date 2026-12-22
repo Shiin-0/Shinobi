@@ -792,6 +792,22 @@ def audit_structure(
                                 "msg": f"Street entrance obstructed by {nb} in front of {orient} jigsaw ({x},{y},{z})",
                             })
 
+    # 7. Phase 3C-5 rule: standalone vertical street fence/wall lamp posts must carry a light above
+    if any(k in path.name for k in ("street", "crossroad", "plaza", "avenue", "bridge", "courtyard", "pillars")):
+        for (x, y, z), (bn, _) in grid.items():
+            if not (bn.endswith("_fence") or bn.endswith("_wall")) or y + 1 >= sy:
+                continue
+            below, _ = get_block((x, y - 1, z))
+            above, _ = get_block((x, y + 1, z))
+            if below == bn and above == "minecraft:air":
+                h_nb = sum(1 for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)) if get_block((x + dx, y, z + dz))[0] != "minecraft:air")
+                if h_nb == 0:
+                    errors.append({
+                        "kind": "bare_lamp_post",
+                        "pos": (x, y, z),
+                        "msg": f"Standalone {bn} lamp post has no lantern/light on top at ({x},{y + 1},{z})",
+                    })
+
     return errors, warnings, jigsaw_count
 
 
