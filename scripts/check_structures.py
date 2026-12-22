@@ -624,11 +624,15 @@ def audit_structure(
         if bname == "shinobi:shoji_panel" and y > 0:
             below, _ = get_block((x, y - 1, z))
             if not is_supportive(below):
-                errors.append({
-                    "kind": "floating_shoji",
-                    "pos": (x, y, z),
-                    "msg": f"shinobi:shoji_panel floating over {below}",
-                })
+                above, _ = get_block((x, y + 1, z))
+                ew_supported = is_solid_full(get_block((x - 1, y, z))[0]) and is_solid_full(get_block((x + 1, y, z))[0])
+                ns_supported = is_solid_full(get_block((x, y, z - 1))[0]) and is_solid_full(get_block((x, y, z + 1))[0])
+                if not (is_solid_full(above) and (ew_supported or ns_supported)):
+                    errors.append({
+                        "kind": "floating_shoji",
+                        "pos": (x, y, z),
+                        "msg": f"shinobi:shoji_panel floating over {below}",
+                    })
 
         # 2f. Stair headroom check (only for bottom-half stairs that look like walkable indoor steps)
         if bname.endswith("_stairs") and props.get("half", "bottom") == "bottom":
