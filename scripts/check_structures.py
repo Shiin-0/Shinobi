@@ -670,6 +670,27 @@ def audit_structure(
                             "pos": (x, y, z),
                             "msg": f"{bname} (facing={facing}) lacks 3-block headroom (y+3={above3})",
                         })
+                # Phase 3C-3: Check flush no-jump top step on Kage buildings
+                if path.name in ("konoha_plaza.nbt", "suna_dome.nbt", "kiri_tower.nbt", "kumo_peak_tower.nbt", "iwa_keep.nbt"):
+                    next_up, _ = get_block((x + dx, y + 1, z + dz))
+                    next_same, _ = get_block((x + dx, y, z + dz))
+                    if is_solid_full(next_up) and not next_up.endswith("_stairs") and is_solid_full(next_same):
+                        # Only flag if the block above next_up is open (meaning a walkable upper floor edge forcing a 1-block jump)
+                        if is_stair_walkable_space(*get_block((x + dx, y + 2, z + dz))):
+                            errors.append({
+                                "kind": "stair_top_jump",
+                                "pos": (x, y, z),
+                                "msg": f"{bname} top step requires jumping onto full block {next_up} at ({x + dx},{y + 1},{z + dz})",
+                            })
+                    # Warn if a shoji_panel window directly touches the stair step side/back
+                    for ox, oz in ((-dz, dx), (dz, -dx)):
+                        side_blk, _ = get_block((x + ox, y + 1, z + oz))
+                        if side_blk == "shinobi:shoji_panel":
+                            warnings.append({
+                                "kind": "stair_window_clash",
+                                "pos": (x, y, z),
+                                "msg": f"{bname} crosses beside shoji_panel at ({x + ox},{y + 1},{z + oz})",
+                            })
 
     # 3. Interior dark pocket check (heuristic: covered walkable floor cells far from any light)
     if check_lights and path.name not in EXCLUDED_INTERIOR_LIGHT_FILES:

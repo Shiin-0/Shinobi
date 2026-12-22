@@ -353,6 +353,7 @@ public class AnchoredJigsawStructure extends Structure {
                     level, cursor, chunkBox, pieces, piece, pieceBox, x0, x1, z0, z1, scanHigh, worldMaxY, baseYs);
             StructureEntranceClearer.clearBlockedEntrances(
                     level, cursor, pieces, piece, chunkBox, pieceBox, x0, x1, z0, z1, worldMinY, worldMaxY, baseYs);
+            clearInteriorNaturalFlora(level, cursor, x0, x1, z0, z1, scanLow, scanHigh, baseYs);
             StructureFoundationBuilder.blendPerimeterTerrain(
                     level, cursor, pieces, piece, chunkBox, pieceBox, x0, x1, z0, z1, worldMinY,
                     baseYs, baseStates);
@@ -380,6 +381,62 @@ public class AnchoredJigsawStructure extends Structure {
                 && pieceBox.minZ() - horizontalPadding <= chunkBox.maxZ()
                 && pieceBox.maxY() >= chunkBox.minY()
                 && pieceBox.minY() <= chunkBox.maxY();
+    }
+
+    /**
+     * Removes natural ground clutter (dead bushes, grasses, ferns, snow layers) that
+     * may leak onto enclosed interior floors during worldgen without touching outdoor
+     * gardens or mod decorative blocks such as bonsai trees.
+     */
+    static void clearInteriorNaturalFlora(WorldGenLevel level,
+                                          BlockPos.MutableBlockPos cursor,
+                                          int x0,
+                                          int x1,
+                                          int z0,
+                                          int z1,
+                                          int scanLow,
+                                          int scanHigh,
+                                          int[][] baseYs) {
+        if (baseYs == null || x0 > x1 || z0 > z1) {
+            return;
+        }
+        for (int x = x0; x <= x1; x++) {
+            int xi = x - x0;
+            for (int z = z0; z <= z1; z++) {
+                int zi = z - z0;
+                int baseY = baseYs[xi][zi];
+                if (baseY < 0 || baseY >= scanHigh) {
+                    continue;
+                }
+                int startY = Math.max(scanLow, baseY + 1);
+                // Track highest solid roof block in this column inside the piece
+                int highestSolidY = -1;
+                for (int y = scanHigh; y >= startY + 2; y--) {
+                    if (StructureFoundationBuilder.isStructuralBase(level.getBlockState(cursor.set(x, y, z)))) {
+                        highestSolidY = y;
+                        break;
+                    }
+                }
+                if (highestSolidY < 0) {
+                    continue; // Open-air column (courtyard/garden) — leave natural flora alone
+                }
+                for (int y = startY; y < highestSolidY; y++) {
+                    BlockState state = level.getBlockState(cursor.set(x, y, z));
+                    if (isLeakedNaturalFlora(state)) {
+                        level.setBlock(cursor, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+    }
+
+    static boolean isLeakedNaturalFlora(BlockState state) {
+        return state != null && (state.is(Blocks.DEAD_BUSH)
+                || state.is(Blocks.SHORT_GRASS)
+                || state.is(Blocks.TALL_GRASS)
+                || state.is(Blocks.FERN)
+                || state.is(Blocks.LARGE_FERN)
+                || state.is(Blocks.SNOW));
     }
 
     static void clearOverheadNaturalTerrain(WorldGenLevel level,

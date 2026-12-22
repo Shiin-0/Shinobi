@@ -305,8 +305,10 @@ public final class StructureFoundationBuilder {
                     continue;
                 }
 
-                int noise = dist >= 2 ? computeSlopeNoise(x, z) : 0;
-                int slopeTopY = edgeBaseY - (int) Math.round(euclidDist * 1.15D) + noise;
+                int noise = (dist >= 2 && !(dist <= 2 && edgeDrop <= 2)) ? computeSlopeNoise(x, z) : 0;
+                int slopeTopY = (dist <= 2 && edgeDrop <= 2)
+                        ? edgeBaseY
+                        : edgeBaseY - (int) Math.round(euclidDist * 1.15D) + noise;
                 if (slopeTopY <= naturalGroundY) {
                     continue;
                 }
