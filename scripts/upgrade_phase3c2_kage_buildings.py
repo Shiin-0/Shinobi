@@ -339,7 +339,7 @@ def build_konoha_plaza():
 
     # 2nd Floor Interior: Hokage Office (desk, high-backed chair, scroll shelves, meeting corner)
     b.fill(12, 9, 12, 16, 9, 12, "minecraft:dark_oak_planks")  # Hokage desk
-    b.set(14, 9, 10, "minecraft:red_nether_brick_stairs", {"facing": "south", "half": "bottom"})  # Chair
+    b.set(14, 9, 10, "minecraft:red_nether_brick_stairs", {"facing": "north", "half": "bottom"})  # Chair
     for sx in (11, 12, 13, 15, 16, 17):
         b.scroll_shelf(sx, 9, 9, facing="south")
     b.chabudai(18, 9, 16, facing="west")
@@ -460,7 +460,7 @@ def build_suna_dome():
 
     # 2nd Floor Interior: Kazekage Office
     b.fill(12, 9, 12, 16, 9, 12, "minecraft:cut_sandstone")
-    b.set(14, 9, 10, "minecraft:sandstone_stairs", {"facing": "south", "half": "bottom"})
+    b.set(14, 9, 10, "minecraft:sandstone_stairs", {"facing": "north", "half": "bottom"})
     for sx in (11, 12, 13, 15, 16, 17):
         b.scroll_shelf(sx, 9, 9, facing="south")
     b.chabudai(18, 9, 16, facing="west")
@@ -609,7 +609,7 @@ def build_kiri_tower():
         b.shoji_ns(8, 15, z); b.shoji_ns(8, 16, z)
         b.shoji_ns(18, 15, z); b.shoji_ns(18, 16, z)
     b.fill(11, 14, 12, 15, 14, 12, "minecraft:dark_prismarine")
-    b.set(13, 14, 10, "minecraft:dark_prismarine_stairs", {"facing": "south", "half": "bottom"})
+    b.set(13, 14, 10, "minecraft:dark_prismarine_stairs", {"facing": "north", "half": "bottom"})
     b.scroll_shelf(12, 14, 9, facing="south")
     b.scroll_shelf(14, 14, 9, facing="south")
     b.set(10, 14, 9, "minecraft:dark_prismarine")
@@ -750,7 +750,7 @@ def build_kumo_peak_tower():
         b.shoji_ns(8, 15, z); b.shoji_ns(8, 16, z)
         b.shoji_ns(18, 15, z); b.shoji_ns(18, 16, z)
     b.fill(11, 14, 12, 15, 14, 12, "minecraft:deepslate_bricks")
-    b.set(13, 14, 10, "minecraft:deepslate_brick_stairs", {"facing": "south", "half": "bottom"})
+    b.set(13, 14, 10, "minecraft:deepslate_brick_stairs", {"facing": "north", "half": "bottom"})
     b.scroll_shelf(12, 14, 9, facing="south")
     b.scroll_shelf(14, 14, 9, facing="south")
     b.set(10, 14, 9, "minecraft:deepslate_bricks")
@@ -858,60 +858,55 @@ def build_iwa_keep():
     b.paper_lantern(11, 12, 17, face="ceiling")
     b.paper_lantern(15, 12, 17, face="ceiling")
 
-    # Tier 3 Slab (y=13) with 2-block-wide crenellated terrace walk around 13x13 upper keep (x=8..20, z=8..20)
+    # Tier 3 Slab (y=13) flush with Tier 2 (x=5..23, z=7..21 -> 19x15 outer, 17x13 interior)
     b.fill(5, 13, 7, 23, 13, 21, "minecraft:stone_bricks")
-    b.fill(10, 13, 10, 18, 13, 18, "shinobi:tatami")
-    for x in range(5, 24):
-        b.set(x, 14, 7, "minecraft:polished_granite" if x % 2 == 0 else "minecraft:stone_brick_wall")
-        b.set(x, 14, 21, "minecraft:polished_granite" if x % 2 == 0 else "minecraft:stone_brick_wall")
-    for z in range(8, 21):
-        b.set(5, 14, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
-        b.set(23, 14, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
+    b.fill(7, 13, 9, 21, 13, 19, "shinobi:tatami")
 
-    # 2->3 flush no-jump stair on east side (x=17..18, z=17..12 -> opens onto 3x2 landing z=9..11)
-    b.solid_stair_run_north(17, 18, 8, 13, 17, "minecraft:polished_granite_stairs", "minecraft:stone_bricks",
-                            railing_x=16, railing_block="minecraft:stone_brick_wall")
+    # 2->3 flush no-jump stair on east side (x=20..21, z=17..12 -> opens onto spacious landing z=8..11)
+    b.solid_stair_run_north(20, 21, 8, 13, 17, "minecraft:polished_granite_stairs", "minecraft:stone_bricks",
+                            railing_x=19, railing_block="minecraft:stone_brick_wall")
 
-    # Tier 3 (y=14..19): Expanded 13x13 outer (11x11 interior) Tsuchikage Command Office
-    b.ring(8, 8, 20, 20, 14, 18, "minecraft:red_terracotta")
-    b.ring(8, 8, 20, 20, 19, 19, "minecraft:polished_granite")
-    b.pillars([8, 20], [8, 20], 14, 19, "minecraft:stone_bricks")
-    # Symmetric front balcony doorway + transom + flanking panoramic windows
-    for x in (10, 11, 12, 16, 17, 18):
-        b.set(x, 14, 20, "minecraft:polished_granite")
-        b.shoji_ew(x, 15, 20); b.shoji_ew(x, 16, 20)
-    b.clear(14, 14, 20, 14, 15, 20); b.shoji_ew(14, 16, 20)
-    # Panoramic rear & side shoji windows
-    for x in range(11, 18):
-        b.shoji_ew(x, 15, 8); b.shoji_ew(x, 16, 8)
-    for z in range(11, 18):
-        b.shoji_ns(8, 15, z); b.shoji_ns(8, 16, z)
-        b.shoji_ns(20, 15, z); b.shoji_ns(20, 16, z)
+    # Tier 3 (y=14..19): Expanded 19x15 outer (17x13 interior) Tsuchikage Command Office
+    b.ring(5, 7, 23, 21, 14, 18, "minecraft:red_terracotta")
+    b.ring(5, 7, 23, 21, 19, 19, "minecraft:polished_granite")
+    b.pillars([5, 23], [7, 21], 14, 19, "minecraft:stone_bricks")
+    # 4-wall symmetric panoramic shoji windows (no unreachable balcony opening)
+    for x in (7, 8, 9, 11, 12, 13, 14, 15, 17, 18, 19):
+        b.shoji_ew(x, 15, 7); b.shoji_ew(x, 16, 7)
+        b.shoji_ew(x, 15, 21); b.shoji_ew(x, 16, 21)
+    for z in (9, 10, 12, 13, 14, 15, 16, 18, 19):
+        b.shoji_ns(5, 15, z); b.shoji_ns(5, 16, z)
+        b.shoji_ns(23, 15, z); b.shoji_ns(23, 16, z)
 
-    # Spacious Tsuchikage Office interior: 3-wide desk clear of L-railing, chair + 2-block rear aisle
-    b.fill(11, 14, 13, 13, 14, 13, "minecraft:polished_granite")
-    b.set(12, 14, 11, "minecraft:polished_granite_stairs", {"facing": "south", "half": "bottom"})
-    # Symmetric 2-high scroll shelves in both rear corners + bonsai pedestal
+    # Spacious Tsuchikage Office interior: 4-wide desk, chair facing north (back away from desk), rear aisle
+    b.fill(11, 14, 13, 14, 14, 13, "minecraft:polished_granite")
+    b.set(13, 14, 11, "minecraft:polished_granite_stairs", {"facing": "north", "half": "bottom"})
+    # Symmetric 2-high scroll shelves on rear wall + bonsai pedestal
     for sy_sh in (14, 15):
-        b.scroll_shelf(9, sy_sh, 9, facing="south")
-        b.scroll_shelf(19, sy_sh, 9, facing="south")
-    b.set(10, 14, 9, "minecraft:polished_granite")
-    b.bonsai(10, 15, 9, facing="south")
-    b.paper_lantern(11, 18, 11, face="ceiling")
-    b.paper_lantern(17, 18, 11, face="ceiling")
-    b.paper_lantern(11, 18, 17, face="ceiling")
-    b.paper_lantern(17, 18, 17, face="ceiling")
+        b.scroll_shelf(7, sy_sh, 8, facing="south")
+        b.scroll_shelf(17, sy_sh, 8, facing="south")
+    b.set(9, 14, 8, "minecraft:polished_granite")
+    b.bonsai(9, 15, 8, facing="south")
+    # Sitting/briefing corner on west side
+    b.chabudai(8, 14, 16, facing="south")
+    b.zabuton(7, 14, 16, facing="east")
+    b.zabuton(9, 14, 16, facing="west")
+    # Symmetric warm ceiling lanterns (hanging from y=20 roof slab)
+    b.paper_lantern(9, 19, 11, face="ceiling")
+    b.paper_lantern(17, 19, 11, face="ceiling")
+    b.paper_lantern(9, 19, 17, face="ceiling")
+    b.paper_lantern(17, 19, 17, face="ceiling")
 
     # Crown Fortress Roof & Crenellated Battlements (y=20..22)
-    b.fill(8, 20, 8, 20, 20, 20, "minecraft:stone_bricks")
-    for x in range(8, 21):
-        b.set(x, 21, 8, "minecraft:polished_granite" if x % 2 == 0 else "minecraft:stone_brick_wall")
-        b.set(x, 21, 20, "minecraft:polished_granite" if x % 2 == 0 else "minecraft:stone_brick_wall")
-    for z in range(9, 20):
-        b.set(8, 21, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
-        b.set(20, 21, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
-    b.fill(11, 21, 11, 17, 21, 17, "minecraft:red_terracotta")
-    b.fill(12, 22, 12, 16, 22, 16, "minecraft:polished_granite_slab", {"type": "bottom"})
+    b.fill(5, 20, 7, 23, 20, 21, "minecraft:stone_bricks")
+    for x in range(5, 24):
+        b.set(x, 21, 7, "minecraft:polished_granite" if x % 2 == 0 else "minecraft:stone_brick_wall")
+        b.set(x, 21, 21, "minecraft:polished_granite" if x % 2 == 0 else "minecraft:stone_brick_wall")
+    for z in range(8, 21):
+        b.set(5, 21, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
+        b.set(23, 21, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
+    b.fill(9, 21, 10, 19, 21, 18, "minecraft:red_terracotta")
+    b.fill(10, 22, 11, 18, 22, 17, "minecraft:polished_granite_slab", {"type": "bottom"})
     b.set(14, 22, 14, "minecraft:ochre_froglight")
 
     b.save()

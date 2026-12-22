@@ -823,6 +823,35 @@ def audit_structure(
                 "msg": f"{path.name} jigsaw must be single at {expected_pos} facing south_up (found {gate_jigsaws})",
             })
 
+    # 9. Phase 3C-7 rule: Kage office chair stair backrest must face away from the desk
+    if path.name in ("konoha_plaza.nbt", "suna_dome.nbt", "kiri_tower.nbt", "kumo_peak_tower.nbt", "iwa_keep.nbt"):
+        for (x, y, z), (bn, pr) in grid.items():
+            if not bn.endswith("_stairs") or pr.get("half", "bottom") != "bottom" or y < 9:
+                continue
+            facing = pr.get("facing", "")
+            if facing not in FACING_DELTA:
+                continue
+            # Isolated chair: no adjacent stair blocks on same Y level
+            adj_stairs = any(
+                get_block((x + ox, y, z + oz))[0].endswith("_stairs")
+                for ox, oz in ((1, 0), (-1, 0), (0, 1), (0, -1))
+            )
+            if adj_stairs:
+                continue
+            dx, _, dz = FACING_DELTA[facing]
+            front1, _ = get_block((x + dx, y, z + dz))
+            front2, _ = get_block((x + dx * 2, y, z + dz * 2))
+            front2_above, _ = get_block((x + dx * 2, y + 1, z + dz * 2))
+            if front1 == "minecraft:air" and is_solid_full(front2) and front2_above == "minecraft:air":
+                # Also verify the desk block is wide (>= 2 blocks perpendicular) so it's not a pillar
+                px, pz = -dz, dx
+                if is_solid_full(get_block((x + dx * 2 + px, y, z + dz * 2 + pz))[0]) or is_solid_full(get_block((x + dx * 2 - px, y, z + dz * 2 - pz))[0]):
+                    errors.append({
+                        "kind": "kage_chair_backwards",
+                        "pos": (x, y, z),
+                        "msg": f"Kage chair {bn} (facing={facing}) backrest faces toward desk at ({x + dx * 2},{y},{z + dz * 2})",
+                    })
+
     return errors, warnings, jigsaw_count
 
 
