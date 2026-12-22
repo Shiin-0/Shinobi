@@ -201,7 +201,8 @@ public class WorldgenStructureAuditTest {
     public void testSecondRevisionStructureLightingEntitiesAndSparsity() throws IOException {
         java.util.Set<String> lightBlocks = java.util.Set.of(
                 "minecraft:lantern", "minecraft:soul_lantern", "minecraft:ochre_froglight",
-                "minecraft:sea_lantern", "minecraft:shroomlight", "minecraft:glowstone", "minecraft:torch");
+                "minecraft:sea_lantern", "minecraft:shroomlight", "minecraft:glowstone", "minecraft:torch",
+                "shinobi:paper_lantern", "shinobi:stone_lantern");
 
         // 1. Every .nbt structure piece in template pools must include illumination blocks
         List<Path> poolFiles;
