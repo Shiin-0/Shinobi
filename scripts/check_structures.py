@@ -808,6 +808,21 @@ def audit_structure(
                         "msg": f"Standalone {bn} lamp post has no lantern/light on top at ({x},{y + 1},{z})",
                     })
 
+    # 8. Phase 3C-6 rule: village gate jigsaws must sit centered on the inner road edge facing south_up
+    if path.name in ("konoha_gate.nbt", "suna_gate.nbt", "kiri_gate.nbt", "kumo_gate.nbt", "iwa_gate.nbt"):
+        gate_jigsaws = [
+            ((x, y, z), pr.get("orientation", ""))
+            for (x, y, z), (bn, pr) in grid.items()
+            if bn == "minecraft:jigsaw"
+        ]
+        expected_pos = (sx // 2, 2, sz - 1)
+        if len(gate_jigsaws) != 1 or gate_jigsaws[0][0] != expected_pos or gate_jigsaws[0][1] != "south_up":
+            errors.append({
+                "kind": "gate_jigsaw_misaligned",
+                "pos": gate_jigsaws[0][0] if gate_jigsaws else None,
+                "msg": f"{path.name} jigsaw must be single at {expected_pos} facing south_up (found {gate_jigsaws})",
+            })
+
     return errors, warnings, jigsaw_count
 
 
@@ -828,19 +843,19 @@ def audit_unique_gate_pools() -> list[str]:
         if not up.is_file():
             errs.append(f"Missing unique gate template pool: {up.name}")
             continue
-        # BFS reachability from shinobi:<v>_village start_pool -> shinobi:<v>_gate
+        # BFS reachability & boulevard segment depth from shinobi:<v>_village start_pool -> shinobi:<v>_gate
         target_gate = f"shinobi:{v}_gate"
-        visited_pools = set()
-        queue = [f"shinobi:{v}_village"]
-        found = False
-        while queue and not found:
-            cur = queue.pop(0)
+        visited_pools: set[str] = set()
+        queue: list[tuple[str, int]] = [(f"shinobi:{v}_village", 0)]
+        found_depth: int | None = None
+        while queue and found_depth is None:
+            cur, depth = queue.pop(0)
             if cur in visited_pools:
                 continue
             visited_pools.add(cur)
             for loc in pools.get(cur, []):
                 if loc == target_gate:
-                    found = True
+                    found_depth = depth
                     break
                 if loc.startswith("shinobi:"):
                     nbt_path = STRUCT_DIR / (loc.split(":", 1)[1] + ".nbt")
@@ -851,9 +866,14 @@ def audit_unique_gate_pools() -> list[str]:
                             if pal[b["state"]]["Name"] == "minecraft:jigsaw":
                                 nxt = b.get("nbt", {}).get("pool", "")
                                 if nxt.startswith("shinobi:") and nxt not in visited_pools:
-                                    queue.append(nxt)
-        if not found:
+                                    queue.append((nxt, depth + 1))
+        if found_depth is None:
             errs.append(f"Gate '{target_gate}' is unreachable from start_pool 'shinobi:{v}_village'")
+        elif v in ("suna", "kiri", "kumo", "iwa") and found_depth < 3:
+            errs.append(
+                f"gate_too_close_to_center: Gate '{target_gate}' is at pool depth {found_depth} "
+                f"(requires >= 3: plaza -> entrance_1 -> entrance_2 -> gate)"
+            )
     return errs
 
 
