@@ -154,8 +154,8 @@ class KageBuilder:
     def solid_stair_run_north(self, x1: int, x2: int, y_start: int, y_floor_top: int,
                               z_start: int, stair_block: str, body_block: str, railing_x: int | None = None,
                               railing_block: str = "minecraft:dark_oak_fence"):
-        """Builds a solid-backed north-ascending staircase with full 3-block headroom and railing."""
-        steps = y_floor_top - y_start
+        """Builds a solid-backed north-ascending staircase ending flush at y_floor_top (no jump) with L-railing."""
+        steps = (y_floor_top - y_start) + 1
         for i in range(steps):
             y = y_start + i
             z = z_start - i
@@ -164,11 +164,13 @@ class KageBuilder:
                     self.set(x, fy, z, body_block)
                 self.set(x, y, z, stair_block, {"facing": "north", "half": "bottom"})
                 self.clear(x, y + 1, z, x, min(self.sy - 1, y + 3), z)
-        # Clear floor opening directly above stair steps
-        self.clear(x1, y_floor_top, z_start - steps + 1, x2, min(self.sy - 1, y_floor_top + 3), z_start)
+        # Clear floor opening above ascending steps (leave north exit at z_start - steps open)
+        self.clear(x1, y_floor_top, z_start - steps + 2, x2, min(self.sy - 1, y_floor_top + 3), z_start)
         if railing_x is not None:
-            for z in range(z_start - steps + 1, z_start + 1):
+            for z in range(z_start - steps + 2, z_start + 2):
                 self.set(railing_x, y_floor_top + 1, z, railing_block)
+            for x in range(min(x1, railing_x), max(x2, railing_x) + 1):
+                self.set(x, y_floor_top + 1, z_start + 1, railing_block)
 
     def save(self):
         palette_entries = []
@@ -276,6 +278,8 @@ def build_konoha_plaza():
             b.shoji_ew(x, 5, z)
     for z in (9, 19):
         for x in (6, 22):
+            if x == 6 and z == 19:
+                continue  # Keep wall behind west stair solid
             b.set(x, 3, z, "minecraft:stone_bricks")
             b.shoji_ns(x, 4, z)
             b.shoji_ns(x, 5, z)
@@ -329,7 +333,7 @@ def build_konoha_plaza():
         for x in (7, 21):
             b.shoji_ns(x, 10, z)
             b.shoji_ns(x, 11, z)
-    for x in (11, 14, 17):
+    for x in range(9, 20):
         b.shoji_ew(x, 10, 8)
         b.shoji_ew(x, 11, 8)
 
@@ -404,7 +408,7 @@ def build_suna_dome():
     for nx in (13, 14, 15):
         b.noren(nx, 4, 21, facing="south")
     b.clear(13, 2, 7, 15, 4, 7)
-    b.clear(6, 2, 13, 6, 4, 15)
+    # Keep west wall solid behind stair (no side doorway colliding with stair body)
     b.clear(22, 2, 13, 22, 4, 15)
 
     for lx in (10, 18):
@@ -442,9 +446,10 @@ def build_suna_dome():
     b.clear(13, 9, 20, 15, 11, 20)  # Open onto small balcony
     for x in (12, 13, 14, 15, 16):
         b.set(x, 9, 21, "minecraft:sandstone_wall")
-    for x in (9, 19):
+    for x in (9, 10, 18, 19):
         b.shoji_ew(x, 10, 20)
         b.shoji_ew(x, 11, 20)
+    for x in range(9, 20):
         b.shoji_ew(x, 10, 8)
         b.shoji_ew(x, 11, 8)
     for z in (11, 14, 17):
@@ -520,7 +525,6 @@ def build_kiri_tower():
     b.pillars([6, 20], [6, 20], 2, 6, "minecraft:stone_bricks")
     b.clear(11, 2, 20, 15, 4, 20)
     b.clear(12, 2, 6, 14, 4, 6)
-    b.clear(6, 2, 12, 6, 4, 14)
     b.clear(20, 2, 12, 20, 4, 14)
     for lx in (9, 17):
         b.set(lx, 2, 22, "minecraft:dark_prismarine")
@@ -562,7 +566,8 @@ def build_kiri_tower():
         b.shoji_ew(x, 9, 19); b.shoji_ew(x, 10, 19)
         b.shoji_ew(x, 9, 7); b.shoji_ew(x, 10, 7)
     for z in (10, 13, 16):
-        b.shoji_ns(7, 9, z); b.shoji_ns(7, 10, z)
+        if z != 16:
+            b.shoji_ns(7, 9, z); b.shoji_ns(7, 10, z)
         b.shoji_ns(19, 9, z); b.shoji_ns(19, 10, z)
     b.chabudai(13, 8, 13, facing="south")
     b.zabuton(12, 8, 13, facing="east")
@@ -597,10 +602,10 @@ def build_kiri_tower():
     b.ring(8, 8, 18, 18, 14, 17, "shinobi:shikkui_plaster")
     b.ring(8, 8, 18, 18, 18, 18, "minecraft:dark_prismarine")
     b.pillars([8, 18], [8, 18], 14, 18, "shinobi:shikkui_timber_wall", {"axis": "y"})
-    for x in (11, 13, 15):
+    for x in range(10, 17):
         b.shoji_ew(x, 15, 18); b.shoji_ew(x, 16, 18)
         b.shoji_ew(x, 15, 8); b.shoji_ew(x, 16, 8)
-    for z in (11, 13, 15):
+    for z in range(10, 17):
         b.shoji_ns(8, 15, z); b.shoji_ns(8, 16, z)
         b.shoji_ns(18, 15, z); b.shoji_ns(18, 16, z)
     b.fill(11, 14, 12, 15, 14, 12, "minecraft:dark_prismarine")
@@ -661,7 +666,6 @@ def build_kumo_peak_tower():
     b.pillars([6, 20], [6, 20], 2, 6, "minecraft:deepslate_bricks")
     b.clear(11, 2, 20, 15, 4, 20)
     b.clear(12, 2, 6, 14, 4, 6)
-    b.clear(6, 2, 12, 6, 4, 14)
     b.clear(20, 2, 12, 20, 4, 14)
     for lx in (9, 17):
         b.set(lx, 2, 22, "minecraft:deepslate_bricks")
@@ -703,7 +707,8 @@ def build_kumo_peak_tower():
         b.shoji_ew(x, 9, 19); b.shoji_ew(x, 10, 19)
         b.shoji_ew(x, 9, 7); b.shoji_ew(x, 10, 7)
     for z in (10, 13, 16):
-        b.shoji_ns(7, 9, z); b.shoji_ns(7, 10, z)
+        if z != 16:
+            b.shoji_ns(7, 9, z); b.shoji_ns(7, 10, z)
         b.shoji_ns(19, 9, z); b.shoji_ns(19, 10, z)
     b.chabudai(13, 8, 13, facing="south")
     b.zabuton(12, 8, 13, facing="east")
@@ -738,10 +743,10 @@ def build_kumo_peak_tower():
     b.ring(8, 8, 18, 18, 14, 17, "shinobi:shikkui_plaster")
     b.ring(8, 8, 18, 18, 18, 18, "minecraft:blue_terracotta")
     b.pillars([8, 18], [8, 18], 14, 18, "minecraft:deepslate_bricks")
-    for x in (11, 13, 15):
+    for x in range(10, 17):
         b.shoji_ew(x, 15, 18); b.shoji_ew(x, 16, 18)
         b.shoji_ew(x, 15, 8); b.shoji_ew(x, 16, 8)
-    for z in (11, 13, 15):
+    for z in range(10, 17):
         b.shoji_ns(8, 15, z); b.shoji_ns(8, 16, z)
         b.shoji_ns(18, 15, z); b.shoji_ns(18, 16, z)
     b.fill(11, 14, 12, 15, 14, 12, "minecraft:deepslate_bricks")
@@ -802,7 +807,7 @@ def build_iwa_keep():
     b.set(12, 4, 21, "minecraft:polished_granite_stairs", {"facing": "east", "half": "top"})
     b.set(16, 4, 21, "minecraft:polished_granite_stairs", {"facing": "west", "half": "top"})
     b.clear(13, 2, 7, 15, 4, 7)
-    b.clear(6, 2, 13, 6, 4, 15)
+    # Keep west wall solid behind stair (no side doorway colliding with stair body)
     b.clear(22, 2, 13, 22, 4, 15)
     for lx in (10, 18):
         b.set(lx, 2, 23, "minecraft:polished_granite")
@@ -850,10 +855,10 @@ def build_iwa_keep():
     b.loot_chest(14, 8, 10, facing="south")
     b.set(11, 8, 10, "minecraft:polished_granite")
     b.bonsai(11, 9, 10, facing="south")
-    b.paper_lantern(11, 12, 12, face="ceiling")
-    b.paper_lantern(17, 12, 12, face="ceiling")
-    b.paper_lantern(11, 12, 16, face="ceiling")
-    b.paper_lantern(17, 12, 16, face="ceiling")
+    b.paper_lantern(12, 12, 12, face="ceiling")
+    b.paper_lantern(15, 12, 12, face="ceiling")
+    b.paper_lantern(12, 12, 16, face="ceiling")
+    b.paper_lantern(15, 12, 16, face="ceiling")
 
     # Tier 3 Slab (y=13) + Battlements + Stair 2->3 (east side)
     b.fill(8, 13, 9, 20, 13, 19, "minecraft:stone_bricks")
@@ -864,7 +869,7 @@ def build_iwa_keep():
         b.set(8, 14, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
         b.set(20, 14, z, "minecraft:stone_brick_wall" if z % 2 == 1 else "minecraft:polished_granite")
 
-    b.solid_stair_run_north(16, 17, 8, 13, 16, "minecraft:polished_granite_stairs", "minecraft:stone_bricks",
+    b.solid_stair_run_north(16, 17, 8, 13, 17, "minecraft:polished_granite_stairs", "minecraft:stone_bricks",
                             railing_x=15, railing_block="minecraft:stone_brick_wall")
 
     # Tier 3 (y=14..19): Tsuchikage Command Keep & Office
@@ -875,6 +880,11 @@ def build_iwa_keep():
     b.set(12, 14, 17, "minecraft:polished_granite"); b.shoji_ew(12, 15, 17); b.shoji_ew(12, 16, 17)
     b.clear(14, 14, 17, 14, 15, 17); b.shoji_ew(14, 16, 17)
     b.set(16, 14, 17, "minecraft:polished_granite"); b.shoji_ew(16, 15, 17); b.shoji_ew(16, 16, 17)
+    for x in range(12, 17):
+        b.shoji_ew(x, 15, 11); b.shoji_ew(x, 16, 11)
+    for z in (13, 14, 15):
+        b.shoji_ns(10, 15, z); b.shoji_ns(10, 16, z)
+        b.shoji_ns(18, 15, z); b.shoji_ns(18, 16, z)
     # Tsuchikage Desk & Chair (shifted clear of x=16..17 stairwell opening)
     b.fill(11, 14, 13, 14, 14, 13, "minecraft:polished_granite")
     b.set(13, 14, 12, "minecraft:polished_granite_stairs", {"facing": "south", "half": "bottom"})
