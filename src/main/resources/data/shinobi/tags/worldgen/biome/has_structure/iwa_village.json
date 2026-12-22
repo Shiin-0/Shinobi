@@ -1,10 +1,11 @@
 {
   "replace": false,
   "values": [
-    "minecraft:savanna_plateau",
-    "minecraft:windswept_savanna",
-    "minecraft:badlands",
     "minecraft:stony_peaks",
-    "minecraft:meadow"
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills",
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:wooded_badlands"
   ]
 }

@@ -1047,6 +1047,49 @@ public class AnchoredJigsawStructureTest {
         Assertions.assertEquals(Blocks.SNOW, blocks.get(new BlockPos(15, expectedTopY + 1, 10)).getBlock());
     }
 
+    @Test
+    public void testMeasureFoundationGapPiercesThinCrust() {
+        Map<BlockPos, BlockState> blocks = new HashMap<>();
+        WorldGenLevel level = createBlockMapLevel(blocks);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+
+        // Thin 2-block dirt crust directly beneath baseY=70 (y=69, 68), then air gap (67..61),
+        // then real solid stone ground at y=60..55 (6 consecutive solid blocks)
+        blocks.put(new BlockPos(5, 69, 5), Blocks.DIRT.defaultBlockState());
+        blocks.put(new BlockPos(5, 68, 5), Blocks.DIRT.defaultBlockState());
+        for (int y = 60; y >= 55; y--) {
+            blocks.put(new BlockPos(5, y, 5), Blocks.STONE.defaultBlockState());
+        }
+
+        int gap = StructureFoundationBuilder.measureFoundationGap(level, cursor, 5, 70, 5, 0, 36);
+        Assertions.assertEquals(9, gap, "Expected scan to pierce 2-block thin crust and stop at real stone top (y=60)");
+
+        // Solid ground right below baseY (4+ consecutive solid blocks at y=69..66) -> gap == 0
+        for (int y = 69; y >= 66; y--) {
+            blocks.put(new BlockPos(8, y, 8), Blocks.STONE.defaultBlockState());
+        }
+        int solidGap = StructureFoundationBuilder.measureFoundationGap(level, cursor, 8, 70, 8, 0, 36);
+        Assertions.assertEquals(0, solidGap, "Expected 4 consecutive solid blocks immediately below baseY to report gap=0");
+    }
+
+    @Test
+    public void testIwaVillageBiomeTagExcludesMeadow() throws IOException {
+        Path tagPath = Path.of("src/main/resources/data/shinobi/tags/worldgen/biome/has_structure/iwa_village.json");
+        Assertions.assertTrue(Files.exists(tagPath), "Expected iwa_village biome tag at " + tagPath);
+
+        JsonObject obj = JsonParser.parseString(Files.readString(tagPath)).getAsJsonObject();
+        List<String> values = obj.getAsJsonArray("values").asList().stream()
+                .map(JsonElement::getAsString)
+                .toList();
+        Assertions.assertFalse(values.contains("minecraft:meadow"), "iwa_village must not spawn in minecraft:meadow");
+        Assertions.assertTrue(values.contains("minecraft:stony_peaks"));
+        Assertions.assertTrue(values.contains("minecraft:windswept_hills"));
+        Assertions.assertTrue(values.contains("minecraft:windswept_gravelly_hills"));
+        Assertions.assertTrue(values.contains("minecraft:badlands"));
+        Assertions.assertTrue(values.contains("minecraft:eroded_badlands"));
+        Assertions.assertTrue(values.contains("minecraft:wooded_badlands"));
+    }
+
     private static WorldGenLevel createBlockMapLevel(Map<BlockPos, BlockState> blocks) {
         return (WorldGenLevel) Proxy.newProxyInstance(
                 WorldGenLevel.class.getClassLoader(),

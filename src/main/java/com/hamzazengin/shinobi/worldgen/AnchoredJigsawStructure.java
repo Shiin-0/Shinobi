@@ -327,15 +327,8 @@ public class AnchoredJigsawStructure extends Structure {
                         maxBaseY = baseY;
                     }
 
-                    int gap = 0;
-                    int maxMeasureY = Math.max(worldMinY, baseY - maxFoundationDepth);
-                    for (int y = baseY - 1; y >= maxMeasureY; y--) {
-                        BlockState existing = level.getBlockState(cursor.set(x, y, z));
-                        if (!StructureFoundationBuilder.isFoundationReplaceable(existing)) {
-                            break;
-                        }
-                        gap++;
-                    }
+                    int gap = StructureFoundationBuilder.measureFoundationGap(
+                            level, cursor, x, baseY, z, worldMinY, maxFoundationDepth);
                     gapDepths[xi][zi] = gap;
                 }
             }
@@ -376,6 +369,8 @@ public class AnchoredJigsawStructure extends Structure {
                 VillageMissionBoardPostProcessor.maybePlaceMissionBoard(level, poolPiece, pieceBox, chunkBox);
             }
         }
+
+        StructureFoundationBuilder.bridgeInterPieceTrenches(level, cursor, pieces, chunkBox, worldMinY, worldMaxY);
     }
 
     static boolean intersectsExpandedHorizontal(BoundingBox pieceBox, BoundingBox chunkBox, int horizontalPadding) {
@@ -656,7 +651,7 @@ public class AnchoredJigsawStructure extends Structure {
         SKY_BRIDGE_CACHE.clear();
     }
 
-    private static boolean isSkyBridgeElement(StructurePoolElement element) {
+    static boolean isSkyBridgeElement(StructurePoolElement element) {
         Boolean cached = SKY_BRIDGE_CACHE.get(element);
         if (cached != null) {
             return cached;

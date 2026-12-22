@@ -612,34 +612,59 @@ def audit_structure(
                     "msg": f"shinobi:noren_curtain sits directly on solid block {below}",
                 })
 
+        # 2e2. Phase 3B-3: floating bonsai shelf / unsupported shoji_panel
+        if bname == "shinobi:bonsai_tree" and y > 0:
+            below, bprops = get_block((x, y - 1, z))
+            if below.endswith("_slab") and bprops.get("type") == "top":
+                errors.append({
+                    "kind": "floating_shelf",
+                    "pos": (x, y, z),
+                    "msg": f"shinobi:bonsai_tree rests on floating top slab {below} (use full floor-seated pedestal)",
+                })
+        if bname == "shinobi:shoji_panel" and y > 0:
+            below, _ = get_block((x, y - 1, z))
+            if not is_supportive(below):
+                errors.append({
+                    "kind": "floating_shoji",
+                    "pos": (x, y, z),
+                    "msg": f"shinobi:shoji_panel floating over {below}",
+                })
+
         # 2f. Stair headroom check (only for bottom-half stairs that look like walkable indoor steps)
         if bname.endswith("_stairs") and props.get("half", "bottom") == "bottom":
-            # Skip obvious roof stairs: check if there is a walkable/solid floor beneath or nearby interior
             above1, a1p = get_block((x, y + 1, z))
             above2, a2p = get_block((x, y + 2, z))
+            above3, a3p = get_block((x, y + 3, z))
             facing = props.get("facing", "north")
             dx, _, dz = FACING_DELTA.get(facing, (0, 0, -1))
-            # An ascending stair is likely an interior staircase (not roof) if there's an enclosed ceiling above it
-            # (i.e. not open sky at y+3..sy-1) AND its step has a solid block behind/under it.
             has_ceiling = any(is_solid_full(get_block((x, yy, z))[0]) for yy in range(y + 1, sy))
-            if has_ceiling and not (is_stair_walkable_space(above1, a1p) and is_stair_walkable_space(above2, a2p)):
-                # Exclude decorative eaves/trim where stair is directly under a wall/roof ridge (solid block immediately above AND next row is also roof)
+            if has_ceiling:
+                behind_ok = (
+                    is_stair_walkable_space(get_block((x - dx, y, z - dz))[0], {})
+                    and is_stair_walkable_space(get_block((x - dx, y + 1, z - dz))[0], {})
+                )
                 if not is_stair_walkable_space(above1, a1p):
-                    # Often decorative plinth/trim — mark warning unless inside clearly walkable stairwell
-                    if (is_stair_walkable_space(get_block((x - dx, y, z - dz))[0], {})
-                            and is_stair_walkable_space(get_block((x - dx, y + 1, z - dz))[0], {})):
+                    if behind_ok:
                         warnings.append({
                             "kind": "stair_headroom",
                             "pos": (x, y, z),
                             "msg": f"{bname} (facing={facing}) has low headroom (y+1={above1}, y+2={above2})",
                         })
                 elif not is_stair_walkable_space(above2, a2p):
-                    if (is_stair_walkable_space(get_block((x - dx, y, z - dz))[0], {})
-                            and is_stair_walkable_space(get_block((x - dx, y + 1, z - dz))[0], {})):
+                    if behind_ok:
                         warnings.append({
                             "kind": "stair_headroom",
                             "pos": (x, y, z),
                             "msg": f"{bname} (facing={facing}) has only 1 block headroom (y+2={above2})",
+                        })
+                elif not is_stair_walkable_space(above3, a3p):
+                    # Verify this is part of an ascending staircase (next step up is stairs or solid landing)
+                    next_up, _ = get_block((x + dx, y + 1, z + dz))
+                    if behind_ok and next_up.endswith("_stairs"):
+                        errors.append({
+                            "kind": "stair_headroom_3",
+                            "pos": (x, y, z),
+                            "msg": f"{bname} (facing={facing}) lacks 3-block headroom (y+3={above3})",
                         })
 
     # 3. Interior dark pocket check (heuristic: covered walkable floor cells far from any light)

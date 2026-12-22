@@ -27,6 +27,9 @@ public final class StructureFoundationBuilder {
     static final int PERIMETER_BLEND_RADIUS = 7;
     static final int PERIMETER_BLEND_MAX_DROP = 12;
     static final int PERIMETER_MAX_RADIUS = 10;
+    static final int MIN_SOLID_GROUND_THICKNESS = 4;
+    static final int TRENCH_BRIDGE_RADIUS = 5;
+    static final int TRENCH_MAX_DEPTH = 12;
 
     private static final Map<Block, Boolean> ROCKY_SHELL_CACHE = new ConcurrentHashMap<>();
 
@@ -752,6 +755,159 @@ public final class StructureFoundationBuilder {
         return false;
     }
 
+    /**
+     * Measures the downward gap from {@code baseY - 1} until {@link #MIN_SOLID_GROUND_THICKNESS}
+     * consecutive non-replaceable solid ground blocks are found (or {@code worldMinY} is reached).
+     * This prevents thin 1-3 block {@code beard_box}/{@code beard_thin} dirt crusts from terminating
+     * foundation scans prematurely over deep drops.
+     */
+    static int measureFoundationGap(WorldGenLevel level,
+                                    BlockPos.MutableBlockPos cursor,
+                                    int x,
+                                    int baseY,
+                                    int z,
+                                    int worldMinY,
+                                    int maxFoundationDepth) {
+        int maxMeasureY = Math.max(worldMinY, baseY - maxFoundationDepth);
+        int consecutiveSolid = 0;
+        int lastSolidStartGap = -1;
+        int steps = 0;
+        for (int y = baseY - 1; y >= maxMeasureY; y--) {
+            BlockState existing = level.getBlockState(cursor.set(x, y, z));
+            if (!isFoundationReplaceable(existing)) {
+                if (consecutiveSolid == 0) {
+                    lastSolidStartGap = steps;
+                }
+                consecutiveSolid++;
+                if (consecutiveSolid >= MIN_SOLID_GROUND_THICKNESS || y == worldMinY) {
+                    return lastSolidStartGap;
+                }
+            } else {
+                consecutiveSolid = 0;
+                lastSolidStartGap = -1;
+            }
+            steps++;
+        }
+        return lastSolidStartGap >= 0 && maxMeasureY == worldMinY ? lastSolidStartGap : steps;
+    }
+
+    /**
+     * Bridges narrow inter-piece trenches (gaps <= {@link #TRENCH_BRIDGE_RADIUS} blocks between
+     * two or more distinct structure pieces inside or near {@code chunkBox}) up to their interpolated
+     * base floor Y with biome-matched terrain layers. Skips fluid columns (such as Kiri canals) and
+     * never overwrites existing structure piece interiors.
+     */
+    static void bridgeInterPieceTrenches(WorldGenLevel level,
+                                         BlockPos.MutableBlockPos cursor,
+                                         net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer pieces,
+                                         BoundingBox chunkBox,
+                                         int worldMinY,
+                                         int worldMaxY) {
+        java.util.List<BoundingBox> nearbyBoxes = new java.util.ArrayList<>();
+        for (net.minecraft.world.level.levelgen.structure.StructurePiece piece : pieces.pieces()) {
+            if (piece instanceof net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece poolPiece
+                    && AnchoredJigsawStructure.isSkyBridgeElement(poolPiece.getElement())) {
+                continue;
+            }
+            BoundingBox b = piece.getBoundingBox();
+            if (b.maxX() + TRENCH_BRIDGE_RADIUS >= chunkBox.minX()
+                    && b.minX() - TRENCH_BRIDGE_RADIUS <= chunkBox.maxX()
+                    && b.maxZ() + TRENCH_BRIDGE_RADIUS >= chunkBox.minZ()
+                    && b.minZ() - TRENCH_BRIDGE_RADIUS <= chunkBox.maxZ()) {
+                nearbyBoxes.add(b);
+            }
+        }
+        if (nearbyBoxes.size() < 2) {
+            return;
+        }
+
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        for (int x = chunkBox.minX(); x <= chunkBox.maxX(); x++) {
+            for (int z = chunkBox.minZ(); z <= chunkBox.maxZ(); z++) {
+                boolean insideAny = false;
+                double bestDist1 = Double.MAX_VALUE;
+                double bestDist2 = Double.MAX_VALUE;
+                int floorY1 = 0;
+                int floorY2 = 0;
+
+                for (BoundingBox b : nearbyBoxes) {
+                    int dx = x < b.minX() ? b.minX() - x : (x > b.maxX() ? x - b.maxX() : 0);
+                    int dz = z < b.minZ() ? b.minZ() - z : (z > b.maxZ() ? z - b.maxZ() : 0);
+                    if (dx == 0 && dz == 0) {
+                        insideAny = true;
+                        break;
+                    }
+                    double dist = Math.hypot(dx, dz);
+                    if (dist > TRENCH_BRIDGE_RADIUS + 0.5D) {
+                        continue;
+                    }
+                    if (dist < bestDist1) {
+                        bestDist2 = bestDist1;
+                        floorY2 = floorY1;
+                        bestDist1 = dist;
+                        floorY1 = b.minY();
+                    } else if (dist < bestDist2) {
+                        bestDist2 = dist;
+                        floorY2 = b.minY();
+                    }
+                }
+
+                if (insideAny || bestDist2 > TRENCH_BRIDGE_RADIUS + 0.5D) {
+                    continue;
+                }
+
+                double w1 = 1.0D / Math.max(0.5D, bestDist1);
+                double w2 = 1.0D / Math.max(0.5D, bestDist2);
+                int targetFloorY = (int) Math.round((floorY1 * w1 + floorY2 * w2) / (w1 + w2));
+                int maxFillY = Math.min(worldMaxY - 1, targetFloorY);
+                int scanMinY = Math.max(worldMinY, maxFillY - TRENCH_MAX_DEPTH);
+
+                int groundY = Integer.MIN_VALUE;
+                boolean hitFluid = false;
+                for (int y = maxFillY; y >= scanMinY; y--) {
+                    BlockState existing = level.getBlockState(cursor.set(x, y, z));
+                    if (!existing.getFluidState().isEmpty()) {
+                        hitFluid = true;
+                        break;
+                    }
+                    if (!isFoundationReplaceable(existing)) {
+                        groundY = y;
+                        break;
+                    }
+                }
+                if (hitFluid || groundY == Integer.MIN_VALUE || groundY >= maxFillY) {
+                    continue;
+                }
+
+                boolean snowy = isSnowySurface(level, probe, x, groundY, z);
+                BlockState groundRef = level.getBlockState(cursor.set(x, groundY, z));
+                BlockState topState = snowy
+                        ? Blocks.SNOW_BLOCK.defaultBlockState()
+                        : pickNaturalTerrainBlock(level, cursor.set(x, groundY, z), groundRef, x, z, true);
+                BlockState subState = pickNaturalTerrainBlock(level, cursor.set(x, groundY, z), groundRef, x, z, false);
+
+                for (int y = maxFillY; y > groundY; y--) {
+                    BlockState existing = level.getBlockState(cursor.set(x, y, z));
+                    if (!isFoundationReplaceable(existing) || !existing.getFluidState().isEmpty()) {
+                        continue;
+                    }
+                    BlockState fill = (y == maxFillY)
+                            ? topState
+                            : (y >= maxFillY - 2 ? subState : Blocks.STONE.defaultBlockState());
+                    level.setBlock(cursor, fill, 2);
+                }
+
+                // Clear protruding natural grass/dirt directly above the bridged walkway
+                for (int y = maxFillY + 1; y <= Math.min(worldMaxY - 1, maxFillY + 2); y++) {
+                    BlockState above = level.getBlockState(probe.set(x, y, z));
+                    if (AnchoredJigsawStructure.isNaturalOverhangBlock(above)) {
+                        level.setBlock(probe, Blocks.AIR.defaultBlockState(), 2);
+                    }
+                }
+            }
+        }
+    }
+
     static void fillFoundationColumn(WorldGenLevel level,
                                      BlockPos.MutableBlockPos cursor,
                                      BlockState baseState,
@@ -759,19 +915,20 @@ public final class StructureFoundationBuilder {
                                      int z,
                                      int baseY,
                                      int stopY) {
-        boolean reachedNaturalSolid = false;
+        int consecutiveSolid = 0;
         for (int y = baseY - 1; y >= stopY; y--) {
             BlockState existing = level.getBlockState(cursor.set(x, y, z));
             if (isFoundationReplaceable(existing)) {
-                if (reachedNaturalSolid) {
-                    // Do not punch across caves below an already-hit solid floor
+                if (consecutiveSolid >= MIN_SOLID_GROUND_THICKNESS) {
+                    // Do not punch across caves below confirmed solid ground
                     break;
                 }
+                consecutiveSolid = 0;
                 int depth = (baseY - 1) - y;
                 BlockState fillState = pickFoundationBlock(baseState, x, y, z, depth);
                 level.setBlock(cursor, fillState, 2);
             } else {
-                reachedNaturalSolid = true;
+                consecutiveSolid++;
                 // Embed 3-4 blocks into natural solid ground
                 int depth = (baseY - 1) - y;
                 BlockState fillState = pickFoundationBlock(baseState, x, y, z, depth);
