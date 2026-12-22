@@ -849,6 +849,7 @@
   "naruto.gui.guide.btn_short": "Rehber",
   "naruto.gui.guide.search": "Ara...",
   "naruto.gui.guide.empty": "Rehber içeriği yüklenemedi.",
+  "naruto.gui.guide.lang_tooltip": "Rehber dilini değiştir (TR / EN / DE / ES / FR / JA / PT / RU)",
   "shinobi.ability.dodge": "Shinobi Kaçışı",
   "shinobi.combo.water_lightning": "⚡ Su + Yıldırım Sinerjisi!",
   "shinobi.combo.earth_lightning": "🪨 Toprak Topraklaması!",

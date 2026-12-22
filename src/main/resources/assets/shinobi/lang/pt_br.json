@@ -849,6 +849,7 @@
   "naruto.gui.guide.btn_short": "Guia",
   "naruto.gui.guide.search": "Pesquisar...",
   "naruto.gui.guide.empty": "Não foi possível carregar o conteúdo do guia.",
+  "naruto.gui.guide.lang_tooltip": "Trocar idioma do guia (TR / EN / DE / ES / FR / JA / PT / RU)",
   "shinobi.ability.dodge": "Esquiva Shinobi",
   "shinobi.combo.water_lightning": "⚡ Sinergia Água + Raio!",
   "shinobi.combo.earth_lightning": "🪨 Aterramento de Terra!",

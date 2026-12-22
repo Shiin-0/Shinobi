@@ -849,6 +849,7 @@
   "naruto.gui.guide.btn_short": "Guide",
   "naruto.gui.guide.search": "Search...",
   "naruto.gui.guide.empty": "Guide content could not be loaded.",
+  "naruto.gui.guide.lang_tooltip": "Switch guide language (TR / EN / DE / ES / FR / JA / PT / RU)",
   "shinobi.ability.dodge": "Shinobi Dodge",
   "shinobi.combo.water_lightning": "⚡ Water + Lightning Synergy!",
   "shinobi.combo.earth_lightning": "🪨 Earth Grounding!",

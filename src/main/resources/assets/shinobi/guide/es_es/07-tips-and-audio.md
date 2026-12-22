@@ -1,0 +1,15 @@
+# Consejos Prácticos y Audio / Subtítulos
+
+## 7 Consejos para Empezar
+1. **Recarga Chakra:** Mantén `{{key:key.shinobi.chakra_charge}}` entre combates.
+2. **Agua y pared juntas:** `{{key:key.shinobi.water_walk}}` activa ambas; `Shift` hunde o suelta.
+3. **Usa Tantō Gemelo:** Clic derecho para desenfundar la hoja doble (+2.0 daño en combo).
+4. **Esquiva y salta paredes:** Doble toque `A`/`D`/`S` y `Espacio` en muros.
+5. **Sube maestría pronto:** Niveles 50 y 150 reducen mucho el coste.
+6. **Dirige tus clones:** `Shift + Clic derecho` alterna Seguir, Patrullar y Mantener.
+7. **Revisa el Tablón:** El **Tablón de Misiones** 3×3 da XP e ítems rápidos.
+
+## Audio y Subtítulos en 8 Idiomas
+- **49 sonidos** y **47 claves de subtítulo** (`shinobi.subtitle.*`).
+- Activar en: **Opciones → Música y sonidos → Mostrar subtítulos: Sí**.
+- Muestra subtítulos direccionales para jutsus, armas, trampas y jefes.

@@ -2,20 +2,134 @@
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
+
+REQUIRED_LOCALES = [
+    "tr_tr",
+    "en_us",
+    "de_de",
+    "es_es",
+    "fr_fr",
+    "ja_jp",
+    "pt_br",
+    "ru_ru",
+]
+
+PLACEHOLDER_RE = re.compile(r"%(?:\d+\$)?[sdifgeoxX]")
+GUIDE_KEY_RE = re.compile(r'Component\.translatable\("([^"]+)"\)')
+
+
+def load_json_no_bom(path: Path):
+    raw = path.read_bytes()
+    if raw.startswith(b"\xef\xbb\xbf"):
+        raise ValueError("UTF-8 BOM detected")
+    return json.loads(raw.decode("utf-8"))
+
+
+def extract_placeholders(value: str) -> Counter:
+    # Ignore literal escaped percent signs %%
+    cleaned = value.replace("%%", "")
+    return Counter(PLACEHOLDER_RE.findall(cleaned))
+
+
+def check_guide_files(guide_dir: Path) -> bool:
+    has_errors = False
+    ref_index_path = guide_dir / "en_us" / "index.json"
+    if not ref_index_path.exists():
+        print(f"❌ Missing reference guide index: {ref_index_path}", file=sys.stderr)
+        return True
+
+    try:
+        ref_index = load_json_no_bom(ref_index_path)
+    except Exception as e:
+        print(f"❌ guide/en_us/index.json: {e}", file=sys.stderr)
+        return True
+
+    ref_chapters = ref_index.get("chapters", [])
+    ref_ids = [c.get("id") for c in ref_chapters]
+    ref_files = [c.get("file") for c in ref_chapters]
+
+    if not ref_chapters:
+        print("❌ guide/en_us/index.json has no chapters!", file=sys.stderr)
+        return True
+
+    for locale in REQUIRED_LOCALES:
+        loc_dir = guide_dir / locale
+        idx_path = loc_dir / "index.json"
+        if not idx_path.exists():
+            print(f"❌ guide/{locale}/index.json missing!", file=sys.stderr)
+            has_errors = True
+            continue
+
+        try:
+            idx = load_json_no_bom(idx_path)
+        except Exception as e:
+            print(f"❌ guide/{locale}/index.json invalid: {e}", file=sys.stderr)
+            has_errors = True
+            continue
+
+        chapters = idx.get("chapters", [])
+        ids = [c.get("id") for c in chapters]
+        files = [c.get("file") for c in chapters]
+        if ids != ref_ids or files != ref_files:
+            print(f"❌ guide/{locale}/index.json chapters mismatch vs en_us: ids={ids} files={files}", file=sys.stderr)
+            has_errors = True
+            continue
+
+        for ch in chapters:
+            title = ch.get("title", "")
+            if not isinstance(title, str) or not title.strip():
+                print(f"❌ guide/{locale}/index.json: empty title for chapter {ch.get('id')}", file=sys.stderr)
+                has_errors = True
+            md_path = loc_dir / ch["file"]
+            if not md_path.exists():
+                print(f"❌ guide/{locale}/{ch['file']} missing!", file=sys.stderr)
+                has_errors = True
+                continue
+            raw = md_path.read_bytes()
+            if raw.startswith(b"\xef\xbb\xbf"):
+                print(f"❌ guide/{locale}/{ch['file']}: UTF-8 BOM detected", file=sys.stderr)
+                has_errors = True
+                continue
+            text = raw.decode("utf-8")
+            if not text.strip():
+                print(f"❌ guide/{locale}/{ch['file']}: file is empty", file=sys.stderr)
+                has_errors = True
+
+        print(f"✅ guide/{locale}: {len(chapters)} chapters verified")
+
+    return has_errors
+
 
 def main():
     lang_dir = Path("src/main/resources/assets/shinobi/lang")
+    guide_dir = Path("src/main/resources/assets/shinobi/guide")
+    guide_screen_path = Path("src/main/java/com/hamzazengin/shinobi/client/gui/ShinobiGuideScreen.java")
+
     en_path = lang_dir / "en_us.json"
     if not en_path.exists():
         print(f"Error: {en_path} not found!", file=sys.stderr)
         return 1
 
-    with open(en_path, "r", encoding="utf-8") as f:
-        en_data = json.load(f)
+    try:
+        en_data = load_json_no_bom(en_path)
+    except Exception as e:
+        print(f"❌ en_us.json: {e}", file=sys.stderr)
+        return 1
 
     en_keys = set(en_data.keys())
     has_errors = False
+
+    # Collect translatable keys referenced by ShinobiGuideScreen
+    guide_referenced_keys = set()
+    if guide_screen_path.exists():
+        screen_src = guide_screen_path.read_text(encoding="utf-8")
+        guide_referenced_keys = set(GUIDE_KEY_RE.findall(screen_src))
+        for k in sorted(guide_referenced_keys):
+            if k not in en_keys:
+                has_errors = True
+                print(f"❌ en_us.json: Missing key referenced in ShinobiGuideScreen: {k}", file=sys.stderr)
 
     jutsu_suffix_re = re.compile(r"(?i)\b(no\s+jutsu|jutsu|jutsusu)\s*$")
     jutsu_name_keys = sorted(k for k in en_data.keys() if k.startswith("shinobi:"))
@@ -25,41 +139,90 @@ def main():
             has_errors = True
             print(f"❌ en_us.json: Forbidden suffix in jutsu name {k}: {en_data[k]!r}", file=sys.stderr)
 
+    # Check empty values in en_us
+    for k, v in en_data.items():
+        if not isinstance(v, str) or not v.strip():
+            has_errors = True
+            print(f"❌ en_us.json: Empty value for key {k}", file=sys.stderr)
+
+    # Ensure all 8 required locales exist
+    for locale in REQUIRED_LOCALES:
+        p = lang_dir / f"{locale}.json"
+        if not p.exists():
+            has_errors = True
+            print(f"❌ Missing required language file: {p.name}", file=sys.stderr)
+
     for lang_file in sorted(lang_dir.glob("*.json")):
         if lang_file.name == "en_us.json":
             continue
 
         try:
-            with open(lang_file, "r", encoding="utf-8") as f:
-                data = json.load(f)
+            data = load_json_no_bom(lang_file)
         except Exception as e:
-            print(f"❌ {lang_file.name}: Invalid JSON: {e}", file=sys.stderr)
+            print(f"❌ {lang_file.name}: Invalid JSON / encoding: {e}", file=sys.stderr)
             has_errors = True
             continue
 
         keys = set(data.keys())
         missing = en_keys - keys
         extra = keys - en_keys
+        file_has_err = False
 
         if missing or extra:
             has_errors = True
-            print(f"❌ {lang_file.name}: {len(missing)} missing keys, {len(extra)} extra keys")
+            file_has_err = True
+            print(f"❌ {lang_file.name}: {len(missing)} missing keys, {len(extra)} extra keys", file=sys.stderr)
             if missing:
-                print(f"   Missing sample: {list(missing)[:5]}")
+                print(f"   Missing sample: {sorted(missing)[:5]}", file=sys.stderr)
             if extra:
-                print(f"   Extra sample: {list(extra)[:5]}")
-        else:
+                print(f"   Extra sample: {sorted(extra)[:5]}", file=sys.stderr)
+
+        for k in sorted(guide_referenced_keys):
+            if k not in data:
+                has_errors = True
+                file_has_err = True
+                print(f"❌ {lang_file.name}: Missing guide UI key {k}", file=sys.stderr)
+
+        for k in sorted(en_keys & keys):
+            val = data[k]
+            if not isinstance(val, str) or not val.strip():
+                has_errors = True
+                file_has_err = True
+                print(f"❌ {lang_file.name}: Empty value for key {k}", file=sys.stderr)
+                continue
+            en_ph = extract_placeholders(en_data[k])
+            loc_ph = extract_placeholders(val)
+            if en_ph != loc_ph:
+                has_errors = True
+                file_has_err = True
+                print(
+                    f"❌ {lang_file.name}: Placeholder mismatch in {k}: {dict(loc_ph)} != en_us {dict(en_ph)}",
+                    file=sys.stderr,
+                )
+
+        if not missing and not extra:
             for k in jutsu_name_keys:
                 if data.get(k) != en_data.get(k):
                     has_errors = True
-                    print(f"❌ {lang_file.name}: Jutsu name {k} ({data.get(k)!r}) != en_us.json ({en_data.get(k)!r})", file=sys.stderr)
-            print(f"✅ {lang_file.name}: Perfect parity ({len(keys)} keys)")
+                    file_has_err = True
+                    print(
+                        f"❌ {lang_file.name}: Jutsu name {k} ({data.get(k)!r}) != en_us.json ({en_data.get(k)!r})",
+                        file=sys.stderr,
+                    )
+
+        if not file_has_err:
+            print(f"✅ {lang_file.name}: Perfect parity ({len(keys)} keys, no empty values, placeholders match)")
+
+    # Verify 8-locale guide Markdown files
+    if check_guide_files(guide_dir):
+        has_errors = True
 
     if has_errors:
         print("\nLanguage audit failed!", file=sys.stderr)
         return 1
-    print("\nAll language files match en_us.json perfectly!")
+    print(f"\nAll {len(REQUIRED_LOCALES)} language files and guide chapters passed 100%!")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

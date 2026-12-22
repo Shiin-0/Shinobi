@@ -1,0 +1,27 @@
+# Monde, 5 Grands Villages et Boss
+
+## Les 5 Grands Villages Shinobi
+Générés avec `spacing: 40` et `separation: 20`.
+
+| Village | Biomes (`has_structure`) | Bâtiment Kage |
+| --- | --- | --- |
+| **Konoha** | `#minecraft:is_forest` | `konoha_plaza` (+ Ichiraku, Porte) |
+| **Suna** | `desert`, `badlands`, `eroded_badlands` | `suna_dome` |
+| **Kiri** | `river`, `swamp`, `mangrove_swamp`, `beach`, `stony_shore` | `kiri_tower` |
+| **Kumo** | `jagged_peaks`, `frozen_peaks`, `stony_peaks`, `windswept_hills`, `windswept_gravelly_hills` | `kumo_peak_tower` |
+| **Iwa** | `stony_peaks`, `windswept_hills`, `windswept_gravelly_hills`, `badlands`, `eroded_badlands`, `wooded_badlands` | `iwa_keep` |
+
+## Structures Spéciales
+- **Valley of the End :** `#minecraft:is_jungle` (statues de Hashirama & Madara).
+- **Chunin Arena :** `plains`, `sunflower_plains`, `forest`.
+- **Sanctuaire Myōboku :** `windswept_hills`, `windswept_forest`, `meadow`, `cherry_grove`, `grove`, `dark_forest` (min. `Y = 70`).
+- **Sanctuaire Uchiha :** `#minecraft:is_forest`.
+- **Repaire Akatsuki :** `#minecraft:is_mountain`.
+
+## Boss et Élites
+| Ennemi | Lieu | Récompenses clés |
+| --- | --- | --- |
+| **Champion Chūnin** | Chunin Arena | Veste Chūnin, 2–4 Métal de Chakra, Ramen, parchemin aléatoire |
+| **Boss Épreuve Ermite** | Sanctuaire Myōboku | Débloque **Mode Ermite**, 25% Cape Ermite, 8% Rasenshuriken, parchemin vierge, 4–8 Émeraudes |
+| **Gardien Uchiha** | Sanctuaire Uchiha | 25% pièce Royaumes Combattants ou Gunbai Uchiwa, parchemin (Vierge/Chidori/Kirin), Métal de Chakra |
+| **Ninja Akatsuki** | Repaire Akatsuki | 2–4 Métal de Chakra, Ramen, Fuma Shuriken, parchemin aléatoire, chance d'armure |

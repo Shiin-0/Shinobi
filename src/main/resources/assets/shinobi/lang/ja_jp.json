@@ -849,6 +849,7 @@
   "naruto.gui.guide.btn_short": "ガイド",
   "naruto.gui.guide.search": "検索...",
   "naruto.gui.guide.empty": "ガイドの内容を読み込めませんでした。",
+  "naruto.gui.guide.lang_tooltip": "ガイド言語を切替 (TR / EN / DE / ES / FR / JA / PT / RU)",
   "shinobi.ability.dodge": "忍の回避",
   "shinobi.combo.water_lightning": "⚡ 水遁＋雷遁 シナジー！",
   "shinobi.combo.earth_lightning": "🪨 土遁・アース！",

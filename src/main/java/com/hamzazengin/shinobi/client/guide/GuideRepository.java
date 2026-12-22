@@ -29,6 +29,23 @@ public final class GuideRepository {
 
     public static final String LOCALE_TR = "tr_tr";
     public static final String LOCALE_EN = "en_us";
+    public static final String LOCALE_DE = "de_de";
+    public static final String LOCALE_ES = "es_es";
+    public static final String LOCALE_FR = "fr_fr";
+    public static final String LOCALE_JA = "ja_jp";
+    public static final String LOCALE_PT = "pt_br";
+    public static final String LOCALE_RU = "ru_ru";
+
+    public static final List<String> SUPPORTED_LOCALES = List.of(
+            LOCALE_TR,
+            LOCALE_EN,
+            LOCALE_DE,
+            LOCALE_ES,
+            LOCALE_FR,
+            LOCALE_JA,
+            LOCALE_PT,
+            LOCALE_RU
+    );
 
     private static final Map<String, List<GuideChapter>> CACHE = new ConcurrentHashMap<>();
 
@@ -42,10 +59,7 @@ public final class GuideRepository {
     public static String resolveDefaultLocale() {
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && mc.getLanguageManager() != null) {
-            String selected = mc.getLanguageManager().getSelected();
-            if (selected != null && selected.toLowerCase(Locale.ROOT).startsWith("tr")) {
-                return LOCALE_TR;
-            }
+            return normalizeLocale(mc.getLanguageManager().getSelected());
         }
         return LOCALE_EN;
     }
@@ -56,10 +70,57 @@ public final class GuideRepository {
     }
 
     public static String normalizeLocale(@Nullable String locale) {
-        if (locale != null && locale.toLowerCase(Locale.ROOT).startsWith("tr")) {
+        if (locale == null || locale.isBlank()) {
+            return LOCALE_EN;
+        }
+        String lower = locale.trim().toLowerCase(Locale.ROOT);
+        if (SUPPORTED_LOCALES.contains(lower)) {
+            return lower;
+        }
+        if (lower.startsWith("tr")) {
             return LOCALE_TR;
         }
+        if (lower.startsWith("de")) {
+            return LOCALE_DE;
+        }
+        if (lower.startsWith("es")) {
+            return LOCALE_ES;
+        }
+        if (lower.startsWith("fr")) {
+            return LOCALE_FR;
+        }
+        if (lower.startsWith("ja")) {
+            return LOCALE_JA;
+        }
+        if (lower.startsWith("pt")) {
+            return LOCALE_PT;
+        }
+        if (lower.startsWith("ru")) {
+            return LOCALE_RU;
+        }
         return LOCALE_EN;
+    }
+
+    public static String nextLocale(@Nullable String currentLocale) {
+        String normalized = normalizeLocale(currentLocale);
+        int idx = SUPPORTED_LOCALES.indexOf(normalized);
+        if (idx < 0) {
+            return LOCALE_EN;
+        }
+        return SUPPORTED_LOCALES.get((idx + 1) % SUPPORTED_LOCALES.size());
+    }
+
+    public static String shortLabel(@Nullable String locale) {
+        return switch (normalizeLocale(locale)) {
+            case LOCALE_TR -> "TR";
+            case LOCALE_DE -> "DE";
+            case LOCALE_ES -> "ES";
+            case LOCALE_FR -> "FR";
+            case LOCALE_JA -> "JA";
+            case LOCALE_PT -> "PT";
+            case LOCALE_RU -> "RU";
+            default -> "EN";
+        };
     }
 
     private static List<GuideChapter> loadChaptersForLocale(String locale) {
@@ -72,8 +133,13 @@ public final class GuideRepository {
         if (!loaded.isEmpty()) {
             return loaded;
         }
-        String fallback = LOCALE_TR.equals(locale) ? LOCALE_EN : LOCALE_TR;
-        return loadFromResourceManager(rm, fallback);
+        if (!LOCALE_EN.equals(locale)) {
+            loaded = loadFromResourceManager(rm, LOCALE_EN);
+            if (!loaded.isEmpty()) {
+                return loaded;
+            }
+        }
+        return loadFromResourceManager(rm, LOCALE_TR);
     }
 
     private static List<GuideChapter> loadFromResourceManager(ResourceManager rm, String locale) {

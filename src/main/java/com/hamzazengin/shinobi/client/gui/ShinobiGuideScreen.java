@@ -12,10 +12,12 @@ import com.hamzazengin.shinobi.client.guide.GuideChapter.ParagraphBlock;
 import com.hamzazengin.shinobi.client.guide.GuideChapter.TableBlock;
 import com.hamzazengin.shinobi.client.guide.GuideRepository;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -25,13 +27,17 @@ import net.minecraft.util.FormattedCharSequence;
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * Two-column dark-parchment in-game Shinobi Mod Guide reader with live search,
- * chapter navigation, TR/EN language toggle, and rich Markdown rendering
- * (headings, tables, callouts, lists, and ASCII crafting/code blocks).
+ * chapter navigation, 8-locale language cycling, dynamic KeyMapping placeholders,
+ * and rich Markdown rendering (headings, tables, callouts, lists, and code blocks).
  */
 public class ShinobiGuideScreen extends Screen {
+
+    private static final Pattern KEY_PLACEHOLDER_PATTERN = Pattern.compile("\\{\\{key:([^}]+)}}");
 
     public static final int MAX_PANEL_WIDTH = 440;
     public static final int MAX_PANEL_HEIGHT = 250;
@@ -46,6 +52,7 @@ public class ShinobiGuideScreen extends Screen {
     private String searchQuery = "";
     private int scrollOffset = 0;
     private int maxScroll = 0;
+    private int sidebarButtonWidth = 116;
 
     private EditBox searchBox;
     private Button prevButton;
@@ -91,17 +98,19 @@ public class ShinobiGuideScreen extends Screen {
         int top = (this.height - ph) / 2;
         int sidebarW = Math.min(SIDEBAR_WIDTH, pw / 3);
 
-        // Language toggle button (TR / EN) in top-right header
-        Component langLabel = Component.literal(GuideRepository.LOCALE_TR.equals(this.currentLocale) ? "TR" : "EN")
+        // Language toggle button (8-locale cycle) in top-right header
+        Component langLabel = Component.literal(GuideRepository.shortLabel(this.currentLocale))
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
         this.langButton = this.addRenderableWidget(Button.builder(langLabel, b -> toggleLocale())
                 .bounds(left + pw - 38, top + 5, 30, 16)
+                .tooltip(Tooltip.create(Component.translatable("naruto.gui.guide.lang_tooltip")))
                 .build());
 
         // Search box in top of left sidebar
         int searchX = left + 8;
         int searchY = top + 26;
         int searchW = sidebarW - 12;
+        this.sidebarButtonWidth = searchW;
         this.searchBox = new EditBox(this.font, searchX, searchY, searchW, 16,
                 Component.translatable("naruto.gui.guide.search"));
         this.searchBox.setHint(Component.translatable("naruto.gui.guide.search").withStyle(ChatFormatting.DARK_GRAY));
@@ -110,14 +119,16 @@ public class ShinobiGuideScreen extends Screen {
         this.searchBox.setResponder(this::onSearchChanged);
         this.addRenderableWidget(this.searchBox);
 
-        // Chapter sidebar buttons
-        int listTop = searchY + 22;
-        int btnHeight = 18;
-        int btnGap = 3;
-        int listBottom = top + ph - 30;
+        // Chapter sidebar buttons sized dynamically so all chapters fit at GUI Scale 2, 3, and 4
+        int listTop = searchY + 21;
+        int listBottom = top + ph - 28;
+        int count = Math.max(1, this.chapters.size());
+        int availH = Math.max(1, listBottom - listTop);
+        int btnGap = availH >= count * 19 ? 3 : (availH >= count * 15 ? 2 : 1);
+        int btnHeight = Math.max(11, Math.min(18, (availH - Math.max(0, count - 1) * btnGap) / count));
         for (int i = 0; i < this.chapters.size(); i++) {
             int btnY = listTop + i * (btnHeight + btnGap);
-            if (btnY + btnHeight > listBottom) {
+            if (btnY + btnHeight > listBottom + 2) {
                 break;
             }
             final int idx = i;
@@ -125,6 +136,7 @@ public class ShinobiGuideScreen extends Screen {
             Component label = buildChapterButtonLabel(ch, idx == this.selectedChapterIndex);
             Button btn = this.addRenderableWidget(Button.builder(label, b -> selectChapter(idx))
                     .bounds(searchX, btnY, searchW, btnHeight)
+                    .tooltip(Tooltip.create(Component.literal(ch.title())))
                     .build());
             this.chapterButtons.add(btn);
         }
@@ -154,8 +166,11 @@ public class ShinobiGuideScreen extends Screen {
         int matches = ch.countMatches(this.searchQuery);
         String suffix = (!this.searchQuery.isBlank() && matches > 0) ? " (" + matches + ")" : "";
         String full = title + suffix;
-        if (full.length() > 19) {
-            full = full.substring(0, 18) + "…";
+        int maxTextWidth = Math.max(24, this.sidebarButtonWidth - 10);
+        if (this.font.width(full) > maxTextWidth) {
+            int ellipsisW = this.font.width("…");
+            String trimmed = this.font.plainSubstrByWidth(full, Math.max(12, maxTextWidth - ellipsisW));
+            full = trimmed + "…";
         }
         if (selected) {
             return Component.literal(full).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
@@ -201,11 +216,13 @@ public class ShinobiGuideScreen extends Screen {
     }
 
     private void toggleLocale() {
-        this.currentLocale = GuideRepository.LOCALE_TR.equals(this.currentLocale)
-                ? GuideRepository.LOCALE_EN
-                : GuideRepository.LOCALE_TR;
+        this.currentLocale = GuideRepository.nextLocale(this.currentLocale);
         this.chapters = GuideRepository.getChapters(this.currentLocale);
-        this.selectedChapterIndex = 0;
+        if (!this.chapters.isEmpty()) {
+            this.selectedChapterIndex = Math.max(0, Math.min(this.chapters.size() - 1, this.selectedChapterIndex));
+        } else {
+            this.selectedChapterIndex = 0;
+        }
         this.scrollOffset = 0;
         this.init();
     }
@@ -405,15 +422,25 @@ public class ShinobiGuideScreen extends Screen {
         }
 
         if (block instanceof CodeBlock code) {
-            int boxH = Math.max(1, code.lines().size()) * 10 + 6;
+            List<FormattedCharSequence> wrappedLines = new ArrayList<>();
+            int wrapW = Math.max(40, maxW - 10);
+            for (String codeLine : code.lines()) {
+                String resolved = resolveKeyPlaceholders(codeLine);
+                if (resolved.isEmpty()) {
+                    wrappedLines.add(FormattedCharSequence.EMPTY);
+                } else {
+                    wrappedLines.addAll(this.font.split(Component.literal(resolved), wrapW));
+                }
+            }
+            int boxH = Math.max(1, wrappedLines.size()) * 10 + 6;
             if (y + boxH >= viewTop && y <= viewBottom) {
                 graphics.fill(x, y, x + maxW, y + boxH, 0xCC0C0A08);
                 graphics.outline(x, y, maxW, boxH, 0xFF4A3520);
             }
             int ly = y + 3;
-            for (String codeLine : code.lines()) {
+            for (FormattedCharSequence line : wrappedLines) {
                 if (ly + 10 >= viewTop && ly <= viewBottom) {
-                    graphics.text(this.font, codeLine, x + 5, ly, 0xFF98E6A8, false);
+                    graphics.text(this.font, line, x + 5, ly, 0xFF98E6A8, false);
                 }
                 ly += 10;
             }
@@ -422,11 +449,11 @@ public class ShinobiGuideScreen extends Screen {
 
         if (block instanceof TableBlock table) {
             int colCount = Math.max(1, table.headers().size());
-            int colW = Math.max(36, maxW / colCount);
-            y = renderTableRow(graphics, table.headers(), x, y, colW, colCount, 0xAA3A2B1C, 0xFFFFCC55, true, viewTop, viewBottom);
+            int colW = Math.max(20, maxW / colCount);
+            y = renderTableRow(graphics, table.headers(), x, y, colW, colCount, maxW, 0xAA3A2B1C, 0xFFFFCC55, true, viewTop, viewBottom);
             for (int r = 0; r < table.rows().size(); r++) {
                 int bg = (r % 2 == 0) ? 0x661F1812 : 0x4416110D;
-                y = renderTableRow(graphics, table.rows().get(r), x, y, colW, colCount, bg, 0xFFE8DFD1, false, viewTop, viewBottom);
+                y = renderTableRow(graphics, table.rows().get(r), x, y, colW, colCount, maxW, bg, 0xFFE8DFD1, false, viewTop, viewBottom);
             }
             return y + 5;
         }
@@ -435,19 +462,19 @@ public class ShinobiGuideScreen extends Screen {
     }
 
     private int renderTableRow(GuiGraphicsExtractor graphics, List<List<FormattedSpan>> cells,
-                               int x, int y, int colW, int colCount, int bgColor, int textColor,
+                               int x, int y, int colW, int colCount, int maxW, int bgColor, int textColor,
                                boolean boldDefault, int viewTop, int viewBottom) {
         int maxLines = 1;
         List<List<FormattedCharSequence>> wrappedCols = new ArrayList<>(colCount);
         for (int c = 0; c < colCount; c++) {
             List<FormattedSpan> cellSpans = c < cells.size() ? cells.get(c) : List.of();
             Component cellComp = buildStyledComponent(cellSpans, boldDefault);
-            List<FormattedCharSequence> wrapped = this.font.split(cellComp, Math.max(24, colW - 6));
+            List<FormattedCharSequence> wrapped = this.font.split(cellComp, Math.max(14, colW - 6));
             wrappedCols.add(wrapped);
             maxLines = Math.max(maxLines, wrapped.size());
         }
         int rowH = maxLines * 10 + 4;
-        int totalW = colW * colCount;
+        int totalW = Math.min(maxW, colW * colCount);
         if (y + rowH >= viewTop && y <= viewBottom) {
             graphics.fill(x, y, x + totalW, y + rowH, bgColor);
             graphics.outline(x, y, totalW, rowH, 0x555A4024);
@@ -468,7 +495,8 @@ public class ShinobiGuideScreen extends Screen {
     private Component buildStyledComponent(List<FormattedSpan> spans, boolean forceBold) {
         MutableComponent root = Component.empty();
         for (FormattedSpan span : spans) {
-            MutableComponent part = Component.literal(span.text());
+            String resolvedText = resolveKeyPlaceholders(span.text());
+            MutableComponent part = Component.literal(resolvedText);
             if (span.linkTarget() != null) {
                 part = part.withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE);
             } else if (span.code()) {
@@ -483,5 +511,46 @@ public class ShinobiGuideScreen extends Screen {
             root.append(part);
         }
         return root;
+    }
+
+    private static String resolveKeyPlaceholders(@Nullable String text) {
+        if (text == null || !text.contains("{{key:")) {
+            return text != null ? text : "";
+        }
+        Matcher matcher = KEY_PLACEHOLDER_PATTERN.matcher(text);
+        if (!matcher.find()) {
+            return text;
+        }
+        matcher.reset();
+        StringBuilder out = new StringBuilder();
+        while (matcher.find()) {
+            String keyName = matcher.group(1).trim();
+            String replacement = lookupKeyLabel(keyName);
+            matcher.appendReplacement(out, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(out);
+        return out.toString();
+    }
+
+    private static String lookupKeyLabel(String keyName) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.options != null) {
+            for (KeyMapping mapping : mc.options.keyMappings) {
+                if (mapping.getName().equals(keyName)) {
+                    return mapping.getTranslatedKeyMessage().getString();
+                }
+            }
+        }
+        return switch (keyName) {
+            case "key.shinobi.jutsu_wheel" -> "V";
+            case "key.shinobi.use_jutsu" -> "R";
+            case "key.shinobi.chakra_charge" -> "C";
+            case "key.shinobi.water_walk" -> "B";
+            case "key.shinobi.leap" -> "X";
+            case "key.shinobi.ninja_menu" -> "J";
+            case "key.shinobi.dojutsu" -> "G";
+            case "key.shinobi.guide" -> "H";
+            default -> keyName;
+        };
     }
 }
