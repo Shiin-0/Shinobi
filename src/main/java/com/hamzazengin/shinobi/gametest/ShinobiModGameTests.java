@@ -48,6 +48,8 @@ public class ShinobiModGameTests {
             ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "expansion_structures_and_entities"));
     private static final ResourceKey<Consumer<GameTestHelper>> FN_PHASE3A_BUILDING_MATERIALS =
             ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "phase3a_building_materials"));
+    private static final ResourceKey<Consumer<GameTestHelper>> FN_PHASE4A_SOUND_EVENTS =
+            ResourceKey.create(Registries.TEST_FUNCTION, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "phase4a_sound_events"));
 
     public static boolean isGameTestEnabled() {
         return isGameTestEnabled(
@@ -82,6 +84,7 @@ public class ShinobiModGameTests {
             helper.register(FN_MISSION_AND_PACKET_CODECS, ShinobiModGameTests::testMissionAndPacketCodecs);
             helper.register(FN_EXPANSION_INTEGRATION, ShinobiModGameTests::testExpansionStructuresAndEntities);
             helper.register(FN_PHASE3A_BUILDING_MATERIALS, ShinobiModGameTests::testPhase3ABuildingMaterials);
+            helper.register(FN_PHASE4A_SOUND_EVENTS, ShinobiModGameTests::phase4aSoundEventsRegistered);
         });
     }
 
@@ -113,6 +116,10 @@ public class ShinobiModGameTests {
         event.registerTest(
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "phase3a_building_materials"),
                 new FunctionGameTestInstance(FN_PHASE3A_BUILDING_MATERIALS, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
+        );
+        event.registerTest(
+                Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "phase4a_sound_events"),
+                new FunctionGameTestInstance(FN_PHASE4A_SOUND_EVENTS, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
         );
     }
 
@@ -847,7 +854,6 @@ public class ShinobiModGameTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 40)
     public static void phase4aSoundEventsRegistered(GameTestHelper helper) {
         var registry = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT;
         var expected = java.util.List.of(
