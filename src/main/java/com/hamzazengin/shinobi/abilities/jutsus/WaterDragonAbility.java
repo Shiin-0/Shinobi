@@ -6,11 +6,11 @@ import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.WaterBulletEntity;
+import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -75,8 +75,7 @@ public class WaterDragonAbility extends Ability implements Ability.Cooldown {
         Vec3 look = player.getLookAngle();
         Vec3 spawnPos = player.getEyePosition().add(look.scale(1.5D));
 
-        serverLevel.playSound(null, player.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.PLAYERS, 2.0F, 0.75F);
-        serverLevel.playSound(null, player.blockPosition(), SoundEvents.PLAYER_SPLASH_HIGH_SPEED, SoundSource.PLAYERS, 1.6F, 0.9F);
+        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.WATER_BULLET_CAST.get(), SoundSource.PLAYERS, 1.85F, 0.82F);
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float dragonDamage = this.getDamage(ninjaData);

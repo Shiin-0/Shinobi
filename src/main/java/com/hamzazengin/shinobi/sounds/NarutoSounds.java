@@ -69,6 +69,13 @@ public class NarutoSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CHUNIN_BOSS_HURT = register("boss.chunin.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHUNIN_BOSS_DEATH = register("boss.chunin.death");
 
+    // --- Phase 4A Suiton & Weapon/Equipment Audio (5) ---
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATER_BULLET_CAST = register("jutsu.water_bullet.cast");
+    public static final DeferredHolder<SoundEvent, SoundEvent> WATER_BULLET_IMPACT = register("jutsu.water_bullet.impact");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TWIN_TANTO_DRAW = register("twin_tanto_draw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TWIN_TANTO_SHEATHE = register("twin_tanto_sheathe");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FLASH_BOMB_DETONATE = register("flash_bomb_detonate");
+
     private static DeferredHolder<SoundEvent, SoundEvent> register(String key) {
         return SOUNDS.register(key, () -> SoundEvent.createVariableRangeEvent(
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, key)));

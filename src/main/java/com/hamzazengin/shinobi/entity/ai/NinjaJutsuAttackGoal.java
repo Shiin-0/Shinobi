@@ -315,8 +315,8 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
                     + (profile.getFireballCooldownJitter() > 0 ? this.mob.getRandom().nextInt(profile.getFireballCooldownJitter()) : 0);
             this.mob.getJutsuCooldowns().trigger(NinjaJutsuType.FIREBALL, cd, profile.getGlobalCooldownTicks());
         } else if (type == NinjaJutsuType.WATER_BULLET) {
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.0F, 1.1F);
-            serverLevel.playSound(null, this.mob.blockPosition(), SoundEvents.GENERIC_SPLASH, SoundSource.HOSTILE, 1.2F, 1.0F);
+            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 0.9F, 1.05F);
+            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.WATER_BULLET_CAST.get(), SoundSource.HOSTILE, 1.25F, 1.0F);
             WaterBulletEntity bullet = new WaterBulletEntity(serverLevel, this.mob);
             Vec3 spawnPos = this.mob.getEyePosition().add(dir.scale(1.25D));
             bullet.setPos(spawnPos.x, spawnPos.y, spawnPos.z);

@@ -944,5 +944,10 @@
   "block.shinobi.chabudai_table": "Chabudai Table",
   "block.shinobi.zabuton_cushion": "Zabuton Cushion",
   "block.shinobi.scroll_shelf": "Scroll Shelf",
-  "block.shinobi.noren_curtain": "Noren Curtain"
+  "block.shinobi.noren_curtain": "Noren Curtain",
+  "shinobi.subtitle.water_bullet_cast": "Water Bullet Launches",
+  "shinobi.subtitle.water_bullet_impact": "Water Bullet Crashes",
+  "shinobi.subtitle.twin_tanto_draw": "Twin Tantō Drawn",
+  "shinobi.subtitle.twin_tanto_sheathe": "Twin Tantō Sheathed",
+  "shinobi.subtitle.flash_bomb_detonate": "Flash Bomb Detonates"
 }

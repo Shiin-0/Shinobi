@@ -944,5 +944,10 @@
   "block.shinobi.chabudai_table": "Столик тябудай",
   "block.shinobi.zabuton_cushion": "Подушка дзабутон",
   "block.shinobi.scroll_shelf": "Полка для свитков",
-  "block.shinobi.noren_curtain": "Занавес норэн"
+  "block.shinobi.noren_curtain": "Занавес норэн",
+  "shinobi.subtitle.water_bullet_cast": "Выстрел водяной пулей",
+  "shinobi.subtitle.water_bullet_impact": "Удар водяной пули",
+  "shinobi.subtitle.twin_tanto_draw": "Парные танто обнажены",
+  "shinobi.subtitle.twin_tanto_sheathe": "Парные танто в ножнах",
+  "shinobi.subtitle.flash_bomb_detonate": "Световая бомба взрывается"
 }

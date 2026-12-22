@@ -846,4 +846,22 @@ public class ShinobiModGameTests {
 
         helper.succeed();
     }
+
+    @GameTest(maxTicks = 40)
+    public static void phase4aSoundEventsRegistered(GameTestHelper helper) {
+        var registry = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT;
+        var expected = java.util.List.of(
+                com.hamzazengin.shinobi.sounds.NarutoSounds.WATER_BULLET_CAST,
+                com.hamzazengin.shinobi.sounds.NarutoSounds.WATER_BULLET_IMPACT,
+                com.hamzazengin.shinobi.sounds.NarutoSounds.TWIN_TANTO_DRAW,
+                com.hamzazengin.shinobi.sounds.NarutoSounds.TWIN_TANTO_SHEATHE,
+                com.hamzazengin.shinobi.sounds.NarutoSounds.FLASH_BOMB_DETONATE
+        );
+        for (var holder : expected) {
+            helper.assertTrue(holder.isBound(), "SoundEvent holder must be bound: " + holder.getId());
+            helper.assertTrue(registry.containsKey(holder.getId()),
+                    "BuiltInRegistries.SOUND_EVENT must contain: " + holder.getId());
+        }
+        helper.succeed();
+    }
 }
