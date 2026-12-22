@@ -1,44 +1,75 @@
 # Shinobi
 
-![Shinobi Banner](docs/banner.png)
-
 [![Build](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml/badge.svg)](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml) [![License: MIT](https://img.shields.io/github/license/Shiin-0/Shinobi)](LICENSE) [![Release](https://img.shields.io/github/v/release/Shiin-0/Shinobi?include_prereleases)](https://github.com/Shiin-0/Shinobi/releases) ![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-62b47a) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.83%2B-orange) ![Java 25](https://img.shields.io/badge/Java-25-blue)
 
-[English README](README.md) | [Değişiklik Günlüğü](CHANGELOG.md) | [Oynanış Rehberi](docs/guide/README.md) | [Jutsu Dengesi](docs/JUTSU_BALANCE.md)
+[English README](README.md) | [Değişiklik Günlüğü](CHANGELOG.md) | [Dokümanlar](docs/README.md) | [Jutsu Dengesi](docs/JUTSU_BALANCE.md)
 
-**Shinobi**, Minecraft **26.3 NeoForge** için sıfırdan temiz oda (clean-room) olarak geliştirilmiş; veri odaklı jutsular, ninja klan soy hatları, 3B shinobi silahları, taktik zırhlar, özel köyler/anıtlar, görevler ve çakra ilerlemesi sunan bağımsız bir moddur.
+**Shinobi**, Minecraft **26.3 NeoForge** için sıfırdan temiz oda (clean-room) olarak geliştirilmiş; veri odaklı jutsular, ninja klanları ve dojutsu, 3B shinobi silahları, anıtsal Kage binalarına sahip yenilenen gizli köyler, geleneksel Japon yapı blokları, özgün mono 3B ses tasarımı ve 8 dilde oyun içi rehber sunan bağımsız bir moddur.
 
-## Öne Çıkan Özellikler
+## Özellikler
 
-- **48 Veri Odaklı Jutsu** — El mührü kombinasyonları, çakra ve dayanıklılık mekanikleri, element yatkınlıkları ve JSON tabanlı denge tanımları (`data/shinobi/jutsus/`).
-- **7 Ninja Klanı** — Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya ve Gezgin Shinobi.
-- **3B Silahlar ve Taktik Ekipman** — Kunai, Shuriken, Fūma Shuriken, Hiraishin Kunai, Patlayıcı Kunai, Samehada, Kusanagi, Kubikiribōchō, Gunbai Uchiwa, ANBU Tantō, alın koruyucular ve taktik zırhlar.
-- **Dünya Üretimi ve Görevler** — 5 gizli köy, 5 ikonik anıt, kaçak shinobi ve boss karşılaşmaları, rütbe tabanlı görev sistemi.
-- **Harici Mod Bağımlılığı Yok** — Java 25 ve NeoForge 26.3 üzerinde doğrudan çalışır.
+### Savaş, Jutsu ve İlerleme
+- **48 veri odaklı jutsu** (`data/shinobi/jutsus/`): el mührü kombinasyonları, çakra/dayanıklılık bedelleri, element yatkınlıkları ve ustalık (mastery) ölçeklendirmesi.
+- **7 ninja klanı** (Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya, Gezgin Shinobi), dojutsu ilerlemesi, rütbe sistemi ve 5 köyün tamamında görev panoları.
+- **Gölge klonu taktik komutları**, senkronize klon komboları, rütbeye göre ölçeklenen pusular, kalıcı çok oyunculu **Takım (Squad)** sistemi ve ortak görevler, ölümcül olmayan 1v1 **PvP ve Chūnin Sınavı düelloları** (`/shinobi duel`).
 
-## Gereksinimler
+### Hareket
+- Çakra sıçrayışı ve dayanıklılık tabanlı çift basmalı kaçınma (dodge, ayarlanabilir 160 ms pencere).
+- Hem oyuncu hem de shinobi NPC/klonlar için su yürüyüşü.
+- 360° duvar yürüyüşü ve duvardan sıçrama/aşma.
 
-- **Minecraft:** `26.3`
-- **Mod Yükleyici:** NeoForge `26.3.0.83+`
+### Silahlar ve Taktik Ekipman
+- **Çakra Metali** (3B külçe modeli), tek eşyayla mod değiştiren **İkili Tantō**, Kunai, Shuriken, Fūma Shuriken, Hiraishin Kunai, Patlayıcı Kunai, Patlayıcı Kağıt, Senbon, Samehada, Kusanagi, Kubikiribōchō, Gunbai Uchiwa ve ANBU Tantō.
+- Geçici ışık ve 2 saniyelik geçici körlük efektli **Işık Bombası (Flash Bomb / Hikaridama)**.
+- 8 fırlatılabilir ninja eşyası için Dispenser desteği, 5 köy kafa bandı, ANBU maskeleri ve taktik zırhlar.
+- Better Combat (`weapon_attributes`), Curios/Accessories etiketleri ve Jade/WTHIT yüklüyken otomatik gizlenen hedef HUD desteği.
+
+### Dünya Üretimi ve Mimari
+- **Yenilenen 5 gizli köy** (Konoha, Suna, Kiri, Kumo, Iwa): biyoma uygun yerleşim, birleşik yol/kapı topolojisi ve anıtsal Kage binaları.
+- **5 özel yapı (landmarks)**, boss karşılaşmaları (Uchiha Koruyucusu, Kurbağa Bilge, Akatsuki, Chūnin Şampiyonu) ve kaçak shinobiler.
+- **11 Japon/shinobi yapı ve dekorasyon bloğu**: `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall` (X/Y/Z eksenli), `shoji_door`, `paper_lantern` (tavan/duvar/zemin, waterloggable, ışık 14), `chabudai_table`, `zabuton_cushion` (oturulabilir), `scroll_shelf` ve `noren_curtain` (içinden geçilebilir).
+
+### Ses, Yerelleştirme ve Oyun İçi Rehber
+- **54 özgün mono 44.1 kHz OGG Vorbis** ses efekti (`scripts/sound_dsp.py`): el mühürleri, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Su Mermisi, İkili Tantō çekme/kılıflama, Işık Bombası ve boss sesleri; `sounds.json` varyasyonları ve 8 dilde altyazılar.
+- **8 dilde tam yerelleştirme** (952 anahtar birebir eşitlik): `tr_tr`, `en_us`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
+- **Oyun içi rehber** (8 dilde 7 doğrulanmış bölüm): otomatik dil algılama, dil değiştirme butonu ve canlı `{{key:...}}` tuş ataması gösterimi. Erişim için **`H`** (`key.shinobi.guide`) tuşuna basın veya Ninja Menüsündeki rehber butonunu kullanın.
+
+## Gereksinimler ve Kurulum
+
+- **Minecraft:** `26.3` (`[26.3,26.4)`)
+- **Mod Yükleyici:** NeoForge `26.3.0.83+` (`[26.3.0,26.4)`)
 - **Java:** Java `25`
+- **Bağımlılık:** Yok (bağımsız — yalnızca NeoForge ve Minecraft gerekir).
 
-## Kurulum
-
-1. Minecraft 26.3 için [NeoForge](https://neoforged.net/) kurun.
+1. Minecraft `26.3` için [NeoForge](https://neoforged.net/) kurun.
 2. [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.0.0.jar` dosyasını indirin.
 3. JAR dosyasını `.minecraft/mods/` klasörüne koyun ve oyunu başlatın.
+4. Oyun içinde **`H`** tuşuna basarak Shinobi Rehberini açabilirsiniz.
 
-## Kaynaktan Derleme
+## Kaynaktan Derleme ve Doğrulama
 
 ```bash
-./gradlew clean build test runGameTestServer --no-daemon
+./gradlew clean build
 ```
 
 Oynanabilir JAR dosyası `build/libs/shinobi-<sürüm>.jar` altında üretilir.
 
+Doğrulama scriptleri (`./gradlew checkAllAssets` ile de çalışır):
+
+```bash
+python3 scripts/check_structures.py
+python3 scripts/check_structure_lanterns.py
+python3 scripts/check_sounds.py
+python3 scripts/check_lang.py
+python3 scripts/check_data_json.py
+python3 scripts/check_item_models.py
+python3 scripts/check_model_parts.py
+python3 scripts/check_unused_textures.py
+```
+
 ## Katkıda Bulunma
 
-[CONTRIBUTING.md](CONTRIBUTING.md), [Davranış Kuralları](CODE_OF_CONDUCT.md) ve [Güvenlik Politikası](SECURITY.md) dosyalarına bakın. Hataları [Issues](https://github.com/Shiin-0/Shinobi/issues/new/choose) üzerinden bildirin.
+[CONTRIBUTING.md](CONTRIBUTING.md), [Davranış Kuralları](CODE_OF_CONDUCT.md) ve [Güvenlik Politikası](SECURITY.md) dosyalarına bakın. Hata ve önerileri [Issues](https://github.com/Shiin-0/Shinobi/issues/new/choose) üzerinden bildirebilirsiniz.
 
 ## Lisans
 

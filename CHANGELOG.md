@@ -2,44 +2,47 @@
 
 All notable changes to **Shinobi** will be documented in this file.
 
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
 ## [Unreleased]
 
 ### Added
-- **Phase 4A Anime-Authentic & Realistic Foley Sound Overhaul:**
-  - Created shared zero-dependency pure-Python DSP engine (`scripts/sound_dsp.py`) with white/pink/brown noise, static & swept biquad filters, Karplus-Strong & modal physical resonators, deterministic granular micro-transients, early reflections, equal-power seamless loop builder, and `-1.0 dBFS` brickwall mastering.
-  - Re-synthesized all 54 mono 44.1 kHz OGG Vorbis (`-q 5`) audio files across `abilities/`, `weapons/`, `jutsu/`, and `boss/` via `scripts/gen_core_sounds.py` and `scripts/gen_boss_sounds.py`, including original anime audio for `chidori`, `rasengan`, and `clone_poof`.
-  - Added 5 new `NarutoSounds` events (`jutsu.water_bullet.cast`, `jutsu.water_bullet.impact`, `twin_tanto_draw`, `twin_tanto_sheathe`, `flash_bomb_detonate`) wired server-side into `WaterBulletAbility`, `WaterDragonAbility`, `WaterBulletEntity`, `NinjaJutsuAttackGoal`, `CloneComboCoordinator`, `TwinTantoItem`, and `FlashBombEntity`.
-  - Added hybrid `.ogg` + pitch/volume variations in `sounds.json`, complete 8-language `shinobi.subtitle.*` translations, hardened `scripts/check_sounds.py` (bidirectional parity, orphan detection, mono Vorbis header validation, 8-lang subtitle parity), and unit/GameTest coverage.
-- **Phase 3A Building & Interior Blocks Palette:**
-  - Added 11 pure vanilla-JSON Japanese/shinobi architectural blocks (zero `BlockEntity`, zero `.obj`): `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall`, `shoji_door`, `paper_lantern` (ceiling/wall/floor + waterloggable, light 14), `chabudai_table`, `zabuton_cushion`, `scroll_shelf`, and `noren_curtain` (walk-through, no collision).
-  - Added cohesive 16×16 textures, 64×64 GUI icons (`scripts/gen_phase3a_textures.py`), NeoForge 26.3 hybrid item models, survival crafting/stonecutting recipes, recipe advancements, loot tables, block/item tags (including `wooden_doors`/`doors` for NPC navigation), 8-language translations, and GameTest coverage.
-- **Mod Ecosystem Compatibility:**
-  - Better Combat `weapon_attributes` support for all 10 melee-capable shinobi weapons (#22).
-  - Central optional-mod guard (`ShinobiCompat`) with zero external compile dependencies (#31).
-  - Data-driven Curios/Accessories item tags (`head`/`hat` for 5 ANBU masks + 24 headbands, `belt` for 4 utility items) with `replace: false` (#31).
-  - Built-in privacy-safe `ShinobiTargetHudOverlay` (auto-hides when Jade or WTHIT is loaded) (#31).
-- **Multiplayer Squad System & Shared Missions:**
-  - Persistent compressed-NBT Squad storage (`SquadSavedData`), `SquadManager`, `ServerSquadActionPacket`/`ClientSquadSyncPacket` (protocol version `3`), `SquadHudOverlay`, and 5th `SquadTab` in `NinjaMenuScreen` (#31).
-  - In-GUI player invite `EditBox` + **Invite** button and per-member **Kick (`✕`)** buttons for squad leaders.
-  - Squad friendly-fire protection covering direct attacks, projectiles, `OwnableEntity`, and `ShadowCloneEntity` (overridden during active PvP duels; toggleable by leader) (#31).
-  - Proximity-based shared mission progress (`squadMissionShareRange`, default 64 blocks) with per-player cooldowns and **Share w/ Squad** button in `MissionsTab` (#31).
-- **PvP & Multiplayer Chūnin Exam Duels:**
-  - Non-lethal 1v1 arena duels (`/shinobi duel challenge|accept|decline|forfeit`) ending at 1 HP with no item loss, countdown, arena radius enforcement, and timeout HP% winner (#31).
-  - Multiplayer Genin vs. Genin Chūnin Exam duels (`/shinobi duel exam <player>`) with solo NPC fallback preserved (#31).
-  - Visual per-duelist particle ring marking the PvP duel arena boundary (gold; turns red within 4 blocks of the edge or out of bounds).
-- **Gameplay, AI & Visuals (PR #21–#30):**
-  - Shadow Clone parity, innate water walking, Strider-style water-surface pathfinding, and Sage particle parity (#21, #24, #26).
-  - Full-Eye Rinnegan rendering refinement (#21, #23, #25).
-  - In-game Mod Guide (`ShinobiGuideScreen`) bundling TR/EN Markdown docs (#21).
-  - Stamina-based double-tap dodge (160ms configurable window), elemental synergies, wall jump/vault, and combat juice (#27, #28).
-  - Synchronized clone combos, rank-scaled ambushes, promotion exam duels, village rations/ramen (#28).
-  - Tactical clone & mob AI upgrades with predictive lead aiming, windup strafing, and ally line-of-fire checks (#29).
-  - `MissionBoardBlock` placed in all 5 hidden villages, persisted ration cooldown, and updated ramen tooltips (#30).
-- GitHub issue/PR templates, CONTRIBUTING, Code of Conduct, Dependabot, release note categories, and English quick guide.
+- **Phase 4B — Multilingual In-Game Guide (8 Languages):**
+  - Expanded `GuideRepository` to support all 8 locales (`en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`) with auto-detection and cycling (#54).
+  - Improved `ShinobiGuideScreen` with pixel-width truncation, adaptive sidebar height for GUI Scale 2/3/4, wrapped code blocks, clamped table widths, 8-locale toggle with tooltip (`naruto.gui.guide.lang_tooltip`), and live `{{key:...}}` keybind resolution (#54).
+  - Rewrote and localized all 7 code-verified guide chapters across all 8 languages (`assets/shinobi/guide/<lang>/`, 952 translation keys parity) (#54).
+- **Phase 3A — Japanese/Shinobi Building & Interior Blocks Palette:**
+  - Added 11 pure vanilla-JSON architectural blocks (`kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall` with X/Y/Z axes, `shoji_door`, `paper_lantern` ceiling/wall/floor waterloggable light 14, `chabudai_table`, sittable `zabuton_cushion`, `scroll_shelf`, and walk-through `noren_curtain`) with textures, 64×64 icons, recipes, advancements, loot tables, tags, 8-language keys, and GameTests (#39, #40).
+- **Phase 2 — Suiton, Movement & Twin Tantō:**
+  - Added Suiton Water Bullet projectile/ability, always-active NPC/clone water-walk surfacing, 360° wall walking, and single-item toggleable **Twin Tantō** with linked offhand combat (#37, #38).
+- **Phase 1 — Weapons, Tactical Tools & Dispensers:**
+  - Added 3D **Chakra Metal** ingot model, revised **Flash Bomb (Hikaridama)** with temporary light and 2-second blind overlay, fixed village headband emblems, and added Dispenser support for all 8 throwable ninja items (#33, #34, #35, #36).
+- **Multiplayer, Combat & Ecosystem (PR #21–#32):**
+  - Better Combat `weapon_attributes` for all 10 melee-capable weapons, `ShinobiCompat` optional-mod guard, Curios/Accessories tags, and privacy-safe `ShinobiTargetHudOverlay` (auto-hides with Jade/WTHIT) (#22, #31).
+  - Persistent Squad system (`SquadSavedData`), `SquadTab`, friendly-fire toggle, and proximity-based shared missions (#31, #32).
+  - Non-lethal 1v1 PvP duels & multiplayer Chūnin Exam duels (`/shinobi duel`) with arena boundary particle ring (#31, #32).
+  - Shadow Clone parity, innate water walking, Strider-style water-surface pathfinding, Full-Eye Rinnegan refinement, stamina double-tap dodge (160 ms configurable), elemental synergies, wall jump/vault, synchronized clone combos, rank-scaled ambushes, tactical AI upgrades, village rations/ramen, and `MissionBoardBlock` in all 5 villages (#21–#30).
+- **Documentation & Community Files:**
+  - Added GitHub issue/PR templates, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, Dependabot, release note categories, and refreshed `README.md` / `README.tr.md`.
+
+### Changed
+- **Phase 3B & 3C — 5-Village Topology, Gates & Monumental Kage Buildings:**
+  - Redesigned all 5 hidden villages (Konoha, Suna, Kiri, Kumo, Iwa) with unified road/gate topology, unique gate pools, monumental Kage buildings, biome-matched placement, crust-piercing foundations, trench bridging, flush no-jump stairs, L-railings, panoramic Kage offices, flipped Kage chair stairs, expanded `iwa_keep` 3rd floor, and bare street lamp post fixes (#41–#48, #51, #52).
+- Updated `neoforge.mods.toml` description to reflect Phases 1–4B content.
+
+### Audio & Localization
+- **Phase 4A — Anime-Authentic & Realistic Foley Sound Overhaul:**
+  - Created zero-dependency pure-Python DSP engine (`scripts/sound_dsp.py`) with white/pink/brown noise, static & swept biquad filters, Karplus-Strong & modal physical resonators, deterministic granular micro-transients, early reflections, equal-power seamless loops, and `-1.0 dBFS` Vorbis true-peak mastering (#53).
+  - Re-synthesized all 54 mono 44.1 kHz OGG Vorbis (`-q 5`) files across `abilities/`, `weapons/`, `jutsu/`, and `boss/` (including original `chidori`, `rasengan`, and `clone_poof`) (#53).
+  - Registered 5 new `NarutoSounds` events (`jutsu.water_bullet.cast`, `jutsu.water_bullet.impact`, `twin_tanto_draw`, `twin_tanto_sheathe`, `flash_bomb_detonate`) with server-side 3D playback, hybrid `sounds.json` variations, and 8-language subtitles (#53).
+- Hardened `scripts/check_sounds.py` (bidirectional parity, orphan detection, mono Vorbis header validation, 8-lang subtitle coverage) and extended `scripts/check_lang.py` (BOM-free UTF-8, placeholder parity, guide UI & chapter parity) (#53, #54).
 
 ### Fixed
-- Cleared `ClientSquadState` on client logout to prevent stale squad HUD/UI cache across worlds and servers.
-- Completed native translations for all 64 `shinobi.target.*`, `shinobi.squad.*`, and `shinobi.duel.*` localization keys across `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, and `ru_ru` (929 keys exact parity across all 8 languages).
+- Resolved `chakra_metal` mixed-atlas missing model and Flash Bomb zero-effect bugs (#34).
+- Fixed always-active NPC water-walk surfacing and Twin Tantō OBJ/combat handling (#38).
+- Cleared `ClientSquadState` on client logout to prevent stale squad UI across worlds/servers (#32).
+- Completed native translations across all 8 languages (`en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`) to exact 952-key parity (#32, #53, #54).
+- Removed deleted `docs/banner.png` references from README files (#49, #50).
 - Repository links now point to `Shiin-0/Shinobi`.
 
 ## [1.0.0] - 2026-12-08
