@@ -400,6 +400,7 @@ def audit_structure(
 
     grid: dict[tuple[int, int, int], tuple[str, dict[str, str]]] = {}
     jigsaw_count = 0
+    jigsaw_pools: dict[tuple[int, int, int], str] = {}
     lights: list[tuple[int, int, int]] = []
 
     # 1. Palette & BlockState integrity
@@ -438,6 +439,7 @@ def audit_structure(
         grid[pos] = (bname, props)
         if bname == "minecraft:jigsaw":
             jigsaw_count += 1
+            jigsaw_pools[pos] = (b.get("nbt") or {}).get("pool", "")
         if bname in LIGHT_SOURCES:
             lights.append(pos)
 
@@ -764,23 +766,78 @@ def audit_structure(
                     "msg": f"{path.name} roof appears clipped open at y={sy - 1} (kawara_stairs open to air without closing ridge cap)",
                 })
 
+    # 6. Phase 3C-4 rule: street addon jigsaws must have an unobstructed 3x3x3 entrance apron
+    if any(k in path.name for k in ("_main_street", "_entrance_street", "_crossroad", "_avenue", "_bridge", "_stone_bridge")):
+        inward = {"west_up": (1, 0), "east_up": (-1, 0), "north_up": (0, 1), "south_up": (0, -1)}
+        obstruct = ("wool", "carpet", "fence", "crafting_table", "barrel", "_log", "leaves")
+        for (x, y, z), (bn, pr) in grid.items():
+            if bn != "minecraft:jigsaw":
+                continue
+            pool_name = jigsaw_pools.get((x, y, z), "")
+            if not (pool_name.endswith("_village_addons") or pool_name.endswith("_unique")):
+                continue
+            orient = pr.get("orientation", "")
+            if orient not in inward:
+                continue
+            dx, dz = inward[orient]
+            px, pz = -dz, dx
+            for depth in range(0, 3):
+                for width in range(-1, 2):
+                    for dy in range(0, 3):
+                        nb, _ = get_block((x + dx * depth + px * width, y + dy, z + dz * depth + pz * width))
+                        if any(tok in nb for tok in obstruct):
+                            errors.append({
+                                "kind": "entrance_obstruction",
+                                "pos": (x + dx * depth + px * width, y + dy, z + dz * depth + pz * width),
+                                "msg": f"Street entrance obstructed by {nb} in front of {orient} jigsaw ({x},{y},{z})",
+                            })
+
     return errors, warnings, jigsaw_count
 
 
 def audit_unique_gate_pools() -> list[str]:
     pool_dir = REPO_ROOT / "src" / "main" / "resources" / "data" / "shinobi" / "worldgen" / "template_pool"
     errs: list[str] = []
+    pools: dict[str, list[str]] = {}
     for p in sorted(pool_dir.glob("*.json")):
+        data = json.loads(p.read_text(encoding="utf-8"))
+        locs = [el.get("element", {}).get("location", "") for el in data.get("elements", [])]
+        pools[f"shinobi:{p.stem}"] = locs
         if p.name.endswith("_village_addons.json") or p.name.endswith("_streets.json"):
-            data = json.loads(p.read_text(encoding="utf-8"))
-            for el in data.get("elements", []):
-                loc = el.get("element", {}).get("location", "")
+            for loc in locs:
                 if loc.endswith("_gate"):
                     errs.append(f"{p.name} must not contain gate template '{loc}' (use *_gate_unique.json instead)")
     for v in ("konoha", "suna", "kiri", "kumo", "iwa"):
         up = pool_dir / f"{v}_gate_unique.json"
         if not up.is_file():
             errs.append(f"Missing unique gate template pool: {up.name}")
+            continue
+        # BFS reachability from shinobi:<v>_village start_pool -> shinobi:<v>_gate
+        target_gate = f"shinobi:{v}_gate"
+        visited_pools = set()
+        queue = [f"shinobi:{v}_village"]
+        found = False
+        while queue and not found:
+            cur = queue.pop(0)
+            if cur in visited_pools:
+                continue
+            visited_pools.add(cur)
+            for loc in pools.get(cur, []):
+                if loc == target_gate:
+                    found = True
+                    break
+                if loc.startswith("shinobi:"):
+                    nbt_path = STRUCT_DIR / (loc.split(":", 1)[1] + ".nbt")
+                    if nbt_path.is_file():
+                        root = NBTReader(gzip.decompress(nbt_path.read_bytes())).read_root()
+                        pal = root["palette"]
+                        for b in root["blocks"]:
+                            if pal[b["state"]]["Name"] == "minecraft:jigsaw":
+                                nxt = b.get("nbt", {}).get("pool", "")
+                                if nxt.startswith("shinobi:") and nxt not in visited_pools:
+                                    queue.append(nxt)
+        if not found:
+            errs.append(f"Gate '{target_gate}' is unreachable from start_pool 'shinobi:{v}_village'")
     return errs
 
 
