@@ -1,43 +1,75 @@
 # Shinobi
 
-
 [![Build](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml/badge.svg)](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml) [![License: MIT](https://img.shields.io/github/license/Shiin-0/Shinobi)](LICENSE) [![Release](https://img.shields.io/github/v/release/Shiin-0/Shinobi?include_prereleases)](https://github.com/Shiin-0/Shinobi/releases) ![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-62b47a) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.83%2B-orange) ![Java 25](https://img.shields.io/badge/Java-25-blue)
 
-[Türkçe README](README.tr.md) | [Changelog](CHANGELOG.md) | [Gameplay Guide (TR)](docs/guide/README.md) | [Jutsu Balance](docs/JUTSU_BALANCE.md)
+[Türkçe README](README.tr.md) | [Changelog](CHANGELOG.md) | [Docs](docs/README.md) | [Jutsu Balance](docs/JUTSU_BALANCE.md)
 
-**Shinobi** is a standalone, clean-room Minecraft **26.3 NeoForge** modification featuring data-driven jutsus, ninja clan bloodlines, 3D shinobi weapons, tactical armors, custom worldgen villages & landmarks, missions, and chakra progression.
+**Shinobi** is a standalone, clean-room Minecraft **26.3 NeoForge** mod featuring data-driven jutsus, ninja clans and dojutsu, 3D shinobi weapons, redesigned hidden villages with monumental Kage buildings, traditional Japanese building blocks, original mono 3D audio, and full 8-language localization with an in-game guide.
 
-## Highlights
+## Features
 
-- **48 Data-Driven Jutsus** — Hand-seal combos, chakra & stamina mechanics, elemental affinities, and customizable JSON balance definitions (`data/shinobi/jutsus/`).
-- **7 Ninja Clan Bloodlines** — Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya, and Wandering Shinobi.
-- **3D Weapons & Tactical Gear** — Kunai, Shuriken, Fūma Shuriken, Hiraishin Kunai, Explosive Kunai, Samehada, Kusanagi, Kubikiribōchō, Gunbai Uchiwa, ANBU Tantō, headbands, and tactical armors.
-- **World Generation & Missions** — 5 hidden villages, 5 iconic landmarks, rogue shinobi & boss encounters, and rank-based mission progression.
-- **Zero External Mod Dependencies** — Built directly on NeoForge 26.3 with Java 25.
+### Combat, Jutsu & Progression
+- **48 data-driven jutsus** (`data/shinobi/jutsus/`) with hand-seal combinations, chakra and stamina costs, elemental affinities, and mastery scaling.
+- **7 ninja clans** (Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya, Wandering Shinobi), dojutsu progression, ninja ranks, and mission boards placed in all 5 hidden villages.
+- **Shadow Clone tactical commands**, synchronized clone combos, rank-scaled ambushes, persistent multiplayer **Squad** system with shared missions, and non-lethal 1v1 **PvP & Chūnin Exam duels** (`/shinobi duel`).
 
-## Requirements
+### Movement
+- Chakra leap and stamina-based double-tap dodge (configurable 160 ms window).
+- Water walking for both players and shinobi NPCs/clones.
+- 360° wall walking and wall jump/vault.
 
-- **Minecraft:** `26.3`
-- **Mod Loader:** NeoForge `26.3.0.83+`
+### Weapons & Tactical Tools
+- **Chakra Metal** (3D ingot model), single-item toggleable **Twin Tantō**, Kunai, Shuriken, Fūma Shuriken, Hiraishin Kunai, Explosive Kunai, Explosive Paper, Senbon, Samehada, Kusanagi, Kubikiribōchō, Gunbai Uchiwa, and ANBU Tantō.
+- **Flash Bomb (Hikaridama)** with temporary light and 2-second blinding flash overlay.
+- Dispenser support for all 8 throwable ninja items, 5 village headbands, ANBU masks, and tactical armors.
+- Optional compatibility with Better Combat (`weapon_attributes`), Curios/Accessories tags, and Jade/WTHIT auto-hide target HUD.
+
+### World Generation & Architecture
+- **5 redesigned hidden villages** (Konoha, Suna, Kiri, Kumo, Iwa) with biome-matched placement, unified road/gate topology, and monumental Kage buildings.
+- **5 landmarks**, boss encounters (Uchiha Guardian, Toad Sage, Akatsuki, Chūnin Champion), and rogue shinobi.
+- **11 Japanese/shinobi building & decoration blocks**: `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall` (X/Y/Z axes), `shoji_door`, `paper_lantern` (ceiling/wall/floor, waterloggable, light 14), `chabudai_table`, `zabuton_cushion` (sittable), `scroll_shelf`, and `noren_curtain` (walk-through).
+
+### Audio, Localization & In-Game Guide
+- **54 original mono 44.1 kHz OGG Vorbis** sound effects (`scripts/sound_dsp.py`) covering hand seals, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Water Bullet, Twin Tantō draw/sheathe, Flash Bomb, and bosses, with `sounds.json` variations and subtitles across all 8 languages.
+- **8 languages** at exact key parity (952 keys): `en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
+- **In-game guide** (7 code-verified chapters in all 8 languages) with auto-detected locale, language switcher, and live `{{key:...}}` keybind display. Press **`H`** (`key.shinobi.guide`) or click the guide button in the Ninja Menu.
+
+## Requirements & Installation
+
+- **Minecraft:** `26.3` (`[26.3,26.4)`)
+- **Mod Loader:** NeoForge `26.3.0.83+` (`[26.3.0,26.4)`)
 - **Java:** Java `25`
+- **Dependencies:** None (standalone — requires only NeoForge and Minecraft).
 
-## Installation
-
-1. Install [NeoForge](https://neoforged.net/) for Minecraft 26.3.
+1. Install [NeoForge](https://neoforged.net/) for Minecraft `26.3`.
 2. Download `shinobi-1.0.0.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases).
-3. Place the JAR file in your `.minecraft/mods/` folder and launch the game.
+3. Place the JAR in `.minecraft/mods/` and launch the game.
+4. In-game, press **`H`** to open the Shinobi Guide.
 
-## Building from Source
+## Building & Validation
 
 ```bash
-./gradlew clean build test runGameTestServer --no-daemon
+./gradlew clean build
 ```
 
-The playable JAR is generated in `build/libs/shinobi-<version>.jar`.
+The playable JAR is written to `build/libs/shinobi-<version>.jar`.
+
+Validation scripts (also run via `./gradlew checkAllAssets`):
+
+```bash
+python3 scripts/check_structures.py
+python3 scripts/check_structure_lanterns.py
+python3 scripts/check_sounds.py
+python3 scripts/check_lang.py
+python3 scripts/check_data_json.py
+python3 scripts/check_item_models.py
+python3 scripts/check_model_parts.py
+python3 scripts/check_unused_textures.py
+```
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md). Report bugs via [Issues](https://github.com/Shiin-0/Shinobi/issues/new/choose).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Security Policy](SECURITY.md). Report bugs or feature requests via [Issues](https://github.com/Shiin-0/Shinobi/issues/new/choose).
 
 ## License
 
