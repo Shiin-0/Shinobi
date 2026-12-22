@@ -126,8 +126,23 @@ def upgrade_village_topology(village: str, center_nbt: str, street_nbt: str, cro
                 b["nbt"][1]["pool"] = (TAG_STRING, f"shinobi:{village}_gate_unique")
                 updated += 1
     assert updated == 1, f"Expected 1 north_up jigsaw in {dst.name}, got {updated}"
+    # Ensure full explicit minecraft:air coverage for y >= 1 (StructureNbtAirCoverageTest)
+    idx_map2 = rebuild_index(pal2)
+    air_idx2 = ensure_state(pal2, idx_map2, "minecraft:air")
+    sx2, sy2, sz2 = root_copy["size"][1]
+    present2 = {tuple(b["pos"][1]) for b in blocks2}
+    padded = 0
+    for y in range(1, sy2):
+        for z in range(sz2):
+            for x in range(sx2):
+                if (x, y, z) not in present2:
+                    blocks2.append({
+                        "pos": (TAG_LIST, TypedList(TAG_INT, [x, y, z])),
+                        "state": (TAG_INT, air_idx2),
+                    })
+                    padded += 1
     NBTCodec.save(dst, rn2, root_copy)
-    print(f"[BOULEVARD] Created {dst.name} (north_up -> shinobi:{village}_gate_unique)")
+    print(f"[BOULEVARD] Created {dst.name} (north_up -> shinobi:{village}_gate_unique, air_padded={padded})")
 
     # 3. Retarget Kage center south_up -> shinobi:<village>_entrance_unique
     cpath = STRUCT_DIR / center_nbt
