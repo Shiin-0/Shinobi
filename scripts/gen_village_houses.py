@@ -576,6 +576,9 @@ class HouseBuilder:
                 if i > 0 and zn + 1 <= zs - 1:
                     self.fill(wall_x1, y, zn + 1, wall_x1, y, zs - 1, gable_wall)
                     self.fill(wall_x2, y, zn + 1, wall_x2, y, zs - 1, gable_wall)
+                # Close even-span ridge at y+1 so roof never opens to the sky
+                if zn + 1 == zs and y + 1 < self.sy:
+                    self.fill(x1, y + 1, zn, x2, y + 1, zs, slab, {"type": "bottom"})
             elif zn == zs:
                 self.fill(x1, y, zn, x2, y, zs, slab, {"type": "bottom"})
 
@@ -596,6 +599,8 @@ class HouseBuilder:
                 if i > 0 and xw + 1 <= xe - 1:
                     self.fill(xw + 1, y, wall_z1, xe - 1, y, wall_z1, gable_wall)
                     self.fill(xw + 1, y, wall_z2, xe - 1, y, wall_z2, gable_wall)
+                if xw + 1 == xe and y + 1 < self.sy:
+                    self.fill(xw, y + 1, z1, xe, y + 1, z2, slab, {"type": "bottom"})
             elif xw == xe:
                 self.fill(xw, y, z1, xe, y, z2, slab, {"type": "bottom"})
 
@@ -744,7 +749,7 @@ def build_front_path(b: HouseBuilder, z_start: int, center_block: str, curb_bloc
 
 def gen_konoha_two_story():
     # 17x15x17: 2-story timber & terracotta townhouse with cantilevered balcony & pitched dark oak roof
-    b = HouseBuilder("konoha_house_two_story.nbt", 17, 15, 17, "konoha")
+    b = HouseBuilder("konoha_house_two_story.nbt", 17, 17, 17, "konoha")
     b.fill(0, 0, 0, 16, 0, 16, "minecraft:stone_bricks")
     b.fill(0, 1, 0, 16, 1, 16, "minecraft:grass_block")
     build_front_path(b, 12, "minecraft:stone_bricks", "minecraft:cobblestone")
@@ -1188,7 +1193,7 @@ def gen_suna_bazaar():
 
 def gen_kiri_stilt():
     # 17x15x17: Elevated dark prismarine & spruce stilt canal residence with covered deck & sea lanterns
-    b = HouseBuilder("kiri_house_stilt.nbt", 17, 15, 17, "kiri")
+    b = HouseBuilder("kiri_house_stilt.nbt", 17, 17, 17, "kiri")
     b.fill(0, 0, 0, 16, 0, 16, "minecraft:dark_prismarine")
     # Framed canal water basin at y=1 (x=2..14, z=2..11), solid curbs around edges
     b.fill(0, 1, 0, 16, 1, 16, "minecraft:dark_prismarine")
@@ -1379,8 +1384,8 @@ def gen_kumo_loft():
     b.ring_rect(3, 2, 13, 12, 4, 5, "shinobi:shikkui_plaster")
     b.ring_rect(3, 2, 13, 12, 6, 6, "shinobi:shikkui_timber_wall", {"axis": "y"})
     b.ring_rect(3, 2, 13, 12, 7, 9, "shinobi:shikkui_plaster")
-    b.pillars([3, 13], [2, 7, 12], 2, 9, "minecraft:quartz_pillar", {"axis": "y"})
-    b.pillars([7, 9], [12], 2, 9, "minecraft:quartz_pillar", {"axis": "y"})
+    b.pillars([3, 13], [2, 7, 12], 2, 9, "shinobi:shikkui_timber_wall", {"axis": "y"})
+    b.pillars([7, 9], [12], 2, 9, "minecraft:deepslate_bricks")
 
     # Front 2-wide paired double shoji doorway (side pillar lanterns, overhang clear of upper windows)
     b.clear(7, 2, 12, 8, 3, 12)
@@ -1394,12 +1399,19 @@ def gen_kumo_loft():
         b.set(x, 7, 12, "minecraft:glass")
         b.set(x, 8, 12, "minecraft:glass")
         b.set(x, 3, 2, "minecraft:glass")
+        b.set(x, 4, 2, "minecraft:glass")
+        b.set(x, 2, 1, "minecraft:deepslate_brick_stairs", {"facing": "south", "half": "top"})
         b.set(x, 7, 2, "minecraft:glass")
+        b.set(x, 8, 2, "minecraft:glass")
     for z in (4, 5, 9, 10):
         b.shoji_ns(3, 3, z)
+        b.shoji_ns(3, 4, z)
         b.set(13, 3, z, "minecraft:glass")
+        b.set(13, 4, z, "minecraft:glass")
         b.set(3, 7, z, "minecraft:glass")
+        b.set(3, 8, z, "minecraft:glass")
         b.shoji_ns(13, 7, z)
+        b.shoji_ns(13, 8, z)
 
     # Mezzanine loft deck (y=6, north half z=2..6) + quartz stairs up east side
     b.fill(3, 6, 2, 13, 6, 6, "minecraft:quartz_bricks")
@@ -1480,7 +1492,7 @@ def gen_kumo_veranda():
     b.ring_rect(3, 2, 13, 9, 2, 2, "minecraft:polished_diorite")
     b.ring_rect(3, 2, 13, 9, 3, 5, "shinobi:shikkui_plaster")
     b.ring_rect(3, 2, 13, 9, 6, 6, "shinobi:shikkui_timber_wall", {"axis": "y"})
-    b.pillars([3, 13], [2, 9], 2, 6, "minecraft:quartz_pillar", {"axis": "y"})
+    b.pillars([3, 13], [2, 9], 2, 6, "shinobi:shikkui_timber_wall", {"axis": "y"})
     b.clear(7, 2, 9, 8, 3, 9)  # 2-wide paired veranda double door
     b.fill(7, 4, 9, 9, 4, 9, "shinobi:shikkui_plaster")
     b.fill(9, 2, 9, 9, 3, 9, "shinobi:shikkui_plaster")
@@ -1489,10 +1501,16 @@ def gen_kumo_veranda():
         b.shoji_ew(x, 3, 9)
         b.set(x, 4, 9, "minecraft:glass")
     for z in (4, 6):
-        b.set(3, 3, z, "minecraft:glass")
-        b.set(13, 3, z, "minecraft:glass")
+        b.shoji_ns(3, 3, z)
+        b.shoji_ns(3, 4, z)
+        b.set(2, 2, z, "minecraft:deepslate_brick_stairs", {"facing": "east", "half": "top"})
+        b.shoji_ns(13, 3, z)
+        b.shoji_ns(13, 4, z)
+        b.set(14, 2, z, "minecraft:deepslate_brick_stairs", {"facing": "west", "half": "top"})
     for x in (5, 8, 11):
         b.set(x, 3, 2, "minecraft:glass")
+        b.set(x, 4, 2, "minecraft:glass")
+        b.set(x, 2, 1, "minecraft:deepslate_brick_stairs", {"facing": "south", "half": "top"})
 
     # Roof with veranda overhang (y=7..13)
     b.fill(2, 7, 2, 14, 7, 11, "minecraft:quartz_bricks")

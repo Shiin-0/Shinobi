@@ -720,11 +720,13 @@ public class AnchoredJigsawStructureTest {
             Assertions.assertNotEquals(Blocks.ANDESITE, placed.getBlock(),
                     "Expected 2x2 pillar to embed through y=" + y);
         }
-        // Non-pillar underside cells between 2x2 grid pillars (0..1, 9..10, 17..18) remain open air
-        Assertions.assertTrue(deepBlocks.getOrDefault(new BlockPos(4, 63, 4), Blocks.AIR.defaultBlockState()).isAir(),
-                "Deep overhang non-pillar underside (4,63,4) must stay open air");
-        Assertions.assertTrue(deepBlocks.getOrDefault(new BlockPos(13, 63, 13), Blocks.AIR.defaultBlockState()).isAir(),
-                "Deep overhang non-pillar underside (13,63,13) must stay open air");
+        // Phase 3C-1: continuous solid retaining foundation fills the entire footprint on deep slopes
+        for (int y = 63; y >= 56; y--) {
+            BlockState placed = deepBlocks.getOrDefault(new BlockPos(4, y, 4), Blocks.AIR.defaultBlockState());
+            Assertions.assertFalse(placed.isAir(), "Expected solid retaining foundation at (4," + y + ",4)");
+            BlockState placedFar = deepBlocks.getOrDefault(new BlockPos(13, y, 13), Blocks.AIR.defaultBlockState());
+            Assertions.assertFalse(placedFar.isAir(), "Expected solid retaining foundation at (13," + y + ",13)");
+        }
     }
 
     @Test

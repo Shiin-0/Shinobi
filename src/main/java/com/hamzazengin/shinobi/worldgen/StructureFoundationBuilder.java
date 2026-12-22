@@ -81,18 +81,12 @@ public final class StructureFoundationBuilder {
                                 baseState, groundBelow, x, y, z, depth);
                         level.setBlock(cursor.set(x, y, z), fillState, 2);
                     }
-                } else if (pillarMask[xi][zi]) {
+                } else {
+                    // Phase 3C-1: continuous solid retaining foundation across the entire footprint
+                    // so hillside/mountain structures (especially Kumo) never float on thin stilts.
                     int embedDepth = computeTier2EmbedDepth(x, z);
                     int stopY = Math.max(worldMinY, baseY - Math.min(maxFoundationDepth, gap + embedDepth));
                     fillFoundationColumn(level, cursor, baseState, x, z, baseY, stopY);
-                } else if (baseY - 1 >= worldMinY) {
-                    // Water-edge lip seal: seal 1 block below baseY so water does not bleed under walls/floors
-                    BlockState immediatelyBelow = level.getBlockState(cursor.set(x, baseY - 1, z));
-                    if (!immediatelyBelow.getFluidState().isEmpty()) {
-                        int sealY = baseY - 1;
-                        BlockState fillState = pickFoundationBlock(baseState, x, sealY, z, 0);
-                        level.setBlock(cursor.set(x, sealY, z), fillState, 2);
-                    }
                 }
             }
         }
@@ -282,6 +276,31 @@ public final class StructureFoundationBuilder {
                 }
 
                 int edgeDrop = edgeBaseY - naturalGroundY;
+                if (edgeDrop < 0 && dist <= 5) {
+                    // Gently terrace narrow natural sand/sandstone spikes right beside gates/streets
+                    BlockState topExisting = level.getBlockState(cursor.set(x, naturalGroundY, z));
+                    if (topExisting.is(Blocks.SAND) || topExisting.is(Blocks.SANDSTONE)
+                            || topExisting.is(Blocks.RED_SAND) || topExisting.is(Blocks.RED_SANDSTONE)) {
+                        int maxTerraceY = edgeBaseY + Math.max(0, dist - 2);
+                        for (int y = naturalGroundY; y > maxTerraceY; y--) {
+                            if (!nearbyBoxes.isEmpty() && AnchoredJigsawStructure.isInsideAnyBox(nearbyBoxes, x, y, z)) {
+                                continue;
+                            }
+                            BlockState cur = level.getBlockState(cursor.set(x, y, z));
+                            if (cur.is(Blocks.SAND) || cur.is(Blocks.SANDSTONE)
+                                    || cur.is(Blocks.RED_SAND) || cur.is(Blocks.RED_SANDSTONE)) {
+                                level.setBlock(cursor, Blocks.AIR.defaultBlockState(), 2);
+                            }
+                        }
+                        if (maxTerraceY >= worldMinY) {
+                            BlockState cap = topExisting.is(Blocks.RED_SAND) || topExisting.is(Blocks.RED_SANDSTONE)
+                                    ? Blocks.RED_SAND.defaultBlockState()
+                                    : Blocks.SAND.defaultBlockState();
+                            level.setBlock(cursor.set(x, maxTerraceY, z), cap, 2);
+                        }
+                    }
+                    continue;
+                }
                 if (edgeDrop < 1 || edgeDrop > PERIMETER_BLEND_MAX_DROP) {
                     continue;
                 }
@@ -427,14 +446,17 @@ public final class StructureFoundationBuilder {
                 }
 
                 int skirtTopY = computeRockyTalusTopY(rockyTopY, naturalGroundY, euclidDist, talusRadius, x, z);
-                if (skirtTopY <= naturalGroundY) {
-                    continue;
-                }
-
                 boolean snowy = isSnowySurface(level, probe, x, naturalGroundY, z);
                 BlockState biomeTop = pickNaturalTerrainBlock(
                         level, cursor.set(x, naturalGroundY, z), edgeBaseState, x, z, true);
                 boolean isDesert = biomeTop.is(Blocks.SAND) || biomeTop.is(Blocks.RED_SAND);
+                if (isDesert) {
+                    // Never pile artificial sandstone pyramids above the piece floor level
+                    skirtTopY = Math.min(skirtTopY, edgeBaseY);
+                }
+                if (skirtTopY <= naturalGroundY) {
+                    continue;
+                }
                 boolean isGrassy = biomeTop.is(Blocks.GRASS_BLOCK);
 
                 for (int y = skirtTopY; y > naturalGroundY; y--) {
