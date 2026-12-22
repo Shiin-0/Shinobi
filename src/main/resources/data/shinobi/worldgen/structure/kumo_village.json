@@ -3,9 +3,9 @@
   "biomes": "#shinobi:has_structure/kumo_village",
   "step": "surface_structures",
   "spawn_overrides": {},
-  "terrain_adaptation": "none",
+  "terrain_adaptation": "beard_box",
   "start_pool": "shinobi:kumo_village",
-  "size": 5,
+  "size": 6,
   "start_height": {
     "absolute": 0
   },

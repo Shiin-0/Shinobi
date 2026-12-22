@@ -46,7 +46,7 @@ public class P1WorldgenAndLightTest {
         Assertions.assertEquals(32, kumo.get("sample_radius").getAsInt());
         Assertions.assertEquals(44, kumo.get("max_foundation_depth").getAsInt());
         Assertions.assertFalse(kumo.get("allow_shallow_water").getAsBoolean());
-        Assertions.assertEquals("none", kumo.get("terrain_adaptation").getAsString());
+        Assertions.assertEquals("beard_box", kumo.get("terrain_adaptation").getAsString());
 
         JsonObject kiri = JsonParser.parseString(
                 Files.readString(STRUCTURE_DIR.resolve("kiri_village.json"))).getAsJsonObject();

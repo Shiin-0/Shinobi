@@ -398,7 +398,6 @@ public class AnchoredJigsawStructureTest {
 
         List<String> noneAdaptationFiles = List.of(
                 "kiri_village.json",
-                "kumo_village.json",
                 "valley_of_the_end.json"
         );
         Assertions.assertEquals(10, jsonFiles.size(), "Expected 10 structure JSON files");
@@ -407,7 +406,9 @@ public class AnchoredJigsawStructureTest {
             JsonObject obj = JsonParser.parseString(content).getAsJsonObject();
             Assertions.assertTrue(obj.has("terrain_adaptation"), "Missing terrain_adaptation in " + jsonFile.getFileName());
             String fileName = jsonFile.getFileName().toString();
-            String expected = noneAdaptationFiles.contains(fileName) ? "none" : "beard_thin";
+            String expected = "kumo_village.json".equals(fileName)
+                    ? "beard_box"
+                    : (noneAdaptationFiles.contains(fileName) ? "none" : "beard_thin");
             Assertions.assertEquals(expected, obj.get("terrain_adaptation").getAsString(),
                     "Expected terrain_adaptation=" + expected + " in " + fileName);
         }

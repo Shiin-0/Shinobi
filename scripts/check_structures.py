@@ -479,6 +479,23 @@ def audit_structure(
                         "pos": (x, y, z),
                         "msg": f"{bname} has solid block adjacent at feet level (front={front_b}, back={back_b})",
                     })
+                # Phase 3B-2 rule: door entrances must be paired double doors (width == 2, opposite hinge, same facing)
+                side_deltas = [(1, 0), (-1, 0)] if facing in ("north", "south") else [(0, 1), (0, -1)]
+                paired = False
+                for sdx, sdz in side_deltas:
+                    sname, sprops = get_block((x + sdx, y, z + sdz))
+                    if (sname == bname
+                            and sprops.get("half") == "lower"
+                            and sprops.get("facing", "north") == facing
+                            and sprops.get("hinge", "left") != props.get("hinge", "left")):
+                        paired = True
+                        break
+                if not paired:
+                    errors.append({
+                        "kind": "single_door",
+                        "pos": (x, y, z),
+                        "msg": f"{bname} (facing={facing}, hinge={props.get('hinge', 'left')}) is a single door (must be paired double door or open 3+ passage)",
+                    })
             elif half == "upper":
                 oname, oprops = get_block((x, y - 1, z))
                 if oname != bname or oprops.get("half") != "lower":
@@ -486,6 +503,24 @@ def audit_structure(
                         "kind": "broken_door",
                         "pos": (x, y, z),
                         "msg": f"{bname} upper half missing matching lower half (found {oname})",
+                    })
+
+        # 2a-ii. Phase 3B-2 rule: shinobi:stone_lantern is exterior-only
+        if bname == "shinobi:stone_lantern":
+            has_roof = any(is_solid_full(get_block((x, yy, z))[0]) for yy in range(y + 2, sy))
+            if has_roof:
+                walls = 0
+                for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    for dist in range(1, 8):
+                        nb, _ = get_block((x + dx * dist, y, z + dz * dist))
+                        if is_solid_full(nb):
+                            walls += 1
+                            break
+                if walls >= 3:
+                    errors.append({
+                        "kind": "interior_stone_lantern",
+                        "pos": (x, y, z),
+                        "msg": "shinobi:stone_lantern placed inside enclosed interior room (use paper_lantern indoors)",
                     })
 
         # 2b. Two-part beds
@@ -640,6 +675,17 @@ def audit_structure(
                 "kind": "dark_interior",
                 "pos": dark_cells[0],
                 "msg": f"{len(dark_cells)} covered walkable cells > {light_radius} blocks from any light source (sample={dark_cells[0]})",
+            })
+
+    # 4. Phase 3B-2 rule: Kumo templates must carry explicit minecraft:air clearing volume
+    if path.name.startswith("kumo_"):
+        air_blocks = sum(1 for (bn, _) in grid.values() if bn == "minecraft:air")
+        total_vol = sx * sy * sz
+        if total_vol > 0 and air_blocks < int(total_vol * 0.4):
+            errors.append({
+                "kind": "kumo_missing_air",
+                "pos": None,
+                "msg": f"{path.name} has only {air_blocks}/{total_vol} explicit minecraft:air blocks (< 40%) — mountain terrain may clip inside!",
             })
 
     return errors, warnings, jigsaw_count
