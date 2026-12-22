@@ -849,6 +849,7 @@
   "naruto.gui.guide.btn_short": "Гайд",
   "naruto.gui.guide.search": "Поиск...",
   "naruto.gui.guide.empty": "Не удалось загрузить содержимое руководства.",
+  "naruto.gui.guide.lang_tooltip": "Сменить язык руководства (TR / EN / DE / ES / FR / JA / PT / RU)",
   "shinobi.ability.dodge": "Уклонение Синоби",
   "shinobi.combo.water_lightning": "⚡ Синергия Воды и Молнии!",
   "shinobi.combo.earth_lightning": "🪨 Заземление Земли!",

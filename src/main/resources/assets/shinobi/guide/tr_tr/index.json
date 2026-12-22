@@ -1,41 +1,41 @@
 {
   "locale": "tr_tr",
-  "title": "Shinobi Kapsamlı Oyuncu Rehberi",
+  "title": "Shinobi Mod Rehberi",
   "chapters": [
     {
-      "id": "overview",
-      "title": "Genel Bakış",
-      "file": "README.md"
+      "id": "01",
+      "title": "1. Başlangıç ve HUD",
+      "file": "01-getting-started.md"
     },
     {
-      "id": "01-kurulum-ve-baslangic",
-      "title": "1. Kurulum ve Başlangıç",
-      "file": "01-kurulum-ve-baslangic.md"
+      "id": "02",
+      "title": "2. Hareket ve Klonlar",
+      "file": "02-movement-and-clones.md"
     },
     {
-      "id": "02-chakra-stamina-ve-ilerleme",
-      "title": "2. Çakra ve İlerleme",
-      "file": "02-chakra-stamina-ve-ilerleme.md"
+      "id": "03",
+      "title": "3. Klan ve Jutsular",
+      "file": "03-clans-dojutsu-jutsus.md"
     },
     {
-      "id": "03-jutsular-ve-savas",
-      "title": "3. Jutsular ve Savaş",
-      "file": "03-jutsular-ve-savas.md"
+      "id": "04",
+      "title": "4. Silah ve Üretim",
+      "file": "04-weapons-equipment-crafting.md"
     },
     {
-      "id": "04-esya-silah-zirh-ve-tarifler",
-      "title": "4. Eşya ve Tarifler",
-      "file": "04-esya-silah-zirh-ve-tarifler.md"
-    },
-    {
-      "id": "05-dunya-yapilar-ve-bosslar",
+      "id": "05",
       "title": "5. Dünya ve Bosslar",
-      "file": "05-dunya-yapilar-ve-bosslar.md"
+      "file": "05-world-villages-bosses.md"
     },
     {
-      "id": "06-komutlar-ayarlar-ve-sss",
-      "title": "6. Komutlar ve SSS",
-      "file": "06-komutlar-ayarlar-ve-sss.md"
+      "id": "06",
+      "title": "6. Yapı Blokları",
+      "file": "06-building-and-decoration.md"
+    },
+    {
+      "id": "07",
+      "title": "7. İpuçları ve Ses",
+      "file": "07-tips-and-audio.md"
     }
   ]
 }

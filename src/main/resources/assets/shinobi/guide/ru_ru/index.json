@@ -1,0 +1,41 @@
+{
+  "locale": "ru_ru",
+  "title": "Руководство Shinobi Mod",
+  "chapters": [
+    {
+      "id": "01",
+      "title": "1. Старт и HUD",
+      "file": "01-getting-started.md"
+    },
+    {
+      "id": "02",
+      "title": "2. Движение и клоны",
+      "file": "02-movement-and-clones.md"
+    },
+    {
+      "id": "03",
+      "title": "3. Кланы и дзюцу",
+      "file": "03-clans-dojutsu-jutsus.md"
+    },
+    {
+      "id": "04",
+      "title": "4. Оружие и крафт",
+      "file": "04-weapons-equipment-crafting.md"
+    },
+    {
+      "id": "05",
+      "title": "5. Мир и боссы",
+      "file": "05-world-villages-bosses.md"
+    },
+    {
+      "id": "06",
+      "title": "6. Блоки",
+      "file": "06-building-and-decoration.md"
+    },
+    {
+      "id": "07",
+      "title": "7. Советы и звук",
+      "file": "07-tips-and-audio.md"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "locale": "de_de",
+  "title": "Shinobi-Mod-Leitfaden",
+  "chapters": [
+    {
+      "id": "01",
+      "title": "1. Start & HUD",
+      "file": "01-getting-started.md"
+    },
+    {
+      "id": "02",
+      "title": "2. Bewegung & Klone",
+      "file": "02-movement-and-clones.md"
+    },
+    {
+      "id": "03",
+      "title": "3. Clans & Jutsus",
+      "file": "03-clans-dojutsu-jutsus.md"
+    },
+    {
+      "id": "04",
+      "title": "4. Waffen & Bau",
+      "file": "04-weapons-equipment-crafting.md"
+    },
+    {
+      "id": "05",
+      "title": "5. Welt & Bosse",
+      "file": "05-world-villages-bosses.md"
+    },
+    {
+      "id": "06",
+      "title": "6. Baublöcke",
+      "file": "06-building-and-decoration.md"
+    },
+    {
+      "id": "07",
+      "title": "7. Tipps & Audio",
+      "file": "07-tips-and-audio.md"
+    }
+  ]
+}
