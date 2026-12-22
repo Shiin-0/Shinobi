@@ -1616,14 +1616,21 @@ def gen_iwa_citadel():
     b.ring_rect(4, 2, 12, 9, 7, 10, "minecraft:red_terracotta")
     b.ring_rect(4, 2, 12, 9, 11, 11, "minecraft:polished_granite")
     b.pillars([4, 12], [2, 9], 7, 11, "minecraft:stone_bricks")
-    b.clear(7, 7, 9, 9, 9, 9)  # Door onto battlement walk
-    b.clear(10, 7, 5, 11, 9, 9)  # Clean 3-block stair headroom
+    b.clear(10, 7, 5, 11, 9, 8)  # Clean 3-block stair headroom (stop at z=8 so front wall z=9 stays intact)
     for rz in range(5, 9):
         b.set(9, 7, rz, "minecraft:stone_brick_wall")
-    # West upper window (x=6 supported by solid wall below; do NOT place floating shoji over stairwell at x=10)
+    # Symmetric upper terrace front facade (z=9): full red_terracotta wall with 3 symmetric 1-wide openings
+    # Left window (x=6): polished_granite sill + 2-high shoji_panel
+    b.set(6, 7, 9, "minecraft:polished_granite")
     b.shoji_ew(6, 8, 9)
     b.shoji_ew(6, 9, 9)
-    b.set(6, 7, 9, "minecraft:polished_granite")
+    # Center open balcony passage (x=8): 1x2 open doorway (no door) + 1x1 shoji_panel transom
+    b.clear(8, 7, 9, 8, 8, 9)
+    b.shoji_ew(8, 9, 9)
+    # Right window (x=10): polished_granite sill + 2-high shoji_panel (5 blocks above bottom stair y=2)
+    b.set(10, 7, 9, "minecraft:polished_granite")
+    b.shoji_ew(10, 8, 9)
+    b.shoji_ew(10, 9, 9)
     for x in (6, 10):
         b.set(x, 8, 2, "minecraft:glass")
         b.set(x, 9, 2, "minecraft:glass")
