@@ -142,6 +142,9 @@ def build_kiri_gate() -> None:
     g.fill(0, 0, 0, 22, 0, 14, "minecraft:dark_prismarine")
     g.fill(0, 1, 0, 22, 1, 14, "minecraft:stone_bricks")
     g.fill(8, 1, 0, 14, 1, 14, "minecraft:prismarine_bricks")
+    # Framed Mist Village canal basins flanking the front gate approach (never touching boundary edges)
+    g.fill(1, 1, 10, 2, 1, 12, "minecraft:water")
+    g.fill(20, 1, 10, 21, 1, 12, "minecraft:water")
 
     # Flanking layered walls (x=0..4, x=18..22)
     for wx1, wx2 in ((0, 4), (18, 22)):
