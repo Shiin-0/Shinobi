@@ -117,13 +117,18 @@ public class WorldProgressionAndPolishTest {
         UUID id = UUID.randomUUID();
         assertTrue(MissionBoardBlock.canClaimDailyRation(id, 1000L));
 
-        String enGuide = Files.readString(Path.of("src/main/resources/assets/shinobi/guide/en_us/README.md"));
-        assertTrue(enGuide.contains("160 ms") && enGuide.contains("Wall Jump") && enGuide.contains("Rank Exam Duels"));
+        for (String locale : new String[]{"tr_tr", "en_us", "de_de", "es_es", "fr_fr", "ja_jp", "pt_br", "ru_ru"}) {
+            assertTrue(Files.isRegularFile(Path.of("src/main/resources/assets/shinobi/guide/" + locale + "/index.json")),
+                    "Missing guide index for " + locale);
+        }
 
-        String trCombat = Files.readString(Path.of("src/main/resources/assets/shinobi/guide/tr_tr/03-jutsular-ve-savas.md"));
-        assertTrue(trCombat.contains("160 ms") && trCombat.contains("Senkronize Klon Komboları"));
+        String enMovement = Files.readString(Path.of("src/main/resources/assets/shinobi/guide/en_us/02-movement-and-clones.md"));
+        assertTrue(enMovement.contains("Wall Jump") && enMovement.contains("Kage Bunshin"));
 
-        String trWorld = Files.readString(Path.of("src/main/resources/assets/shinobi/guide/tr_tr/05-dunya-yapilar-ve-bosslar.md"));
-        assertTrue(trWorld.contains("Rütbe Sınavı Düellosu") && trWorld.contains("Günlük Kumanyası"));
+        String trStart = Files.readString(Path.of("src/main/resources/assets/shinobi/guide/tr_tr/01-getting-started.md"));
+        assertTrue(trStart.contains("Görev Panosu") && trStart.contains("Ustalık"));
+
+        String trBlocks = Files.readString(Path.of("src/main/resources/assets/shinobi/guide/tr_tr/06-building-and-decoration.md"));
+        assertTrue(trBlocks.contains("Zabuton Minderi") && trBlocks.contains("Noren Perdesi"));
     }
 }
