@@ -713,7 +713,50 @@ def audit_structure(
                 "msg": f"{path.name} has only {air_blocks}/{total_vol} explicit minecraft:air blocks (< 40%) — mountain terrain may clip inside!",
             })
 
+    # 5. Phase 3C-1 rule: pitched kawara roofs must not be clipped open to the sky at y == sy - 1
+    if path.name.startswith(("konoha_house", "kiri_house", "kumo_house")):
+        top_stairs = [
+            ((x, z), props.get("facing", ""))
+            for (x, y, z), (bn, props) in grid.items()
+            if y == sy - 1 and bn == "shinobi:kawara_stairs"
+        ]
+        if top_stairs:
+            open_ridge = False
+            for (x, z), facing in top_stairs:
+                dx, _, dz = FACING_DELTA.get(facing, (0, 0, -1))
+                inward, _ = get_block((x + dx, sy - 1, z + dz))
+                if inward == "minecraft:air":
+                    # Only flag if the gap is actually over an enclosed interior (solid ceiling/wall on both perpendicular sides)
+                    perp_l, _ = get_block((x + dx + dz, sy - 1, z + dz + dx))
+                    perp_r, _ = get_block((x + dx - dz, sy - 1, z + dz - dx))
+                    if is_solid_full(perp_l) and is_solid_full(perp_r):
+                        open_ridge = True
+                        break
+            if open_ridge:
+                errors.append({
+                    "kind": "clipped_roof_ridge",
+                    "pos": None,
+                    "msg": f"{path.name} roof appears clipped open at y={sy - 1} (kawara_stairs open to air without closing ridge cap)",
+                })
+
     return errors, warnings, jigsaw_count
+
+
+def audit_unique_gate_pools() -> list[str]:
+    pool_dir = REPO_ROOT / "src" / "main" / "resources" / "data" / "shinobi" / "worldgen" / "template_pool"
+    errs: list[str] = []
+    for p in sorted(pool_dir.glob("*.json")):
+        if p.name.endswith("_village_addons.json") or p.name.endswith("_streets.json"):
+            data = json.loads(p.read_text(encoding="utf-8"))
+            for el in data.get("elements", []):
+                loc = el.get("element", {}).get("location", "")
+                if loc.endswith("_gate"):
+                    errs.append(f"{p.name} must not contain gate template '{loc}' (use *_gate_unique.json instead)")
+    for v in ("konoha", "suna", "kiri", "kumo", "iwa"):
+        up = pool_dir / f"{v}_gate_unique.json"
+        if not up.is_file():
+            errs.append(f"Missing unique gate template pool: {up.name}")
+    return errs
 
 
 def main() -> int:
@@ -734,6 +777,11 @@ def main() -> int:
     total_warnings = 0
     total_jigsaws = 0
     report = {}
+
+    pool_errors = audit_unique_gate_pools()
+    for pe in pool_errors:
+        print(f"ERROR   unique_gate_pool: {pe}", file=sys.stderr)
+    total_errors += len(pool_errors)
 
     for path in nbt_files:
         errs, warns, jigsaws = audit_structure(
