@@ -97,7 +97,11 @@ public class NinjaDataRoundTripTest {
         CompoundTag reSaved = new CompoundTag();
         loaded.saveNBTData(reSaved);
 
-        assertEquals(legacyNbt.keySet(), reSaved.keySet());
+        assertEquals(NinjaDataSerializer.CURRENT_DATA_VERSION,
+                reSaved.getIntOr(NinjaDataSerializer.DATA_VERSION_TAG, -1));
+        java.util.Set<String> expectedKeys = new java.util.HashSet<>(legacyNbt.keySet());
+        expectedKeys.add(NinjaDataSerializer.DATA_VERSION_TAG);
+        assertEquals(expectedKeys, reSaved.keySet());
         assertEquals(legacyNbt.getBooleanOr("shimonPenaltyActive", false), reSaved.getBooleanOr("shimonPenaltyActive", false));
         assertEquals(legacyNbt.getFloatOr("chakra", 0f), reSaved.getFloatOr("chakra", 0f), 0.001f);
         assertEquals(legacyNbt.getFloatOr("stamina", 0f), reSaved.getFloatOr("stamina", 0f), 0.001f);

@@ -31,6 +31,11 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
     private static final float MAX_TOTAL_MOVEMENT_SPEED_BONUS = 0.50F;
     private static final float MAX_TOTAL_STEALTH_SPEED_BONUS = 0.50F;
 
+    /**
+     * Vanilla non-chestplate armor slots (headbands/masks/hats, leggings/belts, sandals/boots)
+     * that contribute to {@link #getAccessoryStaminaRegenBonus} and {@link #getAccessoryChakraRegenBonus}.
+     * External Curios/Accessories support is intentionally tag-only with zero compile-time dependency.
+     */
     private static final EquipmentSlot[] ACCESSORY_SLOTS = {
             EquipmentSlot.HEAD,
             EquipmentSlot.LEGS,

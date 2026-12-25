@@ -645,8 +645,19 @@ def audit_structure(
             dx, _, dz = FACING_DELTA.get(facing, (0, 0, -1))
             has_ceiling = any(is_solid_full(get_block((x, yy, z))[0]) for yy in range(y + 1, sy))
             if has_ceiling:
+                behind_floor, _ = get_block((x - dx, y - 1, z - dz))
+                behind_has_support = (
+                    is_solid_full(behind_floor)
+                    or behind_floor.endswith("_stairs")
+                    or behind_floor.endswith("_slab")
+                )
+                behind_has_ceiling = any(
+                    is_solid_full(get_block((x - dx, yy, z - dz))[0]) for yy in range(y + 1, sy)
+                )
                 behind_ok = (
-                    is_stair_walkable_space(get_block((x - dx, y, z - dz))[0], {})
+                    behind_has_support
+                    and behind_has_ceiling
+                    and is_stair_walkable_space(get_block((x - dx, y, z - dz))[0], {})
                     and is_stair_walkable_space(get_block((x - dx, y + 1, z - dz))[0], {})
                 )
                 if not is_stair_walkable_space(above1, a1p):
