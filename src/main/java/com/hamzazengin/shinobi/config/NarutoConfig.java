@@ -18,11 +18,17 @@ public class NarutoConfig {
     public static final String CATEGORY_WEAPONS = "weapons";
     public static final String CATEGORY_UI = "ui";
     public static final String CATEGORY_DODGE = "dodge";
+    public static final String CATEGORY_DOUBLE_JUMP = "double_jump";
     public static final String CATEGORY_AMBUSH = "ambush";
     public static final String CATEGORY_AI = "ai";
     public static final String CATEGORY_CLONES = "clones";
     public static final String CATEGORY_SQUAD = "squad";
     public static final String CATEGORY_DUEL = "duel";
+
+    public enum MobHudPosition {
+        TOP_LEFT,
+        TOP_CENTER
+    }
 
     private static final int BAR_DESIGN_COUNT = BarDesigns.BarInfo.values().length;
 
@@ -44,6 +50,9 @@ public class NarutoConfig {
     private static final ModConfigSpec.IntValue DODGE_IFRAME_TICKS_SPEC;
     private static final ModConfigSpec.DoubleValue DODGE_HORIZONTAL_SPEED_SPEC;
     private static final ModConfigSpec.DoubleValue DODGE_VERTICAL_BOOST_SPEC;
+
+    private static final ModConfigSpec.BooleanValue DOUBLE_JUMP_ENABLED_SPEC;
+    private static final ModConfigSpec.DoubleValue DOUBLE_JUMP_STAMINA_COST_SPEC;
 
     private static final ModConfigSpec.BooleanValue AMBUSH_ENABLED_SPEC;
     private static final ModConfigSpec.IntValue AMBUSH_CHECK_INTERVAL_TICKS_SPEC;
@@ -114,6 +123,9 @@ public class NarutoConfig {
     private static final ModConfigSpec.BooleanValue SHOW_TARGET_INFO_HUD_SPEC;
     private static final ModConfigSpec.BooleanValue HIDE_TARGET_HUD_IF_EXTERNAL_SPEC;
     private static final ModConfigSpec.DoubleValue TARGET_INFO_MAX_DISTANCE_SPEC;
+    private static final ModConfigSpec.BooleanValue MOB_HEALTH_HUD_ENABLED_SPEC;
+    private static final ModConfigSpec.EnumValue<MobHudPosition> MOB_HEALTH_HUD_POSITION_SPEC;
+    private static final ModConfigSpec.BooleanValue MOVEMENT_STATUS_ICONS_ENABLED_SPEC;
 
     public static final ModConfigSpec SERVER_CONFIG;
     public static final ModConfigSpec CLIENT_CONFIG;
@@ -133,6 +145,9 @@ public class NarutoConfig {
     public static int dodgeIframeTicks = 2;
     public static double dodgeHorizontalSpeed = 0.95D;
     public static double dodgeVerticalBoost = 0.14D;
+
+    public static boolean doubleJumpEnabled = true;
+    public static float doubleJumpStaminaCost = 16.0F;
 
     public static boolean ambushEnabled = true;
     public static int ambushCheckIntervalTicks = 6000;
@@ -202,7 +217,10 @@ public class NarutoConfig {
 
     public static boolean showTargetInfoHud = true;
     public static boolean hideTargetHudIfExternalLoaded = true;
-    public static double targetInfoMaxDistance = 12.0D;
+    public static double targetInfoMaxDistance = 16.0D;
+    public static boolean mobHealthHudEnabled = true;
+    public static MobHudPosition mobHealthHudPosition = MobHudPosition.TOP_LEFT;
+    public static boolean movementStatusIconsEnabled = true;
 
     static {
         SERVER_BUILDER.push(SERVER);
@@ -239,6 +257,13 @@ public class NarutoConfig {
                 .defineInRange("dodgeHorizontalSpeed", 0.95D, 0.3D, 2.5D);
         DODGE_VERTICAL_BOOST_SPEC = SERVER_BUILDER.comment("Vertical hop impulse of dodge")
                 .defineInRange("dodgeVerticalBoost", 0.14D, 0.0D, 0.6D);
+        SERVER_BUILDER.pop();
+
+        SERVER_BUILDER.push(CATEGORY_DOUBLE_JUMP);
+        DOUBLE_JUMP_ENABLED_SPEC = SERVER_BUILDER.comment("Enable stamina-based mid-air double jump")
+                .define("doubleJumpEnabled", true);
+        DOUBLE_JUMP_STAMINA_COST_SPEC = SERVER_BUILDER.comment("Stamina consumed per mid-air double jump")
+                .defineInRange("doubleJumpStaminaCost", 16.0D, 0.0D, 200.0D);
         SERVER_BUILDER.pop();
         SERVER_BUILDER.pop();
 
@@ -385,12 +410,21 @@ public class NarutoConfig {
                 .defineInRange("dodgeFovPulseStrength", 0.055D, 0.0D, 0.20D);
         CLIENT_BUILDER.pop();
 
-        SHOW_TARGET_INFO_HUD_SPEC = CLIENT_BUILDER.comment("Show compact shinobi target info HUD when looking at players or shinobi mobs")
+        SHOW_TARGET_INFO_HUD_SPEC = CLIENT_BUILDER.comment("Legacy alias for mobHealthHudEnabled: show compact target health HUD")
                 .define("showTargetInfoHud", true);
         HIDE_TARGET_HUD_IF_EXTERNAL_SPEC = CLIENT_BUILDER.comment("Hide Shinobi target info HUD automatically when Jade or WTHIT is loaded")
                 .define("hideTargetHudIfExternalLoaded", true);
-        TARGET_INFO_MAX_DISTANCE_SPEC = CLIENT_BUILDER.comment("Maximum distance in blocks for the target info HUD")
-                .defineInRange("targetInfoMaxDistance", 12.0D, 4.0D, 32.0D);
+        TARGET_INFO_MAX_DISTANCE_SPEC = CLIENT_BUILDER.comment("Maximum distance in blocks for the target health HUD raycast")
+                .defineInRange("targetInfoMaxDistance", 16.0D, 4.0D, 32.0D);
+        MOB_HEALTH_HUD_ENABLED_SPEC = CLIENT_BUILDER.comment("Enable the compact Mob Health HUD (disable when using Jade/WTHIT)")
+                .translation("shinobi.configuration.mobHealthHudEnabled")
+                .define("mobHealthHudEnabled", true);
+        MOB_HEALTH_HUD_POSITION_SPEC = CLIENT_BUILDER.comment("Screen position for the compact Mob Health HUD (TOP_LEFT or TOP_CENTER)")
+                .translation("shinobi.configuration.mobHealthHudPosition")
+                .defineEnum("mobHealthHudPosition", MobHudPosition.TOP_LEFT);
+        MOVEMENT_STATUS_ICONS_ENABLED_SPEC = CLIENT_BUILDER.comment("Show mini Wall Walk and Water Walk status icons next to the Stamina bar when active")
+                .translation("shinobi.configuration.movementStatusIconsEnabled")
+                .define("movementStatusIconsEnabled", true);
 
         CLIENT_BUILDER.pop();
         CLIENT_BUILDER.pop(); // client
@@ -423,6 +457,9 @@ public class NarutoConfig {
         dodgeIframeTicks = DODGE_IFRAME_TICKS_SPEC.get();
         dodgeHorizontalSpeed = DODGE_HORIZONTAL_SPEED_SPEC.get();
         dodgeVerticalBoost = DODGE_VERTICAL_BOOST_SPEC.get();
+
+        doubleJumpEnabled = DOUBLE_JUMP_ENABLED_SPEC.get();
+        doubleJumpStaminaCost = DOUBLE_JUMP_STAMINA_COST_SPEC.get().floatValue();
 
         ambushEnabled = AMBUSH_ENABLED_SPEC.get();
         ambushCheckIntervalTicks = AMBUSH_CHECK_INTERVAL_TICKS_SPEC.get();
@@ -494,6 +531,9 @@ public class NarutoConfig {
         showTargetInfoHud = SHOW_TARGET_INFO_HUD_SPEC.get();
         hideTargetHudIfExternalLoaded = HIDE_TARGET_HUD_IF_EXTERNAL_SPEC.get();
         targetInfoMaxDistance = TARGET_INFO_MAX_DISTANCE_SPEC.get();
+        mobHealthHudEnabled = MOB_HEALTH_HUD_ENABLED_SPEC.get();
+        mobHealthHudPosition = MOB_HEALTH_HUD_POSITION_SPEC.get();
+        movementStatusIconsEnabled = MOVEMENT_STATUS_ICONS_ENABLED_SPEC.get();
     }
 
     public static void resetServerVariablesToDefaults() {
@@ -511,6 +551,9 @@ public class NarutoConfig {
         dodgeIframeTicks = 2;
         dodgeHorizontalSpeed = 0.95D;
         dodgeVerticalBoost = 0.14D;
+
+        doubleJumpEnabled = true;
+        doubleJumpStaminaCost = 16.0F;
 
         ambushEnabled = true;
         ambushCheckIntervalTicks = 6000;

@@ -31,3 +31,8 @@ Kendi klonlarınızdan herhangi birine **`Shift + Sağ Tık`** yaparak **64 blok
 1. **Takip Et:** Sahibini takip eder ve hedeflere saldırır.
 2. **Devriye:** Çevrede devriye gezer ve tehditlere müdahale eder.
 3. **Sabit Kal:** Bulunduğu blok konumunda bekleyip bölgeyi korur.
+
+## Çift Zıplama (Double Jump)
+- **Bedel:** `16.0` Stamina (ayarlanabilir) | **Limit:** Havada 1 ekstra zıplama hakkı
+- Havadayken **`Space`** tuşunu bırakıp tekrar basarak kısa yönlü ek zıplama yapabilirsiniz. Yere inildiğinde veya duvara tutunulduğunda hak yenilenir.
+- Yaratıcı uçuş, İzleyici modu, Elytra süzülmesi, yüzme, merdiven/sarmaşık tırmanma, binek üstü veya duvara yapışıkken devre dışıdır.

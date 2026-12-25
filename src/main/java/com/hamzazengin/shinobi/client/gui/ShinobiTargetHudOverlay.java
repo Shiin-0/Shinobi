@@ -1,113 +1,130 @@
 package com.hamzazengin.shinobi.client.gui;
 
-import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
-import com.hamzazengin.shinobi.capabilities.NinjaData;
-import com.hamzazengin.shinobi.client.squad.ClientSquadState;
 import com.hamzazengin.shinobi.compat.ShinobiCompat;
 import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
-import com.hamzazengin.shinobi.entity.mob.ChakraWolfEntity;
 import com.hamzazengin.shinobi.entity.mob.ChuninChampionEntity;
-import com.hamzazengin.shinobi.entity.mob.RogueNinjaEntity;
 import com.hamzazengin.shinobi.entity.mob.SageTrialBossEntity;
 import com.hamzazengin.shinobi.entity.mob.UchihaGuardianBossEntity;
-import com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity;
-import com.hamzazengin.shinobi.squad.SquadMemberView;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.resources.language.I18n;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 
 /**
- * Built-in lightweight target info HUD (Jade/WTHIT fallback).
- * Strictly respects privacy: non-squad players only display name, health, and publicly synced eye/aura state.
+ * Compact Mob Health HUD supporting all {@link LivingEntity} targets within configurable range
+ * (default 16 blocks, block-occluded raycast), defaulting to {@code TOP_LEFT} to avoid Boss Bar conflicts.
  */
 public final class ShinobiTargetHudOverlay {
 
-    private static final int BOX_WIDTH = 138;
-    private static final int BOX_HEIGHT = 34;
-    private static final int TOP_Y = 8;
+    private static final long FADE_OUT_MS = 300L;
+
+    private static LivingEntity lastTarget = null;
+    private static String lastName = "";
+    private static float lastHealth = 0.0F;
+    private static float lastMaxHealth = 20.0F;
+    private static long lastSeenMs = 0L;
 
     private ShinobiTargetHudOverlay() {
     }
 
     public static void render(GuiGraphicsExtractor guiGraphics) {
+        boolean enabled = NarutoConfig.mobHealthHudEnabled && NarutoConfig.showTargetInfoHud;
         if (!ShinobiCompat.shouldShowBuiltInTargetHud(
-                NarutoConfig.showTargetInfoHud,
+                enabled,
                 NarutoConfig.hideTargetHudIfExternalLoaded,
                 ShinobiCompat.hasExternalTargetHud())) {
+            clear();
             return;
         }
         Minecraft mc = Minecraft.getInstance();
         if (mc == null || mc.player == null || mc.level == null) {
-            return;
-        }
-        Entity picked = mc.crosshairPickEntity;
-        if (!(picked instanceof LivingEntity target) || target == mc.player || !target.isAlive()) {
-            return;
-        }
-        double maxDist = NarutoConfig.targetInfoMaxDistance;
-        if (mc.player.distanceToSqr(target) > maxDist * maxDist) {
+            clear();
             return;
         }
 
-        boolean isSquadMate = false;
-        boolean isHostile = false;
-        String archetypeLabel = null;
-        Integer squadChakraPercent = null;
-        String publicAuraTag = null;
+        long nowMs = System.nanoTime() / 1_000_000L;
+        LivingEntity target = findTarget(mc, NarutoConfig.targetInfoMaxDistance);
 
-        if (target instanceof Player otherPlayer) {
-            SquadMemberView squadView = ClientSquadState.findMember(otherPlayer.getUUID());
-            if (squadView != null) {
-                isSquadMate = true;
-                squadChakraPercent = squadView.chakraPercent();
-            } else {
-                archetypeLabel = I18n.get("shinobi.target.player");
-            }
-            NinjaData pub = otherPlayer.getData(NinjaCapabilityHandler.NINJA_DATA);
-            publicAuraTag = resolvePublicAuraTag(pub);
+        float alpha = 1.0F;
+        if (target != null) {
+            lastTarget = target;
+            lastName = target.getName().getString();
+            lastHealth = Math.max(0.0F, target.getHealth());
+            lastMaxHealth = Math.max(1.0F, target.getMaxHealth());
+            lastSeenMs = nowMs;
+        } else if (lastTarget != null && (nowMs - lastSeenMs) < FADE_OUT_MS) {
+            alpha = 1.0F - ((nowMs - lastSeenMs) / (float) FADE_OUT_MS);
         } else {
-            archetypeLabel = resolveShinobiMobLabel(target);
-            if (archetypeLabel == null) {
-                return;
-            }
-            isHostile = target instanceof RogueNinjaEntity
-                    || target instanceof AkatsukiNinjaEntity
-                    || target instanceof ChuninChampionEntity
-                    || target instanceof UchihaGuardianBossEntity
-                    || target instanceof SageTrialBossEntity;
+            clear();
+            return;
+        }
+
+        NarutoConfig.MobHudPosition pos = NarutoConfig.mobHealthHudPosition != null
+                ? NarutoConfig.mobHealthHudPosition
+                : NarutoConfig.MobHudPosition.TOP_LEFT;
+        int activeBossBars = getActiveBossBarCount(mc);
+
+        // In TOP_CENTER mode, hide duplicate bar if the target already displays a Boss Bar.
+        if (pos == NarutoConfig.MobHudPosition.TOP_CENTER && activeBossBars > 0 && isBossBarEntity(lastTarget)) {
+            return;
+        }
+
+        int screenW = guiGraphics.guiWidth();
+        int boxW = ShinobiTargetInfoFormatter.COMPACT_WIDTH;
+        int boxH = ShinobiTargetInfoFormatter.COMPACT_HEIGHT;
+        int x = ShinobiTargetInfoFormatter.computeHudX(pos, screenW, boxW);
+        int y = ShinobiTargetInfoFormatter.computeHudY(pos, activeBossBars);
+
+        int alphaByte = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
+        int bgAlpha = Mth.clamp(Math.round(alpha * 0xCC), 0, 255);
+        if (alphaByte < 16) {
+            return;
         }
 
         Font font = mc.font;
-        String title = target.getName().getString();
-        String subtitle = ShinobiTargetInfoFormatter.formatSubtitle(archetypeLabel, isSquadMate, squadChakraPercent, publicAuraTag);
-        int hpPercent = ShinobiTargetInfoFormatter.computeHealthPercent(target.getHealth(), target.getMaxHealth());
-        int barColor = ShinobiTargetInfoFormatter.resolveBarColor(isSquadMate, isHostile);
-
-        int screenW = mc.getWindow().getGuiScaledWidth();
-        int boxW = Math.max(BOX_WIDTH, Math.min(200, Math.max(font.width(title), font.width(subtitle)) + 16));
-        int x = (screenW - boxW) / 2;
-        int y = TOP_Y;
-
-        guiGraphics.fill(x, y, x + boxW, y + BOX_HEIGHT, 0xCC0D1320);
-        guiGraphics.outline(x, y, boxW, BOX_HEIGHT, isSquadMate ? 0xFF22C55E : (isHostile ? 0xFFEF4444 : 0xFF334155));
-
-        guiGraphics.text(font, title, x + 6, y + 4, 0xFFF8FAFC, false);
-        if (!subtitle.isEmpty()) {
-            guiGraphics.text(font, subtitle, x + 6, y + 14, isSquadMate ? 0xFF86EFAC : 0xFFCBD5E1, false);
+        String hpText = ShinobiTargetInfoFormatter.formatCompactHealthText(lastHealth, lastMaxHealth);
+        int hpTextW = font.width(hpText);
+        int maxNameW = Math.max(24, boxW - 14 - hpTextW);
+        String name = lastName;
+        if (font.width(name) > maxNameW) {
+            name = font.plainSubstrByWidth(name, Math.max(8, maxNameW - font.width("..."))) + "...";
         }
 
-        int barX = x + 6;
-        int barY = y + 25;
-        int barW = boxW - 12;
+        int hpPercent = ShinobiTargetInfoFormatter.computeHealthPercent(lastHealth, lastMaxHealth);
+        int barColor = applyAlpha(ShinobiTargetInfoFormatter.resolveHealthGradientColor(hpPercent), alphaByte);
+        int bgColor = (bgAlpha << 24) | 0x0D1320;
+        int borderColor = ARGB.color(alphaByte, 51, 65, 85);
+        int nameColor = ARGB.color(alphaByte, 248, 250, 252);
+        int hpColor = ARGB.color(alphaByte, 226, 232, 240);
+        int barBgColor = ARGB.color(alphaByte, 30, 41, 59);
+
+        guiGraphics.fill(x, y, x + boxW, y + boxH, bgColor);
+        guiGraphics.outline(x, y, boxW, boxH, borderColor);
+
+        guiGraphics.text(font, name, x + 5, y + 4, nameColor, false);
+        guiGraphics.text(font, hpText, x + boxW - 5 - hpTextW, y + 4, hpColor, false);
+
+        int barX = x + 5;
+        int barY = y + 16;
+        int barW = boxW - 10;
         int barH = 5;
-        guiGraphics.fill(barX, barY, barX + barW, barY + barH, 0xFF1E293B);
+        guiGraphics.fill(barX, barY, barX + barW, barY + barH, barBgColor);
         int fillW = Math.round(barW * (hpPercent / 100.0F));
         if (fillW > 0) {
             guiGraphics.fill(barX, barY, barX + fillW, barY + barH, barColor);
@@ -115,28 +132,90 @@ public final class ShinobiTargetHudOverlay {
     }
 
     @Nullable
-    private static String resolvePublicAuraTag(@Nullable NinjaData pub) {
-        if (pub == null) {
+    private static LivingEntity findTarget(Minecraft mc, double maxDistance) {
+        Entity camera = mc.getCameraEntity();
+        Player viewer = mc.player;
+        if (camera == null || viewer == null || mc.level == null) {
             return null;
         }
-        if (pub.getSyncedSageStageByte() > 1) {
-            return I18n.get("shinobi.target.aura.sage");
+        double dist = Math.max(4.0D, Math.min(32.0D, maxDistance));
+        Vec3 eye = camera.getEyePosition(1.0F);
+        Vec3 look = camera.getViewVector(1.0F);
+        Vec3 end = eye.add(look.scale(dist));
+
+        // 1. Block occlusion clip so entities behind solid walls are never shown.
+        BlockHitResult blockHit = mc.level.clip(new ClipContext(
+                eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, camera));
+        double maxDistSq = dist * dist;
+        if (blockHit.getType() != HitResult.Type.MISS) {
+            maxDistSq = blockHit.getLocation().distanceToSqr(eye);
+            end = blockHit.getLocation();
         }
-        if (pub.getSyncedSharinganStageOrdinal() > 0) {
-            return I18n.get("shinobi.target.aura.sharingan");
+
+        // 2. Entity raycast along the occluded segment.
+        AABB searchBox = camera.getBoundingBox().expandTowards(look.scale(dist)).inflate(1.0D);
+        EntityHitResult entityHit = ProjectileUtil.getEntityHitResult(
+                camera,
+                eye,
+                end,
+                searchBox,
+                e -> isValidTarget(viewer, e),
+                maxDistSq
+        );
+        if (entityHit != null && entityHit.getEntity() instanceof LivingEntity living) {
+            return living;
         }
         return null;
     }
 
-    @Nullable
-    private static String resolveShinobiMobLabel(LivingEntity entity) {
-        if (entity instanceof AkatsukiNinjaEntity) return I18n.get("shinobi.target.akatsuki");
-        if (entity instanceof UchihaGuardianBossEntity) return I18n.get("shinobi.target.boss");
-        if (entity instanceof SageTrialBossEntity) return I18n.get("shinobi.target.boss");
-        if (entity instanceof ChuninChampionEntity) return I18n.get("shinobi.target.champion");
-        if (entity instanceof RogueNinjaEntity) return I18n.get("shinobi.target.rogue");
-        if (entity instanceof VillageNinjaEntity) return I18n.get("shinobi.target.village");
-        if (entity instanceof ChakraWolfEntity) return I18n.get("shinobi.target.summon");
-        return null;
+    private static boolean isValidTarget(Player viewer, Entity entity) {
+        if (!(entity instanceof LivingEntity living) || entity == viewer) {
+            return false;
+        }
+        if (living instanceof ArmorStand || !living.isAlive() || living.getHealth() <= 0.0F) {
+            return false;
+        }
+        if (living.isSpectator() || living.isInvisibleTo(viewer)) {
+            return false;
+        }
+        return true;
+    }
+
+    private static boolean isBossBarEntity(@Nullable LivingEntity entity) {
+        return entity instanceof EnderDragon
+                || entity instanceof WitherBoss
+                || entity instanceof UchihaGuardianBossEntity
+                || entity instanceof SageTrialBossEntity
+                || entity instanceof ChuninChampionEntity;
+    }
+
+    private static int getActiveBossBarCount(Minecraft mc) {
+        try {
+            if (mc.gui == null || mc.gui.getBossOverlay() == null) {
+                return 0;
+            }
+            var overlay = mc.gui.getBossOverlay();
+            var eventsField = overlay.getClass().getDeclaredField("events");
+            eventsField.setAccessible(true);
+            Object map = eventsField.get(overlay);
+            if (map instanceof java.util.Map<?, ?> m) {
+                return m.size();
+            }
+        } catch (ReflectiveOperationException ignored) {
+            // Safe fallback if field name changes in a future mapping
+        }
+        return 0;
+    }
+
+    private static int applyAlpha(int rgb, int alphaByte) {
+        return (alphaByte << 24) | (rgb & 0x00FFFFFF);
+    }
+
+    public static void clear() {
+        lastTarget = null;
+        lastName = "";
+        lastHealth = 0.0F;
+        lastMaxHealth = 20.0F;
+        lastSeenMs = 0L;
     }
 }

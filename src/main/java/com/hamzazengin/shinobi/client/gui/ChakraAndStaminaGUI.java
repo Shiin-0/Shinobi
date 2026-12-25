@@ -1,5 +1,6 @@
 package com.hamzazengin.shinobi.client.gui;
 
+import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.config.NarutoConfig;
@@ -14,7 +15,8 @@ import net.minecraft.world.entity.player.Player;
 
 /**
  * Renders the smoothed Chakra (left) and Stamina (right) resource bars flanking the hotbar,
- * with cached outlined numeric labels and configurable auto-hide fading.
+ * with cached outlined numeric labels, configurable auto-hide fading, low-stamina warning flash,
+ * and mini Wall/Water Walk status icons.
  */
 public class ChakraAndStaminaGUI {
 
@@ -25,9 +27,18 @@ public class ChakraAndStaminaGUI {
     private static final int BAR_HEIGHT = 22;
     private static final int HOTBAR_HALF_WIDTH = 91;
     private static final int BAR_MARGIN = 6;
+    private static final int ICON_SIZE = 14;
+    private static final int ICON_GAP = 3;
     private static final float MIN_AUTO_HIDE_ALPHA = 0.15F;
     private static final float SMOOTHING_RATE = 10.0F;
     private static final float MAX_DT_SECONDS = 0.10F;
+    private static final long LOW_STAMINA_WARNING_MS = 500L;
+
+    private static long lowStaminaWarningUntilMs = 0L;
+
+    public static void triggerLowStaminaWarning() {
+        lowStaminaWarningUntilMs = (System.nanoTime() / 1_000_000L) + LOW_STAMINA_WARNING_MS;
+    }
 
     private boolean shouldRender;
     private boolean initialized;
@@ -208,6 +219,60 @@ public class ChakraAndStaminaGUI {
             drawOutlinedText(guiGraphics, font, this.cachedChakraLabel, chakraTextX, textY, textColor, outlineColor);
             drawOutlinedText(guiGraphics, font, this.cachedStaminaLabel, staminaTextX, textY, textColor, outlineColor);
         }
+
+        // ~0.5s flashing orange/red border around Stamina bar on insufficient stamina for Double Jump
+        long nowMs = System.nanoTime() / 1_000_000L;
+        if (nowMs < lowStaminaWarningUntilMs) {
+            long rem = lowStaminaWarningUntilMs - nowMs;
+            boolean pulseRed = (rem / 85L) % 2L == 0L;
+            int warnColor = pulseRed ? 0xFFEF4444 : 0xFFF97316;
+            guiGraphics.outline(staminaBarX - 1, barY - 1, TEX_WIDTH + 2, BAR_HEIGHT + 2, warnColor);
+        }
+
+        // Mini 14x14 movement status badges (Water Walk + Wall Walk) next to Stamina bar
+        if (NarutoConfig.movementStatusIconsEnabled && mc.player != null && WaterWalkAbility.hasActiveWaterWalk(mc.player)) {
+            boolean onWater = WaterWalkAbility.isStandingOnWaterSurface(mc.player);
+            boolean onWall = WaterWalkAbility.isActivelyClingingToWall(mc.player.getUUID());
+            int iconsY = barY + (BAR_HEIGHT - ICON_SIZE) / 2;
+            int waterIconX = staminaBarX + TEX_WIDTH + 4;
+            int wallIconX = waterIconX + ICON_SIZE + ICON_GAP;
+            if (wallIconX + ICON_SIZE > screenWidth - 2) {
+                // Fall back to sitting directly above the right edge of the Stamina bar on narrow screens.
+                iconsY = barY - ICON_SIZE - 4;
+                wallIconX = staminaBarX + TEX_WIDTH - ICON_SIZE;
+                waterIconX = wallIconX - ICON_SIZE - ICON_GAP;
+            }
+            renderWaterWalkIcon(guiGraphics, waterIconX, iconsY, onWater);
+            renderWallWalkIcon(guiGraphics, wallIconX, iconsY, onWall);
+        }
+    }
+
+    private static void renderWaterWalkIcon(GuiGraphicsExtractor gui, int x, int y, boolean highlighted) {
+        int bg = highlighted ? 0xE60C4A6E : 0xB80D1320;
+        int border = highlighted ? 0xFF38BDF8 : 0xFF334155;
+        int glyph = highlighted ? 0xFF7DD3FC : 0xFF94A3B8;
+        gui.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, bg);
+        gui.outline(x, y, ICON_SIZE, ICON_SIZE, border);
+        // Minimal two-row stylized wave glyph
+        gui.fill(x + 3, y + 5, x + 6, y + 6, glyph);
+        gui.fill(x + 6, y + 4, x + 9, y + 5, glyph);
+        gui.fill(x + 9, y + 5, x + 11, y + 6, glyph);
+        gui.fill(x + 3, y + 9, x + 5, y + 10, glyph);
+        gui.fill(x + 5, y + 8, x + 8, y + 9, glyph);
+        gui.fill(x + 8, y + 9, x + 11, y + 10, glyph);
+    }
+
+    private static void renderWallWalkIcon(GuiGraphicsExtractor gui, int x, int y, boolean highlighted) {
+        int bg = highlighted ? 0xE61E3A5F : 0xB80D1320;
+        int border = highlighted ? 0xFF60A5FA : 0xFF334155;
+        int glyph = highlighted ? 0xFFBAE6FD : 0xFF94A3B8;
+        int wall = highlighted ? 0xFFF59E0B : 0xFF64748B;
+        gui.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, bg);
+        gui.outline(x, y, ICON_SIZE, ICON_SIZE, border);
+        // Minimal vertical brick wall + upward chakra step glyph
+        gui.fill(x + 3, y + 3, x + 5, y + 11, wall);
+        gui.fill(x + 7, y + 4, x + 11, y + 5, glyph);
+        gui.fill(x + 8, y + 5, x + 10, y + 11, glyph);
     }
 
     private void updateLabelCaches() {

@@ -950,5 +950,8 @@
   "shinobi.subtitle.water_bullet_impact": "Удар водяной пули",
   "shinobi.subtitle.twin_tanto_draw": "Парные танто обнажены",
   "shinobi.subtitle.twin_tanto_sheathe": "Парные танто в ножнах",
-  "shinobi.subtitle.flash_bomb_detonate": "Световая бомба взрывается"
+  "shinobi.subtitle.flash_bomb_detonate": "Световая бомба взрывается",
+  "shinobi.configuration.mobHealthHudEnabled": "HUD здоровья мобов",
+  "shinobi.configuration.mobHealthHudPosition": "Позиция HUD здоровья мобов",
+  "shinobi.configuration.movementStatusIconsEnabled": "Иконки статуса движения"
 }

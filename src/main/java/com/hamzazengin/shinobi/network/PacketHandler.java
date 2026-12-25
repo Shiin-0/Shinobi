@@ -3,6 +3,7 @@ package com.hamzazengin.shinobi.network;
 import com.hamzazengin.shinobi.network.c2s.ServerAbilityActivatePacket;
 import com.hamzazengin.shinobi.network.c2s.ServerAbilityChannelPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerDodgePacket;
+import com.hamzazengin.shinobi.network.c2s.ServerDoubleJumpPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerMissionActionPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerRankUpPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerSelectClanPacket;
@@ -58,6 +59,8 @@ public class PacketHandler {
                 ServerDodgePacket::handle);
         registrar.playToServer(ServerWallJumpPacket.TYPE, ServerWallJumpPacket.STREAM_CODEC,
                 ServerWallJumpPacket::handle);
+        registrar.playToServer(ServerDoubleJumpPacket.TYPE, ServerDoubleJumpPacket.STREAM_CODEC,
+                ServerDoubleJumpPacket::handle);
         registrar.playToServer(ServerSquadActionPacket.TYPE, ServerSquadActionPacket.STREAM_CODEC,
                 ServerSquadActionPacket::handle);
 

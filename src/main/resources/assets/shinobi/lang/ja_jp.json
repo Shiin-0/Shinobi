@@ -950,5 +950,8 @@
   "shinobi.subtitle.water_bullet_impact": "水弾が炸裂する",
   "shinobi.subtitle.twin_tanto_draw": "双短刀を抜く",
   "shinobi.subtitle.twin_tanto_sheathe": "双短刀を納める",
-  "shinobi.subtitle.flash_bomb_detonate": "光玉が炸裂する"
+  "shinobi.subtitle.flash_bomb_detonate": "光玉が炸裂する",
+  "shinobi.configuration.mobHealthHudEnabled": "モブ体力HUD",
+  "shinobi.configuration.mobHealthHudPosition": "モブ体力HUDの位置",
+  "shinobi.configuration.movementStatusIconsEnabled": "移動ステータスアイコン"
 }

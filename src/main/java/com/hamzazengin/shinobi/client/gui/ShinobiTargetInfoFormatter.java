@@ -1,11 +1,18 @@
 package com.hamzazengin.shinobi.client.gui;
 
+import com.hamzazengin.shinobi.config.NarutoConfig;
+
 import javax.annotation.Nullable;
 
 /**
- * Pure formatting helper for {@link ShinobiTargetHudOverlay} so logic can be unit-tested headlessly.
+ * Pure formatting and layout helper for {@link ShinobiTargetHudOverlay} so logic can be unit-tested headlessly.
  */
 public final class ShinobiTargetInfoFormatter {
+
+    public static final int COMPACT_WIDTH = 124;
+    public static final int COMPACT_HEIGHT = 26;
+    public static final int MARGIN = 8;
+    public static final int BOSS_BAR_STEP_Y = 19;
 
     private ShinobiTargetInfoFormatter() {
     }
@@ -22,6 +29,47 @@ public final class ShinobiTargetInfoFormatter {
         int cur = Math.max(0, Math.round(health));
         int max = Math.max(1, Math.round(maxHealth));
         return cur + " / " + max + " HP";
+    }
+
+    public static String formatCompactHealthText(float health, float maxHealth) {
+        int cur = Math.max(0, Math.round(health));
+        int max = Math.max(1, Math.round(maxHealth));
+        return cur + "/" + max;
+    }
+
+    /**
+     * Computes green -> yellow -> red ARGB health bar color based on remaining HP percentage (0..100).
+     */
+    public static int resolveHealthGradientColor(int hpPercent) {
+        int p = Math.max(0, Math.min(100, hpPercent));
+        if (p >= 60) {
+            // Green (#22C55E) -> Yellow (#EAB308)
+            float t = (100 - p) / 40.0F;
+            int r = Math.round(0x22 + (0xEA - 0x22) * t);
+            int g = Math.round(0xC5 + (0xB3 - 0xC5) * t);
+            int b = Math.round(0x5E + (0x08 - 0x5E) * t);
+            return (0xFF << 24) | (r << 16) | (g << 8) | b;
+        }
+        // Yellow (#EAB308) -> Red (#EF4444)
+        float t = (60 - p) / 60.0F;
+        int r = Math.round(0xEA + (0xEF - 0xEA) * t);
+        int g = Math.round(0xB3 + (0x44 - 0xB3) * t);
+        int b = Math.round(0x08 + (0x44 - 0x08) * t);
+        return (0xFF << 24) | (r << 16) | (g << 8) | b;
+    }
+
+    public static int computeHudX(NarutoConfig.MobHudPosition position, int screenWidth, int boxWidth) {
+        if (position == NarutoConfig.MobHudPosition.TOP_CENTER) {
+            return Math.max(MARGIN, (screenWidth - boxWidth) / 2);
+        }
+        return MARGIN;
+    }
+
+    public static int computeHudY(NarutoConfig.MobHudPosition position, int activeBossBarCount) {
+        if (position == NarutoConfig.MobHudPosition.TOP_CENTER && activeBossBarCount > 0) {
+            return MARGIN + activeBossBarCount * BOSS_BAR_STEP_Y;
+        }
+        return MARGIN;
     }
 
     public static String formatSubtitle(@Nullable String archetypeLabel,

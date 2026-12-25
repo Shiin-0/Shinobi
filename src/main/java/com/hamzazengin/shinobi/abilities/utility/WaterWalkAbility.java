@@ -23,6 +23,16 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.WallBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
@@ -31,6 +41,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -42,13 +53,33 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
 
     public static final float WALL_JUMP_STAMINA_COST = 6.0F;
     public static final int WALL_JUMP_COOLDOWN_TICKS = 10;
+    public static final int WALL_DETACH_COOLDOWN_TICKS = 7;
+    public static final int WALL_INTENTIONAL_CONTACT_TICKS = 3;
+    public static final double WALL_INTENTIONAL_DOT_THRESHOLD = -0.55D;
     public static final double WALL_JUMP_HORIZONTAL_SPEED = 0.62D;
     public static final double WALL_JUMP_VERTICAL_SPEED = 0.56D;
     public static final double WALL_WALK_SPEED = 0.24D;
     public static final double WALL_STICKINESS = 0.05D;
 
+    /** Mod furniture/decoration block paths that must never trigger wall walking. */
+    private static final Set<String> NON_CLIMBABLE_DECOR_PATHS = Set.of(
+            "chabudai_table",
+            "scroll_shelf",
+            "zabuton_cushion",
+            "bonsai_tree",
+            "weapon_rack",
+            "noren_curtain",
+            "paper_lantern",
+            "shoji_door",
+            "mission_board",
+            "training_dummy"
+    );
+
     private static final DustParticleOptions WALL_CHAKRA_DUST = new DustParticleOptions(0xFF33AAFF, 0.75F);
     private static final Map<UUID, Long> LAST_WALL_JUMP_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> WALL_DETACH_UNTIL_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> WALL_CONTACT_TICKS = new ConcurrentHashMap<>();
+    private static final Set<UUID> ACTIVELY_CLINGING_WALL = ConcurrentHashMap.newKeySet();
 
     public record WaterChecks(boolean steadyCheck, boolean pushUpFast, boolean pushUpNormal) {
     }
@@ -270,8 +301,25 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (canWallWalk(player)) {
             Vec3 wallNormal = findWallNormal(player);
             if (isClientSide && shouldDetachFromWall(wallNormal, player.getLookAngle(), player.zza)) {
+                recordWallDetach(player.getUUID(), player.level().getGameTime());
                 return false;
             }
+            boolean alreadyClinging = isActivelyClingingToWall(player.getUUID());
+            if (!alreadyClinging) {
+                if (isOnWallDetachCooldown(player.getUUID(), player.level().getGameTime())) {
+                    return false;
+                }
+                if (!isStandingAgainstTwoBlockWall(player)) {
+                    resetWallContactTicks(player.getUUID());
+                    return false;
+                }
+                int contactTicks = incrementWallContactTicks(player.getUUID());
+                boolean movingTowardWall = isMovingIntoWall(wallNormal, player.getLookAngle(), player.zza, player.xxa);
+                if (!isIntentionalWallAttach(player.onGround(), movingTowardWall, contactTicks)) {
+                    return false;
+                }
+            }
+            ACTIVELY_CLINGING_WALL.add(player.getUUID());
             if (isClientSide) {
                 double powerMult = Ability.getPowerMultiplier(ninjaData.getAbilityMastery(this));
                 double moveSpeed = WALL_WALK_SPEED * (1.0D + (powerMult - 1.0D) * 0.2D);
@@ -305,6 +353,12 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             player.setDeltaMovement(vx, vy, vz);
             return true;
         }
+        if (player.isShiftKeyDown() && isActivelyClingingToWall(player.getUUID())) {
+            recordWallDetach(player.getUUID(), player.level().getGameTime());
+        } else {
+            ACTIVELY_CLINGING_WALL.remove(player.getUUID());
+            resetWallContactTicks(player.getUUID());
+        }
         return false;
     }
 
@@ -331,18 +385,105 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         return waterWalkActive && !crouching && !inWater && horizontalCollisionOrWall;
     }
 
+    /**
+     * Pure block-type filter rejecting stairs, slabs, fences, walls, doors, trapdoors,
+     * cross-collision panes/bars, and mod furniture/decoration blocks.
+     */
+    public static boolean isAllowedWallBlock(@Nullable Block block, @Nullable String registryPath) {
+        if (block == null) {
+            return false;
+        }
+        if (block instanceof StairBlock
+                || block instanceof SlabBlock
+                || block instanceof FenceBlock
+                || block instanceof FenceGateBlock
+                || block instanceof WallBlock
+                || block instanceof DoorBlock
+                || block instanceof TrapDoorBlock
+                || block instanceof CrossCollisionBlock) {
+            return false;
+        }
+        return registryPath == null || !NON_CLIMBABLE_DECOR_PATHS.contains(registryPath);
+    }
+
+    public static boolean isClimbableWallBlock(@Nullable Level level, @Nullable BlockPos pos) {
+        if (level == null || pos == null || !level.isLoaded(pos)) {
+            return false;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir() || !state.isCollisionShapeFullBlock(level, pos)) {
+            return false;
+        }
+        Identifier key = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        String path = key != null ? key.getPath() : null;
+        return isAllowedWallBlock(state.getBlock(), path);
+    }
+
+    public static boolean isIntentionalWallAttach(boolean onGround, boolean movingTowardWall, int contactTicks) {
+        if (!onGround) {
+            return true;
+        }
+        return movingTowardWall && contactTicks >= WALL_INTENTIONAL_CONTACT_TICKS;
+    }
+
+    public static boolean isMovingIntoWall(Vec3 wallNormal, Vec3 lookAngle, float forwardInput, float strafeInput) {
+        if (wallNormal == null || lookAngle == null) {
+            return false;
+        }
+        if (Math.abs(forwardInput) < 0.1F && Math.abs(strafeInput) < 0.1F) {
+            return false;
+        }
+        Vec3 normal = new Vec3(wallNormal.x, 0.0D, wallNormal.z);
+        Vec3 horizLook = new Vec3(lookAngle.x, 0.0D, lookAngle.z);
+        if (normal.lengthSqr() < 1.0E-5D || horizLook.lengthSqr() < 1.0E-5D) {
+            return false;
+        }
+        normal = normal.normalize();
+        horizLook = horizLook.normalize();
+        Vec3 right = new Vec3(-horizLook.z, 0.0D, horizLook.x);
+        Vec3 move = horizLook.scale(forwardInput).add(right.scale(-strafeInput));
+        if (move.lengthSqr() < 1.0E-5D) {
+            return false;
+        }
+        return move.normalize().dot(normal) <= WALL_INTENTIONAL_DOT_THRESHOLD;
+    }
+
+    public static boolean isStandingAgainstTwoBlockWall(@Nullable Player player) {
+        if (player == null) {
+            return false;
+        }
+        Level level = player.level();
+        AABB base = player.getBoundingBox();
+        Direction[] horizontals = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
+        for (Direction dir : horizontals) {
+            double checkX = player.getX() + dir.getStepX() * (base.getXsize() * 0.5D + 0.14D);
+            double checkZ = player.getZ() + dir.getStepZ() * (base.getZsize() * 0.5D + 0.14D);
+            BlockPos lower = BlockPos.containing(checkX, base.minY + 0.25D, checkZ);
+            if (isClimbableWallBlock(level, lower) && isClimbableWallBlock(level, lower.above())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static boolean isTouchingClimbableWall(@Nullable Player player) {
         if (player == null || player.isSpectator() || player.isShiftKeyDown()
                 || player.isInWater() || player.getAbilities().flying) {
             return false;
         }
-        AABB probe = player.getBoundingBox().inflate(0.12D, -0.05D, 0.12D);
-        for (VoxelShape shape : player.level().getBlockCollisions(player, probe)) {
-            if (!shape.isEmpty()) {
+        Level level = player.level();
+        AABB base = player.getBoundingBox();
+        Direction[] horizontals = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
+        for (Direction dir : horizontals) {
+            double checkX = player.getX() + dir.getStepX() * (base.getXsize() * 0.5D + 0.14D);
+            double checkZ = player.getZ() + dir.getStepZ() * (base.getZsize() * 0.5D + 0.14D);
+            BlockPos feetPos = BlockPos.containing(checkX, base.minY + 0.20D, checkZ);
+            BlockPos chestPos = BlockPos.containing(checkX, base.minY + 1.10D, checkZ);
+            if (isClimbableWallBlock(level, feetPos) || isClimbableWallBlock(level, chestPos)) {
                 return true;
             }
         }
-        return player.horizontalCollision;
+        return false;
     }
 
     public static boolean canWallWalk(@Nullable Player player) {
@@ -488,19 +629,62 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (player == null) {
             return Vec3.ZERO;
         }
-        AABB base = player.getBoundingBox().inflate(0.0D, -0.05D, 0.0D);
+        Level level = player.level();
+        AABB base = player.getBoundingBox();
         Direction[] horizontals = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
         for (Direction dir : horizontals) {
-            AABB probe = base.move(dir.getStepX() * 0.14D, 0.0D, dir.getStepZ() * 0.14D);
-            for (VoxelShape shape : player.level().getBlockCollisions(player, probe)) {
-                if (!shape.isEmpty()) {
-                    return new Vec3(-dir.getStepX(), 0.0D, -dir.getStepZ());
-                }
+            double checkX = player.getX() + dir.getStepX() * (base.getXsize() * 0.5D + 0.16D);
+            double checkZ = player.getZ() + dir.getStepZ() * (base.getZsize() * 0.5D + 0.16D);
+            BlockPos feetPos = BlockPos.containing(checkX, base.minY + 0.25D, checkZ);
+            BlockPos chestPos = BlockPos.containing(checkX, base.minY + 1.10D, checkZ);
+            if (isClimbableWallBlock(level, feetPos) || isClimbableWallBlock(level, chestPos)) {
+                return new Vec3(-dir.getStepX(), 0.0D, -dir.getStepZ());
             }
         }
         Vec3 look = player.getLookAngle();
         Vec3 fallback = new Vec3(-look.x, 0.0D, -look.z);
         return fallback.lengthSqr() > 1.0E-4D ? fallback.normalize() : new Vec3(0.0D, 0.0D, -1.0D);
+    }
+
+    public static boolean isActivelyClingingToWall(@Nullable UUID playerId) {
+        return playerId != null && ACTIVELY_CLINGING_WALL.contains(playerId);
+    }
+
+    public static boolean isOnWallDetachCooldown(@Nullable UUID playerId, long currentTick) {
+        if (playerId == null) {
+            return false;
+        }
+        Long until = WALL_DETACH_UNTIL_TICK.get(playerId);
+        if (until == null) {
+            return false;
+        }
+        if (currentTick >= until) {
+            WALL_DETACH_UNTIL_TICK.remove(playerId);
+            return false;
+        }
+        return true;
+    }
+
+    public static void recordWallDetach(@Nullable UUID playerId, long currentTick) {
+        if (playerId == null) {
+            return;
+        }
+        ACTIVELY_CLINGING_WALL.remove(playerId);
+        WALL_CONTACT_TICKS.remove(playerId);
+        WALL_DETACH_UNTIL_TICK.put(playerId, currentTick + WALL_DETACH_COOLDOWN_TICKS);
+    }
+
+    private static int incrementWallContactTicks(@Nullable UUID playerId) {
+        if (playerId == null) {
+            return 0;
+        }
+        return WALL_CONTACT_TICKS.merge(playerId, 1, Integer::sum);
+    }
+
+    private static void resetWallContactTicks(@Nullable UUID playerId) {
+        if (playerId != null) {
+            WALL_CONTACT_TICKS.remove(playerId);
+        }
     }
 
     public static boolean canWallJump(UUID playerId, long currentTick, float stamina) {
@@ -520,6 +704,9 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
     public static void clearWallJumpState(UUID playerId) {
         if (playerId != null) {
             LAST_WALL_JUMP_TICK.remove(playerId);
+            WALL_DETACH_UNTIL_TICK.remove(playerId);
+            WALL_CONTACT_TICKS.remove(playerId);
+            ACTIVELY_CLINGING_WALL.remove(playerId);
         }
     }
 }

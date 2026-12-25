@@ -85,9 +85,14 @@ public abstract class ServerGamePacketListenerImplMixin {
 
     @Unique
     private void shinobi$resetWallWalkFloatingState() {
-        if (this.player != null
-                && WaterWalkAbility.hasActiveWaterWalk(this.player)
-                && WaterWalkAbility.canWallWalk(this.player)) {
+        if (this.player == null) {
+            return;
+        }
+        boolean wallWalking = WaterWalkAbility.hasActiveWaterWalk(this.player)
+                && WaterWalkAbility.canWallWalk(this.player);
+        boolean doubleJumpGrace = com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper
+                .hasAntiKickGrace(this.player.getUUID(), this.player.level().getGameTime());
+        if (wallWalking || doubleJumpGrace) {
             this.clientIsFloating = false;
             this.aboveGroundTickCount = 0;
         }

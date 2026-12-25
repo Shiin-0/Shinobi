@@ -31,3 +31,8 @@
 1. **Seguir:** Te sigue y ataca enemigos.
 2. **Patrullar:** Vigila la zona y ataca amenazas.
 3. **Mantener:** Se queda fijo en su bloque actual.
+
+## Doble Salto
+- **Costo:** `16.0` de Resistencia (configurable) | **Límite:** 1 salto extra en el aire
+- Suelta y vuelve a pulsar **`Space`** en el aire para dar un impulso direccional corto. Se reinicia al aterrizar o sujetarte a una pared.
+- Desactivado en vuelo creativo, modo Espectador, planeo con Elytra, natación, escalada, monturas o sujeto a una pared.

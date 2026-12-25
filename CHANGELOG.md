@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **1.0.x Movement, HUD & Client Config Polish:**
+  - Added stamina-based mid-air **Double Jump** (`DoubleJumpHelper`, `ServerDoubleJumpPacket`, configurable `doubleJumpEnabled` / `doubleJumpStaminaCost = 16.0`), edge-triggered `Space`, dedicated-server anti-kick grace, cloud puff + balanced leap sound, and ~0.5s flashing Stamina bar warning when low on stamina.
+  - Added **Client Config** options in `NarutoConfig.CLIENT_CONFIG`: `mobHealthHudEnabled` (default `true`), `mobHealthHudPosition` (`TOP_LEFT` default / `TOP_CENTER`), and `movementStatusIconsEnabled` (default `true`).
+  - Upgraded `ShinobiTargetHudOverlay` to a compact `124×26 px` Mob Health HUD supporting all `LivingEntity` targets within 16 blocks (block-occluded raycast, 0.3s fade-out, green→yellow→red bar), defaulting to `TOP_LEFT` with zero Boss Bar overlap and dynamic Boss Bar avoidance in `TOP_CENTER`.
+  - Added two minimalist `14×14 px` movement status badges (Water Walk & Wall Walk) next to the Stamina bar when the toggle is active, highlighting the actively engaged surface.
+  - Updated all 8 language files (`955` keys exact parity) and all 8 `02-movement-and-clones.md` in-game guide chapters.
 - **Phase 4B — Multilingual In-Game Guide (8 Languages):**
   - Expanded `GuideRepository` to support all 8 locales (`en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`) with auto-detection and cycling (#54).
   - Improved `ShinobiGuideScreen` with pixel-width truncation, adaptive sidebar height for GUI Scale 2/3/4, wrapped code blocks, clamped table widths, 8-locale toggle with tooltip (`naruto.gui.guide.lang_tooltip`), and live `{{key:...}}` keybind resolution (#54).

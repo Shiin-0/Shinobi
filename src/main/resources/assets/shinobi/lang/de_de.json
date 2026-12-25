@@ -950,5 +950,8 @@
   "shinobi.subtitle.water_bullet_impact": "Wassergeschoss schlägt ein",
   "shinobi.subtitle.twin_tanto_draw": "Zwillings-Tantō gezogen",
   "shinobi.subtitle.twin_tanto_sheathe": "Zwillings-Tantō weggesteckt",
-  "shinobi.subtitle.flash_bomb_detonate": "Blendgranate detoniert"
+  "shinobi.subtitle.flash_bomb_detonate": "Blendgranate detoniert",
+  "shinobi.configuration.mobHealthHudEnabled": "Mob-Lebens-HUD",
+  "shinobi.configuration.mobHealthHudPosition": "Mob-Lebens-HUD-Position",
+  "shinobi.configuration.movementStatusIconsEnabled": "Bewegungsstatus-Symbole"
 }

@@ -31,3 +31,8 @@
 1. **Suivre :** Vous suit et attaque les menaces.
 2. **Patrouille :** Patrouille la zone environnante.
 3. **Tenir la position :** Reste ancré sur son bloc actuel.
+
+## Double Saut
+- **Coût :** `16.0` d'Endurance (configurable) | **Limite :** 1 saut supplémentaire en l'air
+- Relâchez puis appuyez de nouveau sur **`Space`** en plein air pour une courte impulsion directionnelle. Se réinitialise à l'atterrissage ou en s'accrochant à un mur.
+- Désactivé en vol créatif, mode Spectateur, vol en Élytre, nage, escalade, monture ou accroché à un mur.

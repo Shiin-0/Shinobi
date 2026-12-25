@@ -950,5 +950,8 @@
   "shinobi.subtitle.water_bullet_impact": "Bala de Água atinge",
   "shinobi.subtitle.twin_tanto_draw": "Tantō gêmeas sacadas",
   "shinobi.subtitle.twin_tanto_sheathe": "Tantō gêmeas embainhadas",
-  "shinobi.subtitle.flash_bomb_detonate": "Bomba de Luz detona"
+  "shinobi.subtitle.flash_bomb_detonate": "Bomba de Luz detona",
+  "shinobi.configuration.mobHealthHudEnabled": "HUD de vida de mobs",
+  "shinobi.configuration.mobHealthHudPosition": "Posição do HUD de vida",
+  "shinobi.configuration.movementStatusIconsEnabled": "Ícones de status de movimento"
 }
