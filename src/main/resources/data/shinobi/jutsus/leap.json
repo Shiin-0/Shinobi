@@ -2,5 +2,6 @@
   "chakra_cost": 0.0,
   "stamina_cost": 10.0,
   "cooldown_ticks": 0,
-  "base_damage": 0.0
+  "base_damage": 0.0,
+  "requiredRank": "ACADEMY_STUDENT"
 }

@@ -81,7 +81,8 @@ public final class JutsuUnlockRules {
             return false;
         }
 
-        if (ability.getRequiredRank() == NinjaRank.ACADEMY_STUDENT) {
+        if (ability.getRequiredRank() == NinjaRank.ACADEMY_STUDENT
+                && requiredClanPath == null && !requiresScroll) {
             return true;
         }
 

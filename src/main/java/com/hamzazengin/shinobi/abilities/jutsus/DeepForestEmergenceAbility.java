@@ -57,8 +57,16 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
     }
 
     @Override
+    public boolean matchesNatureAffinity(@javax.annotation.Nullable INinjaData ninjaData) {
+        return com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.hasNatureBonus(
+                ninjaData, com.hamzazengin.shinobi.abilities.ChakraElement.WATER)
+                || com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.hasNatureBonus(
+                ninjaData, com.hamzazengin.shinobi.abilities.ChakraElement.EARTH);
+    }
+
+    @Override
     public float getDefaultChakraCost() {
-        return 45.0f;
+        return 85.0f;
     }
 
     @Override

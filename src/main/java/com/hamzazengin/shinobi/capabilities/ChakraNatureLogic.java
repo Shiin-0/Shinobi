@@ -79,6 +79,17 @@ public final class ChakraNatureLogic {
     }
 
     /**
+     * Single-point affinity check for abilities, supporting dual-nature Kekkei Genkai overrides
+     * such as Mokuton ({@code WATER} or {@code EARTH}).
+     */
+    public static boolean hasNatureBonus(@Nullable INinjaData data, @Nullable com.hamzazengin.shinobi.abilities.Ability ability) {
+        if (data == null || ability == null) {
+            return false;
+        }
+        return ability.matchesNatureAffinity(data);
+    }
+
+    /**
      * Returns the display color associated with a chakra nature element (server- and client-safe).
      */
     public static ChatFormatting getElementColor(@Nullable ChakraElement element) {

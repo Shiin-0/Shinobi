@@ -25,18 +25,18 @@ import java.util.List;
 /**
  * Sharingan (Mirror Wheel Eye)
  * Uchiha Clan Dōjutsu: Evolves through battle experience:
- * - 1 Tomoe (0 - 999 Mastery): Basic perception, Night Vision, Speed I, 6m Slowness I aura.
- * - 2 Tomoe (1000 - 2499 Mastery): Enhanced reflex, Speed I, 8m Slowness I + Weakness I aura.
- * - 3 Tomoe (2500 - 4999 Mastery): Superior prediction, Speed II, Strength I, 10m Slowness II + Weakness I aura.
- * - Mangekyō (5000+ Mastery): Transcendent awakening, Speed II, Strength I, Resistance I, 12m Slowness II + Weakness I aura.
+ * - 1 Tomoe (0 - 199 Mastery): Basic perception, Night Vision, Speed I, 6m Slowness I aura.
+ * - 2 Tomoe (200 - 449 Mastery): Enhanced reflex, Speed I, 8m Slowness I + Weakness I aura.
+ * - 3 Tomoe (450 - 699 Mastery): Superior prediction, Speed II, Strength I, 10m Slowness II + Weakness I aura.
+ * - Mangekyō (700+ Mastery): Transcendent awakening, Speed II, Strength I, Resistance I, 12m Slowness II + Weakness I aura.
  */
 public class SharinganAbility extends Ability implements Ability.Toggled, Ability.HandleEnded {
 
     public enum SharinganStage {
-        ONE_TOMOE("1_tomoe", 0, 999, "1 Tomoe", Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_1_tomoe.png")),
-        TWO_TOMOE("2_tomoe", 1000, 2499, "2 Tomoe", Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_2_tomoe.png")),
-        THREE_TOMOE("3_tomoe", 2500, 4999, "3 Tomoe", Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_3_tomoe.png")),
-        MANGEKYOU("mangekyou", 5000, Integer.MAX_VALUE, "Mangeky\u014d Sharingan", Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_mangekyo.png"));
+        ONE_TOMOE("1_tomoe", 0, 199, "1 Tomoe", Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_1_tomoe.png")),
+        TWO_TOMOE("2_tomoe", 200, 449, "2 Tomoe", Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_2_tomoe.png")),
+        THREE_TOMOE("3_tomoe", 450, 699, "3 Tomoe", Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_3_tomoe.png")),
+        MANGEKYOU("mangekyou", 700, Integer.MAX_VALUE, "Mangeky\u014d Sharingan", Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/eyes/sharingan_mangekyo.png"));
 
         private final String id;
         private final int minMastery;
@@ -164,6 +164,16 @@ public class SharinganAbility extends Ability implements Ability.Toggled, Abilit
         return "uchiha";
     }
 
+    @Override
+    public float getDefaultChakraCost() {
+        return 8.0F;
+    }
+
+    @Override
+    public int getDefaultCooldown() {
+        return 40;
+    }
+
     public float getInitialChakraCost(INinjaData ninjaData) {
         float base = getChakraCost();
         if (base <= 0.0f) {
@@ -235,16 +245,16 @@ public class SharinganAbility extends Ability implements Ability.Toggled, Abilit
         }
         SharinganStage stage = getStage(ninjaData);
 
-        // Passive battle experience / training while active & moving/in combat (0..5000 scale)
+        // Passive battle experience / training while active & moving/in combat (0..700+ scale)
         Identifier reg = this.getRegistryName();
         if (reg != null && ninjaData != null) {
             int mastery = ninjaData.getMastery(reg);
             int interval;
             int gain;
-            if (mastery < 1000) {
+            if (mastery < 200) {
                 interval = 40;
                 gain = 3;
-            } else if (mastery < 2500) {
+            } else if (mastery < 450) {
                 interval = 50;
                 gain = 2;
             } else {

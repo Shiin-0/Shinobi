@@ -15,9 +15,9 @@
 | Clan Kaguya | Bone Dance, Digital Shrapnel |
 
 ## Dōjutsu Activos (`{{key:key.shinobi.dojutsu}}`)
-- **Sharingan (Uchiha):** 4 fases (`0` / `1000` / `2500` / `5000`). Esquiva 12% → 20% → 28% → 35%, visión nocturna, velocidad, fuerza y aura debilitadora.
+- **Sharingan (Uchiha):** 4 fases (`0` / `200` / `450` / `700`). Esquiva 12% → 20% → 28% → 35%, visión nocturna, velocidad, fuerza y aura debilitadora.
 - **Byakugan (Hyūga, Genin+):** Detecta enemigos a 30 bloques a través de paredes. Puño Suave bloquea regeneración de chakra **5 segundos**.
-- **Rinnegan (Uchiha, Kage):** Requiere Kage, Mangekyō (5000+), Susanoo blindado (350+), 3+ Jefes y 1+ misión S. Descuento elemental, Camino Preta (35% reducción, ×3 chakra) y Shinra Tensei.
+- **Rinnegan (Uchiha, Kage):** Requiere Kage, Mangekyō (700+), Susanoo blindado (350+), 3+ Jefes y 1+ misión S. Descuento elemental, Camino Preta (35% reducción, ×3 chakra) y Shinra Tensei.
 
 ## Todas las Habilidades Activas (48)
 - **Utilidad (3):** Salto de Chakra, Agua/Pared, Cargar Chakra.

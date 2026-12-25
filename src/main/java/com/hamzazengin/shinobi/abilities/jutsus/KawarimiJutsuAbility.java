@@ -41,12 +41,17 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 20.0f;
+        return 15.0f;
+    }
+
+    @Override
+    public float getDefaultStaminaCost() {
+        return 5.0f;
     }
 
     @Override
     public int getDefaultCooldown() {
-        return NarutoConfig.kawarimiMaxCooldownTicks;
+        return 100;
     }
 
     public static double getScaledTeleportDistance(int mastery) {
@@ -64,12 +69,11 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
         if (baseCooldown <= 0) {
             return 0;
         }
-        if (baseCooldown == NarutoConfig.kawarimiMaxCooldownTicks) {
-            return Math.max(5, getScaledCooldownTicks(mastery));
-        }
-        float t = Mth.clamp(mastery / 100.0f, 0.0f, 1.0f);
-        int minCooldown = Math.max(5, Math.round(baseCooldown * 0.30f));
-        return Math.max(5, Math.round(Mth.lerp(t, baseCooldown, minCooldown)));
+        // The config range acts as a mastery curve: the base cooldown (JSON) is scaled by
+        // kawarimiMin/MaxCooldownTicks, so config edits stay functional.
+        int cfgMax = Math.max(1, NarutoConfig.kawarimiMaxCooldownTicks);
+        float ratio = getScaledCooldownTicks(mastery) / (float) cfgMax;
+        return Math.max(5, Math.round(baseCooldown * ratio));
     }
 
     @Override

@@ -577,26 +577,26 @@ public class NinjaDataLogicTest {
     @DisplayName("Verify Sharingan evolution stages based on mastery")
     public void testSharinganEvolutionStages() {
         assertEquals(SharinganAbility.SharinganStage.ONE_TOMOE, SharinganAbility.getStage(0));
-        assertEquals(SharinganAbility.SharinganStage.ONE_TOMOE, SharinganAbility.getStage(999));
-        assertEquals(SharinganAbility.SharinganStage.TWO_TOMOE, SharinganAbility.getStage(1000));
-        assertEquals(SharinganAbility.SharinganStage.TWO_TOMOE, SharinganAbility.getStage(2499));
-        assertEquals(SharinganAbility.SharinganStage.THREE_TOMOE, SharinganAbility.getStage(2500));
-        assertEquals(SharinganAbility.SharinganStage.THREE_TOMOE, SharinganAbility.getStage(4999));
-        assertEquals(SharinganAbility.SharinganStage.MANGEKYOU, SharinganAbility.getStage(5000));
+        assertEquals(SharinganAbility.SharinganStage.ONE_TOMOE, SharinganAbility.getStage(199));
+        assertEquals(SharinganAbility.SharinganStage.TWO_TOMOE, SharinganAbility.getStage(200));
+        assertEquals(SharinganAbility.SharinganStage.TWO_TOMOE, SharinganAbility.getStage(449));
+        assertEquals(SharinganAbility.SharinganStage.THREE_TOMOE, SharinganAbility.getStage(450));
+        assertEquals(SharinganAbility.SharinganStage.THREE_TOMOE, SharinganAbility.getStage(699));
+        assertEquals(SharinganAbility.SharinganStage.MANGEKYOU, SharinganAbility.getStage(700));
         assertEquals(SharinganAbility.SharinganStage.MANGEKYOU, SharinganAbility.getStage(8000));
 
         Identifier sharingan = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "sharingan");
         assertFalse(SharinganAbility.hasMangekyou(ninjaData));
 
-        ninjaData.addMastery(sharingan, 1000);
+        ninjaData.addMastery(sharingan, 200);
         assertEquals(SharinganAbility.SharinganStage.TWO_TOMOE, SharinganAbility.getStage(ninjaData));
         assertFalse(SharinganAbility.hasMangekyou(ninjaData));
 
-        ninjaData.addMastery(sharingan, 1500); // 2500 total
+        ninjaData.addMastery(sharingan, 250); // 450 total
         assertEquals(SharinganAbility.SharinganStage.THREE_TOMOE, SharinganAbility.getStage(ninjaData));
         assertFalse(SharinganAbility.hasMangekyou(ninjaData));
 
-        ninjaData.addMastery(sharingan, 2500); // 5000 total
+        ninjaData.addMastery(sharingan, 250); // 700 total
         assertEquals(SharinganAbility.SharinganStage.MANGEKYOU, SharinganAbility.getStage(ninjaData));
         assertTrue(SharinganAbility.hasMangekyou(ninjaData));
     }
@@ -621,15 +621,15 @@ public class NinjaDataLogicTest {
         assertFalse(susanoo.meetsPrerequisites(ninjaData));
         assertFalse(ninjaData.isAbilityUnlocked(susanoo));
 
-        // 3. Uchiha clan with 3-Tomoe (2500 mastery)
+        // 3. Uchiha clan with 3-Tomoe (450 mastery)
         ninjaData.unlockAbility(sharingan);
-        ninjaData.addMastery(sharingan, 2500);
+        ninjaData.addMastery(sharingan, 450);
         assertFalse(susanoo.canActivate(null, ninjaData));
         assertFalse(susanoo.meetsPrerequisites(ninjaData));
         assertFalse(ninjaData.isAbilityUnlocked(susanoo));
 
-        // 4. Awakened Mangekyou (5000 mastery)
-        ninjaData.addMastery(sharingan, 2500); // 5000 total
+        // 4. Awakened Mangekyou (700 mastery)
+        ninjaData.addMastery(sharingan, 250); // 700 total
         assertTrue(susanoo.canActivate(null, ninjaData));
         assertTrue(susanoo.meetsPrerequisites(ninjaData));
 
@@ -847,11 +847,11 @@ public class NinjaDataLogicTest {
         lowMasteryData.setRank("JONIN");
         lowMasteryData.forceSetClan(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha"));
         lowMasteryData.unlockAbility(sharingan);
-        lowMasteryData.addMastery(sharingan, 2500); // 3-Tomoe
+        lowMasteryData.addMastery(sharingan, 450); // 3-Tomoe
         lowMasteryData.setJutsuActive(NinjaData.JUTSU_FLAG_SHARINGAN, true);
         assertFalse(amaterasu.canActivate(null, lowMasteryData));
 
-        // 4. Sharingan active and Mangekyo (5000+ mastery)
+        // 4. Sharingan active and Mangekyo (700+ mastery)
         assertTrue(amaterasu.canActivate(null, ninjaData));
     }
 
@@ -862,21 +862,21 @@ public class NinjaDataLogicTest {
         assertEquals(EightGatesAbility.GateStage.GATE_1, EightGatesAbility.getStage(0));
         assertEquals(EightGatesAbility.GateStage.GATE_1, EightGatesAbility.getStage(39));
         assertEquals(EightGatesAbility.GateStage.GATE_2, EightGatesAbility.getStage(40));
-        assertEquals(EightGatesAbility.GateStage.GATE_2, EightGatesAbility.getStage(119));
-        assertEquals(EightGatesAbility.GateStage.GATE_3, EightGatesAbility.getStage(120));
-        assertEquals(EightGatesAbility.GateStage.GATE_4, EightGatesAbility.getStage(250));
-        assertEquals(EightGatesAbility.GateStage.GATE_5, EightGatesAbility.getStage(450));
-        assertEquals(EightGatesAbility.GateStage.GATE_6, EightGatesAbility.getStage(700));
-        assertEquals(EightGatesAbility.GateStage.GATE_7, EightGatesAbility.getStage(1000));
+        assertEquals(EightGatesAbility.GateStage.GATE_2, EightGatesAbility.getStage(99));
+        assertEquals(EightGatesAbility.GateStage.GATE_3, EightGatesAbility.getStage(100));
+        assertEquals(EightGatesAbility.GateStage.GATE_4, EightGatesAbility.getStage(200));
+        assertEquals(EightGatesAbility.GateStage.GATE_5, EightGatesAbility.getStage(350));
+        assertEquals(EightGatesAbility.GateStage.GATE_6, EightGatesAbility.getStage(500));
+        assertEquals(EightGatesAbility.GateStage.GATE_7, EightGatesAbility.getStage(700));
 
         EighthGateOfDeathAbility deathGate = new EighthGateOfDeathAbility();
         deathGate.setRegistryName(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "eight_gates_death"));
         Identifier eightGates = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "eight_gates");
 
-        // Without mastery 5000 in eight_gates
+        // Without mastery 700 in eight_gates
         ninjaData.setRank("JONIN");
         ninjaData.unlockAbility(eightGates);
-        ninjaData.addMastery(eightGates, 4000);
+        ninjaData.addMastery(eightGates, 600);
         assertFalse(deathGate.meetsPrerequisites(ninjaData));
         assertFalse(deathGate.canActivate(null, ninjaData));
 
@@ -1034,11 +1034,11 @@ public class NinjaDataLogicTest {
     public void testEightGatesStageThresholds() {
         assertEquals(EightGatesAbility.GateStage.GATE_1, EightGatesAbility.getStage(0));
         assertEquals(EightGatesAbility.GateStage.GATE_2, EightGatesAbility.getStage(40));
-        assertEquals(EightGatesAbility.GateStage.GATE_3, EightGatesAbility.getStage(120));
-        assertEquals(EightGatesAbility.GateStage.GATE_4, EightGatesAbility.getStage(250));
-        assertEquals(EightGatesAbility.GateStage.GATE_5, EightGatesAbility.getStage(450));
-        assertEquals(EightGatesAbility.GateStage.GATE_6, EightGatesAbility.getStage(700));
-        assertEquals(EightGatesAbility.GateStage.GATE_7, EightGatesAbility.getStage(1000));
+        assertEquals(EightGatesAbility.GateStage.GATE_3, EightGatesAbility.getStage(100));
+        assertEquals(EightGatesAbility.GateStage.GATE_4, EightGatesAbility.getStage(200));
+        assertEquals(EightGatesAbility.GateStage.GATE_5, EightGatesAbility.getStage(350));
+        assertEquals(EightGatesAbility.GateStage.GATE_6, EightGatesAbility.getStage(500));
+        assertEquals(EightGatesAbility.GateStage.GATE_7, EightGatesAbility.getStage(700));
     }
 
     @Test

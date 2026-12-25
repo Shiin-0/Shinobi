@@ -56,7 +56,7 @@ public class HiraishinLevelTwoAbility extends Ability implements Ability.Cooldow
 
     @Override
     public float getDefaultChakraCost() {
-        return 42.0f;
+        return 70.0F;
     }
 
     @Override

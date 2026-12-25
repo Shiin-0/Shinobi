@@ -279,10 +279,12 @@ public class JutsuTab implements NinjaMenuTab {
             graphics.fill(boxX, cardY, boxX + boxWidth, cardY + cardH, bgColor);
             graphics.outline(boxX, cardY, boxWidth, cardH, borderColor);
 
-            // Row 1: Jutsu name + ChakraElement color tag
+            // Row 1: Jutsu name + ChakraElement color tag (+ affinity indicator via single helper)
             ChakraElement element = ability.getChakraElement();
             ChatFormatting elemColor = NinjaMenuRenderUtils.getElementColor(element);
-            String elemTag = elemColor + "[" + Component.translatable("naruto.element." + element.getName()).getString() + "]";
+            boolean hasAffinity = com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.hasNatureBonus(ninjaData, ability);
+            String elemTag = elemColor + "[" + Component.translatable("naruto.element." + element.getName()).getString() + "]"
+                    + (hasAffinity ? " §a★" : "");
             int elemTagWidth = font.width(elemTag);
             String name = Component.translatable(ability.getTranslationKey()).getString();
             int maxNameWidth = Math.max(40, maxContentWidth - elemTagWidth - 6);

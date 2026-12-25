@@ -4,6 +4,7 @@
   "cooldown_ticks": 200,
   "base_damage": 0.0,
   "extra_params": {
-    "drain_per_tick": 0.30
-  }
+    "drain_per_tick": 0.3
+  },
+  "requiredRank": "JONIN"
 }

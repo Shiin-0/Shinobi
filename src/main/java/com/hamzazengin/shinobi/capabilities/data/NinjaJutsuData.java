@@ -98,7 +98,7 @@ public class NinjaJutsuData {
             try {
                 Ability ability = NarutoAbilities.getAbility(jutsuId);
                 if (ability != null) {
-                    affinity = ChakraNatureLogic.hasNatureBonus(data, ability.getChakraElement());
+                    affinity = ChakraNatureLogic.hasNatureBonus(data, ability);
                 }
             } catch (Throwable ignored) {
                 // NarutoAbilities or registry may not be initialized in standalone unit tests

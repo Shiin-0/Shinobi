@@ -16,9 +16,9 @@
 
 ## Active Dōjutsu (`{{key:key.shinobi.dojutsu}}`)
 Only one eye technique can be active at a time; press `{{key:key.shinobi.dojutsu}}` to cycle:
-- **Sharingan (Uchiha):** 4 mastery stages (`0` / `1000` / `2500` / `5000`). Dodge scales 12% → 20% → 28% → 35% with night vision, speed, strength, and a nearby slowness/weakness aura.
+- **Sharingan (Uchiha):** 4 mastery stages (`0` / `200` / `450` / `700`). Dodge scales 12% → 20% → 28% → 35% with night vision, speed, strength, and a nearby slowness/weakness aura.
 - **Byakugan (Hyūga, Genin+):** 30-block wall-piercing Glowing detection. Gentle Fist melee locks enemy chakra regen for **5 seconds**.
-- **Rinnegan (Uchiha, Kage):** Requires Kage rank, Mangekyō (5000+ Sharingan mastery), Armored Susanoo (350+ mastery), 3+ Bosses, and 1+ S-Rank mission. Grants elemental chakra discount, Preta Path projectile absorption (35% DR, ×3 chakra gain), and Shinra Tensei.
+- **Rinnegan (Uchiha, Kage):** Requires Kage rank, Mangekyō (700+ Sharingan mastery), Armored Susanoo (350+ mastery), 3+ Bosses, and 1+ S-Rank mission. Grants elemental chakra discount, Preta Path projectile absorption (35% DR, ×3 chakra gain), and Shinra Tensei.
 
 ## All Active Abilities (48)
 - **Utility (3):** Chakra Leap, Water/Wall Walk, Chakra Charge.

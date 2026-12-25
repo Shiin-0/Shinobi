@@ -71,7 +71,7 @@ public class ArmoredSusanooAbility extends Ability implements Ability.Toggled, A
 
     @Override
     public float getDefaultChakraCost() {
-        return 75.0f;
+        return 140.0F;
     }
 
     @Override

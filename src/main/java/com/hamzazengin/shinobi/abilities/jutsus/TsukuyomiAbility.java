@@ -41,7 +41,7 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 45.0f;
+        return 80.0F;
     }
 
     @Override

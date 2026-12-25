@@ -116,7 +116,12 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
 
     @Override
     public ChakraElement getChakraElement() {
-        return ChakraElement.WATER;
+        return ChakraElement.NONE;
+    }
+
+    @Override
+    public float getDefaultChakraCost() {
+        return 2.0F;
     }
 
     @Override
@@ -142,7 +147,11 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         float cost = baseCost;
         if (ninjaData != null) {
             cost *= Ability.getChakraCostMultiplier(ninjaData.getAbilityMastery(this));
-            if (ChakraNatureLogic.hasNatureBonus(ninjaData, ChakraElement.WATER)) {
+            Identifier clan = ninjaData.getClan();
+            if (clan != null && ("shinobi".equalsIgnoreCase(clan.getPath()) || "hyuga".equalsIgnoreCase(clan.getPath()))) {
+                cost *= 0.90F;
+            }
+            if (matchesNatureAffinity(ninjaData)) {
                 cost *= ChakraNatureLogic.NATURE_COST_MULTIPLIER;
             }
             if (Ability.isRinneganActive(ninjaData)) {
@@ -152,7 +161,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (player != null) {
             ChakraElement hatAffinity = PlayerEvents.getKageHatElement(
                     player.getItemBySlot(EquipmentSlot.HEAD).getItem());
-            cost = Ability.applyElementalHatDiscount(hatAffinity, ChakraElement.WATER, cost);
+            cost = Ability.applyElementalHatDiscount(hatAffinity, getChakraElement(), cost);
         }
         return Math.max(0.01F, cost);
     }

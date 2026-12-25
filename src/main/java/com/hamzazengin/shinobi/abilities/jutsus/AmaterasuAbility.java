@@ -67,7 +67,7 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 110.0f;
+        return 150.0F;
     }
 
     @Override

@@ -50,12 +50,12 @@ public class BoneDanceAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public int getDefaultCooldown() {
-        return 15 * 20;
+        return 240;
     }
 
     @Override
     public float getDefaultChakraCost() {
-        return 32.0f;
+        return 60.0F;
     }
 
     @Override

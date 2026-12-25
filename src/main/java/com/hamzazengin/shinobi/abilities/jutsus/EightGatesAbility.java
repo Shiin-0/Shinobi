@@ -33,12 +33,12 @@ public class EightGatesAbility extends Ability implements Ability.Toggled, Abili
 
     public enum GateStage {
         GATE_1("kaimon", 0, 39, "1st Gate: Gate of Opening (Kaimon)", 0.05f),
-        GATE_2("kyumon", 40, 119, "2nd Gate: Gate of Healing (Ky\u016bmon)", 0.03f),
-        GATE_3("seimon", 120, 249, "3rd Gate: Gate of Life (Seimon)", 0.08f),
-        GATE_4("shomon", 250, 449, "4th Gate: Gate of Pain (Sh\u014dmon)", 0.12f),
-        GATE_5("tomon", 450, 699, "5th Gate: Gate of Limit (Tomon)", 0.16f),
-        GATE_6("keimon", 700, 999, "6th Gate: Gate of View (Keimon)", 0.20f),
-        GATE_7("kyumon_wonder", 1000, Integer.MAX_VALUE, "7th Gate: Gate of Wonder (Ky\u014dmon)", 0.25f);
+        GATE_2("kyumon", 40, 99, "2nd Gate: Gate of Healing (Ky\u016bmon)", 0.03f),
+        GATE_3("seimon", 100, 199, "3rd Gate: Gate of Life (Seimon)", 0.08f),
+        GATE_4("shomon", 200, 349, "4th Gate: Gate of Pain (Sh\u014dmon)", 0.12f),
+        GATE_5("tomon", 350, 499, "5th Gate: Gate of Limit (Tomon)", 0.16f),
+        GATE_6("keimon", 500, 699, "6th Gate: Gate of View (Keimon)", 0.20f),
+        GATE_7("kyumon_wonder", 700, Integer.MAX_VALUE, "7th Gate: Gate of Wonder (Ky\u014dmon)", 0.25f);
 
         private final String id;
         private final int minMastery;

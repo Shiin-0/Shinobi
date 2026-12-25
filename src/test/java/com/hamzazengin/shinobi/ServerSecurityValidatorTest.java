@@ -133,39 +133,46 @@ public class ServerSecurityValidatorTest {
         assertFalse(ServerSecurityValidator.hasSufficientChakra(ninjaData, sharingan, false));
         assertFalse(ServerSecurityValidator.hasSufficientChakra(ninjaData, byakugan, false));
 
-        // Exact tick chakra cost passes
-        float sharinganCost0 = sharingan.getTickChakraCost(ninjaData);
-        assertEquals(0.25f, sharinganCost0, 0.001f);
-        ninjaData.setChakra(sharinganCost0);
+        // Exact initial chakra cost passes (Sharingan & Byakugan default initial cost = 8.0f)
+        float sharinganInit = sharingan.getInitialChakraCost(ninjaData);
+        assertEquals(8.0f, sharinganInit, 0.001f);
+        ninjaData.setChakra(sharinganInit);
         assertTrue(ServerSecurityValidator.hasSufficientChakra(ninjaData, sharingan, false));
 
+        float byakuganInit = byakugan.getInitialChakraCost(ninjaData);
+        assertEquals(8.0f, byakuganInit, 0.001f);
+        ninjaData.setChakra(byakuganInit);
+        assertTrue(ServerSecurityValidator.hasSufficientChakra(ninjaData, byakugan, false));
+
+        float sharinganCost0 = sharingan.getTickChakraCost(ninjaData);
+        assertEquals(0.25f, sharinganCost0, 0.001f);
         float byakuganCost0 = byakugan.getTickChakraCost(ninjaData);
         assertEquals(0.25f, byakuganCost0, 0.001f);
-        ninjaData.setChakra(byakuganCost0);
-        assertTrue(ServerSecurityValidator.hasSufficientChakra(ninjaData, byakugan, false));
 
         // Mastery reduction lowers required chakra for Sharingan & Byakugan
         ninjaData.addMastery(sharingan.getRegistryName(), 1000);
         float sharinganCost1000 = sharingan.getTickChakraCost(ninjaData);
         assertEquals(0.15f, sharinganCost1000, 0.001f);
-        ninjaData.setChakra(sharinganCost1000 - 0.01f);
+        float sharinganInit1000 = sharingan.getInitialChakraCost(ninjaData);
+        ninjaData.setChakra(sharinganInit1000 - 0.01f);
         assertFalse(ServerSecurityValidator.hasSufficientChakra(ninjaData, sharingan, false));
-        ninjaData.setChakra(sharinganCost1000);
+        ninjaData.setChakra(sharinganInit1000);
         assertTrue(ServerSecurityValidator.hasSufficientChakra(ninjaData, sharingan, false));
 
         ninjaData.addMastery(byakugan.getRegistryName(), 700);
         float byakuganCost700 = byakugan.getTickChakraCost(ninjaData);
         assertEquals(0.15f, byakuganCost700, 0.001f);
-        ninjaData.setChakra(byakuganCost700 - 0.01f);
+        float byakuganInit700 = byakugan.getInitialChakraCost(ninjaData);
+        ninjaData.setChakra(byakuganInit700 - 0.01f);
         assertFalse(ServerSecurityValidator.hasSufficientChakra(ninjaData, byakugan, false));
-        ninjaData.setChakra(byakuganCost700);
+        ninjaData.setChakra(byakuganInit700);
         assertTrue(ServerSecurityValidator.hasSufficientChakra(ninjaData, byakugan, false));
 
         ninjaData.setChakra(20f);
         assertTrue(ServerSecurityValidator.hasSufficientChakra(ninjaData, sharingan, false));
         assertFalse(ServerSecurityValidator.hasSufficientChakra(ninjaData, susanoo, false));
 
-        ninjaData.setChakra(40f);
+        ninjaData.setChakra(70f);
         assertTrue(ServerSecurityValidator.hasSufficientChakra(ninjaData, susanoo, false));
     }
 

@@ -7,5 +7,6 @@
     "push_cost": 1.0,
     "steady_cost": 0.12,
     "wall_cost": 0.14
-  }
+  },
+  "requiredRank": "ACADEMY_STUDENT"
 }

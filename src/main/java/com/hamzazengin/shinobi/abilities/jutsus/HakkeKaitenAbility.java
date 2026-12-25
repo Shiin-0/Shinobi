@@ -85,6 +85,9 @@ public class HakkeKaitenAbility extends Ability implements Ability.Cooldown {
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float powerMult = getPowerMultiplier(mastery);
         float damage = this.getDamage(ninjaData);
+        if (ninjaData != null) {
+            damage = com.hamzazengin.shinobi.events.PlayerEvents.applyHyugaGentleFistJutsuBonus(damage, ninjaData.getClan());
+        }
         boolean byakuganOn = ninjaData != null && ninjaData.getToggleAbilityData() != null
                 && ninjaData.getToggleAbilityData().hasToggleAbility(NarutoAbilities.BYAKUGAN.getId());
         if (byakuganOn) {

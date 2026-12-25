@@ -49,7 +49,7 @@ public class ShadowPossessionAbility extends Ability implements Ability.Cooldown
 
     @Override
     public float getDefaultChakraCost() {
-        return 22.0f;
+        return 32.0F;
     }
 
     @Override

@@ -246,7 +246,7 @@ class P1JutsuBalanceTest {
         waterWalk.setRegistryName(waterWalkId);
         data.setChakra(2.0f);
         assertTrue(waterWalk.handleCost(null, data, 0));
-        assertEquals(0.0f, data.getChakra(), 0.001f);
+        assertEquals(0.2f, data.getChakra(), 0.001f);
 
         LeapAbility leap = new LeapAbility();
         leap.setRegistryName(leapId);
@@ -254,7 +254,7 @@ class P1JutsuBalanceTest {
         data.setChakra(10.0f);
         data.setStamina(20.0f);
         assertTrue(leap.handleCost(null, data, 0));
-        assertEquals(7.0f, data.getChakra(), 0.001f);
+        assertEquals(7.3f, data.getChakra(), 0.001f);
         assertEquals(8.0f, data.getStamina(), 0.001f);
 
         EightGatesAbility eightGates = new EightGatesAbility();
@@ -264,7 +264,7 @@ class P1JutsuBalanceTest {
         data.setStamina(25.0f);
         data.getToggleAbilityData().addAbilityStarted(null, data, eightGates);
         assertTrue(eightGates.handleCost(null, data, 0));
-        assertEquals(8.0f, data.getChakra(), 0.001f);
+        assertEquals(8.2f, data.getChakra(), 0.001f);
         assertEquals(5.0f, data.getStamina(), 0.001f);
         data.getToggleAbilityData().incrementAbilityTicks(eightGatesId);
         assertTrue(eightGates.handleCost(null, data, 0));
@@ -288,7 +288,7 @@ class P1JutsuBalanceTest {
         data.setChakra(20.0f);
         data.setStamina(10.0f);
         assertTrue(kawarimi.handleCost(null, data, 0));
-        assertEquals(2.0f, data.getChakra(), 0.001f);
+        assertEquals(3.8f, data.getChakra(), 0.001f);
         assertEquals(4.0f, data.getStamina(), 0.001f);
     }
 

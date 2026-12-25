@@ -32,7 +32,7 @@ import java.util.List;
  */
 public class EighthGateOfDeathAbility extends Ability implements Ability.Toggled, Ability.HandleEnded {
 
-    public static final int REQUIRED_MASTERY = 5000; // Requires mastery of Gate 7 (Kyōmon)
+    public static final int REQUIRED_MASTERY = EightGatesAbility.GateStage.GATE_7.getMinMastery(); // Requires mastery of Gate 7 (Kyōmon, 700)
 
     @Override
     public ActivationType activationType() {

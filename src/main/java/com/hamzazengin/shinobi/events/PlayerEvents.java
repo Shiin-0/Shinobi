@@ -98,6 +98,12 @@ public class PlayerEvents {
 
     private static final Identifier KAGUYA_CLAN_ID =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "kaguya");
+    public static final Identifier HYUGA_CLAN_ID =
+            Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "hyuga");
+    public static final float HYUGA_UNARMED_DAMAGE_BONUS = 2.0F;
+    public static final float HYUGA_GENTLE_FIST_JUTSU_MULTIPLIER = 1.10F;
+    public static final float HYUGA_CHAKRA_DRAIN_AMOUNT = 6.0F;
+    public static final int HYUGA_CHAKRA_DRAIN_COOLDOWN_TICKS = 40;
     private static final String VISITED_STRUCTURES_KEY = "shinobi_visited_structures";
     private static final TagKey<Structure> SHINOBI_VILLAGES_TAG =
             TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "shinobi_villages"));
@@ -110,6 +116,7 @@ public class PlayerEvents {
     private static final Map<UUID, Long> SHARINGAN_DODGE_COOLDOWNS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> SHARINGAN_GENJUTSU_COOLDOWNS = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> PRETA_PATH_COOLDOWNS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> HYUGA_DRAIN_COOLDOWNS = new ConcurrentHashMap<>();
     private static final Map<UUID, CachedMovementState> MOVEMENT_STATE_CACHE = new ConcurrentHashMap<>();
 
     private record CachedMovementState(String rank, float moveBonus, float stealthBonus, boolean crouching) {
@@ -318,6 +325,45 @@ public class PlayerEvents {
                 ? activeJutsuId.substring(activeJutsuId.indexOf(':') + 1)
                 : activeJutsuId;
         return "bone_dance".equals(normalized) || "digital_shrapnel".equals(normalized);
+    }
+
+    public static float applyHyugaGentleFistJutsuBonus(float baseDamage, @Nullable Identifier clan) {
+        if (baseDamage <= 0.0F || !HYUGA_CLAN_ID.equals(clan)) {
+            return Math.max(0.0F, baseDamage);
+        }
+        return baseDamage * HYUGA_GENTLE_FIST_JUTSU_MULTIPLIER;
+    }
+
+    public static float applyHyugaUnarmedDamageBonus(float baseDamage, @Nullable Identifier clan,
+                                                     boolean isMainHandEmpty, boolean isDirectMelee) {
+        if (!HYUGA_CLAN_ID.equals(clan) || !isMainHandEmpty || !isDirectMelee) {
+            return baseDamage;
+        }
+        return baseDamage + HYUGA_UNARMED_DAMAGE_BONUS;
+    }
+
+    /**
+     * Attempts a cooldown-gated Gentle Fist chakra drain on a non-ally, non-creative/spectator target.
+     * Returns the amount of chakra actually drained (always {@code >= 0}).
+     */
+    public static float tryApplyHyugaChakraDrain(@Nullable UUID attackerId,
+                                                 @Nullable com.hamzazengin.shinobi.capabilities.INinjaData victimData,
+                                                 boolean victimCreativeOrSpectator,
+                                                 long currentTick) {
+        if (attackerId == null || victimData == null || victimCreativeOrSpectator) {
+            return 0.0F;
+        }
+        if (!isDojutsuCooldownReady(HYUGA_DRAIN_COOLDOWNS, attackerId, currentTick, HYUGA_CHAKRA_DRAIN_COOLDOWN_TICKS)) {
+            return 0.0F;
+        }
+        float currentChakra = Math.max(0.0F, victimData.getChakra());
+        if (currentChakra <= 0.0F) {
+            return 0.0F;
+        }
+        float drained = Math.min(currentChakra, HYUGA_CHAKRA_DRAIN_AMOUNT);
+        victimData.setChakra(currentChakra - drained);
+        recordDojutsuCooldown(HYUGA_DRAIN_COOLDOWNS, attackerId, currentTick);
+        return drained;
     }
 
     @Nullable
@@ -614,6 +660,16 @@ public class PlayerEvents {
             boolean isMainHandEmpty = attacker.getMainHandItem().isEmpty();
 
             amount = applyRankUnarmedDamageBonus(amount, attackerRank, isMainHandEmpty, isDirectMelee);
+            amount = applyHyugaUnarmedDamageBonus(amount, attackerData.getClan(), isMainHandEmpty, isDirectMelee);
+
+            if (HYUGA_CLAN_ID.equals(attackerData.getClan())
+                    && isDirectMelee && isMainHandEmpty
+                    && victim instanceof ServerPlayer targetPlayer
+                    && !targetPlayer.isCreative() && !targetPlayer.isSpectator()
+                    && !com.hamzazengin.shinobi.squad.SquadManager.isFriendlyFireBlocked(attacker.getUUID(), targetPlayer.getUUID())) {
+                NinjaData targetData = targetPlayer.getData(NinjaCapabilityHandler.NINJA_DATA);
+                tryApplyHyugaChakraDrain(attacker.getUUID(), targetData, false, victim.level().getGameTime());
+            }
 
             if (isKaguyaDamageBoosted(attackerData.getClan(), isDirectMelee, attackerData.getActiveHandJutsu())
                     || (KAGUYA_CLAN_ID.equals(attackerData.getClan()) && directEntity instanceof BoneShrapnelEntity)) {
@@ -800,6 +856,7 @@ public class PlayerEvents {
         SHARINGAN_DODGE_COOLDOWNS.remove(id);
         SHARINGAN_GENJUTSU_COOLDOWNS.remove(id);
         PRETA_PATH_COOLDOWNS.remove(id);
+        HYUGA_DRAIN_COOLDOWNS.remove(id);
         HiraishinMarkerTracker.clearMarker(id);
         com.hamzazengin.shinobi.abilities.utility.DodgeHelper.clearPlayerState(id);
         com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(id);
@@ -816,6 +873,7 @@ public class PlayerEvents {
         SHARINGAN_DODGE_COOLDOWNS.clear();
         SHARINGAN_GENJUTSU_COOLDOWNS.clear();
         PRETA_PATH_COOLDOWNS.clear();
+        HYUGA_DRAIN_COOLDOWNS.clear();
         com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearAllState();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
         com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearAllGrace();
