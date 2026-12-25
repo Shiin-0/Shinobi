@@ -5,6 +5,7 @@ import com.hamzazengin.shinobi.capabilities.ChakraNatureLogic;
 import com.hamzazengin.shinobi.capabilities.CooldownTickEvent;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
+import com.hamzazengin.shinobi.config.NarutoConfig;
 import com.hamzazengin.shinobi.events.PlayerEvents;
 import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.ChatFormatting;
