@@ -523,7 +523,7 @@ public abstract class Ability {
         }
         if (player != null) {
             ChakraElement hatAffinity = PlayerEvents.getKageHatElement(
-                    player.getItemBySlot(EquipmentSlot.HEAD).getItem());
+                    com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.resolvePrimaryKageHat(player));
             cost = applyElementalHatDiscount(hatAffinity, getChakraElement(), cost);
         }
         return Math.max(1.0F, cost);

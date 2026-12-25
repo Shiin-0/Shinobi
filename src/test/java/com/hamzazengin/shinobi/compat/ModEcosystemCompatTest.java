@@ -41,6 +41,10 @@ class ModEcosystemCompatTest {
         while (anbu.find()) {
             ids.add("shinobi:" + anbu.group(1));
         }
+        Matcher armor = Pattern.compile("registerArmor\\(\\s*\"([^\"]+)\"").matcher(source);
+        while (armor.find()) {
+            ids.add("shinobi:" + armor.group(1));
+        }
         return ids;
     }
 

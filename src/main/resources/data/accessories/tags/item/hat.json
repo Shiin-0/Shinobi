@@ -1,6 +1,11 @@
 {
   "replace": false,
   "values": [
+    "shinobi:kage_hat",
+    "shinobi:kazekage_hat",
+    "shinobi:mizukage_hat",
+    "shinobi:raikage_hat",
+    "shinobi:tsuchikage_hat",
     "shinobi:red_anbu_mask",
     "shinobi:yellow_anbu_mask",
     "shinobi:green_anbu_mask",

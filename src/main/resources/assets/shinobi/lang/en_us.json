@@ -1079,5 +1079,13 @@
   "shinobi.configuration.section.shinobi.synced.toml": "Server Settings",
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Server Settings",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Synced gameplay balance, combat, jutsu, and world settings",
-  "shinobi.configuration.maxActiveClonesPerPlayer": "Max Active Shadow Clones Per Player"
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Max Active Shadow Clones Per Player",
+  "jei.shinobi.info.jutsu_scrolls": "Right-click a named Jutsu Scroll to unlock that jutsu directly. Blank Jutsu Scrolls can be used to record or obtain jutsu scrolls from village chests, rogue ninjas, and boss encounters.",
+  "jei.shinobi.info.chakra_paper": "Right-click to discover your natural Chakra Nature affinity. Matching elemental jutsus gain reduced chakra cost and bonus damage.",
+  "jei.shinobi.info.summoning_contract_scroll": "Right-click to sign a summoning contract (Toad, Snake, Slug, or Wolf) allowing you to summon combat allies with the Summoning Jutsu.",
+  "jei.shinobi.info.clan_rebirth_scroll": "Rare scroll found in endgame loot and boss encounters. Right-click to reset and choose a new Shinobi clan.",
+  "jei.shinobi.info.twin_tanto": "Sneak + Right-click while holding Twin Tantō to toggle dual-wield mode. Automatically manages the temporary offhand blade.",
+  "jei.shinobi.info.sealed_ammo_scroll": "Stores thrown shinobi weapons such as Kunai, Shuriken, Senbon, and Flash Bombs. Fits in Curios/Accessories belt slots.",
+  "jei.shinobi.info.kage_hats": "High-tier village hats granting +60 Max Chakra, elemental bonuses, and an ally aura. Only one Kage Hat bonus can be active at a time (anti-stacking across vanilla and Curios/Accessories slots).",
+  "jei.shinobi.info.boss_drops": "Iconic gear dropped by Shinobi structure bosses: Gunbai Uchiwa from the Uchiha Guardian Boss (Uchiha Shrine) and Sage Cloak from the Toad Sage Trial Boss (Myōbokuzan Sanctuary)."
 }

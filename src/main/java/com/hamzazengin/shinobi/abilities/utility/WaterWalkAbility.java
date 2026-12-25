@@ -117,7 +117,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         }
         if (player != null) {
             ChakraElement hatAffinity = PlayerEvents.getKageHatElement(
-                    player.getItemBySlot(EquipmentSlot.HEAD).getItem());
+                    com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.resolvePrimaryKageHat(player));
             cost = Ability.applyElementalHatDiscount(hatAffinity, getChakraElement(), cost);
         }
         return Math.max(0.01F, cost);

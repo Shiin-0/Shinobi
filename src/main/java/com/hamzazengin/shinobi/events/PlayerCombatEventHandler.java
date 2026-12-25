@@ -331,7 +331,7 @@ final class PlayerCombatEventHandler {
             }
 
             ChakraElement hatAffinity = PlayerEquipmentBonusHandler.getKageHatElement(
-                    defender.getItemBySlot(EquipmentSlot.HEAD).getItem());
+                    com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.resolvePrimaryKageHat(defender));
             amount = applyVillageArmorDamageReduction(
                     amount,
                     hatAffinity,

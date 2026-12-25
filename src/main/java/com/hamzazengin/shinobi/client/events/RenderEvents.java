@@ -40,13 +40,9 @@ public class RenderEvents {
             return;
         }
         Entity entity = event.getEntity();
-        if (entity instanceof LivingEntity living) {
-            ItemStack headStack = living.getItemBySlot(EquipmentSlot.HEAD);
-            if (!headStack.isEmpty()
-                    && headStack.getItem() instanceof IShouldHideNameplate hideNameplate
-                    && hideNameplate.shouldHideNameplate(living)) {
-                event.setCanRender(TriState.FALSE);
-            }
+        if (entity instanceof LivingEntity living
+                && com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.shouldHideNameplate(living)) {
+            event.setCanRender(TriState.FALSE);
         }
     }
 

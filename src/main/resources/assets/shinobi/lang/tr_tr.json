@@ -1079,5 +1079,13 @@
   "shinobi.configuration.section.shinobi.synced.toml": "Sunucu Ayarları",
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Sunucu Ayarları",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Senkronize oynanış dengesi, savaş, jutsu ve dünya ayarları",
-  "shinobi.configuration.maxActiveClonesPerPlayer": "Oyuncu Başına Maks. Aktif Gölge Klonu"
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Oyuncu Başına Maks. Aktif Gölge Klonu",
+  "jei.shinobi.info.jutsu_scrolls": "İsimli bir Jutsu Parşömenine sağ tıklayarak ilgili jutsuyu doğrudan açabilirsin. Boş Jutsu Parşömenleri köy sandıkları, kaçak ninjalar ve boss karşılaşmalarından elde edilir.",
+  "jei.shinobi.info.chakra_paper": "Doğal Çakra Element yatkınlığını keşfetmek için sağ tıkla. Elementle eşleşen jutsular daha az çakra harcar ve ekstra hasar verir.",
+  "jei.shinobi.info.summoning_contract_scroll": "Savaş müttefikleri çağırmak için Çağırma Sözleşmesi (Kurbağa, Yılan, Sümüklüböcek veya Kurt) imzalamak üzere sağ tıkla.",
+  "jei.shinobi.info.clan_rebirth_scroll": "İleri seviye ganimetlerde ve boss karşılaşmalarında bulunan nadir parşömen. Klanını sıfırlayıp yeni bir klan seçmek için sağ tıkla.",
+  "jei.shinobi.info.twin_tanto": "İkiz Tantō tutarken Eğil + Sağ Tık ile çift el modunu açıp kapatabilirsin. Geçici sol el kılıcını otomatik yönetir.",
+  "jei.shinobi.info.sealed_ammo_scroll": "Kunai, Şuriken, Senbon ve Flaş Bombası gibi fırlatılabilir shinobi silahlarını depolar. Curios/Accessories kemer slotlarına takılabilir.",
+  "jei.shinobi.info.kage_hats": "+60 Maks Çakra, element bonusu ve müttefik aurası veren üst düzey köy şapkaları. Aynı anda yalnızca tek bir Kage Şapkası bonusu aktif olur (vanilla ve Curios/Accessories arasında çiftlenmez).",
+  "jei.shinobi.info.boss_drops": "Shinobi yapı bosslarından düşen efsanevi ekipmanlar: Gunbai Uchiwa (Uchiha Tapınağı Muhafızı) ve Bilge Pelerini (Myōbokuzan Kurbağa Bilge Sınavı Bossu)."
 }
