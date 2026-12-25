@@ -1079,5 +1079,13 @@
   "shinobi.configuration.section.shinobi.synced.toml": "Ajustes del servidor",
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Ajustes del servidor",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Ajustes sincronizados de equilibrio, combate, jutsu y mundo",
-  "shinobi.configuration.maxActiveClonesPerPlayer": "Máx. clones de sombra activos por jugador"
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Máx. clones de sombra activos por jugador",
+  "jei.shinobi.info.jutsu_scrolls": "Haz clic derecho en un Pergamino de Jutsu con nombre para desbloquear ese jutsu. Los Pergaminos en blanco se obtienen en cofres de aldeas, ninjas renegados y jefes.",
+  "jei.shinobi.info.chakra_paper": "Haz clic derecho para descubrir tu afinidad elemental natural de Chakra. Los jutsus compatibles cuestan menos chakra y causan más daño.",
+  "jei.shinobi.info.summoning_contract_scroll": "Haz clic derecho para firmar un contrato de invocación (Sapo, Serpiente, Babosa o Lobo) y convocar aliados en combate.",
+  "jei.shinobi.info.clan_rebirth_scroll": "Pergamino raro obtenido en botín avanzado y jefes. Haz clic derecho para reiniciar y elegir un nuevo clan Shinobi.",
+  "jei.shinobi.info.twin_tanto": "Agáchate + clic derecho con Twin Tantō para alternar el modo de doble hoja. Gestiona automáticamente la hoja secundaria temporal.",
+  "jei.shinobi.info.sealed_ammo_scroll": "Almacena armas arrojadizas como Kunai, Shuriken, Senbon y Bombas de luz. Compatible con ranuras de cinturón de Curios/Accessories.",
+  "jei.shinobi.info.kage_hats": "Sombreros de aldea de alto nivel que otorgan +60 Chakra máx., bonos elementales y aura aliada. Solo aplica un Sombrero Kage a la vez (sin acumulación con Curios/Accessories).",
+  "jei.shinobi.info.boss_drops": "Equipo icónico de jefes: Gunbai Uchiwa del Guardián Uchiha (Santuario Uchiha) y Capa del Sabio del Jefe Sapo Sabio (Santuario Myōbokuzan)."
 }

@@ -1079,5 +1079,13 @@
   "shinobi.configuration.section.shinobi.synced.toml": "Configurações do servidor",
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Configurações do servidor",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Configurações sincronizadas de balanceamento, combate, jutsu e mundo",
-  "shinobi.configuration.maxActiveClonesPerPlayer": "Máx. clones das sombras ativos por jogador"
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Máx. clones das sombras ativos por jogador",
+  "jei.shinobi.info.jutsu_scrolls": "Clique com o botão direito em um Pergaminho de Jutsu nomeado para desbloqueá-lo. Pergaminhos em branco são encontrados em baús de vilas, ninjas renegados e chefes.",
+  "jei.shinobi.info.chakra_paper": "Clique com o botão direito para descobrir sua afinidade elemental de Chakra. Jutsus correspondentes custam menos chakra e causam dano bônus.",
+  "jei.shinobi.info.summoning_contract_scroll": "Clique com o botão direito para assinar um contrato de invocação (Sapo, Cobra, Lesma ou Lobo) e invocar aliados.",
+  "jei.shinobi.info.clan_rebirth_scroll": "Pergaminho raro encontrado em chefes e saques avançados. Clique com o botão direito para redefinir e escolher um novo clã Shinobi.",
+  "jei.shinobi.info.twin_tanto": "Agachar + botão direito segurando Twin Tantō alterna o modo de duas lâminas. Gerencia automaticamente a lâmina secundária temporária.",
+  "jei.shinobi.info.sealed_ammo_scroll": "Armazena armas arremessáveis como Kunai, Shuriken, Senbon e Bombas de Luz. Compatível com o slot de cinto Curios/Accessories.",
+  "jei.shinobi.info.kage_hats": "Chapéus de vila que concedem +60 Chakra máx., bônus elementais e aura aliada. Apenas um Chapéu Kage funciona por vez (anti-acumulação com Curios/Accessories).",
+  "jei.shinobi.info.boss_drops": "Equipamento icônico de chefes: Gunbai Uchiwa do Guardião Uchiha (Santuário Uchiha) e Capa do Sábio do Chefe Sapo Sábio (Santuário Myōbokuzan)."
 }

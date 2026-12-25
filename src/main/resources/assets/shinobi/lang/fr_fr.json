@@ -1079,5 +1079,13 @@
   "shinobi.configuration.section.shinobi.synced.toml": "Paramètres du serveur",
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Paramètres du serveur",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Paramètres synchronisés d'équilibrage, combat, jutsu et monde",
-  "shinobi.configuration.maxActiveClonesPerPlayer": "Max. clones d'ombre actifs par joueur"
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Max. clones d'ombre actifs par joueur",
+  "jei.shinobi.info.jutsu_scrolls": "Clic droit sur un Parchemin de Jutsu nommé pour débloquer la technique. Les Parchemins vierges se trouvent dans les coffres de village, sur les ninjas déserteurs et les boss.",
+  "jei.shinobi.info.chakra_paper": "Clic droit pour découvrir votre affinité élémentaire de Chakra. Les jutsus assortis coûtent moins de chakra et infligent plus de dégâts.",
+  "jei.shinobi.info.summoning_contract_scroll": "Clic droit pour signer un contrat d'invocation (Crapaud, Serpent, Limace ou Loup) et invoquer des alliés.",
+  "jei.shinobi.info.clan_rebirth_scroll": "Parchemin rare obtenu sur les boss et dans le butin avancé. Clic droit pour réinitialiser et choisir un nouveau clan Shinobi.",
+  "jei.shinobi.info.twin_tanto": "Accroupi + clic droit avec Twin Tantō pour basculer en mode double lame. Gère automatiquement la lame secondaire temporaire.",
+  "jei.shinobi.info.sealed_ammo_scroll": "Stocke les armes de lancer comme Kunai, Shuriken, Senbon et Bombes flash. Compatible avec les emplacements de ceinture Curios/Accessories.",
+  "jei.shinobi.info.kage_hats": "Chapeaux de village offrant +60 Chakra max, des bonus élémentaires et une aura alliée. Un seul chapeau Kage s'applique à la fois (anti-cumul Curios/Accessories).",
+  "jei.shinobi.info.boss_drops": "Équipement des boss : Gunbai Uchiwa du Gardien Uchiha (Sanctuaire Uchiha) et Cape du Sage du Boss Crapaud Sage (Sanctuaire Myōbokuzan)."
 }

@@ -1079,5 +1079,13 @@
   "shinobi.configuration.section.shinobi.synced.toml": "サーバー設定",
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — サーバー設定",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "同期されるゲームバランス・戦闘・忍術・ワールド設定",
-  "shinobi.configuration.maxActiveClonesPerPlayer": "プレイヤー毎の最大同時影分身数"
+  "shinobi.configuration.maxActiveClonesPerPlayer": "プレイヤー毎の最大同時影分身数",
+  "jei.shinobi.info.jutsu_scrolls": "名前付き術の巻物を右クリックするとその術を直接習得できます。白紙の巻物は里のチェスト、抜け忍、ボス戦から入手できます。",
+  "jei.shinobi.info.chakra_paper": "右クリックで自身のチャクラ性質変化を判定します。属性が一致する術は消費チャクラが減り、威力が増加します。",
+  "jei.shinobi.info.summoning_contract_scroll": "右クリックで口寄せ契約（蝦蟇・蛇・蛞蝓・忍犬）を結び、戦闘の仲間を口寄せできます。",
+  "jei.shinobi.info.clan_rebirth_scroll": "ボス戦や高難度報酬で手に入る希少な巻物。右クリックで一族をリセットし新しく選べます。",
+  "jei.shinobi.info.twin_tanto": "双短刀を持ってスニーク＋右クリックで二刀流モードを切り替えます。一時的なオフハンド刃を自動管理します。",
+  "jei.shinobi.info.sealed_ammo_scroll": "クナイ、手裏剣、千本、閃光玉などの投擲武器を収納します。Curios/Accessoriesのベルト枠に装着可能です。",
+  "jei.shinobi.info.kage_hats": "最大チャクラ+60、属性ボーナス、味方オーラを付与する里の長帽子。同時に有効になるのは1つのみ（バニラとCurios/Accessories間の重複防止）。",
+  "jei.shinobi.info.boss_drops": "構造物ボスの固有ドロップ：うちはの守護者ボス（うちは神社）から軍配団扇、仙人試練ボス（妙木山）から仙人マント。"
 }

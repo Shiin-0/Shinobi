@@ -1079,5 +1079,13 @@
   "shinobi.configuration.section.shinobi.synced.toml": "Настройки сервера",
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Настройки сервера",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Синхронизируемые настройки баланса, боя, дзюцу и мира",
-  "shinobi.configuration.maxActiveClonesPerPlayer": "Макс. активных теневых клонов на игрока"
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Макс. активных теневых клонов на игрока",
+  "jei.shinobi.info.jutsu_scrolls": "Нажмите ПКМ по именному свитку дзюцу, чтобы изучить технику. Пустые свитки встречаются в сундуках деревень, у отступников и боссов.",
+  "jei.shinobi.info.chakra_paper": "Нажмите ПКМ, чтобы узнать вашу природную стихию чакры. Совпадающие техники тратят меньше чакры и наносят больше урона.",
+  "jei.shinobi.info.summoning_contract_scroll": "Нажмите ПКМ, чтобы подписать контракт призыва (Жаба, Змея, Слизень или Волк) и призывать союзников.",
+  "jei.shinobi.info.clan_rebirth_scroll": "Редкий свиток из поздней добычи и боссов. Нажмите ПКМ, чтобы сбросить и выбрать новый клан Шиноби.",
+  "jei.shinobi.info.twin_tanto": "Присед + ПКМ с Twin Tantō переключает режим парных клинков и автоматически управляет временным клинком во второй руке.",
+  "jei.shinobi.info.sealed_ammo_scroll": "Хранит метательное оружие: кунаи, сюрикены, сенбоны и светошумовые бомбы. Подходит для слота пояса Curios/Accessories.",
+  "jei.shinobi.info.kage_hats": "Шляпы деревень, дающие +60 макс. чакры, стихийные бонусы и ауру союзникам. Одновременно действует только одна шляпа Каге (защита от суммирования с Curios/Accessories).",
+  "jei.shinobi.info.boss_drops": "Уникальная добыча с боссов: Гунбай Учиха со Стража Учиха (Святилище Учиха) и Плащ Мудреца с Босса Жабьего Мудреца (Святилище Мёбокудзан)."
 }

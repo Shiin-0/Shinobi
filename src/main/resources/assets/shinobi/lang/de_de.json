@@ -1079,5 +1079,13 @@
   "shinobi.configuration.section.shinobi.synced.toml": "Server-Einstellungen",
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Server-Einstellungen",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Synchronisierte Gameplay-, Kampf-, Jutsu- und Welteinstellungen",
-  "shinobi.configuration.maxActiveClonesPerPlayer": "Max. aktive Schattenklone pro Spieler"
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Max. aktive Schattenklone pro Spieler",
+  "jei.shinobi.info.jutsu_scrolls": "Klicke mit der rechten Maustaste auf eine benannte Jutsu-Schriftrolle, um das Jutsu freizuschalten. Leere Jutsu-Schriftrollen findest du in Dorftruhen, bei abtrünnigen Ninjas und Bossen.",
+  "jei.shinobi.info.chakra_paper": "Rechtsklick, um deine natürliche Chakra-Elementaffinität zu entdecken. Passende Element-Jutsus kosten weniger Chakra und verursachen mehr Schaden.",
+  "jei.shinobi.info.summoning_contract_scroll": "Rechtsklick, um einen Beschwörungsvertrag (Kröte, Schlange, Schnecke oder Wolf) zu unterzeichnen und Verbündete zu beschwören.",
+  "jei.shinobi.info.clan_rebirth_scroll": "Seltene Schriftrolle aus Boss- und Endspiel-Beute. Rechtsklick, um deinen Shinobi-Clan zurückzusetzen und neu zu wählen.",
+  "jei.shinobi.info.twin_tanto": "Schleichen + Rechtsklick mit dem Twin Tantō schaltet den Zweihandmodus um und verwaltet automatisch die temporäre Zweithandklinge.",
+  "jei.shinobi.info.sealed_ammo_scroll": "Lagert Wurfwaffen wie Kunai, Shuriken, Senbon und Blendbomben. Passt in Curios/Accessories-Gürtelslots.",
+  "jei.shinobi.info.kage_hats": "Hochstufige Dorfhüte mit +60 Max-Chakra, Elementboni und Verbündeten-Aura. Es zählt nur ein Kage-Hut gleichzeitig (kein Stacking mit Curios/Accessories).",
+  "jei.shinobi.info.boss_drops": "Ikonische Boss-Beute: Gunbai Uchiwa vom Uchiha-Wächterboss (Uchiha-Schrein) und Weisenumhang vom Krötenweisen-Prüfungsboss (Myōbokuzan-Heiligtum)."
 }
