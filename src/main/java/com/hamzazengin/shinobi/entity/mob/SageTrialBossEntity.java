@@ -10,13 +10,17 @@ import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMission;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
+import com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuAttackGoal;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuUser;
+import com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper;
+import com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation;
 import com.hamzazengin.shinobi.item.NarutoItems;
 import com.hamzazengin.shinobi.registries.NarutoRegistries;
 import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -39,8 +43,6 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -57,6 +59,7 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
@@ -64,6 +67,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -76,14 +80,14 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 
 /**
- * Toad Sage Trial Boss (Kurbağa Bilge Sınavı Bossu)
+ * Toad Sage Trial Boss (Kurbağa Bilge Sınavı Bossu).
  * Waits peacefully at the Myōbokuzan Shrine until challenged via right-click or attack.
- * Phase 1 uses Water/Wind jutsus, melee, and toad leap-slams; Phase 2 (<50% HP) unleashes
- * Nature Energy bursts, self-buffs, and periodic knockback shockwaves.
+ * Delegates phase transition/ambient logic to {@link SageTrialBossPhaseHelper} and special attack
+ * execution to {@link SageTrialBossAttackHelper}.
  * Defeating this boss unlocks {@code shinobi:sage_mode} for participating duelists.
  * Entity drops are defined in {@code data/shinobi/loot_table/entities/sage_trial_boss.json}.
  */
-public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser, com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker {
+public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser, ChakraWaterWalker {
 
     public static final Identifier SAGE_MODE_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "sage_mode");
     public static final double BOSS_PARTICIPATION_RADIUS = 32.0D;
@@ -134,12 +138,12 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
         super(type, level);
         this.xpReward = 200;
         this.bossEvent.setVisible(false);
-        this.setPathfindingMalus(net.minecraft.world.level.pathfinder.PathType.WATER, 0.0F);
+        this.setPathfindingMalus(PathType.WATER, 0.0F);
     }
 
     @Override
-    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
-        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
+    protected PathNavigation createNavigation(Level level) {
+        return new ShinobiWaterWalkNavigation(this, level);
     }
 
     public BossTelegraphHelper.TelegraphType getActiveTelegraph() {
@@ -169,6 +173,24 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
 
     public boolean isPhaseTwo() {
         return this.phaseTwoTriggered || this.entityData.get(DATA_PHASE_TWO);
+    }
+
+    Set<ServerPlayer> getTrackingPlayers() {
+        return this.trackingPlayers;
+    }
+
+    void markPhaseTwoTriggered() {
+        this.phaseTwoTriggered = true;
+        this.entityData.set(DATA_PHASE_TWO, true);
+        this.dashCooldown = Math.min(this.dashCooldown, 20);
+        this.shockwaveCooldown = 130;
+        this.pendingPhase2Shockwave = true;
+    }
+
+    void armLeapSlam() {
+        this.leapSlamArmed = true;
+        this.leapAirTicks = 0;
+        this.entityData.set(DATA_LEAP_TICKS, LEAP_ANIM_DURATION);
     }
 
     public float getLeapAnimation(float partialTick) {
@@ -301,7 +323,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
     }
 
     public static boolean shouldTriggerPhaseTwo(float health, float maxHealth, boolean phaseTwoTriggered) {
-        return !phaseTwoTriggered && maxHealth > 0.0F && health <= maxHealth * 0.5F;
+        return SageTrialBossPhaseHelper.shouldTriggerPhaseTwo(health, maxHealth, phaseTwoTriggered);
     }
 
     @Override
@@ -355,8 +377,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
     public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
         boolean result = super.hurtServer(serverLevel, source, amount);
         if (result) {
-            Entity controller = com.hamzazengin.shinobi.util.WorldProtectionHelper
-                    .resolveControllingEntity(serverLevel, source.getEntity());
+            Entity controller = WorldProtectionHelper.resolveControllingEntity(serverLevel, source.getEntity());
             if (controller instanceof Player player) {
                 this.participantUuids.add(player.getUUID());
                 if (!this.duelActive) {
@@ -429,121 +450,100 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
             this.bossEvent.addPlayer(sp);
         }
 
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, this.blockPosition(), NarutoSounds.SAGE_BOSS_ROAR.get(),
-                    SoundSource.HOSTILE, 1.35F, 0.98F);
-            serverLevel.playSound(null, this.blockPosition(), NarutoSounds.JUTSU_CAST.get(),
-                    SoundSource.HOSTILE, 1.1F, 0.90F);
-            serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.0D, this.getZ(),
-                    20, 0.55D, 0.6D, 0.55D, 0.05D,
-                    ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            serverLevel.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.1D, this.getZ(),
-                    14, 0.45D, 0.5D, 0.45D, 0.04D,
-                    ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        }
-
-        Component msg = Component.translatable("entity.shinobi.sage_trial_boss.challenge")
-                .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD);
-        for (ServerPlayer sp : this.trackingPlayers) {
-            sp.sendSystemMessage(msg);
-        }
-        if (challenger instanceof ServerPlayer sp && !this.trackingPlayers.contains(sp)) {
-            sp.sendSystemMessage(msg);
-        }
+        SageTrialBossPhaseHelper.playDuelActivationEffects(this, challenger, this.trackingPlayers);
     }
 
     @Override
     public void tick() {
         this.prevLeapTicks = this.entityData.get(DATA_LEAP_TICKS);
         super.tick();
-        com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.tickWaterWalk(this);
+        ShinobiWaterWalkHelper.tickWaterWalk(this);
 
         if (this.level().isClientSide()) {
-            this.spawnClientAmbientParticles();
+            SageTrialBossPhaseHelper.spawnClientAmbientParticles(this);
             return;
         }
 
-        if (this.level() instanceof ServerLevel serverLevel) {
-            if (!this.isAlive() || this.isDeadOrDying()) {
-                this.clearTelegraph();
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        if (!this.isAlive() || this.isDeadOrDying()) {
+            this.clearTelegraph();
+            this.leapSlamArmed = false;
+            this.leapAirTicks = 0;
+            return;
+        }
+        if (this.tickCount == 1 && this.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
+            this.equipDefaultGear();
+        }
+
+        int currentLeap = this.entityData.get(DATA_LEAP_TICKS);
+        if (currentLeap > 0) {
+            this.entityData.set(DATA_LEAP_TICKS, currentLeap - 1);
+        }
+
+        if (this.leapSlamArmed) {
+            this.leapAirTicks++;
+            if (this.onGround() && this.leapAirTicks >= 4) {
+                SageTrialBossAttackHelper.performToadGroundSlam(this, serverLevel);
                 this.leapSlamArmed = false;
                 this.leapAirTicks = 0;
+            } else if (this.leapAirTicks > 40) {
+                this.leapSlamArmed = false;
+                this.leapAirTicks = 0;
+            }
+        }
+
+        if (shouldClearTargetOutsideDuel(this.getTarget(), this.duelActive)) {
+            this.setTarget(null);
+        }
+
+        if (this.duelActive) {
+            this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
+            if (shouldTriggerPhaseTwo(this.getHealth(), this.getMaxHealth(), this.phaseTwoTriggered)) {
+                SageTrialBossPhaseHelper.triggerPhaseTwo(this, serverLevel);
+            }
+
+            if (this.phaseTwoTriggered && this.tickCount % 10 == 0) {
+                serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
+                        this.getX(), this.getY() + 1.0D, this.getZ(),
+                        3, 0.4D, 0.5D, 0.4D, 0.02D,
+                        ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                serverLevel.sendParticles(ParticleTypes.END_ROD,
+                        this.getX(), this.getY() + 1.0D, this.getZ(),
+                        1, 0.3D, 0.4D, 0.3D, 0.01D,
+                        ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            }
+        }
+
+        this.jutsuCooldowns.tick();
+        if (this.dashCooldown > 0) {
+            this.dashCooldown--;
+        }
+        if (this.phaseTwoTriggered && this.shockwaveCooldown > 0) {
+            this.shockwaveCooldown--;
+        }
+
+        if (BossTelegraphHelper.isWindingUp(this.activeTelegraph, this.telegraphTicksRemaining)) {
+            this.tickActiveTelegraph(serverLevel);
+            return;
+        }
+
+        if (this.pendingPhase2Shockwave) {
+            this.pendingPhase2Shockwave = false;
+            this.beginNatureShockwaveTelegraph(serverLevel, 5.5D, 5.5F);
+            return;
+        }
+
+        LivingEntity target = this.getTarget();
+        if (target != null && target.isAlive()) {
+            double distSqr = this.distanceToSqr(target);
+            if (this.duelActive && this.phaseTwoTriggered && this.shockwaveCooldown <= 0 && distSqr <= 6.5D * 6.5D) {
+                this.beginNatureShockwaveTelegraph(serverLevel, 5.0D, 4.0F);
                 return;
             }
-
-            if (this.tickCount == 1 && this.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) {
-                this.equipDefaultGear();
-            }
-
-            int currentLeap = this.entityData.get(DATA_LEAP_TICKS);
-            if (currentLeap > 0) {
-                this.entityData.set(DATA_LEAP_TICKS, currentLeap - 1);
-            }
-
-            if (this.leapSlamArmed) {
-                this.leapAirTicks++;
-                if (this.onGround() && this.leapAirTicks >= 4) {
-                    this.performToadGroundSlam(serverLevel);
-                    this.leapSlamArmed = false;
-                    this.leapAirTicks = 0;
-                } else if (this.leapAirTicks > 40) {
-                    this.leapSlamArmed = false;
-                    this.leapAirTicks = 0;
-                }
-            }
-
-            if (shouldClearTargetOutsideDuel(this.getTarget(), this.duelActive)) {
-                this.setTarget(null);
-            }
-
-            if (this.duelActive) {
-                this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
-                if (shouldTriggerPhaseTwo(this.getHealth(), this.getMaxHealth(), this.phaseTwoTriggered)) {
-                    this.triggerPhaseTwo(serverLevel);
-                }
-
-                if (this.phaseTwoTriggered && this.tickCount % 10 == 0) {
-                    serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
-                            this.getX(), this.getY() + 1.0D, this.getZ(),
-                            3, 0.4D, 0.5D, 0.4D, 0.02D,
-                            ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                    serverLevel.sendParticles(ParticleTypes.END_ROD,
-                            this.getX(), this.getY() + 1.0D, this.getZ(),
-                            1, 0.3D, 0.4D, 0.3D, 0.01D,
-                            ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                }
-            }
-
-            this.jutsuCooldowns.tick();
-            if (this.dashCooldown > 0) {
-                this.dashCooldown--;
-            }
-            if (this.phaseTwoTriggered && this.shockwaveCooldown > 0) {
-                this.shockwaveCooldown--;
-            }
-
-            if (BossTelegraphHelper.isWindingUp(this.activeTelegraph, this.telegraphTicksRemaining)) {
-                this.tickActiveTelegraph(serverLevel);
-                return;
-            }
-
-            if (this.pendingPhase2Shockwave) {
-                this.pendingPhase2Shockwave = false;
-                this.beginNatureShockwaveTelegraph(serverLevel, 5.5D, 5.5F);
-                return;
-            }
-
-            LivingEntity target = this.getTarget();
-            if (target != null && target.isAlive()) {
-                double distSqr = this.distanceToSqr(target);
-                if (this.duelActive && this.phaseTwoTriggered && this.shockwaveCooldown <= 0 && distSqr <= 6.5D * 6.5D) {
-                    this.beginNatureShockwaveTelegraph(serverLevel, 5.0D, 4.0F);
-                    return;
-                }
-                if (distSqr >= 20.0D && distSqr <= 90.0D && this.dashCooldown <= 0 && this.onGround()) {
-                    this.beginNatureDashTelegraph(serverLevel, target);
-                    return;
-                }
+            if (distSqr >= 20.0D && distSqr <= 90.0D && this.dashCooldown <= 0 && this.onGround()) {
+                this.beginNatureDashTelegraph(serverLevel, target);
             }
         }
     }
@@ -613,7 +613,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
             if (executed == BossTelegraphHelper.TelegraphType.NATURE_SHOCKWAVE) {
                 if (BossTelegraphHelper.hasValidTargetInRadius(serverLevel, this, radius + 1.5D,
                         e -> !isProtectedFriendly(e) && (!(e instanceof Player || e instanceof ShadowCloneEntity) || this.duelActive))) {
-                    this.performNatureEnergyShockwave(serverLevel, radius, damage);
+                    SageTrialBossAttackHelper.performNatureEnergyShockwave(this, serverLevel, radius, damage);
                     this.shockwaveCooldown = 130 + this.random.nextInt(40);
                 } else {
                     this.shockwaveCooldown = 30;
@@ -621,7 +621,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
             } else if (executed == BossTelegraphHelper.TelegraphType.CHAKRA_DASH) {
                 LivingEntity target = this.getTarget();
                 if (BossTelegraphHelper.canExecuteWindup(this, target, 12.0D * 12.0D) && this.onGround()) {
-                    this.performNatureDash(serverLevel, lockedDir);
+                    SageTrialBossAttackHelper.performNatureDash(this, serverLevel, lockedDir);
                     this.dashCooldown = this.phaseTwoTriggered
                             ? (45 + this.random.nextInt(20))
                             : (75 + this.random.nextInt(25));
@@ -638,159 +638,6 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
         this.telegraphTotalTicks = 0;
         this.telegraphLockedTargetPos = null;
         this.telegraphLockedDir = Vec3.ZERO;
-    }
-
-    private void spawnClientAmbientParticles() {
-        // Subtle kiseru pipe smoke wisps drifting up from the side-mounted brass bowl tip
-        if (this.tickCount % 9 == 0) {
-            boolean phaseTwo = this.isPhaseTwo();
-            float effectiveYaw = this.yBodyRot
-                    + Mth.clamp(Mth.wrapDegrees(this.yHeadRot - this.yBodyRot), -45.0F, 45.0F) * 0.65F;
-            float yawRad = effectiveYaw * Mth.DEG_TO_RAD;
-            double forwardX = -Mth.sin(yawRad);
-            double forwardZ = Mth.cos(yawRad);
-            double leftX = Mth.cos(yawRad);
-            double leftZ = Mth.sin(yawRad);
-
-            double forwardOffset = phaseTwo ? 1.15D : 1.05D;
-            double leftOffset = phaseTwo ? 1.17D : 1.12D;
-            double heightOffset = phaseTwo ? 1.37D : 1.56D;
-
-            double pipeX = this.getX() + forwardX * forwardOffset + leftX * leftOffset;
-            double pipeY = this.getY() + heightOffset;
-            double pipeZ = this.getZ() + forwardZ * forwardOffset + leftZ * leftOffset;
-
-            this.level().addParticle(ParticleTypes.SMOKE,
-                    pipeX, pipeY, pipeZ,
-                    (this.random.nextDouble() - 0.5D) * 0.008D,
-                    0.022D + this.random.nextDouble() * 0.010D,
-                    (this.random.nextDouble() - 0.5D) * 0.008D);
-        }
-
-        // Phase 2 Senjutsu aura particles swirling around the boss
-        if (this.isPhaseTwo() && this.tickCount % 4 == 0) {
-            double angle = this.random.nextDouble() * Math.PI * 2.0D;
-            double radius = 0.75D + this.random.nextDouble() * 0.65D;
-            double px = this.getX() + Math.cos(angle) * radius;
-            double py = this.getY() + 0.35D + this.random.nextDouble() * 1.45D;
-            double pz = this.getZ() + Math.sin(angle) * radius;
-            this.level().addParticle(
-                    this.random.nextBoolean() ? ParticleTypes.HAPPY_VILLAGER : ParticleTypes.END_ROD,
-                    px, py, pz, 0.0D, 0.04D, 0.0D);
-        }
-    }
-
-    private void triggerPhaseTwo(ServerLevel serverLevel) {
-        this.phaseTwoTriggered = true;
-        this.entityData.set(DATA_PHASE_TWO, true);
-        this.dashCooldown = Math.min(this.dashCooldown, 20);
-        this.shockwaveCooldown = 130;
-        this.pendingPhase2Shockwave = true;
-
-        this.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 0));
-        this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 600, 0));
-
-        serverLevel.playSound(null, this.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.HOSTILE, 0.9F, 1.05F);
-        serverLevel.playSound(null, this.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.2F, 0.9F);
-        serverLevel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, this.getX(), this.getY() + 1.0D, this.getZ(),
-                30, 0.8D, 0.7D, 0.8D, 0.18D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.0D, this.getZ(),
-                28, 1.0D, 0.8D, 1.0D, 0.08D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.0D, this.getZ(),
-                24, 0.9D, 0.7D, 0.9D, 0.10D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-
-        Component msg = Component.translatable("entity.shinobi.sage_trial_boss.phase2")
-                .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD);
-        for (ServerPlayer sp : this.trackingPlayers) {
-            sp.sendSystemMessage(msg);
-        }
-    }
-
-    private void performNatureEnergyShockwave(ServerLevel serverLevel, double radius, float damage) {
-        serverLevel.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(),
-                SoundSource.HOSTILE, 0.95F, 1.15F);
-        serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 0.8D, this.getZ(),
-                24, radius * 0.4D, 0.35D, radius * 0.4D, 0.06D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 0.9D, this.getZ(),
-                18, radius * 0.35D, 0.35D, radius * 0.35D, 0.08D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, this.getX(), this.getY() + 0.9D, this.getZ(),
-                14, radius * 0.3D, 0.35D, radius * 0.3D, 0.12D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-
-        double radiusSq = radius * radius;
-        for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(radius))) {
-            if (entity == this || !entity.isAlive() || entity.isSpectator() || isProtectedFriendly(entity)) {
-                continue;
-            }
-            if ((entity instanceof Player || entity instanceof ShadowCloneEntity) && !this.duelActive) {
-                continue;
-            }
-            if (entity.distanceToSqr(this) <= radiusSq) {
-                entity.hurtServer(serverLevel, serverLevel.damageSources().mobAttack(this), damage);
-                Vec3 diff = entity.position().subtract(this.position());
-                Vec3 horizontal = new Vec3(diff.x, 0.0D, diff.z);
-                Vec3 push = horizontal.lengthSqr() > 1.0E-5D ? horizontal.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
-                entity.push(push.x * 1.45D, 0.45D, push.z * 1.45D);
-                entity.needsSync = true;
-            }
-        }
-    }
-
-    private void performNatureDash(ServerLevel serverLevel, Vec3 lockedDir) {
-        Vec3 horizontal = new Vec3(lockedDir.x, 0.0D, lockedDir.z);
-        Vec3 dir = horizontal.lengthSqr() > 1.0E-5D ? horizontal.normalize()
-                : BossTelegraphHelper.computeHorizontalDirection(this.position(), null, this.getLookAngle());
-        this.setDeltaMovement(dir.x * 1.25D, 0.62D, dir.z * 1.25D);
-        this.needsSync = true;
-        this.leapSlamArmed = true;
-        this.leapAirTicks = 0;
-        this.entityData.set(DATA_LEAP_TICKS, LEAP_ANIM_DURATION);
-
-        serverLevel.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.25D, this.getZ(),
-                14, 0.55D, 0.2D, 0.55D, 0.05D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.playSound(null, this.blockPosition(), SoundEvents.FROG_LONG_JUMP, SoundSource.HOSTILE, 1.3F, 0.55F);
-        serverLevel.playSound(null, this.blockPosition(), NarutoSounds.LEAP.get(), SoundSource.HOSTILE, 1.0F, 0.95F);
-    }
-
-    private void performToadGroundSlam(ServerLevel serverLevel) {
-        double radius = this.phaseTwoTriggered ? 6.0D : 4.8D;
-        float damage = this.phaseTwoTriggered ? 6.0F : 4.5F;
-
-        serverLevel.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(),
-                SoundSource.HOSTILE, 0.9F, 0.72F);
-        serverLevel.playSound(null, this.blockPosition(), SoundEvents.FROG_STEP,
-                SoundSource.HOSTILE, 1.2F, 0.50F);
-
-        serverLevel.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.2D, this.getZ(),
-                26, radius * 0.42D, 0.15D, radius * 0.42D, 0.08D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.3D, this.getZ(),
-                22, radius * 0.38D, 0.25D, radius * 0.38D, 0.12D,
-                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-
-        double radiusSq = radius * radius;
-        for (LivingEntity entity : serverLevel.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(radius))) {
-            if (entity == this || !entity.isAlive() || entity.isSpectator() || isProtectedFriendly(entity)) {
-                continue;
-            }
-            if ((entity instanceof Player || entity instanceof ShadowCloneEntity) && !this.duelActive) {
-                continue;
-            }
-            if (entity.distanceToSqr(this) <= radiusSq) {
-                entity.hurtServer(serverLevel, serverLevel.damageSources().mobAttack(this), damage);
-                Vec3 diff = entity.position().subtract(this.position());
-                Vec3 horizontal = new Vec3(diff.x, 0.0D, diff.z);
-                Vec3 push = horizontal.lengthSqr() > 1.0E-5D ? horizontal.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
-                entity.push(push.x * 1.25D, 0.58D, push.z * 1.25D);
-                entity.needsSync = true;
-            }
-        }
     }
 
     @Override
