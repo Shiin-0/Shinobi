@@ -146,12 +146,12 @@ public class CoreJutsuAbilitiesTest {
         ninjaData.getToggleAbilityData().addAbilityStarted(null, ninjaData, susanoo);
         assertEquals(0, ninjaData.getToggleAbilityData().getActiveTicks(susanooId));
         assertTrue(susanoo.handleCost(null, ninjaData, 0));
-        assertEquals(160.0f, ninjaData.getChakra(), 0.001f, "First tick must deduct 40f initial activation cost");
+        assertEquals(140.0f, ninjaData.getChakra(), 0.001f, "First tick must deduct 60f initial activation cost");
 
         // After tick 1 increments activeTicks, subsequent ticks must deduct sustained 1.0f cost
         assertEquals(1, ninjaData.getToggleAbilityData().incrementAbilityTicks(susanooId));
         assertTrue(susanoo.handleCost(null, ninjaData, 0));
-        assertEquals(159.0f, ninjaData.getChakra(), 0.001f, "Sustained tick must deduct 1.0f chakra");
+        assertEquals(139.0f, ninjaData.getChakra(), 0.001f, "Sustained tick must deduct 1.0f chakra");
 
         // Elemental hat discount & getFinalChakraCost compatibility
         assertEquals(0.0f, Ability.applyElementalHatDiscount(ChakraElement.FIRE, ChakraElement.FIRE, 0.0f), 0.001f);
@@ -161,7 +161,7 @@ public class CoreJutsuAbilitiesTest {
         AmaterasuAbility amaterasu = new AmaterasuAbility();
         amaterasu.setRegistryName(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "amaterasu"));
         assertEquals(amaterasu.getScaledChakraCost(ninjaData), amaterasu.getFinalChakraCost(null, ninjaData), 0.001f);
-        assertEquals(0.0f, susanoo.getFinalChakraCost(null, ninjaData), 0.001f);
+        assertEquals(susanoo.getScaledChakraCost(ninjaData), susanoo.getFinalChakraCost(null, ninjaData), 0.001f);
     }
 
     @Test

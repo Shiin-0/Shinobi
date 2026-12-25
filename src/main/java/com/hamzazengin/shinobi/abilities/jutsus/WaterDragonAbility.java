@@ -55,7 +55,7 @@ public class WaterDragonAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 48.0f;
+        return 75.0F;
     }
 
     @Override

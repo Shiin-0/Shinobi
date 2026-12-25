@@ -79,7 +79,7 @@ public class ChidoriStreamAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 42.0f;
+        return 65.0F;
     }
 
     @Override

@@ -51,6 +51,16 @@ public class ByakuganAbility extends Ability implements Ability.Toggled, Ability
         return "hyuga";
     }
 
+    @Override
+    public float getDefaultChakraCost() {
+        return 8.0F;
+    }
+
+    @Override
+    public int getDefaultCooldown() {
+        return 40;
+    }
+
     public float getInitialChakraCost(INinjaData ninjaData) {
         float base = getChakraCost();
         if (base <= 0.0f) {

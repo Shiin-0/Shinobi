@@ -85,10 +85,10 @@ class P2DojutsuAndRinneganTest {
         anbu.setRank(NinjaRank.ANBU.name());
         assertFalse(RinneganAbility.canAwakenRinnegan(anbu), "ANBU rank must not awaken Rinnegan");
 
-        // 3. Sharingan mastery below Mangekyou (5000) rejected
+        // 3. Sharingan mastery below Mangekyou (700) rejected
         NinjaData lowSharingan = createAwakenedUchihaKageData();
-        lowSharingan.setMastery(RinneganAbility.SHARINGAN_ID, 4999);
-        assertFalse(RinneganAbility.canAwakenRinnegan(lowSharingan), "Sharingan < 5000 mastery must fail");
+        lowSharingan.setMastery(RinneganAbility.SHARINGAN_ID, 699);
+        assertFalse(RinneganAbility.canAwakenRinnegan(lowSharingan), "Sharingan < 700 mastery must fail");
 
         // 4. Armored Susanoo mastery below 350 rejected
         NinjaData lowSusanoo = createAwakenedUchihaKageData();
@@ -187,7 +187,7 @@ class P2DojutsuAndRinneganTest {
 
         // Rinnegan active WITHOUT Mangekyou unlocked must still fail
         NinjaData noMangekyou = createAwakenedUchihaKageData();
-        noMangekyou.setMastery(RinneganAbility.SHARINGAN_ID, 2500);
+        noMangekyou.setMastery(RinneganAbility.SHARINGAN_ID, 450);
         noMangekyou.getToggleAbilityData().addAbility(RinneganAbility.RINNEGAN_ID);
         assertFalse(amaterasu.canActivate(null, noMangekyou));
         assertFalse(tsukuyomi.canActivate(null, noMangekyou));

@@ -56,7 +56,7 @@ public class StoneSpikesAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 45.0f;
+        return 70.0F;
     }
 
     @Override

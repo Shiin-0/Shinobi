@@ -24,6 +24,11 @@ import java.util.List;
  * Regeneration III, Strength II, and Resistance I while continuously draining chakra.
  */
 public class ByakugoSealAbility extends Ability implements Ability.Toggled, Ability.HandleEnded {
+    @Override
+    public int getDefaultCooldown() {
+        return 100;
+    }
+
 
     @Override
     public ActivationType activationType() {
@@ -47,7 +52,7 @@ public class ByakugoSealAbility extends Ability implements Ability.Toggled, Abil
 
     @Override
     public float getDefaultChakraCost() {
-        return 35.0f;
+        return 65.0F;
     }
 
     public float getInitialChakraCost(INinjaData ninjaData) {

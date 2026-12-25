@@ -37,6 +37,14 @@ public class WoodPrisonAbility extends Ability implements Ability.Cooldown {
     }
 
     @Override
+    public boolean matchesNatureAffinity(@javax.annotation.Nullable INinjaData ninjaData) {
+        return com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.hasNatureBonus(
+                ninjaData, com.hamzazengin.shinobi.abilities.ChakraElement.WATER)
+                || com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.hasNatureBonus(
+                ninjaData, com.hamzazengin.shinobi.abilities.ChakraElement.EARTH);
+    }
+
+    @Override
     public int getDefaultCooldown() {
         return 14 * 20;
     }

@@ -99,9 +99,9 @@ class EndgameJutsusAndRankExamTest {
         data.addMastery(sharinganId, SharinganAbility.SharinganStage.MANGEKYOU.getMinMastery());
         assertTrue(ability.canActivate(null, data), "Kage Uchiha with Mangekyou must pass canActivate");
 
-        data.setChakra(100.0f);
+        data.setChakra(160.0f);
         assertTrue(ability.handleCost(null, data, 0), "Initial activation cost must succeed");
-        assertEquals(100.0f - ability.getInitialChakraCost(data), data.getChakra(), 0.01f);
+        assertEquals(160.0f - ability.getInitialChakraCost(data), data.getChakra(), 0.01f);
 
         assertTrue(data.getToggleAbilityData().addAbilityStarted(null, data, ability),
                 "ToggleAbilityData should register armored_susanoo as active");

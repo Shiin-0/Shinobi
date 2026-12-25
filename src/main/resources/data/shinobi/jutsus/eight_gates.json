@@ -5,5 +5,6 @@
   "base_damage": 0.0,
   "extra_params": {
     "drain_multiplier": 1.0
-  }
+  },
+  "requiredRank": "JONIN"
 }

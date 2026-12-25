@@ -2,5 +2,6 @@
   "chakra_cost": 26.0,
   "stamina_cost": 0.0,
   "cooldown_ticks": 100,
-  "base_damage": 7.5
+  "base_damage": 7.5,
+  "requiredRank": "CHUNIN"
 }

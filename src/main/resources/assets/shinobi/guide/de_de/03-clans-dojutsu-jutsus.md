@@ -16,9 +16,9 @@
 
 ## Aktive Dōjutsu (`{{key:key.shinobi.dojutsu}}`)
 Nur ein Dōjutsu kann aktiv sein:
-- **Sharingan (Uchiha):** 4 Stufen (`0` / `1000` / `2500` / `5000`). Ausweichen 12% → 20% → 28% → 35%, Nachtsicht, Tempo, Stärke und Gegner-Schwächungsaura.
+- **Sharingan (Uchiha):** 4 Stufen (`0` / `200` / `450` / `700`). Ausweichen 12% → 20% → 28% → 35%, Nachtsicht, Tempo, Stärke und Gegner-Schwächungsaura.
 - **Byakugan (Hyūga, Genin+):** 30-Block-Erkennung durch Wände. Sanfte Faust blockiert gegnerische Chakra-Regeneration für **5 Sekunden**.
-- **Rinnegan (Uchiha, Kage):** Erfordert Kage, Mangekyō (5000+), Gepanzertes Susanoo (350+), 3+ Bosse und 1+ S-Rang-Mission. Elementkosten-Rabatt, Preta-Pfad (35% Schutz, ×3 Chakra) und Shinra Tensei.
+- **Rinnegan (Uchiha, Kage):** Erfordert Kage, Mangekyō (700+), Gepanzertes Susanoo (350+), 3+ Bosse und 1+ S-Rang-Mission. Elementkosten-Rabatt, Preta-Pfad (35% Schutz, ×3 Chakra) und Shinra Tensei.
 
 ## Alle aktiven Fähigkeiten (48)
 - **Hilfsfähigkeiten (3):** Chakra-Sprung, Wasser-/Wandlauf, Chakra laden.

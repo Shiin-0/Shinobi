@@ -80,7 +80,7 @@ public class JutsuClashLogicTest {
         assertEquals(ChakraElement.EARTH, new StoneSpikesAbility().getChakraElement());
         assertEquals(ChakraElement.WATER, new WaterBulletAbility().getChakraElement());
         assertEquals(ChakraElement.WATER, new WaterDragonAbility().getChakraElement());
-        assertEquals(ChakraElement.WATER, new WaterWalkAbility().getChakraElement());
+        assertEquals(ChakraElement.NONE, new WaterWalkAbility().getChakraElement());
     }
 
     @Test

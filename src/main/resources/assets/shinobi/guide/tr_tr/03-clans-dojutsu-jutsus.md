@@ -16,9 +16,9 @@
 
 ## Aktif Dojutsu Teknikleri (`{{key:key.shinobi.dojutsu}}`)
 Aynı anda tek bir göz tekniği aktif olur; `{{key:key.shinobi.dojutsu}}` ile sıradakine geçersiniz:
-- **Sharingan (Uchiha):** 4 ustalık aşaması (`0` / `1000` / `2500` / `5000`). Kaçınma şansı %12 → %20 → %28 → %35 artar; gece görüşü, hız, güç ve çevredeki düşmanlara yavaşlatma/zayıflık aurası sağlar.
+- **Sharingan (Uchiha):** 4 ustalık aşaması (`0` / `200` / `450` / `700`). Kaçınma şansı %12 → %20 → %28 → %35 artar; gece görüşü, hız, güç ve çevredeki düşmanlara yavaşlatma/zayıflık aurası sağlar.
 - **Byakugan (Hyūga, Genin+):** 30 blok yarıçapında duvar arkası hedef tespiti (Parlama) verir. Yakın dövüşte Nazik Yumruk rakibin çakra yenilenmesini **5 saniye** kilitler.
-- **Rinnegan (Uchiha, Kage):** Kage rütbesi, Mangekyō (5000+ Sharingan ustalığı), Zırhlı Susanoo (350+ ustalık), 3+ Boss ve 1+ S-Rütbe görev gerekir. Element çakra maliyetini düşürür, mermi emme (Preta Yolu: %35 hasar azaltma, ×3 çakraya dönüşüm) ve Shinra Tensei açar.
+- **Rinnegan (Uchiha, Kage):** Kage rütbesi, Mangekyō (700+ Sharingan ustalığı), Zırhlı Susanoo (350+ ustalık), 3+ Boss ve 1+ S-Rütbe görev gerekir. Element çakra maliyetini düşürür, mermi emme (Preta Yolu: %35 hasar azaltma, ×3 çakraya dönüşüm) ve Shinra Tensei açar.
 
 ## Tüm Aktif Yetenekler (48)
 - **Yardımcı (3):** Çakra Sıçrayışı, Su/Duvar Yürüyüşü, Çakra Toplama.

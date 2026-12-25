@@ -36,7 +36,7 @@ public class MudWallAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 30.0f;
+        return 25.0F;
     }
 
     @Override
@@ -77,6 +77,6 @@ public class MudWallAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public int getDefaultCooldown() {
-        return 12 * 20;
+        return 160;
     }
 }

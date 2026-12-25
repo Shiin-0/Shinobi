@@ -5,5 +5,6 @@
   "base_damage": 38.0,
   "extra_params": {
     "cast_cooldown_ticks": 45.0
-  }
+  },
+  "requiredRank": "JONIN"
 }

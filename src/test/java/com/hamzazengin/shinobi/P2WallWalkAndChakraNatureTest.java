@@ -310,16 +310,16 @@ class P2WallWalkAndChakraNatureTest {
         data.forceSetClan(UCHIHA);
         assertEquals(0.14f, waterWalk.computeSustainedChakraCost(null, data, 0.14f), 0.0001f);
 
-        // Discovered Water Nature reduces sustained cost by 15%
+        // WaterWalk is element-neutral (NONE), so Water Nature does not discount it
         data.setChakraNature("WATER");
         data.setChakraNatureDiscovered(true);
-        assertEquals(0.14f * 0.85f, waterWalk.computeSustainedChakraCost(null, data, 0.14f), 0.0001f);
-        assertEquals(0.12f * 0.85f, waterWalk.computeSustainedChakraCost(null, data, 0.12f), 0.0001f);
-        assertEquals(1.0f * 0.85f, waterWalk.computeSustainedChakraCost(null, data, 1.0f), 0.0001f);
+        assertEquals(0.14f, waterWalk.computeSustainedChakraCost(null, data, 0.14f), 0.0001f);
+        assertEquals(0.12f, waterWalk.computeSustainedChakraCost(null, data, 0.12f), 0.0001f);
+        assertEquals(1.0f, waterWalk.computeSustainedChakraCost(null, data, 1.0f), 0.0001f);
 
-        // Active Rinnegan stacks another 15% discount on Water Walk sustained cost
+        // Active Rinnegan still applies its 15% discount on sustained cost
         data.getToggleAbilityData().addAbility(RINNEGAN);
-        assertEquals(0.14f * 0.85f * 0.85f, waterWalk.computeSustainedChakraCost(null, data, 0.14f), 0.0001f);
+        assertEquals(0.14f * 0.85f, waterWalk.computeSustainedChakraCost(null, data, 0.14f), 0.0001f);
 
         // Floor of 0.01f is respected for tiny costs
         assertEquals(0.01f, waterWalk.computeSustainedChakraCost(null, data, 0.005f), 0.0001f);
@@ -389,34 +389,24 @@ class P2WallWalkAndChakraNatureTest {
     }
 
     @Test
-    @DisplayName("WaterWalk mastery gain scales +25% with discovered Water Chakra Nature")
+    @DisplayName("WaterWalk is element-neutral (NONE) and does not trigger Water Nature mastery bonus")
     void waterWalkMasteryGainWithWaterNature() {
         Identifier waterWalkId = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "water_walk");
         WaterWalkAbility waterWalk = new WaterWalkAbility();
         waterWalk.setRegistryName(waterWalkId);
-        assertEquals(ChakraElement.WATER, waterWalk.getChakraElement());
+        assertEquals(ChakraElement.NONE, waterWalk.getChakraElement());
 
         NinjaData waterNinja = new NinjaData(true);
         waterNinja.forceSetClan(UCHIHA);
         waterNinja.setChakraNature("WATER");
-        waterNinja.setChakraNatureDiscovered(false);
-        assertFalse(ChakraNatureLogic.hasNatureBonus(waterNinja, waterWalk.getChakraElement()));
+        waterNinja.setChakraNatureDiscovered(true);
+        assertFalse(ChakraNatureLogic.hasNatureBonus(waterNinja, waterWalk));
 
-        // Toggle mastery gain at mastery 0: base = 2, with Water Nature affinity = 3
         java.util.Map<Identifier, Integer> noAffinityMap = new java.util.HashMap<>();
         NinjaMasteryHelper.incrementJutsuMastery(
                 noAffinityMap, waterWalkId, true, waterNinja.getClan(),
-                ChakraNatureLogic.hasNatureBonus(waterNinja, waterWalk.getChakraElement()));
+                ChakraNatureLogic.hasNatureBonus(waterNinja, waterWalk));
         assertEquals(2, noAffinityMap.get(waterWalkId));
-
-        waterNinja.setChakraNatureDiscovered(true);
-        assertTrue(ChakraNatureLogic.hasNatureBonus(waterNinja, waterWalk.getChakraElement()));
-
-        java.util.Map<Identifier, Integer> waterAffinityMap = new java.util.HashMap<>();
-        NinjaMasteryHelper.incrementJutsuMastery(
-                waterAffinityMap, waterWalkId, true, waterNinja.getClan(),
-                ChakraNatureLogic.hasNatureBonus(waterNinja, waterWalk.getChakraElement()));
-        assertEquals(3, waterAffinityMap.get(waterWalkId));
     }
 
     @Test

@@ -2,5 +2,6 @@
   "chakra_cost": 28.0,
   "stamina_cost": 0.0,
   "cooldown_ticks": 280,
-  "base_damage": 3.5
+  "base_damage": 3.5,
+  "requiredRank": "GENIN"
 }

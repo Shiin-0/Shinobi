@@ -57,10 +57,10 @@ public class SageModeAndTrialBossTest {
     @DisplayName("SageModeHelper handles 3-stage mastery scaling, NBT clamping, Cloak bonuses, and stationary threshold")
     void testSageModeHelperMathAndNbt() {
         assertEquals(1, SageModeHelper.getSageStage(0));
-        assertEquals(1, SageModeHelper.getSageStage(499));
-        assertEquals(2, SageModeHelper.getSageStage(500));
-        assertEquals(2, SageModeHelper.getSageStage(999));
-        assertEquals(3, SageModeHelper.getSageStage(1000));
+        assertEquals(1, SageModeHelper.getSageStage(349));
+        assertEquals(2, SageModeHelper.getSageStage(350));
+        assertEquals(2, SageModeHelper.getSageStage(699));
+        assertEquals(3, SageModeHelper.getSageStage(700));
         assertEquals(3, SageModeHelper.getSageStage(1500));
 
         assertEquals(1.20F, SageModeHelper.getSageDamageMultiplier(1), 0.0001F);

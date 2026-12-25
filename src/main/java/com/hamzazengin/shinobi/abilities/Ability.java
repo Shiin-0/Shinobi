@@ -404,13 +404,20 @@ public abstract class Ability {
         return getDamage() * getPowerMultiplier(mastery) * Math.max(0.0F, NarutoConfig.jutsuDamageMultiplier);
     }
 
+    /**
+     * Returns {@code true} if the player's discovered Chakra Nature matches this ability.
+     * Dual-nature Kekkei Genkai abilities (e.g. Mokuton) override this method.
+     */
+    public boolean matchesNatureAffinity(@Nullable INinjaData ninjaData) {
+        return ChakraNatureLogic.hasNatureBonus(ninjaData, getChakraElement());
+    }
+
     public float getDamage(@Nullable INinjaData ninjaData) {
         if (ninjaData == null) {
             return getDamage() * Math.max(0.0F, NarutoConfig.jutsuDamageMultiplier);
         }
         float damage = getDamage(ninjaData.getAbilityMastery(this));
-        ChakraElement elem = getChakraElement();
-        if (ChakraNatureLogic.hasNatureBonus(ninjaData, elem)) {
+        if (matchesNatureAffinity(ninjaData)) {
             damage *= ChakraNatureLogic.NATURE_DAMAGE_MULTIPLIER;
         }
         if (isRinneganActive(ninjaData)) {
@@ -433,7 +440,13 @@ public abstract class Ability {
 
     public int getCooldown(@Nullable INinjaData ninjaData) {
         int mastery = ninjaData != null ? ninjaData.getAbilityMastery(this) : 0;
-        return getCooldown(mastery);
+        int cd = getCooldown(mastery);
+        if (cd > 0 && ninjaData != null && ninjaData.getClan() != null
+                && "nara".equalsIgnoreCase(ninjaData.getClan().getPath())) {
+            // Nara tactical intellect passive: -10% cooldown on positive-cooldown jutsus only.
+            cd = Math.max(5, Math.round(cd * 0.90F));
+        }
+        return cd;
     }
 
     public int getScaledCooldown(int baseCooldown, int mastery) {
@@ -496,11 +509,12 @@ public abstract class Ability {
             return 0.0F;
         }
         if (ninjaData != null) {
-            if (SHINOBI_CLAN_ID.equals(ninjaData.getClan())) {
+            Identifier clan = ninjaData.getClan();
+            if (SHINOBI_CLAN_ID.equals(clan) || (clan != null && "hyuga".equalsIgnoreCase(clan.getPath()))) {
                 cost *= 0.90F;
             }
             ChakraElement elem = getChakraElement();
-            if (ChakraNatureLogic.hasNatureBonus(ninjaData, elem)) {
+            if (matchesNatureAffinity(ninjaData)) {
                 cost *= ChakraNatureLogic.NATURE_COST_MULTIPLIER;
             }
             if (isRinneganActive(ninjaData) && elem != ChakraElement.NONE) {
