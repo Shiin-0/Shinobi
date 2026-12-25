@@ -21,6 +21,7 @@ import com.hamzazengin.shinobi.network.s2c.ClientNinjaPublicSyncPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientOpenBingoBookPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientPlayerVelocityPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientSquadSyncPacket;
+import com.hamzazengin.shinobi.network.s2c.ClientWarningPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,6 +76,7 @@ public class PacketHandler {
         registrar.playToClient(ClientNinjaPublicSyncPacket.TYPE, ClientNinjaPublicSyncPacket.STREAM_CODEC);
         registrar.playToClient(ClientPlayerVelocityPacket.TYPE, ClientPlayerVelocityPacket.STREAM_CODEC);
         registrar.playToClient(ClientSquadSyncPacket.TYPE, ClientSquadSyncPacket.STREAM_CODEC);
+        registrar.playToClient(ClientWarningPacket.TYPE, ClientWarningPacket.STREAM_CODEC);
     }
 
     public static void sendToPlayer(CustomPacketPayload obj, ServerPlayer player) {

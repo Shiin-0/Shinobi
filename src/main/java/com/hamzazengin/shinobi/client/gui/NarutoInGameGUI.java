@@ -70,6 +70,7 @@ public class NarutoInGameGUI {
             JutsuWheelOverlay.render(guiGraphics);
             SquadHudOverlay.render(guiGraphics);
             ShinobiTargetHudOverlay.render(guiGraphics);
+            ShinobiWarningHud.render(guiGraphics);
         }
     }
 

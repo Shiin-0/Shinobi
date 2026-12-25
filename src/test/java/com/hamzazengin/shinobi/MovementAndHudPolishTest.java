@@ -118,14 +118,44 @@ class MovementAndHudPolishTest {
         assertTrue(NarutoConfig.doubleJumpEnabled);
         assertEquals(16.0F, NarutoConfig.doubleJumpStaminaCost, 1.0E-4F);
 
-        assertEquals(8, ShinobiTargetInfoFormatter.computeHudX(NarutoConfig.MobHudPosition.TOP_LEFT, 480, 124));
+        assertEquals(8, ShinobiTargetInfoFormatter.computeHudX(NarutoConfig.MobHudPosition.TOP_LEFT, 480, 98));
         assertEquals(8, ShinobiTargetInfoFormatter.computeHudY(NarutoConfig.MobHudPosition.TOP_LEFT, 2));
-        assertEquals(178, ShinobiTargetInfoFormatter.computeHudX(NarutoConfig.MobHudPosition.TOP_CENTER, 480, 124));
+        assertEquals(191, ShinobiTargetInfoFormatter.computeHudX(NarutoConfig.MobHudPosition.TOP_CENTER, 480, 98));
         assertEquals(8 + 2 * 19, ShinobiTargetInfoFormatter.computeHudY(NarutoConfig.MobHudPosition.TOP_CENTER, 2));
+        assertEquals(98, ShinobiTargetInfoFormatter.COMPACT_WIDTH);
+        assertEquals(20, ShinobiTargetInfoFormatter.COMPACT_HEIGHT);
 
         assertEquals("14/20", ShinobiTargetInfoFormatter.formatCompactHealthText(14.2F, 20.0F));
         assertEquals(0xFF22C55E, ShinobiTargetInfoFormatter.resolveHealthGradientColor(100));
         assertEquals(0xFFEAB308, ShinobiTargetInfoFormatter.resolveHealthGradientColor(60));
         assertEquals(0xFFEF4444, ShinobiTargetInfoFormatter.resolveHealthGradientColor(0));
+    }
+
+    @Test
+    @DisplayName("Water Walk requires 5-tick Shift hold to dive and snaps back within 0.85 blocks; Warning HUD debounces spam")
+    void testWaterWalkDiveAndWarningSpamProtection() {
+        assertFalse(WaterWalkAbility.isIntentionalWaterDive(false, 10));
+        assertFalse(WaterWalkAbility.isIntentionalWaterDive(true, 4));
+        assertTrue(WaterWalkAbility.isIntentionalWaterDive(true, 5));
+
+        assertEquals(63.0D, WaterWalkAbility.computeSurfaceSnapY(62.4D, 63.0D), 1.0E-6D);
+        assertEquals(61.5D, WaterWalkAbility.computeSurfaceSnapY(61.5D, 63.0D), 1.0E-6D);
+        assertEquals(63.2D, WaterWalkAbility.computeSurfaceSnapY(63.2D, 63.0D), 1.0E-6D);
+
+        var hudClass = com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.class;
+        assertNotNull(hudClass);
+        com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.clear();
+        com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.showRaw("Double Jump: Not enough stamina", 0xFFF87171, 1000L);
+        assertEquals("Double Jump: Not enough stamina", com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.getCurrentText());
+        assertEquals(1.0F, com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.computeAlpha(1500L), 1.0E-4F);
+        // Same message refreshes timer cleanly
+        com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.showRaw("Double Jump: Not enough stamina", 0xFFF87171, 2000L);
+        assertEquals(1.0F, com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.computeAlpha(2500L), 1.0E-4F);
+        // Different message immediately replaces the single slot
+        com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.showRaw("Choyaku: Not enough stamina", 0xFFF87171, 2600L);
+        assertEquals("Choyaku: Not enough stamina", com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.getCurrentText());
+        assertTrue(com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.computeAlpha(3900L) < 1.0F);
+        assertEquals(0.0F, com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.computeAlpha(4100L), 1.0E-4F);
+        com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.clear();
     }
 }

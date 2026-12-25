@@ -9,8 +9,8 @@ import javax.annotation.Nullable;
  */
 public final class ShinobiTargetInfoFormatter {
 
-    public static final int COMPACT_WIDTH = 124;
-    public static final int COMPACT_HEIGHT = 26;
+    public static final int COMPACT_WIDTH = 98;
+    public static final int COMPACT_HEIGHT = 20;
     public static final int MARGIN = 8;
     public static final int BOSS_BAR_STEP_Y = 19;
 

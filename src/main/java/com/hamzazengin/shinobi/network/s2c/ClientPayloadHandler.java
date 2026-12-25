@@ -33,6 +33,7 @@ public class ClientPayloadHandler {
         event.register(ClientNinjaPublicSyncPacket.TYPE, ClientPayloadHandler::handleNinjaPublicSync);
         event.register(ClientPlayerVelocityPacket.TYPE, ClientPayloadHandler::handlePlayerVelocity);
         event.register(ClientSquadSyncPacket.TYPE, ClientPayloadHandler::handleSquadSync);
+        event.register(ClientWarningPacket.TYPE, ClientPayloadHandler::handleWarning);
     }
 
     public static void handleJutsuEffect(final ClientJutsuEffectPacket msg, final IPayloadContext context) {
@@ -106,5 +107,10 @@ public class ClientPayloadHandler {
                 msg.sharedMissionId(),
                 msg.members()
         ));
+    }
+
+    public static void handleWarning(final ClientWarningPacket msg, final IPayloadContext context) {
+        context.enqueueWork(() -> com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.show(
+                msg.resolveComponent(), msg.colorArgb()));
     }
 }

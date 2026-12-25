@@ -83,9 +83,9 @@ public abstract class Ability {
             if (cd != null && !cd.isComplete()) {
                 if (player != null) {
                     int remainingSeconds = Math.max(1, (int) Math.ceil(cd.ticks / 20.0D));
-                    player.sendOverlayMessage(Component.translatable("jutsu.fail.cooldown",
-                                    Component.translatable(translationKey), remainingSeconds)
-                            .withStyle(ChatFormatting.RED));
+                    com.hamzazengin.shinobi.network.ShinobiWarningSender.send(player,
+                            Component.translatable("jutsu.fail.cooldown",
+                                    Component.translatable(translationKey), remainingSeconds));
                 }
                 return false;
             }
@@ -538,17 +538,17 @@ public abstract class Ability {
         if (!ninjaData.isCreativeMode()) {
             if (chakraCost > 0.0F && ninjaData.getChakra() < chakraCost) {
                 if (player != null) {
-                    player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughchakra",
-                                    Component.translatable(this.getTranslationKey()))
-                            .withStyle(ChatFormatting.RED));
+                    com.hamzazengin.shinobi.network.ShinobiWarningSender.send(player,
+                            Component.translatable("jutsu.fail.notenoughchakra",
+                                    Component.translatable(this.getTranslationKey())));
                 }
                 return false;
             }
             if (staminaCost > 0.0F && ninjaData.getStamina() < staminaCost) {
                 if (player != null) {
-                    player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughstamina",
-                                    Component.translatable(this.getTranslationKey()))
-                            .withStyle(ChatFormatting.RED));
+                    com.hamzazengin.shinobi.network.ShinobiWarningSender.send(player,
+                            Component.translatable("jutsu.fail.notenoughstamina",
+                                    Component.translatable(this.getTranslationKey())));
                 }
                 return false;
             }

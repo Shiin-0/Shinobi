@@ -143,7 +143,12 @@ public class DodgeInputHandler {
         INinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         float requiredStamina = player.isCreative() ? 0.0F : Math.max(0.0F, NarutoConfig.doubleJumpStaminaCost);
         if (!player.isCreative() && (data == null || data.getStamina() < requiredStamina)) {
-            ChakraAndStaminaGUI.triggerLowStaminaWarning();
+            com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.show(
+                    net.minecraft.network.chat.Component.translatable(
+                            "jutsu.fail.notenoughstamina",
+                            net.minecraft.network.chat.Component.translatable("shinobi.ability.double_jump")
+                    )
+            );
             return;
         }
 
