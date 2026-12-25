@@ -143,7 +143,8 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
         super(properties, BOTTOM_CENTER_NORTH);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(PART, BoardPart.BOTTOM_CENTER));
+                .setValue(PART, BoardPart.BOTTOM_CENTER)
+                .setValue(WATERLOGGED, false));
     }
 
     private static Map<BoardPart, Map<Direction, VoxelShape>> buildAllShapes() {
@@ -206,7 +207,7 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, PART);
+        builder.add(FACING, PART, WATERLOGGED);
     }
 
     @Override
@@ -224,9 +225,11 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
                 return null;
             }
         }
+        boolean waterlogged = level.getFluidState(anchorPos).getType() == Fluids.WATER;
         return this.defaultBlockState()
                 .setValue(FACING, facing)
-                .setValue(PART, BoardPart.BOTTOM_CENTER);
+                .setValue(PART, BoardPart.BOTTOM_CENTER)
+                .setValue(WATERLOGGED, waterlogged);
     }
 
     @Override
@@ -237,7 +240,8 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
                 continue;
             }
             BlockPos targetPos = getPartPos(pos, facing, part);
-            level.setBlock(targetPos, state.setValue(PART, part), Block.UPDATE_ALL);
+            boolean partWaterlogged = level.getFluidState(targetPos).getType() == Fluids.WATER;
+            level.setBlock(targetPos, state.setValue(PART, part).setValue(WATERLOGGED, partWaterlogged), Block.UPDATE_ALL);
         }
     }
 

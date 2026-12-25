@@ -107,7 +107,8 @@ public class TrainingDummyBlock extends RotatableDecorativeBlock {
         super(properties, LOWER_NORTH);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
-                .setValue(HALF, DoubleBlockHalf.LOWER));
+                .setValue(HALF, DoubleBlockHalf.LOWER)
+                .setValue(WATERLOGGED, false));
     }
 
     private static Map<Direction, VoxelShape> buildHorizontalShapes(VoxelShape northShape) {
@@ -137,7 +138,7 @@ public class TrainingDummyBlock extends RotatableDecorativeBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, HALF);
+        builder.add(FACING, HALF, WATERLOGGED);
     }
 
     @Override
@@ -148,14 +149,17 @@ public class TrainingDummyBlock extends RotatableDecorativeBlock {
         if (pos.getY() >= level.getMaxY() - 1 || !level.getBlockState(pos.above()).canBeReplaced(context)) {
             return null;
         }
+        boolean waterlogged = level.getFluidState(pos).getType() == Fluids.WATER;
         return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection().getOpposite())
-                .setValue(HALF, DoubleBlockHalf.LOWER);
+                .setValue(HALF, DoubleBlockHalf.LOWER)
+                .setValue(WATERLOGGED, waterlogged);
     }
 
     @Override
     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-        level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+        boolean upperWaterlogged = level.getFluidState(pos.above()).getType() == Fluids.WATER;
+        level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER).setValue(WATERLOGGED, upperWaterlogged), Block.UPDATE_ALL);
     }
 
     @Override

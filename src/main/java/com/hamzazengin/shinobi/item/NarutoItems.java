@@ -244,27 +244,34 @@ public class NarutoItems {
                     .title(Component.translatable("itemGroup.shinobi_weapons"))
                     .icon(() -> new ItemStack(KUNAI.get()))
                     .displayItems((params, output) -> {
-                        output.accept(KUNAI.get());
-                        output.accept(SENBON.get());
-                        output.accept(EXPLOSIVE_KUNAI.get());
-                        output.accept(HIRAISHIN_KUNAI.get());
-                        output.accept(SHURIKEN.get());
-                        output.accept(FUMA_SHURIKEN.get());
+                        // Core Materials & Guide
+                        output.accept(BINGO_BOOK.get());
+                        output.accept(CHAKRA_METAL.get());
+                        output.accept(RAW_CHAKRA_METAL.get());
+                        output.accept(CHAKRA_PAPER.get());
+                        // Melee Weapons
+                        output.accept(ANBU_TANTO.get());
+                        output.accept(TWIN_TANTO.get());
                         output.accept(KUSANAGI_SWORD.get());
                         output.accept(SAMEHADA.get());
                         output.accept(KUBIKIRIBOCHO.get());
                         output.accept(BONE_SWORD.get());
-                        output.accept(ANBU_TANTO.get());
-                        output.accept(TWIN_TANTO.get());
                         output.accept(GUNBAI_UCHIWA.get());
+                        // Throwables & Tactical Tools
+                        output.accept(KUNAI.get());
+                        output.accept(EXPLOSIVE_KUNAI.get());
+                        output.accept(HIRAISHIN_KUNAI.get());
+                        output.accept(SENBON.get());
+                        output.accept(SHURIKEN.get());
+                        output.accept(FUMA_SHURIKEN.get());
                         output.accept(NarutoBlocks.ITEM_PAPER_BOMB.get());
                         output.accept(SMOKE_BOMB.get());
                         output.accept(FLASH_BOMB.get());
+                        // Supplies & Consumables
                         output.accept(MILITARY_RATIONS_PILL.get());
                         output.accept(MEDICAL_POUCH.get());
                         output.accept(ICHIRAKU_RAMEN.get());
-                        output.accept(CHAKRA_METAL.get());
-                        output.accept(RAW_CHAKRA_METAL.get());
+                        // Jutsu & Special Scrolls
                         output.accept(SCROLL_RASENGAN.get());
                         output.accept(SCROLL_CHIDORI.get());
                         output.accept(SCROLL_SHADOW_CLONE.get());
@@ -279,8 +286,6 @@ public class NarutoItems {
                         output.accept(CLAN_REBIRTH_SCROLL.get());
                         output.accept(SHINOBI_TRACKER_SCROLL.get());
                         output.accept(SUMMONING_CONTRACT_SCROLL.get());
-                        output.accept(CHAKRA_PAPER.get());
-                        output.accept(BINGO_BOOK.get());
                     })
                     .build()
     );
@@ -291,30 +296,34 @@ public class NarutoItems {
                     .title(Component.translatable("itemGroup.shinobi_blocks"))
                     .icon(() -> new ItemStack(NarutoBlocks.ITEM_BONSAI_TREE.get()))
                     .displayItems((params, output) -> {
-                        output.accept(NarutoBlocks.ITEM_BONSAI_TREE.get());
-                        output.accept(NarutoBlocks.ITEM_TRAINING_DUMMY.get());
+                        // Ores & Chakra Metal
                         output.accept(NarutoBlocks.ITEM_CHAKRA_METAL_ORE.get());
                         output.accept(NarutoBlocks.ITEM_DEEPSLATE_CHAKRA_METAL_ORE.get());
                         output.accept(NarutoBlocks.ITEM_CHAKRA_METAL_BLOCK.get());
-                        output.accept(NarutoBlocks.ITEM_MAKIBISHI.get());
-                        output.accept(NarutoBlocks.ITEM_WIRE_TRAP.get());
-                        output.accept(NarutoBlocks.ITEM_WEAPON_RACK.get());
-                        output.accept(NarutoBlocks.ITEM_MISSION_BOARD.get());
-                        output.accept(NarutoBlocks.ITEM_TATAMI.get());
-                        output.accept(NarutoBlocks.ITEM_TATAMI_SLAB.get());
-                        output.accept(NarutoBlocks.ITEM_SHOJI_PANEL.get());
-                        output.accept(NarutoBlocks.ITEM_STONE_LANTERN.get());
+                        // Traditional Building Blocks
                         output.accept(NarutoBlocks.ITEM_KAWARA_TILES.get());
                         output.accept(NarutoBlocks.ITEM_KAWARA_STAIRS.get());
                         output.accept(NarutoBlocks.ITEM_KAWARA_SLAB.get());
                         output.accept(NarutoBlocks.ITEM_SHIKKUI_PLASTER.get());
                         output.accept(NarutoBlocks.ITEM_SHIKKUI_TIMBER_WALL.get());
                         output.accept(NarutoBlocks.ITEM_SHOJI_DOOR.get());
-                        output.accept(NarutoBlocks.ITEM_PAPER_LANTERN.get());
+                        output.accept(NarutoBlocks.ITEM_SHOJI_PANEL.get());
+                        output.accept(NarutoBlocks.ITEM_TATAMI.get());
+                        output.accept(NarutoBlocks.ITEM_TATAMI_SLAB.get());
+                        // Furniture, Lanterns & Interactive Blocks
                         output.accept(NarutoBlocks.ITEM_CHABUDAI_TABLE.get());
                         output.accept(NarutoBlocks.ITEM_ZABUTON_CUSHION.get());
                         output.accept(NarutoBlocks.ITEM_SCROLL_SHELF.get());
                         output.accept(NarutoBlocks.ITEM_NOREN_CURTAIN.get());
+                        output.accept(NarutoBlocks.ITEM_BONSAI_TREE.get());
+                        output.accept(NarutoBlocks.ITEM_PAPER_LANTERN.get());
+                        output.accept(NarutoBlocks.ITEM_STONE_LANTERN.get());
+                        output.accept(NarutoBlocks.ITEM_WEAPON_RACK.get());
+                        output.accept(NarutoBlocks.ITEM_TRAINING_DUMMY.get());
+                        output.accept(NarutoBlocks.ITEM_MISSION_BOARD.get());
+                        // Tactical Traps
+                        output.accept(NarutoBlocks.ITEM_MAKIBISHI.get());
+                        output.accept(NarutoBlocks.ITEM_WIRE_TRAP.get());
                     })
                     .build()
     );
