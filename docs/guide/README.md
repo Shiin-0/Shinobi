@@ -2,7 +2,9 @@
 
 **Shinobi**'a hoş geldiniz! Bu rehber, moda **hiçbir ön bilgisi olmayan** oyuncular için sıfırdan başlayarak **Akademi Öğrencisi** rütbesinden **Kage** seviyesine kadar tüm sistemleri, mekanikleri, tarifleri ve boss savaşlarını adım adım anlatmak üzere hazırlanmıştır.
 
-> **Sürüm Bilgisi:** Minecraft `26.3` · NeoForge `26.3.0.83+` · Mod Sürümü `1.0.0`
+> **Sürüm Bilgisi:** Minecraft `26.3` · NeoForge `26.3.0.83+` · Mod Sürümü `1.1.0`
+>
+> **Not:** Oyun içi rehberin tek ve güncel kaynağı `src/main/resources/assets/shinobi/guide/` (8 dil) klasörüdür. Bu klasördeki Markdown dosyaları referans amaçlıdır ve mod JAR'ına paketlenmez.
 
 ---
 

@@ -9,20 +9,22 @@
 ## Features
 
 ### Combat, Jutsu & Progression
-- **48 data-driven jutsus** (`data/shinobi/jutsus/`) with hand-seal combinations, chakra and stamina costs, elemental affinities, and mastery scaling.
-- **7 ninja clans** (Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya, Wandering Shinobi), dojutsu progression, ninja ranks, and mission boards placed in all 5 hidden villages.
-- **Shadow Clone tactical commands**, synchronized clone combos, rank-scaled ambushes, persistent multiplayer **Squad** system with shared missions, and non-lethal 1v1 **PvP & Chūnin Exam duels** (`/shinobi duel`).
+- **48 data-driven jutsus** (`data/shinobi/jutsus/`) with hand-seal combinations, chakra and stamina costs, elemental affinities, **`0–700` mastery tiers**, and 48/48 Java ↔ JSON parity.
+- **7 ninja clans** (Uchiha, **Hyūga** Gentle Fist passive & chakra drain, Uzumaki, Senju, **Nara** stamina/cooldown passives, Kaguya, Wandering Shinobi), dojutsu progression, ninja ranks, and mission boards placed in all 5 hidden villages.
+- **Shadow Clone tactical commands**, global per-player clone caps, synchronized clone combos, rank-scaled ambushes, persistent multiplayer **Squad** system with shared missions, and non-lethal 1v1 **PvP & Chūnin Exam duels** (`/shinobi duel`).
 
-### Movement
-- Chakra leap and stamina-based double-tap dodge (configurable 160 ms window).
-- Water walking for both players and shinobi NPCs/clones.
-- 360° wall walking and wall jump/vault.
+### Movement & Configuration
+- Chakra leap, stamina-based mid-air **Double Jump**, and double-tap dodge (configurable 160 ms window).
+- Water walking for both players and shinobi NPCs/clones, plus 360° wall walking and wall jump/vault with server-authoritative anti-kick protection.
+- Synced server configuration (`shinobi-synced.toml` via `ModConfig.Type.SYNCED`) and full in-game Config Screen (`Mods → Shinobi → Config`) localized in 8 languages.
 
 ### Weapons & Tactical Tools
 - **Chakra Metal** (3D ingot model), single-item toggleable **Twin Tantō**, Kunai, Shuriken, Fūma Shuriken, Hiraishin Kunai, Explosive Kunai, Explosive Paper, Senbon, Samehada, Kusanagi, Kubikiribōchō, Gunbai Uchiwa, and ANBU Tantō.
 - **Flash Bomb (Hikaridama)** with temporary light and 2-second blinding flash overlay.
-- Dispenser support for all 8 throwable ninja items, 5 village headbands, ANBU masks, and tactical armors.
-- Optional compatibility with Better Combat (`weapon_attributes`), Curios/Accessories tags, and Jade/WTHIT auto-hide target HUD.
+- Dispenser support for all 8 throwable ninja items, 5 village headbands, 5 Kage hats, ANBU masks, and tactical armors.
+
+### Optional Mod Compatibility
+- **Better Combat** (`weapon_attributes` for melee weapons), **JEI** (`26.3`, 8-language info pages & hidden internal items), **Curios** & **Accessories** (data tags + lazy zero-dependency soft-bridge with category-level anti-stacking), and **Jade** / **WTHIT** (auto-hiding built-in target HUD).
 
 ### World Generation & Architecture
 - **5 redesigned hidden villages** (Konoha, Suna, Kiri, Kumo, Iwa) with biome-matched placement, unified road/gate topology, and monumental Kage buildings.
@@ -31,8 +33,8 @@
 
 ### Audio, Localization & In-Game Guide
 - **54 original mono 44.1 kHz OGG Vorbis** sound effects (`scripts/sound_dsp.py`) covering hand seals, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Water Bullet, Twin Tantō draw/sheathe, Flash Bomb, and bosses, with `sounds.json` variations and subtitles across all 8 languages.
-- **8 languages** at exact key parity (952 keys): `en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
-- **In-game guide** (7 code-verified chapters in all 8 languages) with auto-detected locale, language switcher, and live `{{key:...}}` keybind display. Press **`H`** (`key.shinobi.guide`) or click the guide button in the Ninja Menu.
+- **8 languages** at exact key parity (**1089 keys**): `en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
+- **In-game guide** (7 code-verified chapters in all 8 languages, canonical source at `assets/shinobi/guide/`) with auto-detected locale, language switcher, and live `{{key:...}}` keybind display. Press **`H`** (`key.shinobi.guide`) or click the guide button in the Ninja Menu.
 
 ## Requirements & Installation
 
@@ -42,7 +44,7 @@
 - **Dependencies:** None (standalone — requires only NeoForge and Minecraft).
 
 1. Install [NeoForge](https://neoforged.net/) for Minecraft `26.3`.
-2. Download `shinobi-1.0.0.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases).
+2. Download `shinobi-1.1.0.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases).
 3. Place the JAR in `.minecraft/mods/` and launch the game.
 4. In-game, press **`H`** to open the Shinobi Guide.
 
@@ -57,6 +59,7 @@ The playable JAR is written to `build/libs/shinobi-<version>.jar`.
 Validation scripts (also run via `./gradlew checkAllAssets`):
 
 ```bash
+python3 scripts/balance_report.py --check-parity
 python3 scripts/check_structures.py
 python3 scripts/check_structure_lanterns.py
 python3 scripts/check_sounds.py

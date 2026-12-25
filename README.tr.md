@@ -9,20 +9,22 @@
 ## Özellikler
 
 ### Savaş, Jutsu ve İlerleme
-- **48 veri odaklı jutsu** (`data/shinobi/jutsus/`): el mührü kombinasyonları, çakra/dayanıklılık bedelleri, element yatkınlıkları ve ustalık (mastery) ölçeklendirmesi.
-- **7 ninja klanı** (Uchiha, Hyūga, Uzumaki, Senju, Nara, Kaguya, Gezgin Shinobi), dojutsu ilerlemesi, rütbe sistemi ve 5 köyün tamamında görev panoları.
-- **Gölge klonu taktik komutları**, senkronize klon komboları, rütbeye göre ölçeklenen pusular, kalıcı çok oyunculu **Takım (Squad)** sistemi ve ortak görevler, ölümcül olmayan 1v1 **PvP ve Chūnin Sınavı düelloları** (`/shinobi duel`).
+- **48 veri odaklı jutsu** (`data/shinobi/jutsus/`): el mührü kombinasyonları, çakra/dayanıklılık bedelleri, element yatkınlıkları, **`0–700` ustalık kademeleri** ve 48/48 Java ↔ JSON paritesi.
+- **7 ninja klanı** (Uchiha, **Hyūga** Gentle Fist pasifi ve çakra çekme, Uzumaki, Senju, **Nara** kondisyon/bekleme süresi pasifleri, Kaguya, Gezgin Shinobi), dojutsu ilerlemesi, rütbe sistemi ve 5 köyün tamamında görev panoları.
+- **Gölge klonu taktik komutları**, oyuncu başına küresel klon sınırı, senkronize klon komboları, rütbeye göre ölçeklenen pusular, kalıcı çok oyunculu **Takım (Squad)** sistemi ve ortak görevler, ölümcül olmayan 1v1 **PvP ve Chūnin Sınavı düelloları** (`/shinobi duel`).
 
-### Hareket
-- Çakra sıçrayışı ve dayanıklılık tabanlı çift basmalı kaçınma (dodge, ayarlanabilir 160 ms pencere).
-- Hem oyuncu hem de shinobi NPC/klonlar için su yürüyüşü.
-- 360° duvar yürüyüşü ve duvardan sıçrama/aşma.
+### Hareket ve Yapılandırma
+- Çakra sıçrayışı, kondisyon tabanlı havada **Çift Zıplama (Double Jump)** ve çift basmalı kaçınma (dodge, ayarlanabilir 160 ms pencere).
+- Hem oyuncu hem de shinobi NPC/klonlar için su yürüyüşü; sunucu-otoriter anti-kick korumalı 360° duvar yürüyüşü ve duvardan sıçrama/aşma.
+- Senkronize sunucu yapılandırması (`shinobi-synced.toml` / `ModConfig.Type.SYNCED`) ve 8 dilde tam yerelleştirilmiş oyun içi Config ekranı (`Mods → Shinobi → Config`).
 
 ### Silahlar ve Taktik Ekipman
 - **Çakra Metali** (3B külçe modeli), tek eşyayla mod değiştiren **İkili Tantō**, Kunai, Shuriken, Fūma Shuriken, Hiraishin Kunai, Patlayıcı Kunai, Patlayıcı Kağıt, Senbon, Samehada, Kusanagi, Kubikiribōchō, Gunbai Uchiwa ve ANBU Tantō.
 - Geçici ışık ve 2 saniyelik geçici körlük efektli **Işık Bombası (Flash Bomb / Hikaridama)**.
-- 8 fırlatılabilir ninja eşyası için Dispenser desteği, 5 köy kafa bandı, ANBU maskeleri ve taktik zırhlar.
-- Better Combat (`weapon_attributes`), Curios/Accessories etiketleri ve Jade/WTHIT yüklüyken otomatik gizlenen hedef HUD desteği.
+- 8 fırlatılabilir ninja eşyası için Dispenser desteği, 5 köy kafa bandı, 5 Kage şapkası, ANBU maskeleri ve taktik zırhlar.
+
+### Opsiyonel Mod Uyumluluğu
+- **Better Combat** (yakın dövüş `weapon_attributes`), **JEI** (`26.3`, 8 dilde bilgi sayfaları ve dahili eşya gizleme), **Curios** ve **Accessories** (veri etiketleri + kategori bazlı anti-stacking korumalı sıfır-bağımlılıklı soft-bridge) ve **Jade** / **WTHIT** (otomatik gizlenen hedef HUD).
 
 ### Dünya Üretimi ve Mimari
 - **Yenilenen 5 gizli köy** (Konoha, Suna, Kiri, Kumo, Iwa): biyoma uygun yerleşim, birleşik yol/kapı topolojisi ve anıtsal Kage binaları.
@@ -31,8 +33,8 @@
 
 ### Ses, Yerelleştirme ve Oyun İçi Rehber
 - **54 özgün mono 44.1 kHz OGG Vorbis** ses efekti (`scripts/sound_dsp.py`): el mühürleri, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Su Mermisi, İkili Tantō çekme/kılıflama, Işık Bombası ve boss sesleri; `sounds.json` varyasyonları ve 8 dilde altyazılar.
-- **8 dilde tam yerelleştirme** (952 anahtar birebir eşitlik): `tr_tr`, `en_us`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
-- **Oyun içi rehber** (8 dilde 7 doğrulanmış bölüm): otomatik dil algılama, dil değiştirme butonu ve canlı `{{key:...}}` tuş ataması gösterimi. Erişim için **`H`** (`key.shinobi.guide`) tuşuna basın veya Ninja Menüsündeki rehber butonunu kullanın.
+- **8 dilde tam yerelleştirme** (**1089 anahtar** birebir eşitlik): `tr_tr`, `en_us`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
+- **Oyun içi rehber** (8 dilde 7 doğrulanmış bölüm, tek kaynak: `assets/shinobi/guide/`): otomatik dil algılama, dil değiştirme butonu ve canlı `{{key:...}}` tuş ataması gösterimi. Erişim için **`H`** (`key.shinobi.guide`) tuşuna basın veya Ninja Menüsündeki rehber butonunu kullanın.
 
 ## Gereksinimler ve Kurulum
 
@@ -42,7 +44,7 @@
 - **Bağımlılık:** Yok (bağımsız — yalnızca NeoForge ve Minecraft gerekir).
 
 1. Minecraft `26.3` için [NeoForge](https://neoforged.net/) kurun.
-2. [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.0.0.jar` dosyasını indirin.
+2. [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.1.0.jar` dosyasını indirin.
 3. JAR dosyasını `.minecraft/mods/` klasörüne koyun ve oyunu başlatın.
 4. Oyun içinde **`H`** tuşuna basarak Shinobi Rehberini açabilirsiniz.
 
@@ -57,6 +59,7 @@ Oynanabilir JAR dosyası `build/libs/shinobi-<sürüm>.jar` altında üretilir.
 Doğrulama scriptleri (`./gradlew checkAllAssets` ile de çalışır):
 
 ```bash
+python3 scripts/balance_report.py --check-parity
 python3 scripts/check_structures.py
 python3 scripts/check_structure_lanterns.py
 python3 scripts/check_sounds.py
