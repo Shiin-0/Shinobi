@@ -191,10 +191,10 @@ public final class ShinobiTargetHudOverlay {
 
     private static int getActiveBossBarCount(Minecraft mc) {
         try {
-            if (mc.gui == null || mc.gui.getBossOverlay() == null) {
+            Object overlay = findBossOverlay(mc);
+            if (overlay == null) {
                 return 0;
             }
-            var overlay = mc.gui.getBossOverlay();
             var eventsField = overlay.getClass().getDeclaredField("events");
             eventsField.setAccessible(true);
             Object map = eventsField.get(overlay);
@@ -205,6 +205,33 @@ public final class ShinobiTargetHudOverlay {
             // Safe fallback if field name changes in a future mapping
         }
         return 0;
+    }
+
+    @Nullable
+    private static Object findBossOverlay(Minecraft mc) throws ReflectiveOperationException {
+        if (mc.gui == null) {
+            return null;
+        }
+        Object[] candidates = mc.gui.hud != null ? new Object[]{mc.gui.hud, mc.gui} : new Object[]{mc.gui};
+        for (Object holder : candidates) {
+            try {
+                var method = holder.getClass().getMethod("getBossOverlay");
+                return method.invoke(holder);
+            } catch (NoSuchMethodException ignored) {
+                // try field lookup
+            }
+            for (var field : holder.getClass().getDeclaredFields()) {
+                if (field.getType().getSimpleName().contains("BossHealthOverlay")
+                        || field.getName().toLowerCase(java.util.Locale.ROOT).contains("boss")) {
+                    field.setAccessible(true);
+                    Object val = field.get(holder);
+                    if (val != null) {
+                        return val;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     private static int applyAlpha(int rgb, int alphaByte) {
