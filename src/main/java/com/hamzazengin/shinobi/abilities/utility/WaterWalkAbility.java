@@ -56,6 +56,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
     public static final int WALL_DETACH_COOLDOWN_TICKS = 7;
     public static final int WALL_INTENTIONAL_CONTACT_TICKS = 3;
     public static final double WALL_INTENTIONAL_DOT_THRESHOLD = -0.55D;
+    public static final double WALL_JUMP_MIN_CLEARANCE = 0.35D;
     public static final int DIVE_SHIFT_HOLD_TICKS = 5;
     public static final double SURFACE_SNAP_MAX_DEPTH = 0.85D;
     public static final double WALL_JUMP_HORIZONTAL_SPEED = 0.62D;
@@ -265,6 +266,73 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         double vy = motion.y;
         double vz = motion.z;
 
+        // Priority 1: Wall Walking takes precedence over Water Walking so players can climb shore walls directly from water.
+        if (canWallWalk(player)) {
+            Vec3 wallNormal = findWallNormal(player);
+            boolean detachedThisTick = false;
+            if (isClientSide && shouldDetachFromWall(wallNormal, player.getLookAngle(), player.zza)) {
+                recordWallDetach(player.getUUID(), player.level().getGameTime());
+                detachedThisTick = true;
+            }
+            if (!detachedThisTick) {
+                boolean alreadyClinging = isActivelyClingingToWall(player.getUUID());
+                boolean shouldAttach = alreadyClinging;
+                if (!alreadyClinging) {
+                    if (!isOnWallDetachCooldown(player.getUUID(), player.level().getGameTime())
+                            && isStandingAgainstTwoBlockWall(player)) {
+                        int contactTicks = incrementWallContactTicks(player.getUUID());
+                        boolean movingTowardWall = isMovingIntoWall(wallNormal, player.getLookAngle(), player.zza, player.xxa);
+                        shouldAttach = isIntentionalWallAttach(player.onGround(), movingTowardWall, contactTicks);
+                    } else {
+                        resetWallContactTicks(player.getUUID());
+                    }
+                }
+                if (shouldAttach) {
+                    ACTIVELY_CLINGING_WALL.add(player.getUUID());
+                    if (isClientSide) {
+                        double powerMult = Ability.getPowerMultiplier(ninjaData.getAbilityMastery(this));
+                        double moveSpeed = WALL_WALK_SPEED * (1.0D + (powerMult - 1.0D) * 0.2D);
+                        Vec3 wallVel = computeWallWalkVelocity(
+                                wallNormal,
+                                player.getLookAngle(),
+                                player.zza,
+                                player.xxa,
+                                player.getXRot(),
+                                moveSpeed
+                        );
+                        vx = wallVel.x;
+                        vy = wallVel.y;
+                        vz = wallVel.z;
+                        if (shouldLedgeVault(hasSolidWallAtFeet(player), hasSolidWallAtUpperBody(player), vy, player.zza)
+                                && vy > 0.05D) {
+                            vy = Math.max(vy, 0.34D);
+                            Vec3 look = player.getLookAngle();
+                            Vec3 horizLook = new Vec3(look.x, 0.0D, look.z);
+                            if (horizLook.lengthSqr() > 1.0E-4D) {
+                                Vec3 nudge = horizLook.normalize().scale(0.18D);
+                                vx += nudge.x;
+                                vz += nudge.z;
+                            }
+                        }
+                    } else {
+                        // Server avoids injecting artificial upward climb and only clamps steep falls while clinging.
+                        vy = Math.max(vy, -0.35D);
+                    }
+                    player.resetFallDistance();
+                    player.setDeltaMovement(vx, vy, vz);
+                    return true;
+                }
+            }
+        } else {
+            if (player.isShiftKeyDown() && isActivelyClingingToWall(player.getUUID())) {
+                recordWallDetach(player.getUUID(), player.level().getGameTime());
+            } else {
+                ACTIVELY_CLINGING_WALL.remove(player.getUUID());
+                resetWallContactTicks(player.getUUID());
+            }
+        }
+
+        // Priority 2: Water Walking (only reached when not actively clinging to a wall).
         // Smooth surface snap-back when Shift is released slightly below waterSurfaceY (<= 0.85 blocks)
         if (!isPlayerIntentionallyDiving(player)) {
             Double surfaceY = findWaterSurfaceY(player.level(), player.getX(), player.getY(), player.getZ());
@@ -321,67 +389,6 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             return false;
         }
 
-        if (canWallWalk(player)) {
-            Vec3 wallNormal = findWallNormal(player);
-            if (isClientSide && shouldDetachFromWall(wallNormal, player.getLookAngle(), player.zza)) {
-                recordWallDetach(player.getUUID(), player.level().getGameTime());
-                return false;
-            }
-            boolean alreadyClinging = isActivelyClingingToWall(player.getUUID());
-            if (!alreadyClinging) {
-                if (isOnWallDetachCooldown(player.getUUID(), player.level().getGameTime())) {
-                    return false;
-                }
-                if (!isStandingAgainstTwoBlockWall(player)) {
-                    resetWallContactTicks(player.getUUID());
-                    return false;
-                }
-                int contactTicks = incrementWallContactTicks(player.getUUID());
-                boolean movingTowardWall = isMovingIntoWall(wallNormal, player.getLookAngle(), player.zza, player.xxa);
-                if (!isIntentionalWallAttach(player.onGround(), movingTowardWall, contactTicks)) {
-                    return false;
-                }
-            }
-            ACTIVELY_CLINGING_WALL.add(player.getUUID());
-            if (isClientSide) {
-                double powerMult = Ability.getPowerMultiplier(ninjaData.getAbilityMastery(this));
-                double moveSpeed = WALL_WALK_SPEED * (1.0D + (powerMult - 1.0D) * 0.2D);
-                Vec3 wallVel = computeWallWalkVelocity(
-                        wallNormal,
-                        player.getLookAngle(),
-                        player.zza,
-                        player.xxa,
-                        player.getXRot(),
-                        moveSpeed
-                );
-                vx = wallVel.x;
-                vy = wallVel.y;
-                vz = wallVel.z;
-                if (shouldLedgeVault(hasSolidWallAtFeet(player), hasSolidWallAtUpperBody(player), vy, player.zza)
-                        && vy > 0.05D) {
-                    vy = Math.max(vy, 0.34D);
-                    Vec3 look = player.getLookAngle();
-                    Vec3 horizLook = new Vec3(look.x, 0.0D, look.z);
-                    if (horizLook.lengthSqr() > 1.0E-4D) {
-                        Vec3 nudge = horizLook.normalize().scale(0.18D);
-                        vx += nudge.x;
-                        vz += nudge.z;
-                    }
-                }
-            } else {
-                // Server avoids injecting artificial upward climb and only clamps steep falls while clinging.
-                vy = Math.max(vy, -0.35D);
-            }
-            player.resetFallDistance();
-            player.setDeltaMovement(vx, vy, vz);
-            return true;
-        }
-        if (player.isShiftKeyDown() && isActivelyClingingToWall(player.getUUID())) {
-            recordWallDetach(player.getUUID(), player.level().getGameTime());
-        } else {
-            ACTIVELY_CLINGING_WALL.remove(player.getUUID());
-            resetWallContactTicks(player.getUUID());
-        }
         return false;
     }
 
@@ -454,12 +461,29 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
     }
 
     /**
+     * Checks raw proximity to the water surface without considering wall-cling state.
+     * Used internally by wall detection so standing on water (y ~ 0.875-0.95) never blocks shore wall attachment.
+     */
+    public static boolean isOnWaterSurfaceRaw(@Nullable Player player) {
+        if (!hasActiveWaterWalk(player)) {
+            return false;
+        }
+        Double surfaceY = findWaterSurfaceY(player.level(), player.getX(), player.getY(), player.getZ());
+        if (surfaceY == null) {
+            return false;
+        }
+        double delta = player.getY() - surfaceY;
+        return delta >= -SURFACE_SNAP_MAX_DEPTH && delta <= 0.35D;
+    }
+
+    /**
      * Single source of truth for whether the player is actively supported on the water surface
      * (used by physics, 3D water chakra ring renderer, and mini water status icon).
+     * Always returns {@code null} while actively clinging to a wall so water ring/icon yield immediately.
      */
     @Nullable
     public static Double getActiveWaterSurfaceY(@Nullable Player player) {
-        if (!hasActiveWaterWalk(player)) {
+        if (!hasActiveWaterWalk(player) || isActivelyClingingToWall(player.getUUID())) {
             return null;
         }
         Double surfaceY = findWaterSurfaceY(player.level(), player.getX(), player.getY(), player.getZ());
@@ -479,6 +503,34 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
 
     public static boolean isStandingOnWaterSurface(@Nullable Player player) {
         return isWaterWalkSurfaceActive(player);
+    }
+
+    public static boolean isEligibleForWallJump(boolean onGround, boolean onWaterSurface,
+                                                boolean clingingToWall, boolean aboveSurface) {
+        return !onGround && !onWaterSurface && clingingToWall && aboveSurface;
+    }
+
+    /**
+     * Returns true when the player is at least {@link #WALL_JUMP_MIN_CLEARANCE} blocks above
+     * any solid ground or water surface beneath them.
+     */
+    public static boolean isAboveSupportingSurface(@Nullable Player player) {
+        if (player == null || player.onGround()) {
+            return false;
+        }
+        Double surfaceY = findWaterSurfaceY(player.level(), player.getX(), player.getY(), player.getZ());
+        if (surfaceY != null && (player.getY() - surfaceY) <= WALL_JUMP_MIN_CLEARANCE) {
+            return false;
+        }
+        AABB box = player.getBoundingBox();
+        AABB belowProbe = new AABB(box.minX + 0.05D, box.minY - WALL_JUMP_MIN_CLEARANCE, box.minZ + 0.05D,
+                box.maxX - 0.05D, box.minY, box.maxZ - 0.05D);
+        for (VoxelShape shape : player.level().getBlockCollisions(player, belowProbe)) {
+            if (!shape.isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static boolean isWallWalkActive(boolean waterWalkActive, boolean crouching,
@@ -569,7 +621,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
 
     public static boolean isTouchingClimbableWall(@Nullable Player player) {
         if (player == null || player.isSpectator() || player.isShiftKeyDown()
-                || player.isInWater() || player.getAbilities().flying) {
+                || (player.isInWater() && !isOnWaterSurfaceRaw(player)) || player.getAbilities().flying) {
             return false;
         }
         Level level = player.level();
@@ -591,10 +643,11 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (player == null || player.isSpectator() || player.getAbilities().flying) {
             return false;
         }
+        boolean submerged = player.isInWater() && !isOnWaterSurfaceRaw(player);
         return isWallWalkActive(
                 hasActiveWaterWalk(player),
                 player.isShiftKeyDown(),
-                player.isInWater(),
+                submerged,
                 isTouchingClimbableWall(player)
         );
     }
