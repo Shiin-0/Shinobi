@@ -954,5 +954,17 @@
   "shinobi.configuration.mobHealthHudEnabled": "Mob Health HUD",
   "shinobi.configuration.mobHealthHudPosition": "Mob Health HUD Position",
   "shinobi.configuration.movementStatusIconsEnabled": "Movement Status Icons",
-  "shinobi.ability.double_jump": "Double Jump"
+  "shinobi.ability.double_jump": "Double Jump",
+  "shinobi.configuration.chakraRegenMultiplier": "Chakra Regen Multiplier",
+  "shinobi.configuration.staminaRegenMultiplier": "Stamina Regen Multiplier",
+  "shinobi.configuration.jutsuDamageMultiplier": "Jutsu Damage Multiplier",
+  "tooltip.shinobi.zabuton_cushion": "Right-click to sit; Sneak to stand up",
+  "tooltip.shinobi.shikkui_timber_wall": "Timber beam aligns to X/Y/Z axis when placed",
+  "tooltip.shinobi.noren_curtain": "Walk-through cloth doorway curtain",
+  "tooltip.shinobi.paper_lantern": "Place on ceiling, wall, or floor (waterloggable)",
+  "tooltip.shinobi.mission_board": "Right-click to view and accept village missions",
+  "tooltip.shinobi.training_dummy": "Hit to test damage and combo training",
+  "tooltip.shinobi.weapon_rack": "Right-click with a weapon to display or retrieve",
+  "tooltip.shinobi.flash_bomb": "Throw or dispense to briefly blind nearby targets",
+  "tooltip.shinobi.chakra_paper": "Right-click to reveal your Chakra Nature affinity"
 }

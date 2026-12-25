@@ -128,6 +128,9 @@ public class NinjaCapabilityHandler {
 
         if (event.isWasDeath()) {
             applyDeathPenalty(originalData, futureData);
+            java.util.UUID playerId = future.getUUID();
+            com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(playerId);
+            com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(playerId);
         } else {
             futureData.getToggleAbilityData().copyFrom(originalData.getToggleAbilityData());
             futureData.setActiveJutsusFlag(
@@ -165,6 +168,9 @@ public class NinjaCapabilityHandler {
     @SubscribeEvent
     public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            java.util.UUID playerId = serverPlayer.getUUID();
+            com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(playerId);
+            com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(playerId);
             NinjaData data = serverPlayer.getData(NINJA_DATA);
             data.updateServerData(serverPlayer);
             NinjaDataSyncManager.sendFullSync(serverPlayer);

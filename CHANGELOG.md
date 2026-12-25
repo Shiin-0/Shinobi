@@ -7,6 +7,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **1.0.x Final QoL, Config & Compatibility Audit:**
+  - Registered NeoForge's built-in `IConfigScreenFactory` (`ConfigurationScreen::new`) in `ShinobiClientMod` so `Mods → Shinobi → Config` opens in-game with localized labels.
+  - Added server balance multipliers to `NarutoConfig.SERVER_CONFIG`: `jutsuDamageMultiplier` (`1.0`, `0.1–5.0`), `chakraRegenMultiplier` (`1.0`, `0.1–5.0`), and `staminaRegenMultiplier` (`1.0`, `0.1–5.0`), wired into `Ability.getDamage` and `ChakraStaminaLogic.tickRegen`.
+  - Implemented `SimpleWaterloggedBlock` (`WATERLOGGED`) on `RotatableDecorativeBlock` (covering `ZabutonCushionBlock`, `Chabudai`, `Bonsai`, `Stone Lantern`, `Weapon Rack`, `Training Dummy`, `Mission Board` with per-part placement sync).
+  - Organized `NINJA_WEAPONS_TAB` and `NARUTO_BLOCKS_TAB` into clear logical groups without dropping any registered item or block.
+  - Added client-only `ShinobiTooltipHandler` (`ItemTooltipEvent`) with concise 1-line `tooltip.shinobi.*` hints for 9 interactive blocks/items across all 8 languages (`968` keys exact parity).
+  - Cleared transient `DoubleJumpHelper`, `WaterWalkAbility`, `ShinobiWarningHud`, and `ShinobiTargetHudOverlay` state on death/respawn/logout.
+  - Extended `scripts/check_data_json.py` with recipe → recipe-advancement parity verification (`102/102`) and added `FinalQolAndAuditTest`.
 - **1.0.x Movement, HUD & Client Config Polish:**
   - Added stamina-based mid-air **Double Jump** (`DoubleJumpHelper`, `ServerDoubleJumpPacket`, configurable `doubleJumpEnabled` / `doubleJumpStaminaCost = 16.0`), edge-triggered `Space`, dedicated-server anti-kick grace, cloud puff + balanced leap sound, and ~0.5s flashing Stamina bar warning when low on stamina.
   - Added **Client Config** options in `NarutoConfig.CLIENT_CONFIG`: `mobHealthHudEnabled` (default `true`), `mobHealthHudPosition` (`TOP_LEFT` default / `TOP_CENTER`), and `movementStatusIconsEnabled` (default `true`).

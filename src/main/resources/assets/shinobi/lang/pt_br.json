@@ -954,5 +954,17 @@
   "shinobi.configuration.mobHealthHudEnabled": "HUD de vida de mobs",
   "shinobi.configuration.mobHealthHudPosition": "Posição do HUD de vida",
   "shinobi.configuration.movementStatusIconsEnabled": "Ícones de status de movimento",
-  "shinobi.ability.double_jump": "Pulo Duplo"
+  "shinobi.ability.double_jump": "Pulo Duplo",
+  "shinobi.configuration.chakraRegenMultiplier": "Multiplicador de regen. de chakra",
+  "shinobi.configuration.staminaRegenMultiplier": "Multiplicador de regen. de vigor",
+  "shinobi.configuration.jutsuDamageMultiplier": "Multiplicador de dano de jutsu",
+  "tooltip.shinobi.zabuton_cushion": "Clique direito para sentar; agache para levantar",
+  "tooltip.shinobi.shikkui_timber_wall": "A viga alinha nos eixos X/Y/Z ao posicionar",
+  "tooltip.shinobi.noren_curtain": "Cortina de tecido atravessável para portas",
+  "tooltip.shinobi.paper_lantern": "Coloque no teto, parede ou chão (alagável)",
+  "tooltip.shinobi.mission_board": "Clique direito para ver e aceitar missões",
+  "tooltip.shinobi.training_dummy": "Acerte para testar dano e combos",
+  "tooltip.shinobi.weapon_rack": "Clique direito com arma para exibir ou pegar",
+  "tooltip.shinobi.flash_bomb": "Arremesse ou ejete para cegar brevemente",
+  "tooltip.shinobi.chakra_paper": "Clique direito para revelar sua afinidade de chakra"
 }
