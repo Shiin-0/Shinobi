@@ -107,7 +107,13 @@ public class DodgeInputHandler {
         }
 
         if (jumpDown && !wasJumpDown && !onGround) {
-            if (onWall) {
+            boolean wallJumpEligible = WaterWalkAbility.isEligibleForWallJump(
+                    onGround,
+                    onWaterSurface,
+                    onWall,
+                    onWall && WaterWalkAbility.isAboveSupportingSurface(player)
+            );
+            if (wallJumpEligible) {
                 ClientPacketDistributor.sendToServer(new ServerWallJumpPacket());
                 usedLocalDoubleJump = false;
                 releasedJumpInAir = false;

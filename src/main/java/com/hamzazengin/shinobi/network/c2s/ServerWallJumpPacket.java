@@ -56,6 +56,15 @@ public class ServerWallJumpPacket implements CustomPacketPayload {
             if (!WaterWalkAbility.canWallWalk(player) || !(player.level() instanceof ServerLevel serverLevel)) {
                 return;
             }
+            boolean clinging = WaterWalkAbility.isActivelyClingingToWall(player.getUUID());
+            boolean onWater = WaterWalkAbility.isOnWaterSurfaceRaw(player);
+            if (!WaterWalkAbility.isEligibleForWallJump(
+                    player.onGround(),
+                    onWater,
+                    clinging,
+                    WaterWalkAbility.isAboveSupportingSurface(player))) {
+                return;
+            }
 
             long gameTime = serverLevel.getGameTime();
             NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
