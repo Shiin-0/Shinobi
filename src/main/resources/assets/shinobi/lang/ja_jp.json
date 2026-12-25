@@ -1075,5 +1075,9 @@
   "shinobi.configuration.dodgeFovPulseStrength": "回避FOV強度",
   "shinobi.configuration.showTargetInfoHud": "ターゲットHUD (旧)",
   "shinobi.configuration.hideTargetHudIfExternalLoaded": "Jade/WTHIT時非表示",
-  "shinobi.configuration.targetInfoMaxDistance": "ターゲット最大距離"
+  "shinobi.configuration.targetInfoMaxDistance": "ターゲット最大距離",
+  "shinobi.configuration.section.shinobi.synced.toml": "サーバー設定",
+  "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — サーバー設定",
+  "shinobi.configuration.section.shinobi.synced.toml.tooltip": "同期されるゲームバランス・戦闘・忍術・ワールド設定",
+  "shinobi.configuration.maxActiveClonesPerPlayer": "プレイヤー毎の最大同時影分身数"
 }

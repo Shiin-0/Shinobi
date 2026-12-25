@@ -109,6 +109,7 @@ public final class DoubleJumpHelper {
     public static void resetAirJump(UUID playerId) {
         if (playerId != null) {
             USED_AIR_JUMP.remove(playerId);
+            ANTI_KICK_UNTIL_TICK.remove(playerId);
         }
     }
 
@@ -132,5 +133,10 @@ public final class DoubleJumpHelper {
             USED_AIR_JUMP.remove(playerId);
             ANTI_KICK_UNTIL_TICK.remove(playerId);
         }
+    }
+
+    public static void clearAllState() {
+        USED_AIR_JUMP.clear();
+        ANTI_KICK_UNTIL_TICK.clear();
     }
 }

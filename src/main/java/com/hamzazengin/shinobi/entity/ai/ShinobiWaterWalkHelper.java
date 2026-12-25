@@ -42,7 +42,7 @@ public final class ShinobiWaterWalkHelper {
     }
 
     public static boolean isWaterAt(Level level, BlockPos pos) {
-        return level.getFluidState(pos).is(FluidTags.WATER);
+        return com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.isWalkableWaterFluid(level.getFluidState(pos));
     }
 
     /**

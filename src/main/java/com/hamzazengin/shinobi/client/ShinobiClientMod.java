@@ -55,6 +55,8 @@ public class ShinobiClientMod {
         NarutoKeyHandler.resetState();
         ClientSquadState.clear();
         IN_GAME_GUI.resetHud();
+        com.hamzazengin.shinobi.config.NarutoConfig.resetServerVariablesToDefaults();
+        com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllClientState();
     }
 
     @SubscribeEvent
@@ -63,5 +65,6 @@ public class ShinobiClientMod {
         FlashOverlayManager.clear();
         ShinobiWarningHud.clear();
         ShinobiTargetHudOverlay.clear();
+        com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllClientState();
     }
 }

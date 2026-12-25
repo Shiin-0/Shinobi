@@ -70,7 +70,7 @@ public class DodgeInputHandler {
 
         boolean onGround = player.onGround();
         boolean onWaterSurface = WaterWalkAbility.isStandingOnWaterSurface(player);
-        boolean onWall = WaterWalkAbility.canWallWalk(player) && WaterWalkAbility.isActivelyClingingToWall(player.getUUID());
+        boolean onWall = WaterWalkAbility.canWallWalk(player) && WaterWalkAbility.isActivelyClingingToWall(player);
         if (onGround || onWaterSurface || onWall) {
             usedLocalDoubleJump = false;
             releasedJumpInAir = false;

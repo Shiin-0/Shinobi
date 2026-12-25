@@ -49,7 +49,7 @@ public class ShinobiMod {
     public static final Logger LOGGER = LogManager.getLogger("ShinobiMod");
 
     public ShinobiMod(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.LOCAL, NarutoConfig.SERVER_CONFIG);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, NarutoConfig.SERVER_CONFIG);
         modContainer.registerConfig(ModConfig.Type.CLIENT, NarutoConfig.CLIENT_CONFIG);
 
         modEventBus.addListener(PacketHandler::registerPayloads);
@@ -103,6 +103,8 @@ public class ShinobiMod {
         ServerSecurityValidator.resetRateLimits();
         PlayerEvents.clearAllPlayerCaches();
         TemporaryLightManager.clearAll();
+        com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearAll();
+        com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
     }
 
     public static void onServerStopping(@Nullable ServerStoppingEvent event) {
@@ -111,6 +113,8 @@ public class ShinobiMod {
         ServerSecurityValidator.resetRateLimits();
         PlayerEvents.clearAllPlayerCaches();
         TemporaryLightManager.clearAll(server);
+        com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearAll();
+        com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
         com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();
         com.hamzazengin.shinobi.worldgen.StructureFoundationBuilder.clearCache();
         if (event != null) {

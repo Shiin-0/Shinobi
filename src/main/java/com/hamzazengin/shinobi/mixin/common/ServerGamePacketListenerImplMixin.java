@@ -1,5 +1,7 @@
 package com.hamzazengin.shinobi.mixin.common;
 
+import com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility;
+import com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper;
 import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -13,39 +15,44 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+/**
+ * Minimal, server-authoritative anti-kick guard for Shinobi movement abilities
+ * (Suimen Hoko water walking, Ki Nobori wall walking, Double Jump, and Kawarimi teleport).
+ * Relies solely on vanilla public members ({@link ServerGamePacketListenerImpl#player} and
+ * {@link ServerGamePacketListenerImpl#resetFlyingTicks()}) with zero private vanilla field shadows.
+ */
 @Mixin(ServerGamePacketListenerImpl.class)
 public abstract class ServerGamePacketListenerImplMixin {
 
+    /** Public vanilla player reference bound to this packet listener. */
     @Shadow
     public ServerPlayer player;
 
+    /** Public vanilla API that resets above-ground floating tick counters safely. */
     @Shadow
-    private int lastSupportedBlocksSend;
+    public abstract void resetFlyingTicks();
 
-    @Shadow
-    private int tickCount;
-
-    @Shadow
-    private boolean clientIsFloating;
-
-    @Shadow
-    private int aboveGroundTickCount;
-
+    /**
+     * Protects Suimen Hoko (water surface walking), Ki Nobori (wall climbing), and post-Kawarimi
+     * safe-surface landings from triggering false "standing on air" block-resync warnings.
+     */
     @Inject(method = "forceSendPlayerSupportBlocks", at = @At("HEAD"), cancellable = true)
     private void shinobi$preventFalseStandingOnAir(CallbackInfo ci) {
         if (this.player == null) {
             return;
         }
-        // 1. Player is standing on water or wall-walking with active Suimen Hoko / Ki Nobori
-        boolean hasWaterWalk = WaterWalkAbility.hasActiveWaterWalk(this.player);
-        if (hasWaterWalk && (WaterWalkAbility.isStandingOnWaterSurface(this.player)
-                || WaterWalkAbility.canWallWalk(this.player))) {
-            this.lastSupportedBlocksSend = this.tickCount;
+        // 1. Server-authoritative water surface or wall walking forgiveness
+        if (WaterWalkAbility.hasServerAuthoritativeWaterWalkForgiveness(this.player)
+                || WaterWalkAbility.hasServerAuthoritativeWallWalkForgiveness(this.player)) {
             ci.cancel();
             return;
         }
 
-        // 2. Player actually has solid support blocks directly underneath (e.g. immediately after Kawarimi teleport)
+        // 2. Post-Kawarimi teleport grace: only when player actually has solid support directly underneath
+        long gameTime = this.player.level().getGameTime();
+        if (!KawarimiJutsuAbility.hasAntiKickGrace(this.player.getUUID(), gameTime)) {
+            return;
+        }
         Level level = this.player.level();
         AABB box = this.player.getBoundingBox();
         int minX = (int) Math.floor(box.minX);
@@ -65,7 +72,6 @@ public abstract class ServerGamePacketListenerImplMixin {
                 }
                 var shape = level.getBlockState(pos).getCollisionShape(level, pos);
                 if (!shape.isEmpty() && (checkY + shape.max(net.minecraft.core.Direction.Axis.Y)) >= box.minY - 0.06D) {
-                    this.lastSupportedBlocksSend = this.tickCount;
                     ci.cancel();
                     return;
                 }
@@ -73,28 +79,35 @@ public abstract class ServerGamePacketListenerImplMixin {
         }
     }
 
+    /**
+     * Protects active wall-walking, water-walking, Double Jump grace, and Kawarimi grace from
+     * incrementing vanilla's floating kick counter during server tick evaluation.
+     */
     @Inject(method = "tick", at = @At("HEAD"))
     private void shinobi$resetFloatingBeforeTick(CallbackInfo ci) {
-        shinobi$resetWallWalkFloatingState();
+        shinobi$resetAuthorizedFloatingTicks();
     }
 
+    /**
+     * Protects active movement abilities immediately after processing client movement packets.
+     */
     @Inject(method = "handleMovePlayer", at = @At("TAIL"))
     private void shinobi$resetFloatingAfterMove(CallbackInfo ci) {
-        shinobi$resetWallWalkFloatingState();
+        shinobi$resetAuthorizedFloatingTicks();
     }
 
     @Unique
-    private void shinobi$resetWallWalkFloatingState() {
+    private void shinobi$resetAuthorizedFloatingTicks() {
         if (this.player == null) {
             return;
         }
-        boolean wallWalking = WaterWalkAbility.hasActiveWaterWalk(this.player)
-                && WaterWalkAbility.canWallWalk(this.player);
-        boolean doubleJumpGrace = com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper
-                .hasAntiKickGrace(this.player.getUUID(), this.player.level().getGameTime());
-        if (wallWalking || doubleJumpGrace) {
-            this.clientIsFloating = false;
-            this.aboveGroundTickCount = 0;
+        long gameTime = this.player.level().getGameTime();
+        boolean authorizedWallWalk = WaterWalkAbility.hasServerAuthoritativeWallWalkForgiveness(this.player);
+        boolean authorizedWaterWalk = WaterWalkAbility.hasServerAuthoritativeWaterWalkForgiveness(this.player);
+        boolean doubleJumpGrace = DoubleJumpHelper.hasAntiKickGrace(this.player.getUUID(), gameTime);
+        boolean kawarimiGrace = KawarimiJutsuAbility.hasAntiKickGrace(this.player.getUUID(), gameTime);
+        if (authorizedWallWalk || authorizedWaterWalk || doubleJumpGrace || kawarimiGrace) {
+            this.resetFlyingTicks();
         }
     }
 }

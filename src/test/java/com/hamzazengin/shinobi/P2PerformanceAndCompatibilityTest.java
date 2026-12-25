@@ -80,11 +80,15 @@ public class P2PerformanceAndCompatibilityTest {
     }
 
     @Test
-    @DisplayName("LiquidBlockWalkMixin uses FluidTags.WATER and ElementalInteractionHandler uses DamageTypeTags.IS_LIGHTNING")
+    @DisplayName("LiquidBlockWalkMixin uses shared FluidTags.WATER helper and ElementalInteractionHandler uses DamageTypeTags.IS_LIGHTNING")
     void testModdedFluidAndDamageTagCompatibility() throws IOException {
         String liquidMixin = Files.readString(Paths.get(
                 "src/main/java/com/hamzazengin/shinobi/mixin/common/LiquidBlockWalkMixin.java"));
-        assertTrue(liquidMixin.contains("FluidTags.WATER"));
+        assertTrue(liquidMixin.contains("WaterWalkAbility.isWalkableWaterFluid("));
+
+        String waterWalk = Files.readString(Paths.get(
+                "src/main/java/com/hamzazengin/shinobi/abilities/utility/WaterWalkAbility.java"));
+        assertTrue(waterWalk.contains("FluidTags.WATER"));
 
         String elementalHandler = Files.readString(Paths.get(
                 "src/main/java/com/hamzazengin/shinobi/events/ElementalInteractionHandler.java"));

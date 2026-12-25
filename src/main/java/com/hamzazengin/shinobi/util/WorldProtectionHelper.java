@@ -15,12 +15,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.TraceableEntity;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
+import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 
@@ -28,7 +30,7 @@ import javax.annotation.Nullable;
 import java.util.UUID;
 
 /**
- * Centralized world protection helper for all block-breaking, burning, or block-transforming
+ * Centralized world protection helper for all block-breaking, burning, placement, or block-transforming
  * mechanics in the mod.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
@@ -44,7 +46,8 @@ public final class WorldProtectionHelper {
      *     <li>Ensures server-side execution and valid, loaded world bounds.</li>
      *     <li>Checks the {@code shinobi:naruto_jutsu_griefing} GameRule and {@link NarutoConfig#jutsuWorldDamage}.</li>
      *     <li>Resolves indirect player/mob ownership for projectiles, clones, summons, and paper bombs.</li>
-     *     <li>Tests {@link ServerLevel#mayInteract} and posts NeoForge's {@link BreakBlockEvent} when controlled by a player.</li>
+     *     <li>Checks {@link EventHooks#canEntityGrief} for non-player controllers, and tests
+     *     {@link ServerLevel#mayInteract} plus {@link BreakBlockEvent} when controlled by a player.</li>
      * </ol>
      *
      * @param level  Target level
@@ -54,6 +57,7 @@ public final class WorldProtectionHelper {
      */
     public static boolean canModifyBlock(Level level, BlockPos pos, @Nullable Entity source) {
         if (!(level instanceof ServerLevel serverLevel)
+                || pos == null
                 || !serverLevel.isInWorldBounds(pos)
                 || !serverLevel.isLoaded(pos)) {
             return false;
@@ -89,11 +93,26 @@ public final class WorldProtectionHelper {
     }
 
     /**
-     * Checks whether a block {@code placedState} may be placed at {@code pos} in {@code level} by {@code source},
-     * posting {@link BlockEvent.EntityPlaceEvent} for player-owned actions instead of {@link BreakBlockEvent}.
+     * Checks whether {@code placedState} may be placed at {@code pos} in {@code level} by {@code source}.
+     *
+     * <ol>
+     *     <li>Ensures server-side execution, non-null arguments, and valid loaded world bounds.</li>
+     *     <li>Checks the {@code shinobi:naruto_jutsu_griefing} GameRule and {@link NarutoConfig#jutsuWorldDamage}.</li>
+     *     <li>Resolves indirect player/mob ownership and checks {@link EventHooks#canEntityGrief} for non-player entities.</li>
+     *     <li>Tests {@link ServerLevel#mayInteract} and posts {@link BlockEvent.EntityPlaceEvent} exposing {@code placedState}
+     *     via {@link BlockEvent.EntityPlaceEvent#getPlacedBlock()} and {@link BlockEvent#getState()} for player-owned actions.</li>
+     * </ol>
+     *
+     * @param level       Target level
+     * @param pos         Target placement position
+     * @param placedState BlockState intended to be placed
+     * @param source      Entity causing the placement (nullable for environmental effects)
+     * @return {@code true} if the block placement is permitted
      */
     public static boolean canPlaceBlock(Level level, BlockPos pos, BlockState placedState, @Nullable Entity source) {
         if (!(level instanceof ServerLevel serverLevel)
+                || pos == null
+                || placedState == null
                 || !serverLevel.isInWorldBounds(pos)
                 || !serverLevel.isLoaded(pos)) {
             return false;
@@ -116,7 +135,12 @@ public final class WorldProtectionHelper {
             if (!serverLevel.mayInteract(serverPlayer, pos)) {
                 return false;
             }
-            BreakBlockEvent event = new BreakBlockEvent(serverLevel, pos, placedState, serverPlayer);
+            BlockSnapshot snapshot = BlockSnapshot.create(serverLevel.dimension(), serverLevel, pos);
+            BlockPos belowPos = pos.below();
+            BlockState placedAgainst = (serverLevel.isInWorldBounds(belowPos) && serverLevel.isLoaded(belowPos))
+                    ? serverLevel.getBlockState(belowPos)
+                    : Blocks.AIR.defaultBlockState();
+            BlockEvent.EntityPlaceEvent event = new PrePlaceBlockEvent(snapshot, placedAgainst, serverPlayer, placedState);
             NeoForge.EVENT_BUS.post(event);
             if (event.isCanceled()) {
                 return false;
@@ -124,6 +148,31 @@ public final class WorldProtectionHelper {
         }
 
         return true;
+    }
+
+    /**
+     * Pre-placement {@link BlockEvent.EntityPlaceEvent} specialization that exposes the intended
+     * {@code placedState} via {@link #getPlacedBlock()} and {@link #getState()} before mutating the world,
+     * while preserving the pre-placement {@link BlockSnapshot} of the replaced block.
+     */
+    private static final class PrePlaceBlockEvent extends BlockEvent.EntityPlaceEvent {
+        private final BlockState intendedPlacedState;
+
+        private PrePlaceBlockEvent(BlockSnapshot blockSnapshot, BlockState placedAgainst,
+                                   @Nullable Entity entity, BlockState intendedPlacedState) {
+            super(blockSnapshot, placedAgainst, entity);
+            this.intendedPlacedState = intendedPlacedState;
+        }
+
+        @Override
+        public BlockState getPlacedBlock() {
+            return this.intendedPlacedState;
+        }
+
+        @Override
+        public BlockState getState() {
+            return this.intendedPlacedState;
+        }
     }
 
     /**
