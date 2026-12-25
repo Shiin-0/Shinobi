@@ -950,5 +950,8 @@
   "shinobi.subtitle.water_bullet_impact": "Su Mermisi Çarptı",
   "shinobi.subtitle.twin_tanto_draw": "İkili Tantō Çekildi",
   "shinobi.subtitle.twin_tanto_sheathe": "İkili Tantō Kınına Kondu",
-  "shinobi.subtitle.flash_bomb_detonate": "Işık Bombası Patladı"
+  "shinobi.subtitle.flash_bomb_detonate": "Işık Bombası Patladı",
+  "shinobi.configuration.mobHealthHudEnabled": "Mob Can HUD'u",
+  "shinobi.configuration.mobHealthHudPosition": "Mob Can HUD Konumu",
+  "shinobi.configuration.movementStatusIconsEnabled": "Hareket Durum İkonları"
 }

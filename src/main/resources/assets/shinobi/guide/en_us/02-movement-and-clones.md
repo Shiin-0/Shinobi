@@ -31,3 +31,8 @@
 1. **Follow:** Follows you and engages nearby threats.
 2. **Patrol:** Patrols the surrounding area and intercepts enemies.
 3. **Hold:** Anchors at the current block position to guard it.
+
+## Double Jump
+- **Cost:** `16.0` Stamina (configurable) | **Limit:** 1 extra jump per airborne phase
+- Release and press **`Space`** again while in mid-air to perform a short directional boost. Resets when landing or clinging to a wall.
+- Disabled during creative flight, Spectator mode, Elytra gliding, swimming, climbing ladders/vines, riding, or while clinging to a wall.

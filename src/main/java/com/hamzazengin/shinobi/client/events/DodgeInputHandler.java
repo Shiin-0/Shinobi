@@ -2,8 +2,14 @@ package com.hamzazengin.shinobi.client.events;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.utility.DodgeHelper;
+import com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper;
 import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
+import com.hamzazengin.shinobi.capabilities.INinjaData;
+import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
+import com.hamzazengin.shinobi.client.gui.ChakraAndStaminaGUI;
+import com.hamzazengin.shinobi.config.NarutoConfig;
 import com.hamzazengin.shinobi.network.c2s.ServerDodgePacket;
+import com.hamzazengin.shinobi.network.c2s.ServerDoubleJumpPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerWallJumpPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +22,8 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
  * Detects double-tap on Left (A), Right (D), and Back (S) movement keys to trigger stamina dodge,
- * detects Space on walls for Ki Nobori Wall Jump, and applies a brief FOV pulse for tactile feedback.
+ * detects Space on walls for Ki Nobori Wall Jump, detects edge-triggered mid-air Space for
+ * stamina Double Jump (with low-stamina HUD warning), and applies a brief FOV pulse on dodge.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID, value = Dist.CLIENT)
 public class DodgeInputHandler {
@@ -25,6 +32,8 @@ public class DodgeInputHandler {
     private static boolean wasRightDown = false;
     private static boolean wasBackDown = false;
     private static boolean wasJumpDown = false;
+    private static boolean releasedJumpInAir = false;
+    private static boolean usedLocalDoubleJump = false;
 
     private static long lastLeftTapMs = 0L;
     private static long lastRightTapMs = 0L;
@@ -59,7 +68,17 @@ public class DodgeInputHandler {
         boolean backDown = mc.options.keyDown.isDown();
         boolean jumpDown = mc.options.keyJump.isDown();
 
-        long windowMs = com.hamzazengin.shinobi.config.NarutoConfig.dodgeDoubleTapWindowMs;
+        boolean onGround = player.onGround();
+        boolean onWaterSurface = WaterWalkAbility.isStandingOnWaterSurface(player);
+        boolean onWall = WaterWalkAbility.canWallWalk(player) && WaterWalkAbility.isActivelyClingingToWall(player.getUUID());
+        if (onGround || onWaterSurface || onWall) {
+            usedLocalDoubleJump = false;
+            releasedJumpInAir = false;
+        } else if (!jumpDown && wasJumpDown) {
+            releasedJumpInAir = true;
+        }
+
+        long windowMs = NarutoConfig.dodgeDoubleTapWindowMs;
         long now = System.currentTimeMillis();
 
         if (leftDown && !wasLeftDown) {
@@ -86,14 +105,50 @@ public class DodgeInputHandler {
                 lastBackTapMs = now;
             }
         }
-        if (jumpDown && !wasJumpDown && !player.onGround() && WaterWalkAbility.canWallWalk(player)) {
-            ClientPacketDistributor.sendToServer(new ServerWallJumpPacket());
+
+        if (jumpDown && !wasJumpDown && !onGround) {
+            if (onWall) {
+                ClientPacketDistributor.sendToServer(new ServerWallJumpPacket());
+                usedLocalDoubleJump = false;
+                releasedJumpInAir = false;
+            } else if (releasedJumpInAir) {
+                tryTriggerDoubleJump(player, onGround, onWaterSurface, onWall);
+            }
         }
 
         wasLeftDown = leftDown;
         wasRightDown = rightDown;
         wasBackDown = backDown;
         wasJumpDown = jumpDown;
+    }
+
+    private static void tryTriggerDoubleJump(Player player, boolean onGround, boolean onWaterSurface, boolean onWall) {
+        boolean inFluid = player.isInWater() || player.isInLava();
+        boolean creativeFlying = player.getAbilities().mayfly && player.getAbilities().flying;
+        if (!DoubleJumpHelper.isEligibleIgnoringStamina(
+                NarutoConfig.doubleJumpEnabled,
+                onGround,
+                onWaterSurface,
+                onWall,
+                creativeFlying,
+                player.isSpectator(),
+                player.isFallFlying(),
+                inFluid,
+                player.onClimbable(),
+                player.isPassenger(),
+                usedLocalDoubleJump)) {
+            return;
+        }
+
+        INinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
+        float requiredStamina = player.isCreative() ? 0.0F : Math.max(0.0F, NarutoConfig.doubleJumpStaminaCost);
+        if (!player.isCreative() && (data == null || data.getStamina() < requiredStamina)) {
+            ChakraAndStaminaGUI.triggerLowStaminaWarning();
+            return;
+        }
+
+        usedLocalDoubleJump = true;
+        ClientPacketDistributor.sendToServer(new ServerDoubleJumpPacket(player.zza, player.xxa));
     }
 
     private static void tryTriggerDodge(Player player, DodgeHelper.DodgeDirection direction) {
@@ -104,7 +159,7 @@ public class DodgeInputHandler {
         if (!onSurface) {
             return;
         }
-        if (com.hamzazengin.shinobi.config.NarutoConfig.dodgeFovPulseEnabled) {
+        if (NarutoConfig.dodgeFovPulseEnabled) {
             triggerFovPulse();
         }
         ClientPacketDistributor.sendToServer(new ServerDodgePacket(direction.ordinal()));
@@ -112,10 +167,10 @@ public class DodgeInputHandler {
 
     @SubscribeEvent
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
-        if (fovPulseTicks <= 0 || !com.hamzazengin.shinobi.config.NarutoConfig.dodgeFovPulseEnabled) {
+        if (fovPulseTicks <= 0 || !NarutoConfig.dodgeFovPulseEnabled) {
             return;
         }
         float progress = (float) fovPulseTicks / (float) FOV_PULSE_TOTAL_TICKS;
-        event.setFOV(event.getFOV() * (1.0F + com.hamzazengin.shinobi.config.NarutoConfig.dodgeFovPulseStrength * progress));
+        event.setFOV(event.getFOV() * (1.0F + NarutoConfig.dodgeFovPulseStrength * progress));
     }
 }

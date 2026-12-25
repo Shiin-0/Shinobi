@@ -68,6 +68,7 @@ public class ServerWallJumpPacket implements CustomPacketPayload {
                 data.useStamina(WaterWalkAbility.WALL_JUMP_STAMINA_COST, 15);
             }
             WaterWalkAbility.recordWallJump(player.getUUID(), gameTime);
+            WaterWalkAbility.recordWallDetach(player.getUUID(), gameTime);
 
             Vec3 normal = WaterWalkAbility.findWallNormal(player);
             Vec3 vel = WaterWalkAbility.computeWallJumpVelocity(normal, player.getLookAngle());

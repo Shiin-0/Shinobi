@@ -371,6 +371,11 @@ public class PlayerEvents {
 
         syncMovementAttributes(serverPlayer, data, gameTime);
         syncHandJutsuLight(serverLevel, serverPlayer, data);
+        if (serverPlayer.onGround()
+                || com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.isStandingOnWaterSurface(serverPlayer)
+                || com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.canWallWalk(serverPlayer)) {
+            com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.resetAirJump(serverPlayer.getUUID());
+        }
 
         long staggeredTime = gameTime + Math.abs(serverPlayer.getId());
         if (staggeredTime % 100L == 0L) {
@@ -794,6 +799,7 @@ public class PlayerEvents {
         PRETA_PATH_COOLDOWNS.remove(id);
         HiraishinMarkerTracker.clearMarker(id);
         com.hamzazengin.shinobi.abilities.utility.DodgeHelper.clearPlayerState(id);
+        com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(id);
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(id);
         if (player.level() instanceof ServerLevel sl) {
             JutsuLightManager.removeLight(sl, id);

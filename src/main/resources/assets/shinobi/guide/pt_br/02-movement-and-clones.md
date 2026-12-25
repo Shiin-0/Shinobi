@@ -31,3 +31,8 @@
 1. **Seguir:** Segue você e ataca ameaças.
 2. **Patrulhar:** Vigia a área ao redor.
 3. **Manter posição:** Fica parado no bloco atual.
+
+## Pulo Duplo
+- **Custo:** `16.0` de Vigor (configurável) | **Limite:** 1 pulo extra no ar
+- Solte e pressione **`Space`** novamente no ar para um impulso direcional curto. Reinicia ao aterrissar ou se prender a uma parede.
+- Desativado em voo criativo, Espectador, planar com Elytra, natação, escalada, montaria ou preso a uma parede.

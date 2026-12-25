@@ -31,3 +31,8 @@
 1. **Folgen:** Folgt dir und greift Gegner an.
 2. **Patrouille:** Bewacht die Umgebung aktiv.
 3. **Position halten:** Bleibt an der aktuellen Blockposition stehen.
+
+## Doppelsprung (Double Jump)
+- **Kosten:** `16.0` Ausdauer (konfigurierbar) | **Limit:** 1 zusätzlicher Sprung in der Luft
+- Lasse **`Space`** in der Luft los und drücke erneut für einen kurzen Richtungsschub. Wird beim Landen oder Wandkontakt zurückgesetzt.
+- Deaktiviert bei Kreativflug, Zuschauer-Modus, Elytra-Gleitflug, Schwimmen, Klettern, Reiten oder aktivem Wandlauf.

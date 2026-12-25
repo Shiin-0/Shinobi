@@ -950,5 +950,8 @@
   "shinobi.subtitle.water_bullet_impact": "Balle d'eau percute",
   "shinobi.subtitle.twin_tanto_draw": "Tantō jumeaux dégainés",
   "shinobi.subtitle.twin_tanto_sheathe": "Tantō jumeaux rengainés",
-  "shinobi.subtitle.flash_bomb_detonate": "Bombe éclair détone"
+  "shinobi.subtitle.flash_bomb_detonate": "Bombe éclair détone",
+  "shinobi.configuration.mobHealthHudEnabled": "ATH de vie des créatures",
+  "shinobi.configuration.mobHealthHudPosition": "Position de l'ATH de vie",
+  "shinobi.configuration.movementStatusIconsEnabled": "Icônes d'état de mouvement"
 }

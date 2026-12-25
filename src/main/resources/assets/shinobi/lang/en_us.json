@@ -950,5 +950,8 @@
   "shinobi.subtitle.water_bullet_impact": "Water Bullet Crashes",
   "shinobi.subtitle.twin_tanto_draw": "Twin Tantō Drawn",
   "shinobi.subtitle.twin_tanto_sheathe": "Twin Tantō Sheathed",
-  "shinobi.subtitle.flash_bomb_detonate": "Flash Bomb Detonates"
+  "shinobi.subtitle.flash_bomb_detonate": "Flash Bomb Detonates",
+  "shinobi.configuration.mobHealthHudEnabled": "Mob Health HUD",
+  "shinobi.configuration.mobHealthHudPosition": "Mob Health HUD Position",
+  "shinobi.configuration.movementStatusIconsEnabled": "Movement Status Icons"
 }
