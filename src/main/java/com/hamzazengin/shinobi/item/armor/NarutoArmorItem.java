@@ -183,31 +183,11 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
     }
 
     public static float getAccessoryStaminaRegenBonus(@Nullable Player player) {
-        if (player == null) {
-            return 0.0F;
-        }
-        float total = 0.0F;
-        for (EquipmentSlot slot : ACCESSORY_SLOTS) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
-                total += armor.getStaminaRegenBonus();
-            }
-        }
-        return total;
+        return com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.computeAccessoryStaminaRegenBonus(player);
     }
 
     public static float getAccessoryChakraRegenBonus(@Nullable Player player) {
-        if (player == null) {
-            return 0.0F;
-        }
-        float total = 0.0F;
-        for (EquipmentSlot slot : ACCESSORY_SLOTS) {
-            ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
-                total += armor.getChakraRegenBonus();
-            }
-        }
-        return total;
+        return com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.computeAccessoryChakraRegenBonus(player);
     }
 
     public static float getTotalFallDamageReduction(@Nullable Player player) {

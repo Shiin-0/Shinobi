@@ -120,8 +120,7 @@ public final class NinjaChannelAndEquipmentHelper {
 
         tickScheduler.tick(player);
 
-        boolean wearingKageHat = PlayerEvents.isKageHat(
-                player.getItemBySlot(EquipmentSlot.HEAD).getItem());
+        boolean wearingKageHat = com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.hasKageHat(player);
         if (data.isKageHatEquipped() != wearingKageHat) {
             data.setKageHatEquipped(wearingKageHat);
         }

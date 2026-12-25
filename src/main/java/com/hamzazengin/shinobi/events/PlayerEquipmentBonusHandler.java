@@ -196,7 +196,7 @@ final class PlayerEquipmentBonusHandler {
     }
 
     static void applyVillageAndKageAuras(ServerLevel level, ServerPlayer player) {
-        Item helmet = player.getItemBySlot(EquipmentSlot.HEAD).getItem();
+        Item helmet = com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.resolvePrimaryKageHat(player);
         Item chest = player.getItemBySlot(EquipmentSlot.CHEST).getItem();
 
         if (isKageHat(helmet)) {
@@ -235,7 +235,8 @@ final class PlayerEquipmentBonusHandler {
             return;
         }
         float strength = event.getStrength();
-        if (player.getItemBySlot(EquipmentSlot.HEAD).getItem() == NarutoItems.TSUCHIKAGE_HAT.get()) {
+        if (com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.resolvePrimaryKageHat(player)
+                == NarutoItems.TSUCHIKAGE_HAT.get()) {
             strength *= 0.60F;
         }
         float kbBonus = NarutoArmorItem.getTotalKnockbackResistance(player);
