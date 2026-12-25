@@ -28,6 +28,7 @@ public class SusanooRibcageAbility extends Ability implements Ability.Toggled, A
 
     public static final net.minecraft.resources.Identifier ARMORED_SUSANOO_ID =
             net.minecraft.resources.Identifier.fromNamespaceAndPath(com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "armored_susanoo");
+
     @Override
     public int getDefaultCooldown() {
         return 100;
@@ -37,7 +38,6 @@ public class SusanooRibcageAbility extends Ability implements Ability.Toggled, A
     public float getDefaultChakraCost() {
         return 60.0F;
     }
-
 
     @Override
     public ActivationType activationType() {

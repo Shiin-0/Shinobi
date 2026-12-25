@@ -97,6 +97,12 @@ def check_guide_files(guide_dir: Path) -> bool:
                 print(f"❌ guide/{locale}/{ch['file']}: file is empty", file=sys.stderr)
                 has_errors = True
 
+        referenced = set(files)
+        orphans = sorted(p.name for p in loc_dir.glob("*.md") if p.name not in referenced)
+        if orphans:
+            print(f"❌ guide/{locale}: orphan .md files not listed in index.json: {orphans}", file=sys.stderr)
+            has_errors = True
+
         print(f"✅ guide/{locale}: {len(chapters)} chapters verified")
 
     return has_errors

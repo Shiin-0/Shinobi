@@ -1,5 +1,6 @@
 package com.hamzazengin.shinobi.capabilities;
 
+import com.hamzazengin.shinobi.ShinobiMod;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.storage.ValueInput;
@@ -9,9 +10,15 @@ import java.util.Map;
 
 /**
  * Handles NBT and ValueIO serialization and deserialization for {@link NinjaData},
- * preserving the exact persisted tag keys, types, and rank-cap clamping semantics.
+ * preserving the exact persisted tag keys, types, rank-cap clamping semantics,
+ * and schema versioning via {@value #DATA_VERSION_TAG}.
  */
 public final class NinjaDataSerializer {
+
+    /** Current persisted NBT schema version written inside {@value #NINJA_DATA_WRAPPER_TAG}. */
+    public static final int CURRENT_DATA_VERSION = 1;
+    /** NBT key storing the persisted schema version inside {@value #NINJA_DATA_WRAPPER_TAG}. */
+    public static final String DATA_VERSION_TAG = "dataVersion";
 
     private static final String SHIMON_PENALTY_ACTIVE_TAG = "shimonPenaltyActive";
     private static final String CHAKRA_TAG = "chakra";
@@ -49,8 +56,42 @@ public final class NinjaDataSerializer {
 
     private NinjaDataSerializer() {}
 
+    /**
+     * Migrates a persisted {@code ninjaData} tag from {@code fromVersion} up to
+     * {@link #CURRENT_DATA_VERSION} without mutating the supplied {@code source} tag.
+     * For future schema versions ({@code fromVersion > CURRENT_DATA_VERSION}), logs a single
+     * warning and returns the tag untouched so newer saves load best-effort without crashing.
+     */
+    public static CompoundTag migrateTag(CompoundTag source, int fromVersion) {
+        if (source == null) {
+            return new CompoundTag();
+        }
+        if (fromVersion > CURRENT_DATA_VERSION) {
+            ShinobiMod.LOGGER.warn(
+                    "NinjaData NBT has newer schema version {} (supported: {}); loading known fields best-effort.",
+                    fromVersion, CURRENT_DATA_VERSION);
+            return source;
+        }
+        if (fromVersion == CURRENT_DATA_VERSION) {
+            return source;
+        }
+        CompoundTag migrated = source.copy();
+        int version = Math.max(0, fromVersion);
+        while (version < CURRENT_DATA_VERSION) {
+            if (version == 0) {
+                // v0 (unversioned legacy saves) -> v1: schema keys are unchanged; stamp dataVersion.
+                version = 1;
+            } else {
+                break;
+            }
+        }
+        migrated.putInt(DATA_VERSION_TAG, version);
+        return migrated;
+    }
+
     public static void serializeNBT(NinjaData data, CompoundTag nbt) {
         if (data == null || nbt == null) return;
+        nbt.putInt(DATA_VERSION_TAG, CURRENT_DATA_VERSION);
         nbt.putBoolean(SHIMON_PENALTY_ACTIVE_TAG, data.isShimonPenaltyActive());
         nbt.putFloat(CHAKRA_TAG, data.getChakra());
         nbt.putFloat(STAMINA_TAG, data.getStamina());
@@ -103,7 +144,9 @@ public final class NinjaDataSerializer {
 
     public static void deserializeNBT(NinjaData data, CompoundTag compoundTag) {
         if (data == null || compoundTag == null) return;
-        data.runSyncApply(() -> deserializeNBTInternal(data, compoundTag));
+        int version = compoundTag.getIntOr(DATA_VERSION_TAG, 0);
+        CompoundTag migrated = migrateTag(compoundTag, version);
+        data.runSyncApply(() -> deserializeNBTInternal(data, migrated));
         data.clearAllDirty();
     }
 

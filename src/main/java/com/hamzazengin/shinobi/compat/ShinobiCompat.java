@@ -5,6 +5,10 @@ import net.neoforged.fml.ModList;
 /**
  * Central optional-mod compatibility guard.
  * Zero compile-time dependency on external mods; all checks safely delegate to {@link ModList}.
+ * <p>
+ * Note: {@code curios} and {@code accessories} integration is intentionally tag-only
+ * ({@code data/curios/tags/item/*} and {@code data/accessories/tags/item/*}) without runtime
+ * slot-API coupling; gameplay regen bonuses read vanilla armor slots via {@code NarutoArmorItem}.
  */
 public final class ShinobiCompat {
 

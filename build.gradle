@@ -124,15 +124,6 @@ tasks.named('processResources', ProcessResources).configure {
     filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
         expand(replaceProperties)
     }
-
-    from('docs/guide') {
-        include '*.md'
-        into 'assets/shinobi/guide/tr_tr'
-    }
-    from('docs/guide/en') {
-        include '*.md'
-        into 'assets/shinobi/guide/en_us'
-    }
 }
 
 tasks.named('jar', Jar).configure {
@@ -261,8 +252,12 @@ tasks.register('checkDataJson', Exec) {
     commandLine 'python3', 'scripts/check_data_json.py'
 }
 
+tasks.register('checkBalanceParity', Exec) {
+    commandLine 'python3', 'scripts/balance_report.py', '--check-parity'
+}
+
 tasks.register('checkAllAssets') {
-    dependsOn 'checkModelParts', 'checkLang', 'checkSounds', 'checkItemModels', 'checkUnusedTextures', 'checkStructureLanterns', 'checkDataJson'
+    dependsOn 'checkModelParts', 'checkLang', 'checkSounds', 'checkItemModels', 'checkUnusedTextures', 'checkStructureLanterns', 'checkDataJson', 'checkBalanceParity'
 }
 
 tasks.named('check').configure {

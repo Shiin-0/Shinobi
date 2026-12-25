@@ -185,6 +185,11 @@ public final class ChakraStaminaLogic {
         return 1.0f;
     }
 
+    /**
+     * Converts a summed regen bonus from {@link NarutoArmorItem#getAccessoryStaminaRegenBonus}
+     * or {@link NarutoArmorItem#getAccessoryChakraRegenBonus} (vanilla {@code HEAD}/{@code LEGS}/{@code FEET}
+     * armor slots) into a multiplicative regen factor.
+     */
     public static float getAccessoryRegenMultiplier(float bonus) {
         return 1.0f + Math.max(0.0f, bonus);
     }

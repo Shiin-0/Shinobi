@@ -42,13 +42,19 @@ import java.util.List;
 
 /**
  * Event-driven elemental synergy handler using ChakraElement rules without per-tick area scanning:
- * - WATER + LIGHTNING (Conductivity): Wet targets take +25% lightning damage and brief Slowness.
- * - WIND + FIRE (Fanning): FireballJutsuEntity boosted by Wind gains +20% speed and +20% explosion radius.
- * - EARTH + LIGHTNING (Grounding): Targets shielded behind MudWallEntity take 50% less lightning damage.
- * - FIRE + EARTH (Molten): EarthBullet passing near Fireball gains +35% damage.
- * - FIRE + WATER (Steam Clash): Mid-air Fireball vs WaterBullet clash creates a 4s steam cloud.
- * - WIND + WATER (Mist Wave): WaterBullet boosted by Wind Shockwave pushes and slows nearby enemies.
- * - EARTH + WATER (Mud Trap): EarthBullet hitting wet targets/water creates a 3s mud slowness trap.
+ * <ul>
+ *   <li><b>WATER + LIGHTNING (Conductivity):</b> Wet targets or targets near WaterBullet take
+ *       {@code ×1.25} lightning damage (config {@code waterLightningDamageMultiplier}) and Slowness II.</li>
+ *   <li><b>WIND + FIRE (Fanning):</b> FireballJutsuEntity boosted by Wind Shockwave gains
+ *       {@code ×1.35} speed and {@code ×1.35} explosion radius (config {@code windFire*Multiplier}).</li>
+ *   <li><b>EARTH + LIGHTNING (Grounding):</b> Targets shielded behind MudWallEntity take
+ *       {@code ×0.85} lightning damage (-15%, config {@code earthLightningDamageMultiplier}).</li>
+ *   <li><b>FIRE + EARTH (Molten):</b> EarthBullet passing near Fireball gains {@code ×1.35} damage (+35%).</li>
+ *   <li><b>FIRE + WATER (Steam Clash):</b> Mid-air Fireball vs WaterBullet clash creates a 4s steam cloud.</li>
+ *   <li><b>WIND + WATER (Mist Wave):</b> WaterBullet boosted by Wind Shockwave pushes and slows nearby enemies.</li>
+ *   <li><b>EARTH + WATER (Mud Trap):</b> EarthBullet hitting wet targets/water creates a 3s mud slowness trap.</li>
+ *   <li><b>FIRE + ASH CLOUD (Detonation):</b> Fireball hitting a {@code TYPE_ASH_CLOUD} effect detonates it.</li>
+ * </ul>
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class ElementalInteractionHandler {
