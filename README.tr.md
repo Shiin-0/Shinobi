@@ -1,3 +1,5 @@
+![Shinobi](src/main/resources/shinobi_logo.png)
+
 # Shinobi
 
 [![Build](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml/badge.svg)](https://github.com/Shiin-0/Shinobi/actions/workflows/gradle.yml) [![License: MIT](https://img.shields.io/github/license/Shiin-0/Shinobi)](LICENSE) [![Release](https://img.shields.io/github/v/release/Shiin-0/Shinobi?include_prereleases)](https://github.com/Shiin-0/Shinobi/releases) ![Minecraft 26.3](https://img.shields.io/badge/Minecraft-26.3-62b47a) ![NeoForge](https://img.shields.io/badge/NeoForge-26.3.0.83%2B-orange) ![Java 25](https://img.shields.io/badge/Java-25-blue)
