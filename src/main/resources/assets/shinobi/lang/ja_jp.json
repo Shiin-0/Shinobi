@@ -954,5 +954,17 @@
   "shinobi.configuration.mobHealthHudEnabled": "モブ体力HUD",
   "shinobi.configuration.mobHealthHudPosition": "モブ体力HUDの位置",
   "shinobi.configuration.movementStatusIconsEnabled": "移動ステータスアイコン",
-  "shinobi.ability.double_jump": "二段ジャンプ"
+  "shinobi.ability.double_jump": "二段ジャンプ",
+  "shinobi.configuration.chakraRegenMultiplier": "チャクラ回復倍率",
+  "shinobi.configuration.staminaRegenMultiplier": "スタミナ回復倍率",
+  "shinobi.configuration.jutsuDamageMultiplier": "忍術ダメージ倍率",
+  "tooltip.shinobi.zabuton_cushion": "右クリックで座る／スニークで立ち上がる",
+  "tooltip.shinobi.shikkui_timber_wall": "設置方向に応じて梁がX/Y/Z軸に揃う",
+  "tooltip.shinobi.noren_curtain": "通り抜けできる布製ののれん",
+  "tooltip.shinobi.paper_lantern": "天井・壁・床に設置可能（水没対応）",
+  "tooltip.shinobi.mission_board": "右クリックで里の任務を確認・受注",
+  "tooltip.shinobi.training_dummy": "攻撃してダメージやコンボを確認",
+  "tooltip.shinobi.weapon_rack": "武器を持って右クリックで展示・回収",
+  "tooltip.shinobi.flash_bomb": "投擲・ディスペンサーで周囲を短時間盲目に",
+  "tooltip.shinobi.chakra_paper": "右クリックで自分のチャクラ性質を確認"
 }

@@ -954,5 +954,17 @@
   "shinobi.configuration.mobHealthHudEnabled": "Mob Can HUD'u",
   "shinobi.configuration.mobHealthHudPosition": "Mob Can HUD Konumu",
   "shinobi.configuration.movementStatusIconsEnabled": "Hareket Durum İkonları",
-  "shinobi.ability.double_jump": "Çift Zıplama"
+  "shinobi.ability.double_jump": "Çift Zıplama",
+  "shinobi.configuration.chakraRegenMultiplier": "Çakra Yenilenme Çarpanı",
+  "shinobi.configuration.staminaRegenMultiplier": "Kondisyon Yenilenme Çarpanı",
+  "shinobi.configuration.jutsuDamageMultiplier": "Jutsu Hasar Çarpanı",
+  "tooltip.shinobi.zabuton_cushion": "Oturmak için sağ tık; kalkmak için eğil",
+  "tooltip.shinobi.shikkui_timber_wall": "Kiriş yerleştirme yönüne göre X/Y/Z eksenine hizalanır",
+  "tooltip.shinobi.noren_curtain": "İçinden geçilebilen kumaş kapı perdesi",
+  "tooltip.shinobi.paper_lantern": "Tavana, duvara veya zemine konur (sulanabilir)",
+  "tooltip.shinobi.mission_board": "Köy görevlerini görmek ve almak için sağ tık",
+  "tooltip.shinobi.training_dummy": "Hasar ve kombo denemesi için vur",
+  "tooltip.shinobi.weapon_rack": "Silah sergilemek veya almak için sağ tık",
+  "tooltip.shinobi.flash_bomb": "Yakındakileri kısa süre kör eder; Dispenser uyumlu",
+  "tooltip.shinobi.chakra_paper": "Çakra doğası eğilimini görmek için sağ tık"
 }

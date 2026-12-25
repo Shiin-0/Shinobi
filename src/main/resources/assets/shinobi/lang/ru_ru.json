@@ -954,5 +954,17 @@
   "shinobi.configuration.mobHealthHudEnabled": "HUD здоровья мобов",
   "shinobi.configuration.mobHealthHudPosition": "Позиция HUD здоровья мобов",
   "shinobi.configuration.movementStatusIconsEnabled": "Иконки статуса движения",
-  "shinobi.ability.double_jump": "Двойной прыжок"
+  "shinobi.ability.double_jump": "Двойной прыжок",
+  "shinobi.configuration.chakraRegenMultiplier": "Множитель регенерации чакры",
+  "shinobi.configuration.staminaRegenMultiplier": "Множитель регенерации выносливости",
+  "shinobi.configuration.jutsuDamageMultiplier": "Множитель урона дзюцу",
+  "tooltip.shinobi.zabuton_cushion": "ПКМ — сесть; присесть — встать",
+  "tooltip.shinobi.shikkui_timber_wall": "Брус выравнивается по оси X/Y/Z при установке",
+  "tooltip.shinobi.noren_curtain": "Проходимая тканевая занавеска для проёмов",
+  "tooltip.shinobi.paper_lantern": "Крепится к потолку, стене или полу (затопляемый)",
+  "tooltip.shinobi.mission_board": "ПКМ — просмотр и выбор миссий деревни",
+  "tooltip.shinobi.training_dummy": "Бейте для проверки урона и комбо",
+  "tooltip.shinobi.weapon_rack": "ПКМ с оружием — разместить или забрать",
+  "tooltip.shinobi.flash_bomb": "Бросьте или зарядите в раздатчик для краткого ослепления",
+  "tooltip.shinobi.chakra_paper": "ПКМ — узнать свою стихию чакры"
 }

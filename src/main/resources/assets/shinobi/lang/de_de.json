@@ -954,5 +954,17 @@
   "shinobi.configuration.mobHealthHudEnabled": "Mob-Lebens-HUD",
   "shinobi.configuration.mobHealthHudPosition": "Mob-Lebens-HUD-Position",
   "shinobi.configuration.movementStatusIconsEnabled": "Bewegungsstatus-Symbole",
-  "shinobi.ability.double_jump": "Doppelsprung"
+  "shinobi.ability.double_jump": "Doppelsprung",
+  "shinobi.configuration.chakraRegenMultiplier": "Chakra-Regenerationsmultiplikator",
+  "shinobi.configuration.staminaRegenMultiplier": "Ausdauer-Regenerationsmultiplikator",
+  "shinobi.configuration.jutsuDamageMultiplier": "Jutsu-Schadensmultiplikator",
+  "tooltip.shinobi.zabuton_cushion": "Rechtsklick zum Sitzen; Schleichen zum Aufstehen",
+  "tooltip.shinobi.shikkui_timber_wall": "Holzbalken richtet sich beim Platzieren nach X/Y/Z aus",
+  "tooltip.shinobi.noren_curtain": "Begehbarer Stoffvorhang für Türöffnungen",
+  "tooltip.shinobi.paper_lantern": "An Decke, Wand oder Boden platzierbar (wasserloggbar)",
+  "tooltip.shinobi.mission_board": "Rechtsklick, um Dorfmissionen anzusehen",
+  "tooltip.shinobi.training_dummy": "Schlagen zum Testen von Schaden und Kombos",
+  "tooltip.shinobi.weapon_rack": "Rechtsklick mit Waffe zum Ausstellen oder Nehmen",
+  "tooltip.shinobi.flash_bomb": "Werfen oder per Spender nutzen, um Ziele kurz zu blenden",
+  "tooltip.shinobi.chakra_paper": "Rechtsklick, um deine Chakra-Natur zu enthüllen"
 }

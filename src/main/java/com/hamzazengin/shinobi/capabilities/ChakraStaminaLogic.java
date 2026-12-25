@@ -205,6 +205,7 @@ public final class ChakraStaminaLogic {
             }
             staminaRegen *= getChestplateStaminaRegenMultiplier(isChuninVest || isJoninVest, isAnbuArmor);
             staminaRegen *= getAccessoryRegenMultiplier(NarutoArmorItem.getAccessoryStaminaRegenBonus(player));
+            staminaRegen *= Math.max(0.0f, NarutoConfig.staminaRegenMultiplier);
             data.setRawStamina(data.getStamina() + staminaRegen);
         }
 
@@ -217,6 +218,7 @@ public final class ChakraStaminaLogic {
             }
             chakraRegen *= getChestplateChakraRegenMultiplier(isSageCloak, isAkatsukiCloak, isJoninVest, isAnbuArmor);
             chakraRegen *= getAccessoryRegenMultiplier(NarutoArmorItem.getAccessoryChakraRegenBonus(player));
+            chakraRegen *= Math.max(0.0f, NarutoConfig.chakraRegenMultiplier);
             data.setRawChakra(data.getChakra() + chakraRegen);
         }
 
