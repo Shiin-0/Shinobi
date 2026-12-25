@@ -400,12 +400,12 @@ public abstract class Ability {
     }
 
     public float getDamage(int mastery) {
-        return getDamage() * getPowerMultiplier(mastery);
+        return getDamage() * getPowerMultiplier(mastery) * Math.max(0.0F, NarutoConfig.jutsuDamageMultiplier);
     }
 
     public float getDamage(@Nullable INinjaData ninjaData) {
         if (ninjaData == null) {
-            return getDamage();
+            return getDamage() * Math.max(0.0F, NarutoConfig.jutsuDamageMultiplier);
         }
         float damage = getDamage(ninjaData.getAbilityMastery(this));
         ChakraElement elem = getChakraElement();

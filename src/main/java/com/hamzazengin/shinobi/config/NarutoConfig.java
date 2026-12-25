@@ -42,6 +42,8 @@ public class NarutoConfig {
     private static final ModConfigSpec.DoubleValue MAX_STAMINA_SPEC;
     private static final ModConfigSpec.DoubleValue CHAKRA_REGEN_RATE_SPEC;
     private static final ModConfigSpec.DoubleValue STAMINA_REGEN_RATE_SPEC;
+    private static final ModConfigSpec.DoubleValue CHAKRA_REGEN_MULTIPLIER_SPEC;
+    private static final ModConfigSpec.DoubleValue STAMINA_REGEN_MULTIPLIER_SPEC;
     private static final ModConfigSpec.DoubleValue WATER_WALK_SPEED_SPEC;
 
     private static final ModConfigSpec.BooleanValue DODGE_ENABLED_SPEC;
@@ -79,6 +81,7 @@ public class NarutoConfig {
     private static final ModConfigSpec.IntValue CLONE_SYNC_COMBO_COOLDOWN_TICKS_SPEC;
 
     private static final ModConfigSpec.BooleanValue JUTSU_WORLD_DAMAGE_SPEC;
+    private static final ModConfigSpec.DoubleValue JUTSU_DAMAGE_MULTIPLIER_SPEC;
     private static final ModConfigSpec.BooleanValue AMATERASU_PLACE_FIRE_SPEC;
     private static final ModConfigSpec.IntValue AMATERASU_DURATION_TICKS_SPEC;
 
@@ -137,6 +140,8 @@ public class NarutoConfig {
     public static float maxStamina = 800.0F;
     public static float chakraRegenRate = 0.05F;
     public static float staminaRegenRate = 0.4F;
+    public static float chakraRegenMultiplier = 1.0F;
+    public static float staminaRegenMultiplier = 1.0F;
     public static double waterWalkSpeed = 1.0D;
 
     public static boolean dodgeEnabled = true;
@@ -174,6 +179,7 @@ public class NarutoConfig {
     public static int cloneSyncComboCooldownTicks = 40;
 
     public static boolean jutsuWorldDamage = true;
+    public static float jutsuDamageMultiplier = 1.0F;
     public static boolean amaterasuPlaceFire = true;
     public static int amaterasuDurationTicks = 200;
 
@@ -239,6 +245,12 @@ public class NarutoConfig {
                 .defineInRange("chakraRegenRate", 0.05D, 0.001D, 100.0D);
         STAMINA_REGEN_RATE_SPEC = SERVER_BUILDER.comment("Passive stamina restored per tick when not locked")
                 .defineInRange("staminaRegenRate", 0.4D, 0.001D, 100.0D);
+        CHAKRA_REGEN_MULTIPLIER_SPEC = SERVER_BUILDER.comment("Global multiplier applied to passive chakra regeneration rate")
+                .translation("shinobi.configuration.chakraRegenMultiplier")
+                .defineInRange("chakraRegenMultiplier", 1.0D, 0.1D, 5.0D);
+        STAMINA_REGEN_MULTIPLIER_SPEC = SERVER_BUILDER.comment("Global multiplier applied to passive stamina regeneration rate")
+                .translation("shinobi.configuration.staminaRegenMultiplier")
+                .defineInRange("staminaRegenMultiplier", 1.0D, 0.1D, 5.0D);
         SERVER_BUILDER.pop();
 
         WATER_WALK_SPEED_SPEC = SERVER_BUILDER.comment("Horizontal speed multiplier while walking on water")
@@ -321,6 +333,9 @@ public class NarutoConfig {
         SERVER_BUILDER.push(CATEGORY_JUTSU);
         JUTSU_WORLD_DAMAGE_SPEC = SERVER_BUILDER.comment("Allow destructive jutsu terrain/fire effects")
                 .define("jutsuWorldDamage", true);
+        JUTSU_DAMAGE_MULTIPLIER_SPEC = SERVER_BUILDER.comment("Global multiplier applied to jutsu damage")
+                .translation("shinobi.configuration.jutsuDamageMultiplier")
+                .defineInRange("jutsuDamageMultiplier", 1.0D, 0.1D, 5.0D);
         AMATERASU_PLACE_FIRE_SPEC = SERVER_BUILDER.comment("Allow Amaterasu to place black fire blocks")
                 .define("amaterasuPlaceFire", true);
         AMATERASU_DURATION_TICKS_SPEC = SERVER_BUILDER.comment("Lifetime in ticks of Amaterasu black fire blocks")
@@ -449,6 +464,8 @@ public class NarutoConfig {
         maxStamina = MAX_STAMINA_SPEC.get().floatValue();
         chakraRegenRate = CHAKRA_REGEN_RATE_SPEC.get().floatValue();
         staminaRegenRate = STAMINA_REGEN_RATE_SPEC.get().floatValue();
+        chakraRegenMultiplier = CHAKRA_REGEN_MULTIPLIER_SPEC.get().floatValue();
+        staminaRegenMultiplier = STAMINA_REGEN_MULTIPLIER_SPEC.get().floatValue();
         waterWalkSpeed = WATER_WALK_SPEED_SPEC.get();
 
         dodgeEnabled = DODGE_ENABLED_SPEC.get();
@@ -486,6 +503,7 @@ public class NarutoConfig {
         cloneSyncComboCooldownTicks = CLONE_SYNC_COMBO_COOLDOWN_TICKS_SPEC.get();
 
         jutsuWorldDamage = JUTSU_WORLD_DAMAGE_SPEC.get();
+        jutsuDamageMultiplier = JUTSU_DAMAGE_MULTIPLIER_SPEC.get().floatValue();
         amaterasuPlaceFire = AMATERASU_PLACE_FIRE_SPEC.get();
         amaterasuDurationTicks = AMATERASU_DURATION_TICKS_SPEC.get();
 
@@ -543,6 +561,8 @@ public class NarutoConfig {
         maxStamina = 800.0F;
         chakraRegenRate = 0.05F;
         staminaRegenRate = 0.4F;
+        chakraRegenMultiplier = 1.0F;
+        staminaRegenMultiplier = 1.0F;
         waterWalkSpeed = 1.0D;
 
         dodgeEnabled = true;
@@ -580,6 +600,7 @@ public class NarutoConfig {
         cloneSyncComboCooldownTicks = 40;
 
         jutsuWorldDamage = true;
+        jutsuDamageMultiplier = 1.0F;
         amaterasuPlaceFire = true;
         amaterasuDurationTicks = 200;
 

@@ -6,16 +6,21 @@ import com.hamzazengin.shinobi.client.gui.ChakraAndStaminaGUI;
 import com.hamzazengin.shinobi.client.gui.FlashOverlayManager;
 import com.hamzazengin.shinobi.client.gui.JutsuWheelOverlay;
 import com.hamzazengin.shinobi.client.gui.NarutoInGameGUI;
+import com.hamzazengin.shinobi.client.gui.ShinobiTargetHudOverlay;
+import com.hamzazengin.shinobi.client.gui.ShinobiWarningHud;
 import com.hamzazengin.shinobi.client.keybinds.NarutoKeyHandler;
 import com.hamzazengin.shinobi.client.squad.ClientSquadState;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 /**
@@ -30,9 +35,10 @@ public class ShinobiClientMod {
     public static final Identifier FLASH_OVERLAY_LAYER_ID =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "flash_overlay");
 
-    public ShinobiClientMod(IEventBus modEventBus) {
+    public ShinobiClientMod(IEventBus modEventBus, ModContainer container) {
         NeoForge.EVENT_BUS.register(IN_GAME_GUI);
         modEventBus.addListener(ShinobiClientMod::registerGuiLayers);
+        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
     }
 
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
@@ -43,6 +49,8 @@ public class ShinobiClientMod {
     public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         CameraShakeManager.reset();
         FlashOverlayManager.clear();
+        ShinobiWarningHud.clear();
+        ShinobiTargetHudOverlay.clear();
         JutsuWheelOverlay.close();
         NarutoKeyHandler.resetState();
         ClientSquadState.clear();
@@ -53,5 +61,7 @@ public class ShinobiClientMod {
     public static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event) {
         CameraShakeManager.reset();
         FlashOverlayManager.clear();
+        ShinobiWarningHud.clear();
+        ShinobiTargetHudOverlay.clear();
     }
 }
