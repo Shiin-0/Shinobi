@@ -10,6 +10,7 @@ license="${mod_license}"
     displayURL="https://github.com/Shiin-0/Shinobi"
     authors="${mod_authors}"
     logoFile="shinobi_logo.png"
+    logoBlur=false
     description='''
 A standalone Shinobi Universe mod for Minecraft 26.3 NeoForge.
 Features 48 data-driven jutsus, 7 ninja clans, chakra/stamina movement (water walking & 360 wall walking), 3D weapons (Twin Tanto, Kunai, Senbon, Flash Bomb, Samehada, Kusanagi, Chakra Metal), dispenser support, 5 redesigned hidden villages with monumental Kage buildings, 11 Japanese building blocks, boss encounters, 54 original mono 3D sound effects with subtitles, and an 8-language in-game guide.
