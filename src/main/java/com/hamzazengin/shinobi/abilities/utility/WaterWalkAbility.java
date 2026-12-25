@@ -56,6 +56,8 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
     public static final int WALL_DETACH_COOLDOWN_TICKS = 7;
     public static final int WALL_INTENTIONAL_CONTACT_TICKS = 3;
     public static final double WALL_INTENTIONAL_DOT_THRESHOLD = -0.55D;
+    public static final int DIVE_SHIFT_HOLD_TICKS = 5;
+    public static final double SURFACE_SNAP_MAX_DEPTH = 0.85D;
     public static final double WALL_JUMP_HORIZONTAL_SPEED = 0.62D;
     public static final double WALL_JUMP_VERTICAL_SPEED = 0.56D;
     public static final double WALL_WALK_SPEED = 0.24D;
@@ -75,10 +77,11 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             "training_dummy"
     );
 
-    private static final DustParticleOptions WALL_CHAKRA_DUST = new DustParticleOptions(0xFF33AAFF, 0.75F);
+    private static final DustParticleOptions WALL_CHAKRA_DUST = new DustParticleOptions(0xFF7DD3FC, 0.45F);
     private static final Map<UUID, Long> LAST_WALL_JUMP_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> WALL_DETACH_UNTIL_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Integer> WALL_CONTACT_TICKS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> SHIFT_HOLD_TICKS = new ConcurrentHashMap<>();
     private static final Set<UUID> ACTIVELY_CLINGING_WALL = ConcurrentHashMap.newKeySet();
 
     public record WaterChecks(boolean steadyCheck, boolean pushUpFast, boolean pushUpNormal) {
@@ -169,10 +172,10 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         }
         float sustained = computeSustainedChakraCost(player, ninjaData, baseTickCost);
         if (ninjaData.getChakra() < sustained) {
-            if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughchakra",
-                                Component.translatable(this.getTranslationKey()))
-                        .withStyle(ChatFormatting.RED));
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                com.hamzazengin.shinobi.network.ShinobiWarningSender.send(sp,
+                        Component.translatable("jutsu.fail.notenoughchakra",
+                                Component.translatable(this.getTranslationKey())));
             }
             return false;
         }
@@ -181,7 +184,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
     }
 
     public WaterChecks checkSteadyNormalFastPush(@Nullable Player player) {
-        if (player == null || player.isSpectator() || player.isShiftKeyDown()) {
+        if (player == null || player.isSpectator() || isPlayerIntentionallyDiving(player)) {
             return new WaterChecks(false, false, false);
         }
         Level level = player.level();
@@ -211,21 +214,21 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         boolean wallActive = applyMovementPhysics(player, ninjaData, false);
 
         if (wallActive && player.level() instanceof ServerLevel serverLevel) {
-            if (ticksActive % 3 == 0) {
-                serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
-                        player.getX(), player.getY() + 0.1D, player.getZ(),
-                        2, 0.25D, 0.05D, 0.25D, 0.01D,
-                        net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            }
-            if (ticksActive % 6 == 0) {
+            boolean moving = player.getDeltaMovement().lengthSqr() > 1.0E-4D;
+            if (moving && ticksActive % 5 == 0) {
                 serverLevel.sendParticles(WALL_CHAKRA_DUST,
-                        player.getX(), player.getY() + 0.08D, player.getZ(),
-                        2, 0.22D, 0.04D, 0.22D, 0.005D,
+                        player.getX(), player.getY() + 0.06D, player.getZ(),
+                        2, 0.18D, 0.03D, 0.18D, 0.003D,
+                        net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            } else if (!moving && ticksActive % 14 == 0) {
+                serverLevel.sendParticles(WALL_CHAKRA_DUST,
+                        player.getX(), player.getY() + 0.06D, player.getZ(),
+                        1, 0.10D, 0.02D, 0.10D, 0.001D,
                         net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
             }
-            if (ticksActive % 16 == 0) {
+            if (moving && ticksActive % 18 == 0) {
                 serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 0.30F, 1.5F);
+                        SoundEvents.AMETHYST_BLOCK_STEP, SoundSource.PLAYERS, 0.24F, 1.55F);
             }
         }
 
@@ -254,12 +257,32 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (player.isSpectator() || player.getAbilities().flying) {
             return false;
         }
+        updateShiftHoldTicks(player.getUUID(), player.isShiftKeyDown());
 
         WaterChecks checks = checkSteadyNormalFastPush(player);
         Vec3 motion = player.getDeltaMovement();
         double vx = motion.x;
         double vy = motion.y;
         double vz = motion.z;
+
+        // Smooth surface snap-back when Shift is released slightly below waterSurfaceY (<= 0.85 blocks)
+        if (!isPlayerIntentionallyDiving(player)) {
+            Double surfaceY = findWaterSurfaceY(player.level(), player.getX(), player.getY(), player.getZ());
+            if (surfaceY != null) {
+                double snapY = computeSurfaceSnapY(player.getY(), surfaceY);
+                if (snapY > player.getY() + 0.005D) {
+                    player.setPos(player.getX(), snapY, player.getZ());
+                    if (vy < 0.0D) {
+                        vy = 0.0D;
+                    }
+                    player.resetFallDistance();
+                    player.setOnGround(true);
+                    player.verticalCollision = true;
+                    player.setDeltaMovement(vx, vy, vz);
+                    return false;
+                }
+            }
+        }
 
         if (checks.pushUpFast()) {
             vy = Math.min(0.6D, vy + 0.2D);
@@ -362,8 +385,38 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         return false;
     }
 
+    public static boolean isIntentionalWaterDive(boolean shiftDown, int shiftHoldTicks) {
+        return shiftDown && shiftHoldTicks >= DIVE_SHIFT_HOLD_TICKS;
+    }
+
+    public static double computeSurfaceSnapY(double playerY, double waterSurfaceY) {
+        double depth = waterSurfaceY - playerY;
+        if (depth > 0.0D && depth <= SURFACE_SNAP_MAX_DEPTH) {
+            return waterSurfaceY;
+        }
+        return playerY;
+    }
+
+    private static void updateShiftHoldTicks(@Nullable UUID playerId, boolean shiftDown) {
+        if (playerId == null) {
+            return;
+        }
+        if (shiftDown) {
+            SHIFT_HOLD_TICKS.merge(playerId, 1, (cur, add) -> Math.min(40, cur + add));
+        } else {
+            SHIFT_HOLD_TICKS.remove(playerId);
+        }
+    }
+
+    public static boolean isPlayerIntentionallyDiving(@Nullable Player player) {
+        if (player == null) {
+            return false;
+        }
+        return isIntentionalWaterDive(player.isShiftKeyDown(), SHIFT_HOLD_TICKS.getOrDefault(player.getUUID(), 0));
+    }
+
     public static boolean hasActiveWaterWalk(@Nullable Player player) {
-        if (player == null || player.isSpectator() || player.isShiftKeyDown()) {
+        if (player == null || player.isSpectator() || isPlayerIntentionallyDiving(player)) {
             return false;
         }
         var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
@@ -371,13 +424,61 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
                 || data.getToggleAbilityData().hasToggleAbility(NarutoAbilities.WATER_WALK.getId());
     }
 
-    public static boolean isStandingOnWaterSurface(@Nullable Player player) {
-        if (!hasActiveWaterWalk(player) || player.isInWater()) {
-            return false;
+    /**
+     * Finds the actual top Y coordinate of the water surface at the player's XZ column
+     * within [-1.0, +1.0] vertical blocks of {@code y}. Returns {@code null} if not over water.
+     */
+    @Nullable
+    public static Double findWaterSurfaceY(@Nullable Level level, double x, double y, double z) {
+        if (level == null) {
+            return null;
         }
-        BlockPos below = BlockPos.containing(player.getX(), player.getY() - 0.15D, player.getZ());
-        FluidState fluid = player.level().getFluidState(below);
-        return fluid.is(net.minecraft.tags.FluidTags.WATER);
+        int bx = (int) Math.floor(x);
+        int bz = (int) Math.floor(z);
+        int startY = (int) Math.floor(y + 1.0D);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int by = startY; by >= startY - 2; by--) {
+            cursor.set(bx, by, bz);
+            if (!level.isLoaded(cursor)) {
+                continue;
+            }
+            FluidState fluid = level.getFluidState(cursor);
+            if (fluid.is(net.minecraft.tags.FluidTags.WATER)) {
+                FluidState above = level.getFluidState(cursor.above());
+                if (!above.is(net.minecraft.tags.FluidTags.WATER)) {
+                    return by + (double) fluid.getHeight(level, cursor);
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Single source of truth for whether the player is actively supported on the water surface
+     * (used by physics, 3D water chakra ring renderer, and mini water status icon).
+     */
+    @Nullable
+    public static Double getActiveWaterSurfaceY(@Nullable Player player) {
+        if (!hasActiveWaterWalk(player)) {
+            return null;
+        }
+        Double surfaceY = findWaterSurfaceY(player.level(), player.getX(), player.getY(), player.getZ());
+        if (surfaceY == null) {
+            return null;
+        }
+        double delta = player.getY() - surfaceY;
+        if (delta >= -SURFACE_SNAP_MAX_DEPTH && delta <= 0.35D) {
+            return surfaceY;
+        }
+        return null;
+    }
+
+    public static boolean isWaterWalkSurfaceActive(@Nullable Player player) {
+        return getActiveWaterSurfaceY(player) != null;
+    }
+
+    public static boolean isStandingOnWaterSurface(@Nullable Player player) {
+        return isWaterWalkSurfaceActive(player);
     }
 
     public static boolean isWallWalkActive(boolean waterWalkActive, boolean crouching,
@@ -706,6 +807,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             LAST_WALL_JUMP_TICK.remove(playerId);
             WALL_DETACH_UNTIL_TICK.remove(playerId);
             WALL_CONTACT_TICKS.remove(playerId);
+            SHIFT_HOLD_TICKS.remove(playerId);
             ACTIVELY_CLINGING_WALL.remove(playerId);
         }
     }

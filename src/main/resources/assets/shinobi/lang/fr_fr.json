@@ -53,11 +53,11 @@
   "itemGroup.shinobi_blocks": "Blocs Naruto",
   "itemGroup.shinobi_armor": "Armure Ninja",
   "itemGroup.shinobi_headbands": "Protège-mains Ninja",
-  "jutsu.fail.cooldown": "%1$s est en temps de recharge (%2$ss)",
-  "jutsu.fail.notonground": "Vous devez être au sol pour utiliser %s",
-  "jutsu.fail.notenoughstamina": "Pas assez d'endurance pour utiliser %s",
-  "jutsu.fail.notenoughchakra": "Pas assez de chakra pour utiliser %s",
-  "jutsu.fail.notclan": "Vous devez appartenir au clan %s pour éveiller cette technique !",
+  "jutsu.fail.cooldown": "%1$s : Recharge (%2$ss)",
+  "jutsu.fail.notonground": "%s : Doit être au sol",
+  "jutsu.fail.notenoughstamina": "%s : Endurance insuffisante",
+  "jutsu.fail.notenoughchakra": "%s : Chakra insuffisant",
+  "jutsu.fail.notclan": "Clan %s requis",
   "jutsu.rasengan.ready": "Rasengan prêt ! Clic gauche pour frapper !",
   "jutsu.chidori.ready": "Chidori prêt ! Clic gauche pour charger et frapper !",
   "jutsu.leap": "Choyaku",
@@ -105,7 +105,7 @@
   "naruto.gui.ninja_menu.title": "Système Shinobi & Manuel",
   "clan.shinobi.already_locked": "Votre clan est définitivement verrouillé ! Impossible d'en changer.",
   "clan.shinobi.chosen": "Vous avez juré allégeance au %s ! Votre clan est désormais scellé.",
-  "jutsu.fail.locked": "%s est verrouillé ! Rang requis : %s ou apprenez-le avec un rouleau de jutsu.",
+  "jutsu.fail.locked": "%s : Verrouillé (Rang : %s)",
   "jutsu.eight_gates.hp_drain": "Endurance épuisée ! Les Huit Portes consument votre force vitale !",
   "jutsu.eight_gates.exhaustion": "Les Huit Portes se sont refermées. Un contre-coup physique extrême vous submerge !",
   "shinobi:amaterasu": "Amaterasu",
@@ -953,5 +953,6 @@
   "shinobi.subtitle.flash_bomb_detonate": "Bombe éclair détone",
   "shinobi.configuration.mobHealthHudEnabled": "ATH de vie des créatures",
   "shinobi.configuration.mobHealthHudPosition": "Position de l'ATH de vie",
-  "shinobi.configuration.movementStatusIconsEnabled": "Icônes d'état de mouvement"
+  "shinobi.configuration.movementStatusIconsEnabled": "Icônes d'état de mouvement",
+  "shinobi.ability.double_jump": "Double Saut"
 }

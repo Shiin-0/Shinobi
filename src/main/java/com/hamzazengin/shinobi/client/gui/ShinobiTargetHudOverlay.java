@@ -98,9 +98,11 @@ public final class ShinobiTargetHudOverlay {
         }
 
         Font font = mc.font;
+        final float textScale = 0.75F;
         String hpText = ShinobiTargetInfoFormatter.formatCompactHealthText(lastHealth, lastMaxHealth);
         int hpTextW = font.width(hpText);
-        int maxNameW = Math.max(24, boxW - 14 - hpTextW);
+        int availPx = Math.round((boxW - 10) / textScale);
+        int maxNameW = Math.max(20, availPx - 6 - hpTextW);
         String name = lastName;
         if (font.width(name) > maxNameW) {
             name = font.plainSubstrByWidth(name, Math.max(8, maxNameW - font.width("..."))) + "...";
@@ -117,13 +119,20 @@ public final class ShinobiTargetHudOverlay {
         guiGraphics.fill(x, y, x + boxW, y + boxH, bgColor);
         guiGraphics.outline(x, y, boxW, boxH, borderColor);
 
-        guiGraphics.text(font, name, x + 5, y + 4, nameColor, false);
-        guiGraphics.text(font, hpText, x + boxW - 5 - hpTextW, y + 4, hpColor, false);
+        guiGraphics.pose().pushMatrix();
+        try {
+            guiGraphics.pose().translate(x + 4.0F, y + 3.5F);
+            guiGraphics.pose().scale(textScale, textScale);
+            guiGraphics.text(font, name, 0, 0, nameColor, false);
+            guiGraphics.text(font, hpText, Math.max(0, availPx - hpTextW), 0, hpColor, false);
+        } finally {
+            guiGraphics.pose().popMatrix();
+        }
 
-        int barX = x + 5;
-        int barY = y + 16;
-        int barW = boxW - 10;
-        int barH = 5;
+        int barX = x + 4;
+        int barY = y + 12;
+        int barW = boxW - 8;
+        int barH = 4;
         guiGraphics.fill(barX, barY, barX + barW, barY + barH, barBgColor);
         int fillW = Math.round(barW * (hpPercent / 100.0F));
         if (fillW > 0) {

@@ -86,8 +86,9 @@ public class ServerDodgePacket implements CustomPacketPayload {
                 if (onSurface && !player.isInWater() && !player.isCreative()
                         && data.getStamina() < staminaCost
                         && (lastDodgeTick == Long.MIN_VALUE || (gameTime - lastDodgeTick) >= cooldownTicks)) {
-                    player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughstamina",
-                            Component.translatable("shinobi.ability.dodge")).withStyle(ChatFormatting.YELLOW));
+                    com.hamzazengin.shinobi.network.ShinobiWarningSender.send(player,
+                            Component.translatable("jutsu.fail.notenoughstamina",
+                                    Component.translatable("shinobi.ability.dodge")));
                 }
                 return;
             }

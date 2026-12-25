@@ -243,11 +243,12 @@ public class FirstPersonWorldRenderer {
             }
         }
 
-        // 3. Water Walk circular blue chakra aura at player feet
-        if (auraState.hasWaterWalk()) {
+        // 3. Water Walk circular blue chakra aura pinned to the actual water surface (single source of truth)
+        Double waterSurfaceY = com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.getActiveWaterSurfaceY(player);
+        if (waterSurfaceY != null) {
             poseStack.pushPose();
             try {
-                poseStack.translate(px, py + 0.02D, pz);
+                poseStack.translate(px, (waterSurfaceY + 0.02D) - camPos.y, pz);
                 RenderMathUtil.scaleUniform(poseStack, 0.35F);
 
                 int color = ColorUtil.argb(0.75F, 0.10F, 0.55F, 1.0F);

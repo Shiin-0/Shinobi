@@ -32,13 +32,6 @@ public class ChakraAndStaminaGUI {
     private static final float MIN_AUTO_HIDE_ALPHA = 0.15F;
     private static final float SMOOTHING_RATE = 10.0F;
     private static final float MAX_DT_SECONDS = 0.10F;
-    private static final long LOW_STAMINA_WARNING_MS = 500L;
-
-    private static long lowStaminaWarningUntilMs = 0L;
-
-    public static void triggerLowStaminaWarning() {
-        lowStaminaWarningUntilMs = (System.nanoTime() / 1_000_000L) + LOW_STAMINA_WARNING_MS;
-    }
 
     private boolean shouldRender;
     private boolean initialized;
@@ -220,59 +213,60 @@ public class ChakraAndStaminaGUI {
             drawOutlinedText(guiGraphics, font, this.cachedStaminaLabel, staminaTextX, textY, textColor, outlineColor);
         }
 
-        // ~0.5s flashing orange/red border around Stamina bar on insufficient stamina for Double Jump
-        long nowMs = System.nanoTime() / 1_000_000L;
-        if (nowMs < lowStaminaWarningUntilMs) {
-            long rem = lowStaminaWarningUntilMs - nowMs;
-            boolean pulseRed = (rem / 85L) % 2L == 0L;
-            int warnColor = pulseRed ? 0xFFEF4444 : 0xFFF97316;
-            guiGraphics.outline(staminaBarX - 1, barY - 1, TEX_WIDTH + 2, BAR_HEIGHT + 2, warnColor);
-        }
-
-        // Mini 14x14 movement status badges (Water Walk + Wall Walk) next to Stamina bar
-        if (NarutoConfig.movementStatusIconsEnabled && mc.player != null && WaterWalkAbility.hasActiveWaterWalk(mc.player)) {
-            boolean onWater = WaterWalkAbility.isStandingOnWaterSurface(mc.player);
-            boolean onWall = WaterWalkAbility.isActivelyClingingToWall(mc.player.getUUID());
-            int iconsY = barY + (BAR_HEIGHT - ICON_SIZE) / 2;
-            int waterIconX = staminaBarX + TEX_WIDTH + 4;
-            int wallIconX = waterIconX + ICON_SIZE + ICON_GAP;
-            if (wallIconX + ICON_SIZE > screenWidth - 2) {
-                // Fall back to sitting directly above the right edge of the Stamina bar on narrow screens.
-                iconsY = barY - ICON_SIZE - 4;
-                wallIconX = staminaBarX + TEX_WIDTH - ICON_SIZE;
-                waterIconX = wallIconX - ICON_SIZE - ICON_GAP;
+        // Mini 14x14 movement status icons — ONLY drawn when actively engaged on water or wall surface
+        if (NarutoConfig.movementStatusIconsEnabled && mc.player != null) {
+            boolean showWater = WaterWalkAbility.isWaterWalkSurfaceActive(mc.player);
+            boolean showWall = WaterWalkAbility.isActivelyClingingToWall(mc.player.getUUID());
+            if (showWater || showWall) {
+                int iconsY = barY + (BAR_HEIGHT - ICON_SIZE) / 2;
+                int startX = staminaBarX + TEX_WIDTH + 4;
+                int count = (showWater ? 1 : 0) + (showWall ? 1 : 0);
+                int totalW = count * ICON_SIZE + Math.max(0, count - 1) * ICON_GAP;
+                if (startX + totalW > screenWidth - 2) {
+                    iconsY = barY - ICON_SIZE - 4;
+                    startX = staminaBarX + TEX_WIDTH - totalW;
+                }
+                int cursorX = startX;
+                if (showWater) {
+                    renderWaterWalkIcon(guiGraphics, cursorX, iconsY);
+                    cursorX += ICON_SIZE + ICON_GAP;
+                }
+                if (showWall) {
+                    renderWallWalkIcon(guiGraphics, cursorX, iconsY);
+                }
             }
-            renderWaterWalkIcon(guiGraphics, waterIconX, iconsY, onWater);
-            renderWallWalkIcon(guiGraphics, wallIconX, iconsY, onWall);
         }
     }
 
-    private static void renderWaterWalkIcon(GuiGraphicsExtractor gui, int x, int y, boolean highlighted) {
-        int bg = highlighted ? 0xE60C4A6E : 0xB80D1320;
-        int border = highlighted ? 0xFF38BDF8 : 0xFF334155;
-        int glyph = highlighted ? 0xFF7DD3FC : 0xFF94A3B8;
-        gui.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, bg);
-        gui.outline(x, y, ICON_SIZE, ICON_SIZE, border);
-        // Minimal two-row stylized wave glyph
-        gui.fill(x + 3, y + 5, x + 6, y + 6, glyph);
-        gui.fill(x + 6, y + 4, x + 9, y + 5, glyph);
-        gui.fill(x + 9, y + 5, x + 11, y + 6, glyph);
-        gui.fill(x + 3, y + 9, x + 5, y + 10, glyph);
-        gui.fill(x + 5, y + 8, x + 8, y + 9, glyph);
-        gui.fill(x + 8, y + 9, x + 11, y + 10, glyph);
+    private static void renderWaterWalkIcon(GuiGraphicsExtractor gui, int x, int y) {
+        gui.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, 0xE60C4A6E);
+        gui.outline(x, y, ICON_SIZE, ICON_SIZE, 0xFF38BDF8);
+        int glyph = 0xFF7DD3FC;
+        // Two-row stylized wave glyph
+        gui.fill(x + 2, y + 5, x + 5, y + 6, glyph);
+        gui.fill(x + 5, y + 4, x + 9, y + 5, glyph);
+        gui.fill(x + 9, y + 5, x + 12, y + 6, glyph);
+        gui.fill(x + 2, y + 9, x + 5, y + 10, glyph);
+        gui.fill(x + 5, y + 8, x + 9, y + 9, glyph);
+        gui.fill(x + 9, y + 9, x + 12, y + 10, glyph);
     }
 
-    private static void renderWallWalkIcon(GuiGraphicsExtractor gui, int x, int y, boolean highlighted) {
-        int bg = highlighted ? 0xE61E3A5F : 0xB80D1320;
-        int border = highlighted ? 0xFF60A5FA : 0xFF334155;
-        int glyph = highlighted ? 0xFFBAE6FD : 0xFF94A3B8;
-        int wall = highlighted ? 0xFFF59E0B : 0xFF64748B;
-        gui.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, bg);
-        gui.outline(x, y, ICON_SIZE, ICON_SIZE, border);
-        // Minimal vertical brick wall + upward chakra step glyph
-        gui.fill(x + 3, y + 3, x + 5, y + 11, wall);
-        gui.fill(x + 7, y + 4, x + 11, y + 5, glyph);
-        gui.fill(x + 8, y + 5, x + 10, y + 11, glyph);
+    private static void renderWallWalkIcon(GuiGraphicsExtractor gui, int x, int y) {
+        gui.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, 0xE61E3A5F);
+        gui.outline(x, y, ICON_SIZE, ICON_SIZE, 0xFF60A5FA);
+        int wall = 0xFFF59E0B;
+        int mortar = 0xFF92400E;
+        int arrow = 0xFFE0F2FE;
+        // Crisp vertical brick-wall column on the left + clear upward climb arrow on the right
+        gui.fill(x + 2, y + 2, x + 5, y + 12, wall);
+        gui.fill(x + 2, y + 5, x + 5, y + 6, mortar);
+        gui.fill(x + 2, y + 9, x + 5, y + 10, mortar);
+        // Upward arrow shaft & head
+        gui.fill(x + 9, y + 5, x + 10, y + 11, arrow);
+        gui.fill(x + 8, y + 4, x + 11, y + 5, arrow);
+        gui.fill(x + 9, y + 3, x + 10, y + 4, arrow);
+        gui.fill(x + 7, y + 5, x + 8, y + 6, arrow);
+        gui.fill(x + 11, y + 5, x + 12, y + 6, arrow);
     }
 
     private void updateLabelCaches() {

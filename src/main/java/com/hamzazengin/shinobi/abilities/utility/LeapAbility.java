@@ -61,9 +61,9 @@ public class LeapAbility extends Ability implements Ability.Cooldown {
             return false;
         }
         if (player != null && !player.onGround()) {
-            player.sendOverlayMessage(Component.translatable("jutsu.fail.notonground",
-                            Component.translatable(this.getTranslationKey()))
-                    .withStyle(ChatFormatting.RED));
+            com.hamzazengin.shinobi.network.ShinobiWarningSender.send(player,
+                    Component.translatable("jutsu.fail.notonground",
+                            Component.translatable(this.getTranslationKey())));
             return false;
         }
         int mastery = ninjaData.getAbilityMastery(this);
