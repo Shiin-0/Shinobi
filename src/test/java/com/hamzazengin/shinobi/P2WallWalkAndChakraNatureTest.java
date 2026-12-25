@@ -123,8 +123,8 @@ class P2WallWalkAndChakraNatureTest {
     void mixinExemptsWallWalkPlayers() throws IOException {
         String mixinSrc = Files.readString(Path.of(
                 "src/main/java/com/hamzazengin/shinobi/mixin/common/ServerGamePacketListenerImplMixin.java"));
-        assertTrue(mixinSrc.contains("WaterWalkAbility.canWallWalk(this.player)"),
-                "ServerGamePacketListenerImplMixin must exempt wall-walking players");
+        assertTrue(mixinSrc.contains("WaterWalkAbility.hasServerAuthoritativeWallWalkForgiveness(this.player)"),
+                "ServerGamePacketListenerImplMixin must exempt server-authorized wall-walking players");
     }
 
     @Test
@@ -382,14 +382,10 @@ class P2WallWalkAndChakraNatureTest {
 
         String mixinSrc = Files.readString(Path.of(
                 "src/main/java/com/hamzazengin/shinobi/mixin/common/ServerGamePacketListenerImplMixin.java"));
-        assertTrue(mixinSrc.contains("private boolean clientIsFloating;"),
-                "Mixin must shadow clientIsFloating");
-        assertTrue(mixinSrc.contains("private int aboveGroundTickCount;"),
-                "Mixin must shadow aboveGroundTickCount");
-        assertTrue(mixinSrc.contains("this.clientIsFloating = false;"),
-                "Mixin must reset clientIsFloating during wall-walking");
-        assertTrue(mixinSrc.contains("this.aboveGroundTickCount = 0;"),
-                "Mixin must reset aboveGroundTickCount during wall-walking");
+        assertTrue(mixinSrc.contains("public abstract void resetFlyingTicks();"),
+                "Mixin must use public resetFlyingTicks() instead of private vanilla fields");
+        assertTrue(mixinSrc.contains("this.resetFlyingTicks();"),
+                "Mixin must reset flying ticks during authorized wall-walking");
     }
 
     @Test

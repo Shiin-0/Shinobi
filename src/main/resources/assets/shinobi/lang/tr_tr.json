@@ -1075,5 +1075,9 @@
   "shinobi.configuration.dodgeFovPulseStrength": "Kaçış FOV Gücü",
   "shinobi.configuration.showTargetInfoHud": "Hedef Bilgi HUD (Eski)",
   "shinobi.configuration.hideTargetHudIfExternalLoaded": "Jade/WTHIT ile Gizle",
-  "shinobi.configuration.targetInfoMaxDistance": "Hedef Bilgi Maks. Mesafe"
+  "shinobi.configuration.targetInfoMaxDistance": "Hedef Bilgi Maks. Mesafe",
+  "shinobi.configuration.section.shinobi.synced.toml": "Sunucu Ayarları",
+  "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Sunucu Ayarları",
+  "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Senkronize oynanış dengesi, savaş, jutsu ve dünya ayarları",
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Oyuncu Başına Maks. Aktif Gölge Klonu"
 }

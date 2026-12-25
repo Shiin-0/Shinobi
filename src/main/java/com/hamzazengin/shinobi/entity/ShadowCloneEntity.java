@@ -1019,7 +1019,21 @@ public class ShadowCloneEntity extends PathfinderMob implements com.hamzazengin.
     }
 
     @Override
+    public void onAddedToLevel() {
+        super.onAddedToLevel();
+        if (!this.level().isClientSide() && !this.decoyMode) {
+            UUID owner = this.getOwnerUUID();
+            if (owner != null) {
+                ShadowCloneTracker.registerClone(owner, this);
+                ShadowCloneTracker.enforceLimitForExisting(owner,
+                        com.hamzazengin.shinobi.config.NarutoConfig.maxActiveClonesPerPlayer);
+            }
+        }
+    }
+
+    @Override
     public void remove(net.minecraft.world.entity.Entity.RemovalReason reason) {
+        ShadowCloneTracker.unregisterClone(this);
         com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator.clearClone(this.getUUID());
         if (this.level() instanceof ServerLevel serverLevel
                 && com.hamzazengin.shinobi.events.JutsuLightManager.hasActiveLights()) {

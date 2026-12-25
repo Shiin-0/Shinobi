@@ -78,14 +78,35 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             "training_dummy"
     );
 
+    public static final int WALL_CHAKRA_CONSUME_MAX_STALE_TICKS = 2;
+
     private static final DustParticleOptions WALL_CHAKRA_DUST = new DustParticleOptions(0xFF7DD3FC, 0.45F);
     private static final Map<UUID, Long> LAST_WALL_JUMP_TICK = new ConcurrentHashMap<>();
-    private static final Map<UUID, Long> WALL_DETACH_UNTIL_TICK = new ConcurrentHashMap<>();
-    private static final Map<UUID, Integer> WALL_CONTACT_TICKS = new ConcurrentHashMap<>();
-    private static final Map<UUID, Integer> SHIFT_HOLD_TICKS = new ConcurrentHashMap<>();
-    private static final Set<UUID> ACTIVELY_CLINGING_WALL = ConcurrentHashMap.newKeySet();
+    private static final Map<UUID, Long> LAST_WALL_CHAKRA_CONSUME_TICK = new ConcurrentHashMap<>();
+
+    private static final Map<UUID, Long> SERVER_WALL_DETACH_UNTIL_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> SERVER_WALL_CONTACT_TICKS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> SERVER_SHIFT_HOLD_TICKS = new ConcurrentHashMap<>();
+    private static final Set<UUID> SERVER_ACTIVELY_CLINGING_WALL = ConcurrentHashMap.newKeySet();
+
+    private static final Map<UUID, Long> CLIENT_WALL_DETACH_UNTIL_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> CLIENT_WALL_CONTACT_TICKS = new ConcurrentHashMap<>();
+    private static final Map<UUID, Integer> CLIENT_SHIFT_HOLD_TICKS = new ConcurrentHashMap<>();
+    private static final Set<UUID> CLIENT_ACTIVELY_CLINGING_WALL = ConcurrentHashMap.newKeySet();
 
     public record WaterChecks(boolean steadyCheck, boolean pushUpFast, boolean pushUpNormal) {
+    }
+
+    /**
+     * Single source of truth for whether a fluid counts as walkable water across both
+     * water-walking mixins ({@code LiquidBlockWalkMixin}, {@code LivingEntityWaterWalkMixin}),
+     * player water-walk physics, and NPC water-walk helpers.
+     */
+    public static boolean isWalkableWaterFluid(@Nullable FluidState fluidState) {
+        return fluidState != null
+                && (fluidState.is(net.minecraft.tags.FluidTags.WATER)
+                || fluidState.is(Fluids.WATER)
+                || fluidState.is(Fluids.FLOWING_WATER));
     }
 
     @Override
@@ -141,7 +162,11 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (ninjaData == null) {
             return false;
         }
+        boolean wallActive = canWallWalk(player);
         if ((player != null && player.isCreative()) || ninjaData.isCreativeMode()) {
+            if (wallActive && player != null && !player.level().isClientSide()) {
+                recordWallChakraConsumption(player.getUUID(), player.level().getGameTime());
+            }
             return true;
         }
 
@@ -158,7 +183,6 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         }
 
         WaterChecks checks = checkSteadyNormalFastPush(player);
-        boolean wallActive = canWallWalk(player);
         float baseTickCost = 0.0F;
         if (checks.pushUpFast() || checks.pushUpNormal()) {
             baseTickCost = getExtraParam("push_cost", 1.0F);
@@ -173,6 +197,10 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         }
         float sustained = computeSustainedChakraCost(player, ninjaData, baseTickCost);
         if (ninjaData.getChakra() < sustained) {
+            if (player != null && !player.level().isClientSide()) {
+                SERVER_ACTIVELY_CLINGING_WALL.remove(player.getUUID());
+                LAST_WALL_CHAKRA_CONSUME_TICK.remove(player.getUUID());
+            }
             if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
                 com.hamzazengin.shinobi.network.ShinobiWarningSender.send(sp,
                         Component.translatable("jutsu.fail.notenoughchakra",
@@ -181,6 +209,9 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             return false;
         }
         ninjaData.useChakra(sustained, 15);
+        if (wallActive && player != null && !player.level().isClientSide()) {
+            recordWallChakraConsumption(player.getUUID(), player.level().getGameTime());
+        }
         return true;
     }
 
@@ -203,8 +234,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (level == null || blockPos == null) {
             return false;
         }
-        FluidState fluid = level.getFluidState(blockPos);
-        return fluid.is(net.minecraft.tags.FluidTags.WATER);
+        return isWalkableWaterFluid(level.getFluidState(blockPos));
     }
 
     @Override
@@ -258,7 +288,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         if (player.isSpectator() || player.getAbilities().flying) {
             return false;
         }
-        updateShiftHoldTicks(player.getUUID(), player.isShiftKeyDown());
+        updateShiftHoldTicks(player.getUUID(), player.isShiftKeyDown(), isClientSide);
 
         WaterChecks checks = checkSteadyNormalFastPush(player);
         Vec3 motion = player.getDeltaMovement();
@@ -271,24 +301,24 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
             Vec3 wallNormal = findWallNormal(player);
             boolean detachedThisTick = false;
             if (isClientSide && shouldDetachFromWall(wallNormal, player.getLookAngle(), player.zza)) {
-                recordWallDetach(player.getUUID(), player.level().getGameTime());
+                recordWallDetach(player.getUUID(), player.level().getGameTime(), true);
                 detachedThisTick = true;
             }
             if (!detachedThisTick) {
-                boolean alreadyClinging = isActivelyClingingToWall(player.getUUID());
+                boolean alreadyClinging = isActivelyClingingToWall(player.getUUID(), isClientSide);
                 boolean shouldAttach = alreadyClinging;
                 if (!alreadyClinging) {
-                    if (!isOnWallDetachCooldown(player.getUUID(), player.level().getGameTime())
+                    if (!isOnWallDetachCooldown(player.getUUID(), player.level().getGameTime(), isClientSide)
                             && isStandingAgainstTwoBlockWall(player)) {
-                        int contactTicks = incrementWallContactTicks(player.getUUID());
+                        int contactTicks = incrementWallContactTicks(player.getUUID(), isClientSide);
                         boolean movingTowardWall = isMovingIntoWall(wallNormal, player.getLookAngle(), player.zza, player.xxa);
                         shouldAttach = isIntentionalWallAttach(player.onGround(), movingTowardWall, contactTicks);
                     } else {
-                        resetWallContactTicks(player.getUUID());
+                        resetWallContactTicks(player.getUUID(), isClientSide);
                     }
                 }
                 if (shouldAttach) {
-                    ACTIVELY_CLINGING_WALL.add(player.getUUID());
+                    clingingWallSet(isClientSide).add(player.getUUID());
                     if (isClientSide) {
                         double powerMult = Ability.getPowerMultiplier(ninjaData.getAbilityMastery(this));
                         double moveSpeed = WALL_WALK_SPEED * (1.0D + (powerMult - 1.0D) * 0.2D);
@@ -324,11 +354,11 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
                 }
             }
         } else {
-            if (player.isShiftKeyDown() && isActivelyClingingToWall(player.getUUID())) {
-                recordWallDetach(player.getUUID(), player.level().getGameTime());
+            if (player.isShiftKeyDown() && isActivelyClingingToWall(player.getUUID(), isClientSide)) {
+                recordWallDetach(player.getUUID(), player.level().getGameTime(), isClientSide);
             } else {
-                ACTIVELY_CLINGING_WALL.remove(player.getUUID());
-                resetWallContactTicks(player.getUUID());
+                clingingWallSet(isClientSide).remove(player.getUUID());
+                resetWallContactTicks(player.getUUID(), isClientSide);
             }
         }
 
@@ -404,22 +434,39 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         return playerY;
     }
 
-    private static void updateShiftHoldTicks(@Nullable UUID playerId, boolean shiftDown) {
+    /**
+     * Updates side-isolated Shift hold ticks for water-dive detection so integrated-server
+     * client and server threads never double-increment the same player entry.
+     */
+    public static int updateShiftHoldTicks(@Nullable UUID playerId, boolean shiftDown, boolean isClientSide) {
         if (playerId == null) {
-            return;
+            return 0;
         }
+        Map<UUID, Integer> map = shiftHoldMap(isClientSide);
         if (shiftDown) {
-            SHIFT_HOLD_TICKS.merge(playerId, 1, (cur, add) -> Math.min(40, cur + add));
-        } else {
-            SHIFT_HOLD_TICKS.remove(playerId);
+            return map.merge(playerId, 1, (cur, add) -> Math.min(40, cur + add));
         }
+        map.remove(playerId);
+        return 0;
+    }
+
+    public static int getShiftHoldTicks(@Nullable UUID playerId, boolean isClientSide) {
+        if (playerId == null) {
+            return 0;
+        }
+        return shiftHoldMap(isClientSide).getOrDefault(playerId, 0);
     }
 
     public static boolean isPlayerIntentionallyDiving(@Nullable Player player) {
         if (player == null) {
             return false;
         }
-        return isIntentionalWaterDive(player.isShiftKeyDown(), SHIFT_HOLD_TICKS.getOrDefault(player.getUUID(), 0));
+        boolean isClientSide = player.level().isClientSide();
+        if (!player.isShiftKeyDown()) {
+            shiftHoldMap(isClientSide).remove(player.getUUID());
+            return false;
+        }
+        return isIntentionalWaterDive(true, getShiftHoldTicks(player.getUUID(), isClientSide));
     }
 
     public static boolean hasActiveWaterWalk(@Nullable Player player) {
@@ -450,9 +497,9 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
                 continue;
             }
             FluidState fluid = level.getFluidState(cursor);
-            if (fluid.is(net.minecraft.tags.FluidTags.WATER)) {
+            if (isWalkableWaterFluid(fluid)) {
                 FluidState above = level.getFluidState(cursor.above());
-                if (!above.is(net.minecraft.tags.FluidTags.WATER)) {
+                if (!isWalkableWaterFluid(above)) {
                     return by + (double) fluid.getHeight(level, cursor);
                 }
             }
@@ -483,7 +530,7 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
      */
     @Nullable
     public static Double getActiveWaterSurfaceY(@Nullable Player player) {
-        if (!hasActiveWaterWalk(player) || isActivelyClingingToWall(player.getUUID())) {
+        if (!hasActiveWaterWalk(player) || isActivelyClingingToWall(player)) {
             return null;
         }
         Double surfaceY = findWaterSurfaceY(player.level(), player.getX(), player.getY(), player.getZ());
@@ -800,45 +847,147 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
         return fallback.lengthSqr() > 1.0E-4D ? fallback.normalize() : new Vec3(0.0D, 0.0D, -1.0D);
     }
 
+    private static Set<UUID> clingingWallSet(boolean isClientSide) {
+        return isClientSide ? CLIENT_ACTIVELY_CLINGING_WALL : SERVER_ACTIVELY_CLINGING_WALL;
+    }
+
+    private static Map<UUID, Long> wallDetachMap(boolean isClientSide) {
+        return isClientSide ? CLIENT_WALL_DETACH_UNTIL_TICK : SERVER_WALL_DETACH_UNTIL_TICK;
+    }
+
+    private static Map<UUID, Integer> wallContactMap(boolean isClientSide) {
+        return isClientSide ? CLIENT_WALL_CONTACT_TICKS : SERVER_WALL_CONTACT_TICKS;
+    }
+
+    private static Map<UUID, Integer> shiftHoldMap(boolean isClientSide) {
+        return isClientSide ? CLIENT_SHIFT_HOLD_TICKS : SERVER_SHIFT_HOLD_TICKS;
+    }
+
+    public static boolean isActivelyClingingToWall(@Nullable Player player) {
+        return player != null && isActivelyClingingToWall(player.getUUID(), player.level().isClientSide());
+    }
+
+    public static boolean isActivelyClingingToWall(@Nullable UUID playerId, boolean isClientSide) {
+        return playerId != null && clingingWallSet(isClientSide).contains(playerId);
+    }
+
     public static boolean isActivelyClingingToWall(@Nullable UUID playerId) {
-        return playerId != null && ACTIVELY_CLINGING_WALL.contains(playerId);
+        return isActivelyClingingToWall(playerId, false);
     }
 
     public static boolean isOnWallDetachCooldown(@Nullable UUID playerId, long currentTick) {
+        return isOnWallDetachCooldown(playerId, currentTick, false);
+    }
+
+    public static boolean isOnWallDetachCooldown(@Nullable UUID playerId, long currentTick, boolean isClientSide) {
         if (playerId == null) {
             return false;
         }
-        Long until = WALL_DETACH_UNTIL_TICK.get(playerId);
+        Map<UUID, Long> map = wallDetachMap(isClientSide);
+        Long until = map.get(playerId);
         if (until == null) {
             return false;
         }
         if (currentTick >= until) {
-            WALL_DETACH_UNTIL_TICK.remove(playerId);
+            map.remove(playerId);
             return false;
         }
         return true;
     }
 
     public static void recordWallDetach(@Nullable UUID playerId, long currentTick) {
+        recordWallDetach(playerId, currentTick, false);
+    }
+
+    public static void recordWallDetach(@Nullable UUID playerId, long currentTick, boolean isClientSide) {
         if (playerId == null) {
             return;
         }
-        ACTIVELY_CLINGING_WALL.remove(playerId);
-        WALL_CONTACT_TICKS.remove(playerId);
-        WALL_DETACH_UNTIL_TICK.put(playerId, currentTick + WALL_DETACH_COOLDOWN_TICKS);
+        clingingWallSet(isClientSide).remove(playerId);
+        wallContactMap(isClientSide).remove(playerId);
+        wallDetachMap(isClientSide).put(playerId, currentTick + WALL_DETACH_COOLDOWN_TICKS);
+        if (!isClientSide) {
+            LAST_WALL_CHAKRA_CONSUME_TICK.remove(playerId);
+        }
     }
 
-    private static int incrementWallContactTicks(@Nullable UUID playerId) {
+    private static int incrementWallContactTicks(@Nullable UUID playerId, boolean isClientSide) {
         if (playerId == null) {
             return 0;
         }
-        return WALL_CONTACT_TICKS.merge(playerId, 1, Integer::sum);
+        return wallContactMap(isClientSide).merge(playerId, 1, Integer::sum);
     }
 
-    private static void resetWallContactTicks(@Nullable UUID playerId) {
+    private static void resetWallContactTicks(@Nullable UUID playerId, boolean isClientSide) {
         if (playerId != null) {
-            WALL_CONTACT_TICKS.remove(playerId);
+            wallContactMap(isClientSide).remove(playerId);
         }
+    }
+
+    public static void recordWallChakraConsumption(@Nullable UUID playerId, long gameTime) {
+        if (playerId != null) {
+            LAST_WALL_CHAKRA_CONSUME_TICK.put(playerId, gameTime);
+        }
+    }
+
+    public static boolean hasRecentWallChakraConsumption(@Nullable UUID playerId, long currentTick) {
+        if (playerId == null) {
+            return false;
+        }
+        Long lastTick = LAST_WALL_CHAKRA_CONSUME_TICK.get(playerId);
+        if (lastTick == null) {
+            return false;
+        }
+        long age = currentTick - lastTick;
+        if (age < 0L || age > WALL_CHAKRA_CONSUME_MAX_STALE_TICKS) {
+            if (age > WALL_CHAKRA_CONSUME_MAX_STALE_TICKS) {
+                LAST_WALL_CHAKRA_CONSUME_TICK.remove(playerId);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Pure server-authoritative predicate for wall-walk anti-kick forgiveness.
+     * Requires active toggle, valid full-block wall contact, active server-side cling,
+     * and either creative mode or ongoing server-side chakra consumption.
+     */
+    public static boolean shouldForgiveWallWalkFloating(boolean waterWalkToggleActive,
+                                                        boolean touchingClimbableWall,
+                                                        boolean activelyClingingOnServer,
+                                                        boolean creativeMode,
+                                                        boolean recentChakraConsumed) {
+        return waterWalkToggleActive
+                && touchingClimbableWall
+                && activelyClingingOnServer
+                && (creativeMode || recentChakraConsumed);
+    }
+
+    /**
+     * Server-authoritative check used by {@code ServerGamePacketListenerImplMixin} to forgive
+     * vanilla floating kicks only while the player is genuinely wall-walking with active chakra drain.
+     */
+    public static boolean hasServerAuthoritativeWallWalkForgiveness(@Nullable Player player) {
+        if (player == null || player.level().isClientSide()) {
+            return false;
+        }
+        boolean toggleActive = hasActiveWaterWalk(player);
+        boolean wallContact = canWallWalk(player);
+        boolean clinging = isActivelyClingingToWall(player.getUUID(), false);
+        boolean recentChakra = hasRecentWallChakraConsumption(player.getUUID(), player.level().getGameTime());
+        return shouldForgiveWallWalkFloating(toggleActive, wallContact, clinging, player.isCreative(), recentChakra);
+    }
+
+    /**
+     * Server-authoritative check used by {@code ServerGamePacketListenerImplMixin} to forgive
+     * vanilla floating / standing-on-air checks only while actively supported on a water surface.
+     */
+    public static boolean hasServerAuthoritativeWaterWalkForgiveness(@Nullable Player player) {
+        if (player == null || player.level().isClientSide()) {
+            return false;
+        }
+        return hasActiveWaterWalk(player) && isStandingOnWaterSurface(player);
     }
 
     public static boolean canWallJump(UUID playerId, long currentTick, float stamina) {
@@ -858,10 +1007,32 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
     public static void clearWallJumpState(UUID playerId) {
         if (playerId != null) {
             LAST_WALL_JUMP_TICK.remove(playerId);
-            WALL_DETACH_UNTIL_TICK.remove(playerId);
-            WALL_CONTACT_TICKS.remove(playerId);
-            SHIFT_HOLD_TICKS.remove(playerId);
-            ACTIVELY_CLINGING_WALL.remove(playerId);
+            LAST_WALL_CHAKRA_CONSUME_TICK.remove(playerId);
+            SERVER_WALL_DETACH_UNTIL_TICK.remove(playerId);
+            SERVER_WALL_CONTACT_TICKS.remove(playerId);
+            SERVER_SHIFT_HOLD_TICKS.remove(playerId);
+            SERVER_ACTIVELY_CLINGING_WALL.remove(playerId);
+            CLIENT_WALL_DETACH_UNTIL_TICK.remove(playerId);
+            CLIENT_WALL_CONTACT_TICKS.remove(playerId);
+            CLIENT_SHIFT_HOLD_TICKS.remove(playerId);
+            CLIENT_ACTIVELY_CLINGING_WALL.remove(playerId);
         }
+    }
+
+    public static void clearAllClientState() {
+        CLIENT_WALL_DETACH_UNTIL_TICK.clear();
+        CLIENT_WALL_CONTACT_TICKS.clear();
+        CLIENT_SHIFT_HOLD_TICKS.clear();
+        CLIENT_ACTIVELY_CLINGING_WALL.clear();
+    }
+
+    public static void clearAllState() {
+        LAST_WALL_JUMP_TICK.clear();
+        LAST_WALL_CHAKRA_CONSUME_TICK.clear();
+        SERVER_WALL_DETACH_UNTIL_TICK.clear();
+        SERVER_WALL_CONTACT_TICKS.clear();
+        SERVER_SHIFT_HOLD_TICKS.clear();
+        SERVER_ACTIVELY_CLINGING_WALL.clear();
+        clearAllClientState();
     }
 }

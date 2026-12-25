@@ -1075,5 +1075,9 @@
   "shinobi.configuration.dodgeFovPulseStrength": "Сила импульса FOV",
   "shinobi.configuration.showTargetInfoHud": "HUD цели (Устар.)",
   "shinobi.configuration.hideTargetHudIfExternalLoaded": "Скрывать с Jade/WTHIT",
-  "shinobi.configuration.targetInfoMaxDistance": "Макс. дистанция цели"
+  "shinobi.configuration.targetInfoMaxDistance": "Макс. дистанция цели",
+  "shinobi.configuration.section.shinobi.synced.toml": "Настройки сервера",
+  "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Настройки сервера",
+  "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Синхронизируемые настройки баланса, боя, дзюцу и мира",
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Макс. активных теневых клонов на игрока"
 }

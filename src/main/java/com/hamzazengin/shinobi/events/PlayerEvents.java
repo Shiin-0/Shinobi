@@ -371,6 +371,9 @@ public class PlayerEvents {
 
         syncMovementAttributes(serverPlayer, data, gameTime);
         syncHandJutsuLight(serverLevel, serverPlayer, data);
+        if (serverPlayer.onGround()) {
+            com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(serverPlayer.getUUID());
+        }
         if (serverPlayer.onGround()
                 || com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.isStandingOnWaterSurface(serverPlayer)
                 || com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.canWallWalk(serverPlayer)) {
@@ -801,6 +804,8 @@ public class PlayerEvents {
         com.hamzazengin.shinobi.abilities.utility.DodgeHelper.clearPlayerState(id);
         com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(id);
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(id);
+        com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(id);
+        com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearOwnerClones(id, true);
         if (player.level() instanceof ServerLevel sl) {
             JutsuLightManager.removeLight(sl, id);
         }
@@ -811,5 +816,9 @@ public class PlayerEvents {
         SHARINGAN_DODGE_COOLDOWNS.clear();
         SHARINGAN_GENJUTSU_COOLDOWNS.clear();
         PRETA_PATH_COOLDOWNS.clear();
+        com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearAllState();
+        com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
+        com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearAllGrace();
+        com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearAll();
     }
 }

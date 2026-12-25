@@ -4,7 +4,6 @@ import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,7 +14,7 @@ public abstract class LivingEntityWaterWalkMixin {
 
     @Inject(method = "canStandOnFluid", at = @At("HEAD"), cancellable = true)
     private void shinobi$canStandOnWater(FluidState fluid, CallbackInfoReturnable<Boolean> cir) {
-        if (!(fluid.is(Fluids.WATER) || fluid.is(Fluids.FLOWING_WATER))) {
+        if (!WaterWalkAbility.isWalkableWaterFluid(fluid)) {
             return;
         }
         Object self = this;

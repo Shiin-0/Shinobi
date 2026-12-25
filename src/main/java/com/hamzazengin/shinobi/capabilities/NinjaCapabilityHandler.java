@@ -171,6 +171,7 @@ public class NinjaCapabilityHandler {
             java.util.UUID playerId = serverPlayer.getUUID();
             com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(playerId);
             com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(playerId);
+            com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(playerId);
             NinjaData data = serverPlayer.getData(NINJA_DATA);
             data.updateServerData(serverPlayer);
             NinjaDataSyncManager.sendFullSync(serverPlayer);
@@ -180,6 +181,10 @@ public class NinjaCapabilityHandler {
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            java.util.UUID playerId = serverPlayer.getUUID();
+            com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(playerId);
+            com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(playerId);
+            com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(playerId);
             NinjaDataSyncManager.sendFullSync(serverPlayer);
         }
     }
@@ -208,6 +213,10 @@ public class NinjaCapabilityHandler {
         }
 
         if (victim instanceof Player deadPlayer) {
+            java.util.UUID deadId = deadPlayer.getUUID();
+            com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(deadId);
+            com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(deadId);
+            com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(deadId);
             NinjaData deadData = deadPlayer.getData(NINJA_DATA);
             if (deadData.getToggleAbilityData().hasToggleAbility(EIGHT_GATES_DEATH_ID)) {
                 deadData.setShimonPenaltyActive(true);

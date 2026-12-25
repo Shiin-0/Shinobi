@@ -51,11 +51,11 @@ public abstract class LiquidBlockWalkMixin {
             return;
         }
         FluidState fluid = state.getFluidState();
-        if (!fluid.is(FluidTags.WATER)) {
+        if (!WaterWalkAbility.isWalkableWaterFluid(fluid)) {
             return;
         }
         FluidState above = level.getFluidState(pos.above());
-        if (!above.is(FluidTags.WATER)) {
+        if (!WaterWalkAbility.isWalkableWaterFluid(above)) {
             int amount = fluid.getAmount();
             if (amount <= 0) {
                 return;

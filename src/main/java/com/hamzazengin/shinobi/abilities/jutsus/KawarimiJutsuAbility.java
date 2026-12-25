@@ -233,11 +233,47 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
         }
 
         // Silent server-authoritative teleport with synchronized velocity & ground collision state
+        markTeleportGrace(player.getUUID(), serverLevel.getGameTime());
         player.setDeltaMovement(Vec3.ZERO);
         player.teleportTo(safePos.x, safePos.y, safePos.z);
         player.setOnGround(true);
         player.verticalCollision = true;
         player.verticalCollisionBelow = true;
         player.resetFallDistance();
+    }
+
+    public static final int ANTI_KICK_GRACE_TICKS = 15;
+    private static final java.util.Map<java.util.UUID, Long> TELEPORT_GRACE_UNTIL_TICK =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void markTeleportGrace(@Nullable java.util.UUID playerId, long gameTime) {
+        if (playerId != null) {
+            TELEPORT_GRACE_UNTIL_TICK.put(playerId, gameTime + ANTI_KICK_GRACE_TICKS);
+        }
+    }
+
+    public static boolean hasAntiKickGrace(@Nullable java.util.UUID playerId, long gameTime) {
+        if (playerId == null) {
+            return false;
+        }
+        Long until = TELEPORT_GRACE_UNTIL_TICK.get(playerId);
+        if (until == null) {
+            return false;
+        }
+        if (gameTime > until) {
+            TELEPORT_GRACE_UNTIL_TICK.remove(playerId);
+            return false;
+        }
+        return true;
+    }
+
+    public static void clearTeleportGrace(@Nullable java.util.UUID playerId) {
+        if (playerId != null) {
+            TELEPORT_GRACE_UNTIL_TICK.remove(playerId);
+        }
+    }
+
+    public static void clearAllGrace() {
+        TELEPORT_GRACE_UNTIL_TICK.clear();
     }
 }

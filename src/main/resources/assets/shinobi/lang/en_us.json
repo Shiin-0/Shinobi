@@ -1075,5 +1075,9 @@
   "shinobi.configuration.dodgeFovPulseStrength": "Dodge FOV Pulse Strength",
   "shinobi.configuration.showTargetInfoHud": "Show Target Info HUD (Legacy)",
   "shinobi.configuration.hideTargetHudIfExternalLoaded": "Auto-Hide with Jade/WTHIT",
-  "shinobi.configuration.targetInfoMaxDistance": "Target Info Max Distance"
+  "shinobi.configuration.targetInfoMaxDistance": "Target Info Max Distance",
+  "shinobi.configuration.section.shinobi.synced.toml": "Server Settings",
+  "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Server Settings",
+  "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Synced gameplay balance, combat, jutsu, and world settings",
+  "shinobi.configuration.maxActiveClonesPerPlayer": "Max Active Shadow Clones Per Player"
 }

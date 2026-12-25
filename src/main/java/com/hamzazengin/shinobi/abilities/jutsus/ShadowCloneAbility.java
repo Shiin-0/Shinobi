@@ -2,8 +2,10 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
+import com.hamzazengin.shinobi.config.NarutoConfig;
 import com.hamzazengin.shinobi.entity.NarutoEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
+import com.hamzazengin.shinobi.entity.ShadowCloneTracker;
 import com.hamzazengin.shinobi.sounds.NarutoSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,8 +16,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Shadow Clone Jutsu (Kage Bunshin no Jutsu)
- * Spawns a physical clone that attacks enemies and vanishes when hit.
+ * Shadow Clone Jutsu (Kage Bunshin no Jutsu).
+ * Spawns physical clones that attack enemies and vanish when defeated,
+ * bounded by {@link NarutoConfig#maxActiveClonesPerPlayer} via FIFO eviction.
  */
 public class ShadowCloneAbility extends Ability implements Ability.Cooldown {
 
@@ -63,8 +66,12 @@ public class ShadowCloneAbility extends Ability implements Ability.Cooldown {
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        int count = getCloneCount(mastery);
+        int maxActiveClones = Math.max(1, NarutoConfig.maxActiveClonesPerPlayer);
+        int count = Math.min(getCloneCount(mastery), maxActiveClones);
         int lifespan = getCloneLifespan(mastery);
+
+        // FIFO eviction: clear oldest active clones so total active clones for this player never exceed maxActiveClones.
+        ShadowCloneTracker.enforceLimitForNewSpawn(player.getUUID(), count, maxActiveClones);
 
         float yaw = player.getYRot();
         double radius = count > 1 ? 3.2D : 2.2D;
@@ -100,7 +107,9 @@ public class ShadowCloneAbility extends Ability implements Ability.Cooldown {
             clone.setHealth((float) cloneMaxHealth);
             clone.copyActiveAbilitiesFrom(player, ninjaData);
 
-            serverLevel.addFreshEntity(clone);
+            if (serverLevel.addFreshEntity(clone)) {
+                ShadowCloneTracker.registerClone(player.getUUID(), clone);
+            }
 
             serverLevel.sendParticles(ParticleTypes.POOF, spawnX, spawnY + 0.8, spawnZ,
                     25, 0.4, 0.6, 0.4, 0.05,

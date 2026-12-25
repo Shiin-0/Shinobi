@@ -216,7 +216,7 @@ public class ChakraAndStaminaGUI {
         // Mini 14x14 movement status icons — ONLY drawn when actively engaged on water or wall surface
         if (NarutoConfig.movementStatusIconsEnabled && mc.player != null) {
             boolean showWater = WaterWalkAbility.isWaterWalkSurfaceActive(mc.player);
-            boolean showWall = WaterWalkAbility.isActivelyClingingToWall(mc.player.getUUID());
+            boolean showWall = WaterWalkAbility.isActivelyClingingToWall(mc.player);
             if (showWater || showWall) {
                 int iconsY = barY + (BAR_HEIGHT - ICON_SIZE) / 2;
                 int startX = staminaBarX + TEX_WIDTH + 4;

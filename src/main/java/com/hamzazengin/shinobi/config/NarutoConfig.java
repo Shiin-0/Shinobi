@@ -7,6 +7,9 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * Common NeoForge {@link ModConfigSpec} configuration and cached runtime values
  * for chakra/stamina limits, jutsu balance, weapons, and HUD presentation.
+ * {@link #SERVER_CONFIG} is registered as {@link net.neoforged.fml.config.ModConfig.Type#SYNCED}
+ * so dedicated servers automatically synchronize gameplay/physics values to connected clients
+ * on login and config reload, and reset them on disconnect.
  */
 public class NarutoConfig {
 
@@ -70,6 +73,7 @@ public class NarutoConfig {
     private static final ModConfigSpec.BooleanValue AI_ALLY_LINE_OF_FIRE_CHECK_SPEC;
     private static final ModConfigSpec.DoubleValue AI_ALLY_LINE_OF_FIRE_RANGE_SPEC;
 
+    private static final ModConfigSpec.IntValue MAX_ACTIVE_CLONES_PER_PLAYER_SPEC;
     private static final ModConfigSpec.DoubleValue CLONE_FORMATION_RADIUS_SPEC;
     private static final ModConfigSpec.DoubleValue CLONE_HOLD_MAX_DISTANCE_SPEC;
     private static final ModConfigSpec.DoubleValue CLONE_PATROL_MIN_RADIUS_SPEC;
@@ -168,6 +172,7 @@ public class NarutoConfig {
     public static boolean aiAllyLineOfFireCheck = true;
     public static double aiAllyLineOfFireRange = 3.5D;
 
+    public static int maxActiveClonesPerPlayer = 8;
     public static double cloneFormationRadius = 2.8D;
     public static double cloneHoldMaxDistance = 8.0D;
     public static double clonePatrolMinRadius = 5.0D;
@@ -310,6 +315,9 @@ public class NarutoConfig {
         SERVER_BUILDER.pop();
 
         SERVER_BUILDER.push(CATEGORY_CLONES);
+        MAX_ACTIVE_CLONES_PER_PLAYER_SPEC = SERVER_BUILDER.comment("Maximum number of simultaneous active Shadow Clones allowed per player (FIFO eviction on overflow)")
+                .translation("shinobi.configuration.maxActiveClonesPerPlayer")
+                .defineInRange("maxActiveClonesPerPlayer", 8, 1, 32);
         CLONE_FORMATION_RADIUS_SPEC = SERVER_BUILDER.comment("Angular formation radius around owner/target to prevent clumping")
                 .defineInRange("cloneFormationRadius", 2.8D, 1.0D, 8.0D);
         CLONE_HOLD_MAX_DISTANCE_SPEC = SERVER_BUILDER.comment("Max distance clones chase away from hold anchor in MODE_HOLD")
@@ -492,6 +500,7 @@ public class NarutoConfig {
         aiAllyLineOfFireCheck = AI_ALLY_LINE_OF_FIRE_CHECK_SPEC.get();
         aiAllyLineOfFireRange = AI_ALLY_LINE_OF_FIRE_RANGE_SPEC.get();
 
+        maxActiveClonesPerPlayer = MAX_ACTIVE_CLONES_PER_PLAYER_SPEC.get();
         cloneFormationRadius = CLONE_FORMATION_RADIUS_SPEC.get();
         cloneHoldMaxDistance = CLONE_HOLD_MAX_DISTANCE_SPEC.get();
         clonePatrolMinRadius = CLONE_PATROL_MIN_RADIUS_SPEC.get();
@@ -589,6 +598,7 @@ public class NarutoConfig {
         aiAllyLineOfFireCheck = true;
         aiAllyLineOfFireRange = 3.5D;
 
+        maxActiveClonesPerPlayer = 8;
         cloneFormationRadius = 2.8D;
         cloneHoldMaxDistance = 8.0D;
         clonePatrolMinRadius = 5.0D;
@@ -646,9 +656,12 @@ public class NarutoConfig {
         if (configEvent == null) {
             return;
         }
-        if (configEvent.getConfig().getSpec() == SERVER_CONFIG) {
+        var config = configEvent.getConfig();
+        if (config.getSpec() == SERVER_CONFIG
+                && config.getType() == net.neoforged.fml.config.ModConfig.Type.SYNCED) {
             loadServerVariables();
-        } else if (configEvent.getConfig().getSpec() == CLIENT_CONFIG) {
+        } else if (config.getSpec() == CLIENT_CONFIG
+                && config.getType() == net.neoforged.fml.config.ModConfig.Type.CLIENT) {
             loadClientVariables();
         }
     }
@@ -657,15 +670,20 @@ public class NarutoConfig {
         if (configEvent == null) {
             return;
         }
-        if (configEvent.getConfig().getSpec() == SERVER_CONFIG) {
+        var config = configEvent.getConfig();
+        if (config.getSpec() == SERVER_CONFIG
+                && config.getType() == net.neoforged.fml.config.ModConfig.Type.SYNCED) {
             loadServerVariables();
-        } else if (configEvent.getConfig().getSpec() == CLIENT_CONFIG) {
+        } else if (config.getSpec() == CLIENT_CONFIG
+                && config.getType() == net.neoforged.fml.config.ModConfig.Type.CLIENT) {
             loadClientVariables();
         }
     }
 
     public static void onUnload(ModConfigEvent.Unloading configEvent) {
-        if (configEvent != null && configEvent.getConfig().getSpec() == SERVER_CONFIG) {
+        if (configEvent != null
+                && configEvent.getConfig().getSpec() == SERVER_CONFIG
+                && configEvent.getConfig().getType() == net.neoforged.fml.config.ModConfig.Type.SYNCED) {
             resetServerVariablesToDefaults();
         }
     }
