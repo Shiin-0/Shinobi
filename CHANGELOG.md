@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- **Water→Wall Walking Transition, Stuck Icon & Reverse Wall-Jump:**
+  - Reordered `WaterWalkAbility.applyMovementPhysics` so Wall Walking takes priority over Water Walking, allowing players standing on the water surface (`y ≈ 0.875–0.95`) to cling and climb 2+ block shore walls directly without `isInWater()` or `vy = 0` clamp blocking them.
+  - Guaranteed `ACTIVELY_CLINGING_WALL` is cleared immediately when no valid wall is present (even over open water) and returned `null` from `getActiveWaterSurfaceY` while clinging so the 3D water ring and mini water icon never overlap with the wall icon.
+  - Added `WaterWalkAbility.isEligibleForWallJump` / `isAboveSupportingSurface` (`0.35` block clearance) in both `DodgeInputHandler` and `ServerWallJumpPacket` so jumping at the base of a wall on ground or water climbs normally instead of firing a reverse wall-jump.
+- **In-Game Config Screen 8-Language Translations:**
+  - Added all 109 missing `shinobi.configuration.*` keys (screen title, client/server `.toml` sections, 14 category titles & tooltips, and 74 setting labels) across all 8 language files (`968` → `1077` keys exact parity).
+  - Extended `scripts/check_lang.py` to automatically verify every `NarutoConfig.java` category and setting key exists in all 8 locales.
+
 ### Added
 - **1.0.x Final QoL, Config & Compatibility Audit:**
   - Registered NeoForge's built-in `IConfigScreenFactory` (`ConfigurationScreen::new`) in `ShinobiClientMod` so `Mods → Shinobi → Config` opens in-game with localized labels.

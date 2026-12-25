@@ -217,6 +217,45 @@ def main():
     if check_guide_files(guide_dir):
         has_errors = True
 
+    # Verify NeoForge ConfigurationScreen keys for all categories and defines in NarutoConfig.java
+    config_path = Path("src/main/java/com/hamzazengin/shinobi/config/NarutoConfig.java")
+    if config_path.exists():
+        cfg_src = config_path.read_text(encoding="utf-8")
+        consts = dict(re.findall(r'public static final String (\w+)\s*=\s*"([^"]+)";', cfg_src))
+        required_cfg_keys = [
+            "shinobi.configuration.title",
+            "shinobi.configuration.section.shinobi.client.toml",
+            "shinobi.configuration.section.shinobi.client.toml.title",
+            "shinobi.configuration.section.shinobi.client.toml.tooltip",
+            "shinobi.configuration.section.shinobi.server.toml",
+            "shinobi.configuration.section.shinobi.server.toml.title",
+            "shinobi.configuration.section.shinobi.server.toml.tooltip",
+        ]
+        for m in re.finditer(r'(?:SERVER|CLIENT)_BUILDER\.push\(([^)]+)\);', cfg_src):
+            cat = consts.get(m.group(1).strip(), m.group(1).strip().strip('"'))
+            for ck in (f"shinobi.configuration.{cat}", f"shinobi.configuration.{cat}.tooltip"):
+                if ck not in required_cfg_keys:
+                    required_cfg_keys.append(ck)
+        for m in re.finditer(r'\.(?:define|defineInRange|defineEnum)\("([^"]+)"', cfg_src):
+            dk = f"shinobi.configuration.{m.group(1)}"
+            if dk not in required_cfg_keys:
+                required_cfg_keys.append(dk)
+        for m in re.finditer(r'\.translation\("([^"]+)"\)', cfg_src):
+            tk = m.group(1)
+            if tk not in required_cfg_keys:
+                required_cfg_keys.append(tk)
+
+        cfg_missing_any = False
+        for locale in REQUIRED_LOCALES:
+            loc_data = load_json_no_bom(lang_dir / f"{locale}.json")
+            missing_cfg = [k for k in required_cfg_keys if k not in loc_data]
+            if missing_cfg:
+                cfg_missing_any = True
+                has_errors = True
+                print(f"❌ {locale}.json: Missing {len(missing_cfg)} config keys: {missing_cfg[:8]}", file=sys.stderr)
+        if not cfg_missing_any:
+            print(f"✅ Config i18n: All {len(required_cfg_keys)} NarutoConfig keys present in all {len(REQUIRED_LOCALES)} locales")
+
     if has_errors:
         print("\nLanguage audit failed!", file=sys.stderr)
         return 1
