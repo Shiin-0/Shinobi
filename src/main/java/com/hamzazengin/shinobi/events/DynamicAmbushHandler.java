@@ -25,26 +25,35 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Rank-scaled dynamic night/open-field ninja ambush events.
- * Evaluates every {@link NarutoConfig#ambushCheckIntervalTicks} ticks (default 5 min) with per-player cooldown.
+ * Evaluates every {@link NarutoConfig#ambushCheckIntervalTicks} ticks (default 5 min) with a persistent per-player cooldown.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class DynamicAmbushHandler {
+
+    public static final String LAST_AMBUSH_TICK_TAG = "shinobi_last_ambush_tick";
 
     public record AmbushRoll(boolean triggered, boolean akatsuki, int count) {
         public static final AmbushRoll NONE = new AmbushRoll(false, false, 0);
     }
 
-    private static final Map<UUID, Long> LAST_AMBUSH_TICK = new ConcurrentHashMap<>();
+    /**
+     * Pure cooldown check resilient to negative or future-stuck timestamps across restarts.
+     */
+    public static boolean isCooldownActive(long now, long lastTick, long cooldownTicks) {
+        if (now < 0L || lastTick < 0L || cooldownTicks <= 0L) {
+            return false;
+        }
+        if (now < lastTick) {
+            return false;
+        }
+        return (now - lastTick) < cooldownTicks;
+    }
 
     public static AmbushRoll rollAmbush(NinjaRank rank, double roll01, double countRoll01, double chanceMultiplier) {
         if (rank == null || chanceMultiplier <= 0.0D || roll01 < 0.0D || roll01 >= 1.0D) {
@@ -94,6 +103,7 @@ public class DynamicAmbushHandler {
         if (server.getTickCount() % interval != 0) {
             return;
         }
+        long now = server.overworld().getGameTime();
 
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             if (player == null || !player.isAlive() || player.isCreative() || player.isSpectator()) {
@@ -108,9 +118,12 @@ public class DynamicAmbushHandler {
             if (!serverLevel.canSeeSky(player.blockPosition())) {
                 continue;
             }
-            long now = serverLevel.getGameTime();
-            Long last = LAST_AMBUSH_TICK.get(player.getUUID());
-            if (last != null && (now - last) < NarutoConfig.ambushPlayerCooldownTicks) {
+            long last = player.getPersistentData().getLongOr(LAST_AMBUSH_TICK_TAG, -1L);
+            if (last > now) {
+                player.getPersistentData().remove(LAST_AMBUSH_TICK_TAG);
+                last = -1L;
+            }
+            if (isCooldownActive(now, last, NarutoConfig.ambushPlayerCooldownTicks)) {
                 continue;
             }
 
@@ -131,7 +144,7 @@ public class DynamicAmbushHandler {
                 continue;
             }
 
-            LAST_AMBUSH_TICK.put(player.getUUID(), now);
+            player.getPersistentData().putLong(LAST_AMBUSH_TICK_TAG, now);
             spawnAmbushSquad(serverLevel, player, roll);
         }
     }
@@ -168,13 +181,6 @@ public class DynamicAmbushHandler {
             level.playSound(null, player.blockPosition(), SoundEvents.RAID_HORN.value(), SoundSource.HOSTILE, 0.65F, 1.15F);
             player.sendSystemMessage(Component.translatable("shinobi.ambush.warning")
                     .withStyle(ChatFormatting.DARK_RED, ChatFormatting.BOLD));
-        }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() != null) {
-            LAST_AMBUSH_TICK.remove(event.getEntity().getUUID());
         }
     }
 }

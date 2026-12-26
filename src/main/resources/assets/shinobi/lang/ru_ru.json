@@ -1080,6 +1080,7 @@
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Настройки сервера",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Синхронизируемые настройки баланса, боя, дзюцу и мира",
   "shinobi.configuration.maxActiveClonesPerPlayer": "Макс. активных теневых клонов на игрока",
+  "shinobi.configuration.maxGlobalActiveClones": "Макс. активных теневых клонов (всего)",
   "jei.shinobi.info.jutsu_scrolls": "Нажмите ПКМ по именному свитку дзюцу, чтобы изучить технику. Пустые свитки встречаются в сундуках деревень, у отступников и боссов.",
   "jei.shinobi.info.chakra_paper": "Нажмите ПКМ, чтобы узнать вашу природную стихию чакры. Совпадающие техники тратят меньше чакры и наносят больше урона.",
   "jei.shinobi.info.summoning_contract_scroll": "Нажмите ПКМ, чтобы подписать контракт призыва (Жаба, Змея, Слизень или Волк) и призывать союзников.",

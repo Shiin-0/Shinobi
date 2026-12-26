@@ -18,9 +18,13 @@ public final class DoubleJumpHelper {
     public static final double HORIZONTAL_BOOST = 0.22D;
     public static final int ANTI_KICK_GRACE_TICKS = 30;
     public static final int STAMINA_REGEN_LOCK_TICKS = 15;
+    public static final double MAX_VERTICAL_RISE_BLOCKS = 4.5D;
+
+    private record GraceWindow(long untilTick, double originY) {
+    }
 
     private static final Set<UUID> USED_AIR_JUMP = ConcurrentHashMap.newKeySet();
-    private static final Map<UUID, Long> ANTI_KICK_UNTIL_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, GraceWindow> ANTI_KICK_WINDOWS = new ConcurrentHashMap<>();
 
     private DoubleJumpHelper() {
     }
@@ -99,30 +103,42 @@ public final class DoubleJumpHelper {
     }
 
     public static void markAirJumpUsed(UUID playerId, long gameTime) {
+        markAirJumpUsed(playerId, gameTime, Double.NaN);
+    }
+
+    public static void markAirJumpUsed(UUID playerId, long gameTime, double originY) {
         if (playerId == null) {
             return;
         }
         USED_AIR_JUMP.add(playerId);
-        ANTI_KICK_UNTIL_TICK.put(playerId, gameTime + ANTI_KICK_GRACE_TICKS);
+        ANTI_KICK_WINDOWS.put(playerId, new GraceWindow(gameTime + ANTI_KICK_GRACE_TICKS, originY));
     }
 
     public static void resetAirJump(UUID playerId) {
         if (playerId != null) {
             USED_AIR_JUMP.remove(playerId);
-            ANTI_KICK_UNTIL_TICK.remove(playerId);
+            ANTI_KICK_WINDOWS.remove(playerId);
         }
     }
 
     public static boolean hasAntiKickGrace(UUID playerId, long gameTime) {
+        return hasAntiKickGrace(playerId, gameTime, Double.NaN, false);
+    }
+
+    public static boolean hasAntiKickGrace(UUID playerId, long gameTime, double currentY, boolean onGround) {
         if (playerId == null) {
             return false;
         }
-        Long until = ANTI_KICK_UNTIL_TICK.get(playerId);
-        if (until == null) {
+        GraceWindow window = ANTI_KICK_WINDOWS.get(playerId);
+        if (window == null) {
             return false;
         }
-        if (gameTime > until) {
-            ANTI_KICK_UNTIL_TICK.remove(playerId);
+        if (gameTime > window.untilTick() || onGround) {
+            ANTI_KICK_WINDOWS.remove(playerId);
+            return false;
+        }
+        if (!Double.isNaN(window.originY()) && !Double.isNaN(currentY)
+                && currentY > window.originY() + MAX_VERTICAL_RISE_BLOCKS) {
             return false;
         }
         return true;
@@ -131,12 +147,12 @@ public final class DoubleJumpHelper {
     public static void clearPlayerState(UUID playerId) {
         if (playerId != null) {
             USED_AIR_JUMP.remove(playerId);
-            ANTI_KICK_UNTIL_TICK.remove(playerId);
+            ANTI_KICK_WINDOWS.remove(playerId);
         }
     }
 
     public static void clearAllState() {
         USED_AIR_JUMP.clear();
-        ANTI_KICK_UNTIL_TICK.clear();
+        ANTI_KICK_WINDOWS.clear();
     }
 }

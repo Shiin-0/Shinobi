@@ -115,6 +115,7 @@ public class ShinobiMod {
         TemporaryLightManager.clearAll(server);
         com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearAll();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
+        com.hamzazengin.shinobi.events.PvpDuelManager.onServerStopping(server);
         com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();
         com.hamzazengin.shinobi.worldgen.StructureFoundationBuilder.clearCache();
         if (event != null) {

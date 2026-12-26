@@ -70,8 +70,9 @@ public class ShadowCloneAbility extends Ability implements Ability.Cooldown {
         int count = Math.min(getCloneCount(mastery), maxActiveClones);
         int lifespan = getCloneLifespan(mastery);
 
-        // FIFO eviction: clear oldest active clones so total active clones for this player never exceed maxActiveClones.
+        // FIFO eviction: clear oldest active clones so total active clones for this player and server never exceed limits.
         ShadowCloneTracker.enforceLimitForNewSpawn(player.getUUID(), count, maxActiveClones);
+        ShadowCloneTracker.enforceGlobalLimitForNewSpawn(count, Math.max(1, NarutoConfig.maxGlobalActiveClones));
 
         float yaw = player.getYRot();
         double radius = count > 1 ? 3.2D : 2.2D;

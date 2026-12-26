@@ -2,9 +2,12 @@ package com.hamzazengin.shinobi.mixin.common;
 
 import com.hamzazengin.shinobi.block.NarutoBlocks;
 import com.hamzazengin.shinobi.block.weapons.PaperBombBlock;
+import com.hamzazengin.shinobi.block.weapons.PaperBombOwnerSavedData;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TripWireBlock;
@@ -17,6 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import javax.annotation.Nullable;
+import java.util.UUID;
 
 /**
  * Allows vanilla tripwires to visually/physically connect to {@link PaperBombBlock}
@@ -81,12 +85,24 @@ public abstract class TripWireBlockMixin {
 
     @Unique
     private static void shinobi$detonatePaperBombBlock(Level level, BlockPos pos) {
-        if (!WorldProtectionHelper.canModifyBlock(level, pos, null)) {
+        if (!(level instanceof ServerLevel serverLevel) || !serverLevel.isLoaded(pos)) {
             return;
         }
-        BlockState bombState = level.getBlockState(pos);
+        UUID ownerUuid = PaperBombOwnerSavedData.getOwner(serverLevel, pos);
+        ServerPlayer ownerPlayer = ownerUuid != null && serverLevel.getServer() != null
+                ? serverLevel.getServer().getPlayerList().getPlayer(ownerUuid)
+                : null;
+        boolean hasOwner = ownerUuid != null;
+        boolean ownerOnline = ownerPlayer != null;
+        boolean ownerCanModify = ownerOnline && WorldProtectionHelper.canModifyBlock(serverLevel, pos, ownerPlayer);
+        if (!PaperBombOwnerSavedData.shouldAllowTripwireDetonation(hasOwner, ownerOnline, ownerCanModify)) {
+            return;
+        }
+        BlockState bombState = serverLevel.getBlockState(pos);
         if (bombState.getBlock() instanceof PaperBombBlock paperBomb) {
-            paperBomb.spawnPaperbomb(bombState, level, pos, null, true);
+            // When owner is unknown or offline, PaperBombEntity#explode() enforces ExplosionInteraction.NONE
+            // while still preserving entity trap damage.
+            paperBomb.spawnPaperbomb(bombState, serverLevel, pos, ownerPlayer, true, ownerUuid);
         }
     }
 }

@@ -69,6 +69,12 @@ public class NinjaCapabilityHandler {
                     () -> AttachmentType.serializable(com.hamzazengin.shinobi.util.PersistentLightData::new).build()
             );
 
+    public static final Supplier<AttachmentType<com.hamzazengin.shinobi.block.weapons.PaperBombOwnerSavedData>> PAPER_BOMB_OWNERS =
+            ATTACHMENT_TYPES.register(
+                    "paper_bomb_owners",
+                    () -> AttachmentType.serializable(com.hamzazengin.shinobi.block.weapons.PaperBombOwnerSavedData::new).build()
+            );
+
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);
     }
@@ -145,6 +151,14 @@ public class NinjaCapabilityHandler {
                     missionCooldowns.copy()
             );
         }
+        long lastAmbushTick = original.getPersistentData()
+                .getLongOr(com.hamzazengin.shinobi.events.DynamicAmbushHandler.LAST_AMBUSH_TICK_TAG, -1L);
+        if (lastAmbushTick >= 0L) {
+            future.getPersistentData().putLong(
+                    com.hamzazengin.shinobi.events.DynamicAmbushHandler.LAST_AMBUSH_TICK_TAG,
+                    lastAmbushTick
+            );
+        }
     }
 
     public static void applyDeathPenalty(INinjaData original, INinjaData future) {
@@ -201,7 +215,11 @@ public class NinjaCapabilityHandler {
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
         Player player = event.getEntity();
         if (player != null) {
-            ServerSecurityValidator.clearPlayer(player.getUUID());
+            java.util.UUID playerId = player.getUUID();
+            ServerSecurityValidator.clearPlayer(playerId);
+            com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(playerId);
+            com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(playerId);
+            com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(playerId);
         }
     }
 

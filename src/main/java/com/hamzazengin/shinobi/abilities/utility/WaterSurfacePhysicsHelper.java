@@ -204,7 +204,7 @@ final class WaterSurfacePhysicsHelper {
     }
 
     static boolean hasServerAuthoritativeWaterWalkForgiveness(@Nullable Player player) {
-        if (player == null || player.level().isClientSide()) {
+        if (player == null || player.level().isClientSide() || player.isSpectator() || player.getAbilities().flying) {
             return false;
         }
         return hasActiveWaterWalk(player) && isStandingOnWaterSurface(player);

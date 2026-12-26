@@ -1080,6 +1080,7 @@
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Sunucu Ayarları",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Senkronize oynanış dengesi, savaş, jutsu ve dünya ayarları",
   "shinobi.configuration.maxActiveClonesPerPlayer": "Oyuncu Başına Maks. Aktif Gölge Klonu",
+  "shinobi.configuration.maxGlobalActiveClones": "Sunucu Geneli Maks. Aktif Gölge Klonu",
   "jei.shinobi.info.jutsu_scrolls": "İsimli bir Jutsu Parşömenine sağ tıklayarak ilgili jutsuyu doğrudan açabilirsin. Boş Jutsu Parşömenleri köy sandıkları, kaçak ninjalar ve boss karşılaşmalarından elde edilir.",
   "jei.shinobi.info.chakra_paper": "Doğal Çakra Element yatkınlığını keşfetmek için sağ tıkla. Elementle eşleşen jutsular daha az çakra harcar ve ekstra hasar verir.",
   "jei.shinobi.info.summoning_contract_scroll": "Savaş müttefikleri çağırmak için Çağırma Sözleşmesi (Kurbağa, Yılan, Sümüklüböcek veya Kurt) imzalamak üzere sağ tıkla.",

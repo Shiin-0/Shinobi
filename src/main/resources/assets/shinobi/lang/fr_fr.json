@@ -1080,6 +1080,7 @@
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Paramètres du serveur",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Paramètres synchronisés d'équilibrage, combat, jutsu et monde",
   "shinobi.configuration.maxActiveClonesPerPlayer": "Max. clones d'ombre actifs par joueur",
+  "shinobi.configuration.maxGlobalActiveClones": "Max. clones d'ombre actifs (global)",
   "jei.shinobi.info.jutsu_scrolls": "Clic droit sur un Parchemin de Jutsu nommé pour débloquer la technique. Les Parchemins vierges se trouvent dans les coffres de village, sur les ninjas déserteurs et les boss.",
   "jei.shinobi.info.chakra_paper": "Clic droit pour découvrir votre affinité élémentaire de Chakra. Les jutsus assortis coûtent moins de chakra et infligent plus de dégâts.",
   "jei.shinobi.info.summoning_contract_scroll": "Clic droit pour signer un contrat d'invocation (Crapaud, Serpent, Limace ou Loup) et invoquer des alliés.",

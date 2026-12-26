@@ -1080,6 +1080,7 @@
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — サーバー設定",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "同期されるゲームバランス・戦闘・忍術・ワールド設定",
   "shinobi.configuration.maxActiveClonesPerPlayer": "プレイヤー毎の最大同時影分身数",
+  "shinobi.configuration.maxGlobalActiveClones": "サーバー全体の最大同時影分身数",
   "jei.shinobi.info.jutsu_scrolls": "名前付き術の巻物を右クリックするとその術を直接習得できます。白紙の巻物は里のチェスト、抜け忍、ボス戦から入手できます。",
   "jei.shinobi.info.chakra_paper": "右クリックで自身のチャクラ性質変化を判定します。属性が一致する術は消費チャクラが減り、威力が増加します。",
   "jei.shinobi.info.summoning_contract_scroll": "右クリックで口寄せ契約（蝦蟇・蛇・蛞蝓・忍犬）を結び、戦闘の仲間を口寄せできます。",

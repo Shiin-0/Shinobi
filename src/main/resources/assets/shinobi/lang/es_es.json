@@ -1080,6 +1080,7 @@
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Ajustes del servidor",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Ajustes sincronizados de equilibrio, combate, jutsu y mundo",
   "shinobi.configuration.maxActiveClonesPerPlayer": "Máx. clones de sombra activos por jugador",
+  "shinobi.configuration.maxGlobalActiveClones": "Máx. clones de sombra activos (global)",
   "jei.shinobi.info.jutsu_scrolls": "Haz clic derecho en un Pergamino de Jutsu con nombre para desbloquear ese jutsu. Los Pergaminos en blanco se obtienen en cofres de aldeas, ninjas renegados y jefes.",
   "jei.shinobi.info.chakra_paper": "Haz clic derecho para descubrir tu afinidad elemental natural de Chakra. Los jutsus compatibles cuestan menos chakra y causan más daño.",
   "jei.shinobi.info.summoning_contract_scroll": "Haz clic derecho para firmar un contrato de invocación (Sapo, Serpiente, Babosa o Lobo) y convocar aliados en combate.",

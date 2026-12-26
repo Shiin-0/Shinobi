@@ -1080,6 +1080,7 @@
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Server Settings",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Synced gameplay balance, combat, jutsu, and world settings",
   "shinobi.configuration.maxActiveClonesPerPlayer": "Max Active Shadow Clones Per Player",
+  "shinobi.configuration.maxGlobalActiveClones": "Max Global Active Shadow Clones",
   "jei.shinobi.info.jutsu_scrolls": "Right-click a named Jutsu Scroll to unlock that jutsu directly. Blank Jutsu Scrolls can be used to record or obtain jutsu scrolls from village chests, rogue ninjas, and boss encounters.",
   "jei.shinobi.info.chakra_paper": "Right-click to discover your natural Chakra Nature affinity. Matching elemental jutsus gain reduced chakra cost and bonus damage.",
   "jei.shinobi.info.summoning_contract_scroll": "Right-click to sign a summoning contract (Toad, Snake, Slug, or Wolf) allowing you to summon combat allies with the Summoning Jutsu.",
