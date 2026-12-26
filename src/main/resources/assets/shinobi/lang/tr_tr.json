@@ -897,6 +897,7 @@
   "shinobi.squad.info": "Takım: %s (%s/%s) | Dost Ateşi: %s",
   "shinobi.squad.mission_none": "Paylaşılacak geçerli bir aktif görev yok.",
   "shinobi.squad.mission_cooldown": "Bu görev için bekleme süren henüz dolmadı.",
+  "shinobi.squad.mission_rank_too_low": "Rütben bu paylaşılan görev için yetersiz (%s gerekli).",
   "shinobi.squad.mission_received": "%s görev paylaştı: %s",
   "shinobi.squad.mission_shared": "Görev %s takım üyesiyle paylaşıldı.",
   "shinobi.squad.btn.create": "Takım Oluştur",

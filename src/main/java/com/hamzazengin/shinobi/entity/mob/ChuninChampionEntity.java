@@ -579,23 +579,4 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
         this.bossEvent.removeAllPlayers();
         super.remove(reason);
     }
-
-    @Override
-    protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHit) {
-        super.dropCustomDeathLoot(serverLevel, source, recentlyHit);
-
-        this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.CHUNIN_VEST.get(), 1));
-        this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.CHAKRA_METAL.get(), 2 + this.random.nextInt(3)));
-        this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.ICHIRAKU_RAMEN.get(), 1 + this.random.nextInt(2)));
-
-        Item[] scrolls = {
-                NarutoItems.SCROLL_RASENGAN.get(),
-                NarutoItems.SCROLL_CHIDORI.get(),
-                NarutoItems.SCROLL_RASENSHURIKEN.get(),
-                NarutoItems.SCROLL_KIRIN.get(),
-                NarutoItems.SCROLL_WATER_DRAGON.get()
-        };
-        Item chosenScroll = scrolls[this.random.nextInt(scrolls.length)];
-        this.spawnAtLocation(serverLevel, new ItemStack(chosenScroll, 1));
-    }
 }

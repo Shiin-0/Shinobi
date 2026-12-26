@@ -6,7 +6,9 @@ import com.hamzazengin.shinobi.capabilities.MissionLogic;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMission;
+import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.network.sync.NinjaDataSyncManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -16,7 +18,7 @@ import javax.annotation.Nullable;
 
 /**
  * Shared mission coordination for ninja squads.
- * Anti-exploit: each member retains their own per-player mission cooldown in {@link NinjaData}.
+ * Anti-exploit: each member retains their own rank eligibility check and per-player mission cooldown.
  */
 public final class SharedMissionHelper {
 
@@ -31,6 +33,45 @@ public final class SharedMissionHelper {
             return false;
         }
         return distanceSqr <= maxRange * maxRange;
+    }
+
+    /**
+     * Pure eligibility check ensuring shared missions respect rank requirements,
+     * active-mission exclusivity, and per-player cooldowns.
+     */
+    public static boolean canReceiveSharedMission(@Nullable NinjaRank memberRank,
+                                                  @Nullable MissionDefinition def,
+                                                  @Nullable NinjaMission.MissionStatus currentStatus,
+                                                  boolean onCooldown) {
+        if (memberRank == null || def == null || onCooldown) {
+            return false;
+        }
+        if (currentStatus == NinjaMission.MissionStatus.IN_PROGRESS) {
+            return false;
+        }
+        return def.canAccept(memberRank);
+    }
+
+    /**
+     * Pure eligibility check for whether a squad mate may receive shared progress for {@code missionId}.
+     */
+    public static boolean canReceiveSharedProgress(boolean sameDimension,
+                                                   double distanceSqr,
+                                                   double maxRange,
+                                                   boolean alive,
+                                                   @Nullable String activeMissionId,
+                                                   @Nullable String eventMissionId,
+                                                   @Nullable NinjaMission.MissionStatus status) {
+        if (!alive || eventMissionId == null || eventMissionId.isBlank()) {
+            return false;
+        }
+        if (!isWithinShareRange(sameDimension, distanceSqr, maxRange)) {
+            return false;
+        }
+        if (status != NinjaMission.MissionStatus.IN_PROGRESS) {
+            return false;
+        }
+        return eventMissionId.equals(activeMissionId);
     }
 
     /**
@@ -69,17 +110,26 @@ public final class SharedMissionHelper {
                 continue;
             }
             NinjaData memberData = member.getData(NinjaCapabilityHandler.NINJA_DATA);
-            // Skip members who already have an active mission or are still on personal cooldown
-            if (NinjaMission.MissionStatus.fromString(memberData.getMissionStatus()) == NinjaMission.MissionStatus.IN_PROGRESS) {
+            NinjaMission.MissionStatus currentStatus = NinjaMission.MissionStatus.fromString(memberData.getMissionStatus());
+            if (currentStatus == NinjaMission.MissionStatus.IN_PROGRESS) {
+                continue;
+            }
+            NinjaRank memberRank = NinjaRank.fromString(memberData.getRank());
+            if (!def.canAccept(memberRank)) {
+                member.sendSystemMessage(Component.translatable("shinobi.squad.mission_rank_too_low",
+                        def.requiredRank().getDisplayName()).withStyle(ChatFormatting.YELLOW));
                 continue;
             }
             net.minecraft.nbt.CompoundTag cooldowns = member.getPersistentData().getCompoundOrEmpty("shinobi_mission_cooldowns");
-            if (MissionLogic.isMissionOnCooldown(cooldowns, def.id(), now)) {
+            boolean onCooldown = MissionLogic.isMissionOnCooldown(cooldowns, def.id(), now);
+            if (onCooldown) {
                 member.sendSystemMessage(Component.translatable("shinobi.squad.mission_cooldown")
                         .withStyle(ChatFormatting.YELLOW));
                 continue;
             }
-            if (MissionLogic.acceptMission(memberData, def)) {
+            if (canReceiveSharedMission(memberRank, def, currentStatus, false)
+                    && MissionLogic.acceptMission(memberData, def)) {
+                NinjaDataSyncManager.flushDirty(member, memberData);
                 sharedCount++;
                 member.sendSystemMessage(Component.translatable("shinobi.squad.mission_received",
                         sharer.getName(), def.id()).withStyle(ChatFormatting.GREEN));
@@ -97,42 +147,59 @@ public final class SharedMissionHelper {
     }
 
     /**
-     * Propagates mission kill progress from {@code killer} to nearby squad mates
+     * Propagates mission progress from {@code actor} to nearby living squad mates
      * working on the exact same {@code missionId}.
      */
-    public static void propagateMissionProgress(ServerPlayer killer, String missionId, int amount) {
-        if (killer == null || missionId == null || missionId.isBlank() || amount <= 0) {
+    public static void propagateMissionProgress(ServerPlayer actor, String missionId, int amount) {
+        if (actor == null || missionId == null || missionId.isBlank() || amount <= 0) {
             return;
         }
-        Squad squad = SquadManager.getSquadForPlayer(killer.getUUID());
+        Squad squad = SquadManager.getSquadForPlayer(actor.getUUID());
         if (squad == null) {
             return;
         }
         double maxRange = NarutoConfig.squadMissionShareRange;
-        MinecraftServer server = killer.level().getServer();
+        MinecraftServer server = actor.level().getServer();
+        MissionDefinition def = MissionDataManager.get(missionId);
 
         for (ServerPlayer member : SquadManager.getOnlineMembers(server, squad)) {
-            if (member.getUUID().equals(killer.getUUID())) {
+            if (member.getUUID().equals(actor.getUUID())) {
                 continue;
             }
-            boolean sameDim = member.level().dimension().equals(killer.level().dimension());
-            double distSqr = sameDim ? member.distanceToSqr(killer) : Double.MAX_VALUE;
-            if (!isWithinShareRange(sameDim, distSqr, maxRange)) {
-                continue;
-            }
+            boolean sameDim = member.level().dimension().equals(actor.level().dimension());
+            double distSqr = sameDim ? member.distanceToSqr(actor) : Double.MAX_VALUE;
             NinjaData memberData = member.getData(NinjaCapabilityHandler.NINJA_DATA);
-            if (!missionId.equals(memberData.getActiveMissionId())) {
+            NinjaMission.MissionStatus status = NinjaMission.MissionStatus.fromString(memberData.getMissionStatus());
+            if (!canReceiveSharedProgress(sameDim, distSqr, maxRange, member.isAlive(),
+                    memberData.getActiveMissionId(), missionId, status)) {
                 continue;
             }
-            if (NinjaMission.MissionStatus.fromString(memberData.getMissionStatus()) != NinjaMission.MissionStatus.IN_PROGRESS) {
-                continue;
-            }
-            MissionDefinition def = MissionDataManager.get(missionId);
             boolean completed = MissionLogic.incrementMissionProgress(memberData, amount);
+            NinjaDataSyncManager.flushDirty(member, memberData);
             if (completed && def != null) {
                 member.sendSystemMessage(Component.translatable("naruto.mission.completed", def.getTitleComponent())
                         .withStyle(ChatFormatting.GOLD));
             }
         }
+    }
+
+    /**
+     * Propagates progress for {@code actor}'s active mission if it is {@code IN_PROGRESS}
+     * and matches {@code expectedType}.
+     */
+    public static void propagateActiveMissionIfType(@Nullable ServerPlayer actor,
+                                                    @Nullable NinjaData data,
+                                                    NinjaMission.TargetType expectedType) {
+        if (actor == null || data == null || expectedType == null) {
+            return;
+        }
+        MissionDefinition active = MissionDataManager.get(data.getActiveMissionId());
+        if (active == null || active.targetType() != expectedType) {
+            return;
+        }
+        if (NinjaMission.MissionStatus.fromString(data.getMissionStatus()) != NinjaMission.MissionStatus.IN_PROGRESS) {
+            return;
+        }
+        propagateMissionProgress(actor, active.id(), 1);
     }
 }

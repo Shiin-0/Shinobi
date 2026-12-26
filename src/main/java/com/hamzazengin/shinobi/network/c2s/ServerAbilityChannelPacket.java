@@ -201,10 +201,24 @@ public class ServerAbilityChannelPacket implements CustomPacketPayload {
         boolean rewarded = false;
         if (channeledTicks >= minTicks && shouldReward) {
             Identifier id = ability.getRegistryName();
+            boolean masteryTierIncreased = false;
             if (id != null) {
+                int beforeMastery = ninjaData.getMastery(id);
                 ninjaData.incrementJutsuMastery(id, false);
+                int afterMastery = ninjaData.getMastery(id);
+                masteryTierIncreased = com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getMasteryTier(afterMastery)
+                        > com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getMasteryTier(beforeMastery);
             }
             ninjaData.addJutsuCast();
+            if (player instanceof net.minecraft.server.level.ServerPlayer sp
+                    && ninjaData instanceof com.hamzazengin.shinobi.capabilities.NinjaData nd) {
+                if (masteryTierIncreased) {
+                    com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateActiveMissionIfType(
+                            sp, nd, com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.MASTER_JUTSU);
+                }
+                com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateActiveMissionIfType(
+                        sp, nd, com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.CAST_JUTSU);
+            }
             if (ability instanceof Ability.Cooldown cooldownAbility) {
                 cooldownAbility.registerCooldown(ninjaData, ability.getTranslationKey());
             }

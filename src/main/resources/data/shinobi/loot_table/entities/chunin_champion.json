@@ -1,0 +1,81 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:chunin_vest"
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:chakra_metal",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 4
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:ichiraku_ramen",
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:scroll_rasengan"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:scroll_chidori"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:scroll_rasenshuriken"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:scroll_kirin"
+        },
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:scroll_water_dragon"
+        }
+      ]
+    }
+  ]
+}

@@ -117,6 +117,7 @@ final class PlayerWorldTickHandler {
                 player.sendSystemMessage(Component.translatable("naruto.mission.completed", mission.getTitleComponent())
                         .withStyle(ChatFormatting.GOLD));
             }
+            com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateMissionProgress(player, mission.id(), 1);
         }
     }
 

@@ -162,8 +162,20 @@ public class SageModeAbility extends Ability implements Ability.Channeled, Abili
             if (nextEnergy >= SageModeHelper.MAX_NATURE_ENERGY) {
                 SageModeHelper.activateSageMode(player, stage, wearingCloak);
                 if (this.getRegistryName() != null && ninjaData != null) {
+                    int beforeMastery = ninjaData.getMastery(this.getRegistryName());
                     ninjaData.incrementJutsuMastery(this.getRegistryName(), false);
+                    int afterMastery = ninjaData.getMastery(this.getRegistryName());
                     ninjaData.addJutsuCast();
+                    if (player instanceof net.minecraft.server.level.ServerPlayer sp
+                            && ninjaData instanceof com.hamzazengin.shinobi.capabilities.NinjaData nd) {
+                        if (com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getMasteryTier(afterMastery)
+                                > com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper.getMasteryTier(beforeMastery)) {
+                            com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateActiveMissionIfType(
+                                    sp, nd, com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.MASTER_JUTSU);
+                        }
+                        com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateActiveMissionIfType(
+                                sp, nd, com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.CAST_JUTSU);
+                    }
                 }
 
                 serverLevel.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE,

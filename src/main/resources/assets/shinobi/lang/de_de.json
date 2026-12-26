@@ -897,6 +897,7 @@
   "shinobi.squad.info": "Trupp: %s (%s/%s) | Eigenbeschuss: %s",
   "shinobi.squad.mission_none": "Keine gültige aktive Mission zum Teilen.",
   "shinobi.squad.mission_cooldown": "Du hast für diese Mission noch Abklingzeit.",
+  "shinobi.squad.mission_rank_too_low": "Dein Rang ist zu niedrig für diese geteilte Mission (benötigt %s).",
   "shinobi.squad.mission_received": "%s hat eine Mission geteilt: %s",
   "shinobi.squad.mission_shared": "Mission mit %s Truppmitglied(ern) geteilt.",
   "shinobi.squad.btn.create": "Trupp erstellen",

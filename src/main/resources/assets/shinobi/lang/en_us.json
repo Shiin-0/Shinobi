@@ -897,6 +897,7 @@
   "shinobi.squad.info": "Squad: %s (%s/%s) | Friendly Fire: %s",
   "shinobi.squad.mission_none": "No valid active mission to share.",
   "shinobi.squad.mission_cooldown": "You are still on cooldown for this mission.",
+  "shinobi.squad.mission_rank_too_low": "Your rank is too low for this shared mission (requires %s).",
   "shinobi.squad.mission_received": "%s shared mission: %s",
   "shinobi.squad.mission_shared": "Mission shared with %s squad member(s).",
   "shinobi.squad.btn.create": "Create Squad",

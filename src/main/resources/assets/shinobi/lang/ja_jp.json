@@ -897,6 +897,7 @@
   "shinobi.squad.info": "班: %s (%s/%s) | FF: %s",
   "shinobi.squad.mission_none": "共有できる有効な任務がありません。",
   "shinobi.squad.mission_cooldown": "この任務はクールダウン中です。",
+  "shinobi.squad.mission_rank_too_low": "この共有任務を受注するには階級が不足しています（必要: %s）。",
   "shinobi.squad.mission_received": "%s が任務を共有しました: %s",
   "shinobi.squad.mission_shared": "%s 人の班員と任務を共有しました。",
   "shinobi.squad.btn.create": "班を結成",
