@@ -102,6 +102,21 @@ public class PaperBombBlock extends FaceAttachedHorizontalDirectionalBlock {
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state,
+                            @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level instanceof ServerLevel serverLevel && placer != null) {
+            PaperBombOwnerSavedData.recordOwner(serverLevel, pos, placer.getUUID());
+        }
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
+        PaperBombOwnerSavedData.removeOwner(level, pos);
+        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
+    }
+
+    @Override
     public void tick(BlockState state, ServerLevel worldIn, BlockPos pos, RandomSource rand) {
         if (!state.getValue(HIDDEN)) {
             worldIn.setBlock(pos, state.setValue(HIDDEN, true), Block.UPDATE_ALL);
@@ -179,6 +194,12 @@ public class PaperBombBlock extends FaceAttachedHorizontalDirectionalBlock {
 
     public void spawnPaperbomb(@Nullable BlockState state, Level worldIn, BlockPos pos,
                                @Nullable LivingEntity igniter, boolean shortFuse) {
+        this.spawnPaperbomb(state, worldIn, pos, igniter, shortFuse, igniter != null ? igniter.getUUID() : null);
+    }
+
+    public void spawnPaperbomb(@Nullable BlockState state, Level worldIn, BlockPos pos,
+                               @Nullable LivingEntity igniter, boolean shortFuse,
+                               @Nullable java.util.UUID ownerUuid) {
         if (worldIn == null || worldIn.isClientSide() || pos == null) {
             return;
         }
@@ -206,10 +227,16 @@ public class PaperBombBlock extends FaceAttachedHorizontalDirectionalBlock {
 
         PaperBombEntity bombEntity = new PaperBombEntity(
                 worldIn, spawnX, spawnY, spawnZ, igniter, facing, face, anchorBlock);
+        if (ownerUuid != null) {
+            bombEntity.setOwnerUuid(ownerUuid);
+        }
         if (shortFuse) {
             bombEntity.setFuse(Math.max(1, bombEntity.getFuse() / 32));
         }
 
+        if (worldIn instanceof ServerLevel serverLevel) {
+            PaperBombOwnerSavedData.removeOwner(serverLevel, pos);
+        }
         worldIn.removeBlock(pos, false);
         worldIn.addFreshEntity(bombEntity);
         worldIn.playSound(null, spawnX, spawnY, spawnZ, NarutoSounds.SIZZLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);

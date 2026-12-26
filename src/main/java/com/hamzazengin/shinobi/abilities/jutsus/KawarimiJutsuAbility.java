@@ -237,7 +237,7 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
         }
 
         // Silent server-authoritative teleport with synchronized velocity & ground collision state
-        markTeleportGrace(player.getUUID(), serverLevel.getGameTime());
+        markTeleportGrace(player.getUUID(), serverLevel.getGameTime(), safePos.y);
         player.setDeltaMovement(Vec3.ZERO);
         player.teleportTo(safePos.x, safePos.y, safePos.z);
         player.setOnGround(true);
@@ -247,25 +247,43 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
     }
 
     public static final int ANTI_KICK_GRACE_TICKS = 15;
-    private static final java.util.Map<java.util.UUID, Long> TELEPORT_GRACE_UNTIL_TICK =
+    public static final double MAX_VERTICAL_RISE_BLOCKS = 3.0D;
+
+    private record GraceWindow(long untilTick, double originY) {
+    }
+
+    private static final java.util.Map<java.util.UUID, GraceWindow> TELEPORT_GRACE_WINDOWS =
             new java.util.concurrent.ConcurrentHashMap<>();
 
     public static void markTeleportGrace(@Nullable java.util.UUID playerId, long gameTime) {
+        markTeleportGrace(playerId, gameTime, Double.NaN);
+    }
+
+    public static void markTeleportGrace(@Nullable java.util.UUID playerId, long gameTime, double targetY) {
         if (playerId != null) {
-            TELEPORT_GRACE_UNTIL_TICK.put(playerId, gameTime + ANTI_KICK_GRACE_TICKS);
+            TELEPORT_GRACE_WINDOWS.put(playerId, new GraceWindow(gameTime + ANTI_KICK_GRACE_TICKS, targetY));
         }
     }
 
     public static boolean hasAntiKickGrace(@Nullable java.util.UUID playerId, long gameTime) {
+        return hasAntiKickGrace(playerId, gameTime, Double.NaN, false);
+    }
+
+    public static boolean hasAntiKickGrace(@Nullable java.util.UUID playerId, long gameTime,
+                                           double currentY, boolean onGround) {
         if (playerId == null) {
             return false;
         }
-        Long until = TELEPORT_GRACE_UNTIL_TICK.get(playerId);
-        if (until == null) {
+        GraceWindow window = TELEPORT_GRACE_WINDOWS.get(playerId);
+        if (window == null) {
             return false;
         }
-        if (gameTime > until) {
-            TELEPORT_GRACE_UNTIL_TICK.remove(playerId);
+        if (gameTime > window.untilTick() || onGround) {
+            TELEPORT_GRACE_WINDOWS.remove(playerId);
+            return false;
+        }
+        if (!Double.isNaN(window.originY()) && !Double.isNaN(currentY)
+                && currentY > window.originY() + MAX_VERTICAL_RISE_BLOCKS) {
             return false;
         }
         return true;
@@ -273,11 +291,11 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
 
     public static void clearTeleportGrace(@Nullable java.util.UUID playerId) {
         if (playerId != null) {
-            TELEPORT_GRACE_UNTIL_TICK.remove(playerId);
+            TELEPORT_GRACE_WINDOWS.remove(playerId);
         }
     }
 
     public static void clearAllGrace() {
-        TELEPORT_GRACE_UNTIL_TICK.clear();
+        TELEPORT_GRACE_WINDOWS.clear();
     }
 }

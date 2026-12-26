@@ -106,6 +106,10 @@ public class PaperBombEntity extends Entity implements TraceableEntity {
         return this.ownerUuid != null ? this.ownerUuid : (this.owner != null ? this.owner.getUUID() : null);
     }
 
+    public void setOwnerUuid(@Nullable UUID ownerUuid) {
+        this.ownerUuid = ownerUuid;
+    }
+
     @Override
     @Nullable
     public Entity getOwner() {

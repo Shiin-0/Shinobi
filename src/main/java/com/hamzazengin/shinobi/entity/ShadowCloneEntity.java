@@ -679,6 +679,7 @@ public class ShadowCloneEntity extends PathfinderMob implements ChakraWaterWalke
             if (owner != null) {
                 ShadowCloneTracker.registerClone(owner, this);
                 ShadowCloneTracker.enforceLimitForExisting(owner, NarutoConfig.maxActiveClonesPerPlayer);
+                ShadowCloneTracker.enforceGlobalLimitForExisting(NarutoConfig.maxGlobalActiveClones);
             }
         }
     }

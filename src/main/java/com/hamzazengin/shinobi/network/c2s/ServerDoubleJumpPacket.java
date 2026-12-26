@@ -102,7 +102,7 @@ public class ServerDoubleJumpPacket implements CustomPacketPayload {
             if (!player.isCreative() && requiredStamina > 0.0F) {
                 data.useStamina(requiredStamina, DoubleJumpHelper.STAMINA_REGEN_LOCK_TICKS);
             }
-            DoubleJumpHelper.markAirJumpUsed(player.getUUID(), serverLevel.getGameTime());
+            DoubleJumpHelper.markAirJumpUsed(player.getUUID(), serverLevel.getGameTime(), player.getY());
 
             Vec3 vel = DoubleJumpHelper.computeDoubleJumpVelocity(
                     player.getDeltaMovement(),

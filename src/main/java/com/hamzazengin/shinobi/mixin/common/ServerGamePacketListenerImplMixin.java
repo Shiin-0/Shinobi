@@ -38,19 +38,19 @@ public abstract class ServerGamePacketListenerImplMixin {
      */
     @Inject(method = "forceSendPlayerSupportBlocks", at = @At("HEAD"), cancellable = true)
     private void shinobi$preventFalseStandingOnAir(CallbackInfo ci) {
-        if (this.player == null) {
+        if (this.player == null || this.player.getAbilities().flying) {
             return;
         }
-        // 1. Server-authoritative water surface or wall walking forgiveness
+        // Only cancel vanilla support-block resync when the player is actively supported by a Shinobi surface.
         if (WaterWalkAbility.hasServerAuthoritativeWaterWalkForgiveness(this.player)
                 || WaterWalkAbility.hasServerAuthoritativeWallWalkForgiveness(this.player)) {
             ci.cancel();
             return;
         }
 
-        // 2. Post-Kawarimi teleport grace: only when player actually has solid support directly underneath
+        // Post-Kawarimi teleport grace: only when within the vertical envelope AND solid support exists directly underneath.
         long gameTime = this.player.level().getGameTime();
-        if (!KawarimiJutsuAbility.hasAntiKickGrace(this.player.getUUID(), gameTime)) {
+        if (!KawarimiJutsuAbility.hasAntiKickGrace(this.player.getUUID(), gameTime, this.player.getY(), this.player.onGround())) {
             return;
         }
         Level level = this.player.level();
@@ -98,14 +98,16 @@ public abstract class ServerGamePacketListenerImplMixin {
 
     @Unique
     private void shinobi$resetAuthorizedFloatingTicks() {
-        if (this.player == null) {
+        if (this.player == null || this.player.getAbilities().flying) {
             return;
         }
         long gameTime = this.player.level().getGameTime();
+        double currentY = this.player.getY();
+        boolean onGround = this.player.onGround();
         boolean authorizedWallWalk = WaterWalkAbility.hasServerAuthoritativeWallWalkForgiveness(this.player);
         boolean authorizedWaterWalk = WaterWalkAbility.hasServerAuthoritativeWaterWalkForgiveness(this.player);
-        boolean doubleJumpGrace = DoubleJumpHelper.hasAntiKickGrace(this.player.getUUID(), gameTime);
-        boolean kawarimiGrace = KawarimiJutsuAbility.hasAntiKickGrace(this.player.getUUID(), gameTime);
+        boolean doubleJumpGrace = DoubleJumpHelper.hasAntiKickGrace(this.player.getUUID(), gameTime, currentY, onGround);
+        boolean kawarimiGrace = KawarimiJutsuAbility.hasAntiKickGrace(this.player.getUUID(), gameTime, currentY, onGround);
         if (authorizedWallWalk || authorizedWaterWalk || doubleJumpGrace || kawarimiGrace) {
             this.resetFlyingTicks();
         }

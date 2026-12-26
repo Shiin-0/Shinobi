@@ -171,18 +171,24 @@ final class WaterWalkStateTracker {
         }
     }
 
+    static void clearPlayerSideState(@Nullable UUID playerId, boolean isClientSide) {
+        if (playerId == null) {
+            return;
+        }
+        wallDetachMap(isClientSide).remove(playerId);
+        wallContactMap(isClientSide).remove(playerId);
+        shiftHoldMap(isClientSide).remove(playerId);
+        clingingWallSet(isClientSide).remove(playerId);
+        if (!isClientSide) {
+            LAST_WALL_CHAKRA_CONSUME_TICK.remove(playerId);
+        }
+    }
+
     static void clearPlayerState(@Nullable UUID playerId) {
         if (playerId != null) {
             LAST_WALL_JUMP_TICK.remove(playerId);
-            LAST_WALL_CHAKRA_CONSUME_TICK.remove(playerId);
-            SERVER_WALL_DETACH_UNTIL_TICK.remove(playerId);
-            SERVER_WALL_CONTACT_TICKS.remove(playerId);
-            SERVER_SHIFT_HOLD_TICKS.remove(playerId);
-            SERVER_ACTIVELY_CLINGING_WALL.remove(playerId);
-            CLIENT_WALL_DETACH_UNTIL_TICK.remove(playerId);
-            CLIENT_WALL_CONTACT_TICKS.remove(playerId);
-            CLIENT_SHIFT_HOLD_TICKS.remove(playerId);
-            CLIENT_ACTIVELY_CLINGING_WALL.remove(playerId);
+            clearPlayerSideState(playerId, false);
+            clearPlayerSideState(playerId, true);
         }
     }
 

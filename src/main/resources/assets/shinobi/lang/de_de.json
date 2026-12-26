@@ -1080,6 +1080,7 @@
   "shinobi.configuration.section.shinobi.synced.toml.title": "Shinobi — Server-Einstellungen",
   "shinobi.configuration.section.shinobi.synced.toml.tooltip": "Synchronisierte Gameplay-, Kampf-, Jutsu- und Welteinstellungen",
   "shinobi.configuration.maxActiveClonesPerPlayer": "Max. aktive Schattenklone pro Spieler",
+  "shinobi.configuration.maxGlobalActiveClones": "Max. aktive Schattenklone (global)",
   "jei.shinobi.info.jutsu_scrolls": "Klicke mit der rechten Maustaste auf eine benannte Jutsu-Schriftrolle, um das Jutsu freizuschalten. Leere Jutsu-Schriftrollen findest du in Dorftruhen, bei abtrünnigen Ninjas und Bossen.",
   "jei.shinobi.info.chakra_paper": "Rechtsklick, um deine natürliche Chakra-Elementaffinität zu entdecken. Passende Element-Jutsus kosten weniger Chakra und verursachen mehr Schaden.",
   "jei.shinobi.info.summoning_contract_scroll": "Rechtsklick, um einen Beschwörungsvertrag (Kröte, Schlange, Schnecke oder Wolf) zu unterzeichnen und Verbündete zu beschwören.",

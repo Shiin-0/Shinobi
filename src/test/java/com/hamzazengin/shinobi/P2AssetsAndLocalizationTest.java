@@ -185,7 +185,7 @@ public class P2AssetsAndLocalizationTest {
 
         Map<String, String> en = loadLang("en_us");
         List<String> enKeys = new ArrayList<>(en.keySet());
-        Assertions.assertEquals(1089, enKeys.size(), "Expected 1089 total keys in en_us.json");
+        Assertions.assertEquals(1090, enKeys.size(), "Expected 1090 total keys in en_us.json");
 
         for (String key : P2_KEYS) {
             Assertions.assertTrue(en.containsKey(key), "Missing P2 key in en_us.json: " + key);

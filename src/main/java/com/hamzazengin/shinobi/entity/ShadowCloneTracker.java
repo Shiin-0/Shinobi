@@ -13,21 +13,23 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Lightweight server-side per-owner tracker for active {@link ShadowCloneEntity} instances.
- * Enforces {@link com.hamzazengin.shinobi.config.NarutoConfig#maxActiveClonesPerPlayer} using
+ * Lightweight server-side per-owner and global tracker for active {@link ShadowCloneEntity} instances.
+ * Enforces {@link com.hamzazengin.shinobi.config.NarutoConfig#maxActiveClonesPerPlayer} and
+ * {@link com.hamzazengin.shinobi.config.NarutoConfig#maxGlobalActiveClones} using
  * FIFO eviction so players cannot accumulate unbounded AI clones across repeated casts or
  * chunk reloads. Short-lived Kawarimi decoy clones ({@link ShadowCloneEntity#isDecoyMode()})
- * are excluded from the combat clone cap.
+ * are excluded from combat clone caps.
  */
 public final class ShadowCloneTracker {
 
     private static final Map<UUID, Deque<ShadowCloneEntity>> ACTIVE_CLONES = new ConcurrentHashMap<>();
+    private static final Deque<ShadowCloneEntity> GLOBAL_CLONES = new ArrayDeque<>();
 
     private ShadowCloneTracker() {
     }
 
     /**
-     * Registers a live, non-decoy clone under its owner's FIFO queue.
+     * Registers a live, non-decoy clone under its owner's FIFO queue and the server-wide FIFO queue.
      * Automatically prunes dead or removed references before appending.
      */
     public static void registerClone(@Nullable UUID ownerId, @Nullable ShadowCloneEntity clone) {
@@ -41,6 +43,12 @@ public final class ShadowCloneTracker {
                 queue.addLast(clone);
             }
         }
+        synchronized (GLOBAL_CLONES) {
+            pruneInvalidLocked(GLOBAL_CLONES);
+            if (!GLOBAL_CLONES.contains(clone)) {
+                GLOBAL_CLONES.addLast(clone);
+            }
+        }
     }
 
     /**
@@ -49,6 +57,10 @@ public final class ShadowCloneTracker {
     public static void unregisterClone(@Nullable ShadowCloneEntity clone) {
         if (clone == null) {
             return;
+        }
+        synchronized (GLOBAL_CLONES) {
+            GLOBAL_CLONES.remove(clone);
+            pruneInvalidLocked(GLOBAL_CLONES);
         }
         UUID ownerId = clone.getOwnerUUID();
         if (ownerId != null) {
@@ -116,15 +128,43 @@ public final class ShadowCloneTracker {
         if (empty) {
             ACTIVE_CLONES.remove(ownerId, queue);
         }
-
-        int evicted = 0;
-        for (ShadowCloneEntity clone : toEvict) {
-            if (!clone.isRemoved() && clone.level() instanceof ServerLevel) {
-                clone.poof();
-                evicted++;
+        if (!toEvict.isEmpty()) {
+            synchronized (GLOBAL_CLONES) {
+                GLOBAL_CLONES.removeAll(toEvict);
             }
         }
-        return evicted;
+
+        return poofClones(toEvict);
+    }
+
+    /**
+     * Evicts the oldest active non-decoy clones server-wide in FIFO order so that
+     * {@code globalActive + incomingCount <= maxGlobalClones}.
+     *
+     * @return number of clones evicted globally
+     */
+    public static int enforceGlobalLimitForNewSpawn(int incomingCount, int maxGlobalClones) {
+        int safeMax = Math.max(1, maxGlobalClones);
+        int safeIncoming = Math.max(0, Math.min(incomingCount, safeMax));
+        int allowedExisting = Math.max(0, safeMax - safeIncoming);
+
+        List<ShadowCloneEntity> toEvict = new ArrayList<>();
+        synchronized (GLOBAL_CLONES) {
+            pruneInvalidLocked(GLOBAL_CLONES);
+            while (GLOBAL_CLONES.size() > allowedExisting) {
+                ShadowCloneEntity oldest = GLOBAL_CLONES.pollFirst();
+                if (oldest != null) {
+                    toEvict.add(oldest);
+                }
+            }
+        }
+        if (toEvict.isEmpty()) {
+            return 0;
+        }
+        for (ShadowCloneEntity clone : toEvict) {
+            removeFromOwnerQueue(clone);
+        }
+        return poofClones(toEvict);
     }
 
     /**
@@ -133,6 +173,13 @@ public final class ShadowCloneTracker {
      */
     public static int enforceLimitForExisting(@Nullable UUID ownerId, int maxClones) {
         return enforceLimitForNewSpawn(ownerId, 0, maxClones);
+    }
+
+    /**
+     * Ensures already-registered global clones do not exceed {@code maxGlobalClones}.
+     */
+    public static int enforceGlobalLimitForExisting(int maxGlobalClones) {
+        return enforceGlobalLimitForNewSpawn(0, maxGlobalClones);
     }
 
     /**
@@ -158,6 +205,16 @@ public final class ShadowCloneTracker {
     }
 
     /**
+     * Returns the current total number of valid, alive non-decoy clones tracked server-wide.
+     */
+    public static int getGlobalActiveCount() {
+        synchronized (GLOBAL_CLONES) {
+            pruneInvalidLocked(GLOBAL_CLONES);
+            return GLOBAL_CLONES.size();
+        }
+    }
+
+    /**
      * Removes all tracked clones for {@code ownerId}, optionally poofing any still-loaded
      * server-side instances safely across dimensions.
      */
@@ -173,6 +230,11 @@ public final class ShadowCloneTracker {
         synchronized (queue) {
             snapshot = new ArrayList<>(queue);
             queue.clear();
+        }
+        if (!snapshot.isEmpty()) {
+            synchronized (GLOBAL_CLONES) {
+                GLOBAL_CLONES.removeAll(snapshot);
+            }
         }
         int cleared = 0;
         for (ShadowCloneEntity clone : snapshot) {
@@ -194,6 +256,9 @@ public final class ShadowCloneTracker {
      */
     public static void clearAll() {
         ACTIVE_CLONES.clear();
+        synchronized (GLOBAL_CLONES) {
+            GLOBAL_CLONES.clear();
+        }
     }
 
     /**
@@ -205,6 +270,65 @@ public final class ShadowCloneTracker {
         int safeIncoming = Math.max(0, Math.min(incomingCount, safeMax));
         int overflow = (safeActive + safeIncoming) - safeMax;
         return Math.max(0, Math.min(safeActive, overflow));
+    }
+
+    /**
+     * Pure global FIFO eviction helper operating on arbitrary owner-tagged entries so unit tests
+     * can verify cross-owner eviction order and decoy exclusion without live Minecraft entities.
+     */
+    public static List<String> computeGlobalFifoEvictions(List<String> existingNonDecoyIds,
+                                                          int incomingCount,
+                                                          int maxGlobalClones) {
+        if (existingNonDecoyIds == null || existingNonDecoyIds.isEmpty()) {
+            return List.of();
+        }
+        int evictCount = computeEvictionCount(existingNonDecoyIds.size(), incomingCount, maxGlobalClones);
+        if (evictCount <= 0) {
+            return List.of();
+        }
+        return new ArrayList<>(existingNonDecoyIds.subList(0, evictCount));
+    }
+
+    private static void removeFromOwnerQueue(ShadowCloneEntity clone) {
+        UUID ownerId = clone.getOwnerUUID();
+        if (ownerId != null) {
+            Deque<ShadowCloneEntity> queue = ACTIVE_CLONES.get(ownerId);
+            if (queue != null) {
+                boolean empty;
+                synchronized (queue) {
+                    queue.remove(clone);
+                    pruneInvalidLocked(queue);
+                    empty = queue.isEmpty();
+                }
+                if (empty) {
+                    ACTIVE_CLONES.remove(ownerId, queue);
+                }
+                return;
+            }
+        }
+        for (Map.Entry<UUID, Deque<ShadowCloneEntity>> entry : ACTIVE_CLONES.entrySet()) {
+            Deque<ShadowCloneEntity> queue = entry.getValue();
+            boolean empty;
+            synchronized (queue) {
+                queue.remove(clone);
+                pruneInvalidLocked(queue);
+                empty = queue.isEmpty();
+            }
+            if (empty) {
+                ACTIVE_CLONES.remove(entry.getKey(), queue);
+            }
+        }
+    }
+
+    private static int poofClones(List<ShadowCloneEntity> toEvict) {
+        int evicted = 0;
+        for (ShadowCloneEntity clone : toEvict) {
+            if (!clone.isRemoved() && clone.level() instanceof ServerLevel) {
+                clone.poof();
+                evicted++;
+            }
+        }
+        return evicted;
     }
 
     private static void pruneInvalidLocked(Deque<ShadowCloneEntity> queue) {

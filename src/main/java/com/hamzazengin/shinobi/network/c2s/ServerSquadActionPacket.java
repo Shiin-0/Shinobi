@@ -66,7 +66,7 @@ public record ServerSquadActionPacket(Action action, String argument) implements
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            if (!ServerSecurityValidator.validateRateLimit(player, "squad_action")) {
+            if (!ServerSecurityValidator.validateBasePacket(player, "squad_action")) {
                 return;
             }
             switch (msg.action) {

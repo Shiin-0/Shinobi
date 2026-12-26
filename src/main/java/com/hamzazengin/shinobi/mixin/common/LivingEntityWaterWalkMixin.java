@@ -18,8 +18,15 @@ public abstract class LivingEntityWaterWalkMixin {
             return;
         }
         Object self = this;
-        if (self instanceof Player player && WaterWalkAbility.hasActiveWaterWalk(player)) {
-            cir.setReturnValue(true);
+        if (self instanceof Player player) {
+            if (player.isSpectator()
+                    || player.getAbilities().flying
+                    || WaterWalkAbility.isPlayerIntentionallyDiving(player)) {
+                return;
+            }
+            if (WaterWalkAbility.hasActiveWaterWalk(player) && WaterWalkAbility.isWaterWalkSurfaceActive(player)) {
+                cir.setReturnValue(true);
+            }
         } else if (self instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker walker
                 && walker.canWalkOnWater()) {
             cir.setReturnValue(true);

@@ -41,11 +41,18 @@ public abstract class LiquidBlockWalkMixin {
             return;
         }
         net.minecraft.world.entity.Entity entity = entityCtx.getEntity();
+        boolean isNpcWalker = entity instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker;
         boolean isWaterWalker = false;
         if (entity instanceof Player player) {
+            if (player.isSpectator()
+                    || player.getAbilities().flying
+                    || WaterWalkAbility.isPlayerIntentionallyDiving(player)
+                    || player.getY() < pos.getY() - WaterWalkAbility.SURFACE_SNAP_MAX_DEPTH) {
+                return;
+            }
             isWaterWalker = WaterWalkAbility.hasActiveWaterWalk(player);
-        } else if (entity instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker walker) {
-            isWaterWalker = walker.canWalkOnWater();
+        } else if (isNpcWalker) {
+            isWaterWalker = ((com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker) entity).canWalkOnWater();
         }
         if (!isWaterWalker) {
             return;
@@ -61,7 +68,7 @@ public abstract class LiquidBlockWalkMixin {
                 return;
             }
             VoxelShape shape;
-            if (entity instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker) {
+            if (isNpcWalker) {
                 shape = net.minecraft.world.phys.shapes.Shapes.block();
             } else if (amount >= 0 && amount < shinobi$WATER_LEVEL_SHAPES.length) {
                 shape = shinobi$WATER_LEVEL_SHAPES[amount];
@@ -69,7 +76,7 @@ public abstract class LiquidBlockWalkMixin {
                 double heightPixels = Math.max(2.0, fluid.getOwnHeight() * 16.0);
                 shape = Block.box(0.0, 0.0, 0.0, 16.0, heightPixels, 16.0);
             }
-            boolean isAboveSurface = entity instanceof com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker
+            boolean isAboveSurface = isNpcWalker
                     ? (entity.getY() >= pos.getY() + com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper.SURFACE_COLLISION_MARGIN
                             || context.isAbove(shape, pos, true))
                     : context.isAbove(shape, pos, true);

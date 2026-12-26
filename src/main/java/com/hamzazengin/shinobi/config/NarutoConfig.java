@@ -74,6 +74,7 @@ public class NarutoConfig {
     private static final ModConfigSpec.DoubleValue AI_ALLY_LINE_OF_FIRE_RANGE_SPEC;
 
     private static final ModConfigSpec.IntValue MAX_ACTIVE_CLONES_PER_PLAYER_SPEC;
+    private static final ModConfigSpec.IntValue MAX_GLOBAL_ACTIVE_CLONES_SPEC;
     private static final ModConfigSpec.DoubleValue CLONE_FORMATION_RADIUS_SPEC;
     private static final ModConfigSpec.DoubleValue CLONE_HOLD_MAX_DISTANCE_SPEC;
     private static final ModConfigSpec.DoubleValue CLONE_PATROL_MIN_RADIUS_SPEC;
@@ -173,6 +174,7 @@ public class NarutoConfig {
     public static double aiAllyLineOfFireRange = 3.5D;
 
     public static int maxActiveClonesPerPlayer = 8;
+    public static int maxGlobalActiveClones = 64;
     public static double cloneFormationRadius = 2.8D;
     public static double cloneHoldMaxDistance = 8.0D;
     public static double clonePatrolMinRadius = 5.0D;
@@ -318,6 +320,9 @@ public class NarutoConfig {
         MAX_ACTIVE_CLONES_PER_PLAYER_SPEC = SERVER_BUILDER.comment("Maximum number of simultaneous active Shadow Clones allowed per player (FIFO eviction on overflow)")
                 .translation("shinobi.configuration.maxActiveClonesPerPlayer")
                 .defineInRange("maxActiveClonesPerPlayer", 8, 1, 32);
+        MAX_GLOBAL_ACTIVE_CLONES_SPEC = SERVER_BUILDER.comment("Maximum number of simultaneous active non-decoy Shadow Clones allowed server-wide (global FIFO eviction on overflow)")
+                .translation("shinobi.configuration.maxGlobalActiveClones")
+                .defineInRange("maxGlobalActiveClones", 64, 8, 512);
         CLONE_FORMATION_RADIUS_SPEC = SERVER_BUILDER.comment("Angular formation radius around owner/target to prevent clumping")
                 .defineInRange("cloneFormationRadius", 2.8D, 1.0D, 8.0D);
         CLONE_HOLD_MAX_DISTANCE_SPEC = SERVER_BUILDER.comment("Max distance clones chase away from hold anchor in MODE_HOLD")
@@ -501,6 +506,7 @@ public class NarutoConfig {
         aiAllyLineOfFireRange = AI_ALLY_LINE_OF_FIRE_RANGE_SPEC.get();
 
         maxActiveClonesPerPlayer = MAX_ACTIVE_CLONES_PER_PLAYER_SPEC.get();
+        maxGlobalActiveClones = MAX_GLOBAL_ACTIVE_CLONES_SPEC.get();
         cloneFormationRadius = CLONE_FORMATION_RADIUS_SPEC.get();
         cloneHoldMaxDistance = CLONE_HOLD_MAX_DISTANCE_SPEC.get();
         clonePatrolMinRadius = CLONE_PATROL_MIN_RADIUS_SPEC.get();
@@ -599,6 +605,7 @@ public class NarutoConfig {
         aiAllyLineOfFireRange = 3.5D;
 
         maxActiveClonesPerPlayer = 8;
+        maxGlobalActiveClones = 64;
         cloneFormationRadius = 2.8D;
         cloneHoldMaxDistance = 8.0D;
         clonePatrolMinRadius = 5.0D;

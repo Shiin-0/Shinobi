@@ -480,6 +480,32 @@ public final class PvpDuelManager {
         data.setStamina(data.getMaxStamina());
     }
 
+    /**
+     * Safely ends all active duels and clears pending challenges before the world is saved on shutdown.
+     * Restores online participants' health (min 50%), chakra, stamina, and removes temporary duel effects.
+     */
+    public static void onServerStopping(@Nullable MinecraftServer server) {
+        PENDING_BY_TARGET.clear();
+        java.util.List<ActiveDuel> snapshot = new java.util.ArrayList<>(ACTIVE_BY_ID.values());
+        ACTIVE_BY_ID.clear();
+        PLAYER_TO_DUEL.clear();
+        if (server == null || server.getPlayerList() == null) {
+            return;
+        }
+        for (ActiveDuel duel : snapshot) {
+            restoreAfterDuel(server.getPlayerList().getPlayer(duel.playerA));
+            restoreAfterDuel(server.getPlayerList().getPlayer(duel.playerB));
+        }
+    }
+
+    public static int getActiveDuelCount() {
+        return ACTIVE_BY_ID.size();
+    }
+
+    public static int getPendingChallengeCount() {
+        return PENDING_BY_TARGET.size();
+    }
+
     public static void clearForTesting() {
         PENDING_BY_TARGET.clear();
         ACTIVE_BY_ID.clear();
