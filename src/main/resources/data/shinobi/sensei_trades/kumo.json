@@ -1,0 +1,13 @@
+{
+  "village": "kumo",
+  "offers": [
+    { "id": "kumo_chakra_paper", "result_item": "shinobi:chakra_paper", "result_count": 1, "emerald_cost": 4, "min_tier": "OUTSIDER", "min_rank": "ACADEMY_STUDENT" },
+    { "id": "kumo_headband", "result_item": "shinobi:headband_cloud", "result_count": 1, "emerald_cost": 12, "min_tier": "ALLY", "min_rank": "GENIN" },
+    { "id": "kumo_tracker", "result_item": "shinobi:shinobi_tracker_scroll", "result_count": 1, "emerald_cost": 14, "secondary_item": "minecraft:compass", "secondary_count": 1, "min_tier": "ALLY", "min_rank": "GENIN" },
+    { "id": "kumo_ammo_scroll", "result_item": "shinobi:sealed_ammo_scroll", "result_count": 1, "emerald_cost": 16, "secondary_item": "shinobi:chakra_metal", "secondary_count": 2, "min_tier": "ALLY", "min_rank": "GENIN" },
+    { "id": "kumo_medical_pouch", "result_item": "shinobi:medical_pouch", "result_count": 1, "emerald_cost": 18, "min_tier": "HONORED", "min_rank": "CHUNIN" },
+    { "id": "kumo_blank_scroll", "result_item": "shinobi:blank_jutsu_scroll", "result_count": 1, "emerald_cost": 24, "secondary_item": "shinobi:chakra_metal", "secondary_count": 3, "min_tier": "HONORED", "min_rank": "CHUNIN" },
+    { "id": "kumo_anbu_tanto", "result_item": "shinobi:anbu_tanto", "result_count": 1, "emerald_cost": 30, "secondary_item": "shinobi:chakra_metal", "secondary_count": 3, "min_tier": "HERO", "min_rank": "JONIN" },
+    { "id": "kumo_jonin_vest", "result_item": "shinobi:cloud_jonin_vest", "result_count": 1, "emerald_cost": 36, "secondary_item": "shinobi:chakra_metal", "secondary_count": 4, "min_tier": "HERO", "min_rank": "JONIN" }
+  ]
+}

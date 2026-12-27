@@ -80,6 +80,7 @@ public class ShinobiMod {
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(com.hamzazengin.shinobi.village.VillagerTradeDataManager::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.hamzazengin.shinobi.village.SenseiTradeDataManager::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStarting);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStopping);
     }
