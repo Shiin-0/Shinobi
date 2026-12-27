@@ -6,7 +6,7 @@ Bu bölüm sunucu yöneticileri, tek oyunculu test yapanlar ve yeni başlayanlar
 
 ## Yönetici (OP) Komutları
 
-Tüm `/shinobi` komutları yönetici (Gamemaster / OP seviye 2+) yetkisi gerektirir:
+Aşağıdaki `/shinobi` alt komutları yönetici (Gamemaster / OP seviye 2+) yetkisi gerektirir (`squad` ve `duel` alt komutları ise tüm oyunculara açıktır):
 
 | Komut | Açıklama |
 | --- | --- |
@@ -17,7 +17,7 @@ Tüm `/shinobi` komutları yönetici (Gamemaster / OP seviye 2+) yetkisi gerekti
 | `/shinobi rank <list\|get\|set> [rütbe] [hedef]` | Shinobi rütbesini görüntüler veya değiştirir. |
 | `/shinobi jutsu <list\|cast\|unlock\|lock> <jutsuId\|all> [hedef]` | Belirli bir jutsuyu veya tümünü (`all`) açar, kilitler ya da kullanır. |
 | `/shinobi mastery <get\|set\|add> <hedef> <jutsu> [miktar]` | Jutsu ustalık puanını düzenler. |
-| `/shinobi mission <assign\|complete\|reset> <hedef> [görevId]` | Oyuncuya görev atar, tamamlar veya sıfırlar. |
+| `/shinobi mission <assign\|complete\|reset\|abandon> [hedef] [görevId]` | Oyuncuya görev atar, tamamlar, sıfırlar veya iptal eder (`abandon`). |
 | `/shinobi reset [hedef]` | Oyuncunun tüm Shinobi ilerlemesini sıfırlar. |
 
 ## Oyuncu Komutları (OP Gerektirmez)
@@ -52,10 +52,10 @@ Jutsuların, Patlayıcı Kunai'lerin ve Kağıt Bombaların blokları kırmasın
 *(Varsayılan değer `true` olarak gelir.)*
 
 ### Önemli Config Seçenekleri (`NarutoConfig.java`)
-- **Sunucu Ayarları:** Başlangıç/maksimum çakra ve kondisyon sınırları, pasif yenilenme hızları, su üstünde yürüme hızı, Kawarimi ustalık ölçeklemesi, element kombo çarpanları, Amaterasu yanma süresi, jutsu/patlayıcı kunai/kağıt bomba blok hasarı ve kullanım gecikmesi.
+- **Sunucu Ayarları:** Başlangıç/maksimum çakra ve kondisyon sınırları, pasif yenilenme hızları, su üstünde yürüme hızı, Kawarimi ustalık ölçeklemesi, element kombo çarpanları, Amaterasu yanma süresi, jutsu/patlayıcı kunai/kağıt bomba blok hasarı, kullanım gecikmesi ve küresel aktif klon limiti (`maxGlobalActiveClones`, varsayılan `64`, aralık `8–512`).
 - **İstemci (Görsel) Ayarları:**
   - `chakraBarDesign`: Çakra/Kondisyon barı tasarım stili.
-  - `autoHideHud` & `hudFadeDelayTicks`: Barlar doluyken HUD'un otomatik gizlenmesi (varsayılan `60 tick` = `3 sn`).
+  - `autoHideHud` & `hudFadeDelayTicks`: Barlar doluyken HUD'un otomatik gizlenmesi (varsayılan `autoHideHud = false`, `hudFadeDelayTicks = 100` tick = `5 sn`).
   - `cameraShakeMultiplier`: Güçlü jutsu ve patlamalarda kamera sarsıntı şiddeti.
 
 ---
@@ -74,7 +74,7 @@ Bu jutsular `100`'den fazla çakra ister (*Kirin* `130`, *Susanoo: Yoroi* `140`,
 **Myōbokuzan Tapınağı** yapısını bulun ve içerideki **Kurbağa Bilge Sınav Ustası** (*Sage Trial Boss*) boss'unu yenin.
 
 ### 4. Çakra ve Kondisyon barlarım ekrandan kayboldu, hata mı var?
-Hayır. Barlarınız tamamen doluysa ve savaşta değilseniz HUD **3 saniye** sonra otomatik olarak gizlenir. Herhangi bir jutsu kullandığınızda veya **`C`** ile çakra doldurduğunuzda geri gelir. İsterseniz istemci ayarlarından `autoHideHud` seçeneğini kapatabilirsiniz.
+Varsayılan olarak `autoHideHud` **kapalıdır (`false`)**. Bu seçeneği istemci ayarlarından açtıysanız ve barlarınız tamamen doluysa/savaşta değilseniz HUD **`5 saniye` (`100 tick`)** sonra otomatik gizlenir. Herhangi bir jutsu kullandığınızda veya **`C`** ile çakra doldurduğunuzda geri gelir.
 
 ### 5. El içi jutsular (Rasengan, Chidori) nasıl vurulur?
 `V` ile çarktan seçip `R` ile elinizde oluşturun, ardından hedefe yaklaşarak **`R`** tuşuna basın veya yakın dövüş darbesi indirin.

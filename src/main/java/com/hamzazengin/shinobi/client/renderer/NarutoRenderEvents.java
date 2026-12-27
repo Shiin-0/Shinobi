@@ -110,7 +110,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Central client-side render event hub: registers all 36 model layer locations (+ external model layers),
+ * Central client-side render event hub: registers all 50 model layer definitions (36 declared here + 14 external),
  * all entity & block-entity renderers, player visual layers, render-state modifiers,
  * resource reload listener, and custom 3D armor {@link IClientItemExtensions}.
  */

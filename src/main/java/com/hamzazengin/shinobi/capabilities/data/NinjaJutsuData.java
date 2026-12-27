@@ -56,6 +56,10 @@ public class NinjaJutsuData {
             toggleData.clear();
         }
         this.tickScheduler.clear();
+        clearActiveHandJutsu(data);
+        data.setRawCurrentlyChanneled(null);
+        data.setRawTicksChanneled(0);
+        this.shimonPenaltyActive = false;
     }
 
     public void unlockAbility(NinjaData data, Identifier abilityId) {

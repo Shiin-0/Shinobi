@@ -56,7 +56,7 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public int getDefaultCooldown() {
-        return 500; // 11 seconds cooldown
+        return 500; // 25 seconds cooldown (500 ticks)
     }
 
     @Override

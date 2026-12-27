@@ -207,7 +207,7 @@ public class P2EconomyAndBingoBookTest {
     @Test
     @DisplayName("NarutoCommandHandlers.setRank triggers select_clan advancement for wandering shinobi")
     void testCommandSetRankTriggersWanderingClanAdvancement() throws Exception {
-        Path handlersPath = Paths.get("src/main/java/com/hamzazengin/shinobi/commands/NarutoCommandHandlers.java");
+        Path handlersPath = Paths.get("src/main/java/com/hamzazengin/shinobi/commands/ResourceProgressCommandHandlers.java");
         String src = Files.readString(handlersPath);
         int setRankIdx = src.indexOf("static int setRank(");
         assertTrue(setRankIdx > 0, "Expected setRank method in NarutoCommandHandlers");

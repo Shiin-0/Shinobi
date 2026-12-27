@@ -36,6 +36,7 @@ public class NinjaResourceData {
         data.setRawStamina(data.getMaxStamina());
         this.chakraRegenInfo.cooldown = 0;
         this.staminaRegenInfo.cooldown = 0;
+        data.setRawKageHatEquipped(false);
     }
 
     public ChakraStaminaLogic.RegenInfo getChakraRegenInfo() {

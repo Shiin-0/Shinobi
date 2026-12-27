@@ -223,11 +223,13 @@ def main():
     if check_guide_files(guide_dir):
         has_errors = True
 
-    # Verify NeoForge ConfigurationScreen keys for all categories and defines in NarutoConfig.java
-    config_path = Path("src/main/java/com/hamzazengin/shinobi/config/NarutoConfig.java")
+    # Verify NeoForge ConfigurationScreen keys for all categories and defines in config/*.java
+    config_dir = Path("src/main/java/com/hamzazengin/shinobi/config")
+    config_path = config_dir / "NarutoConfig.java"
     if config_path.exists():
         cfg_src = config_path.read_text(encoding="utf-8")
         consts = dict(re.findall(r'public static final String (\w+)\s*=\s*"([^"]+)";', cfg_src))
+        all_cfg_src = "\n".join(p.read_text(encoding="utf-8") for p in sorted(config_dir.glob("*.java")))
         required_cfg_keys = [
             "shinobi.configuration.title",
             "shinobi.configuration.section.shinobi.client.toml",
@@ -237,16 +239,19 @@ def main():
             "shinobi.configuration.section.shinobi.server.toml.title",
             "shinobi.configuration.section.shinobi.server.toml.tooltip",
         ]
-        for m in re.finditer(r'(?:SERVER|CLIENT)_BUILDER\.push\(([^)]+)\);', cfg_src):
-            cat = consts.get(m.group(1).strip(), m.group(1).strip().strip('"'))
+        for m in re.finditer(r'(?:SERVER_BUILDER|CLIENT_BUILDER|builder)\.push\(([^)]+)\);', all_cfg_src):
+            raw_cat = m.group(1).strip()
+            if raw_cat.startswith("NarutoConfig."):
+                raw_cat = raw_cat.split(".", 1)[1]
+            cat = consts.get(raw_cat, raw_cat.strip('"'))
             for ck in (f"shinobi.configuration.{cat}", f"shinobi.configuration.{cat}.tooltip"):
                 if ck not in required_cfg_keys:
                     required_cfg_keys.append(ck)
-        for m in re.finditer(r'\.(?:define|defineInRange|defineEnum)\("([^"]+)"', cfg_src):
+        for m in re.finditer(r'\.(?:define|defineInRange|defineEnum)\("([^"]+)"', all_cfg_src):
             dk = f"shinobi.configuration.{m.group(1)}"
             if dk not in required_cfg_keys:
                 required_cfg_keys.append(dk)
-        for m in re.finditer(r'\.translation\("([^"]+)"\)', cfg_src):
+        for m in re.finditer(r'\.translation\("([^"]+)"\)', all_cfg_src):
             tk = m.group(1)
             if tk not in required_cfg_keys:
                 required_cfg_keys.append(tk)

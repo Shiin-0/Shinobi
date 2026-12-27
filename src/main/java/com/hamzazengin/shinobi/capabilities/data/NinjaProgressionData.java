@@ -29,6 +29,9 @@ public class NinjaProgressionData {
         data.setJutsusCastCount(0);
         data.setRawChakraNature("");
         data.setChakraNatureDiscovered(false);
+        data.setRawSummoningContract("ninken");
+        data.setRawBossesDefeated(0);
+        data.setRawSRankMissionsCompleted(0);
     }
 
     public void setClan(NinjaData data, Identifier clan) {

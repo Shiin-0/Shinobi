@@ -21,7 +21,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * Renders all 10 custom 3D Jutsu Models for JutsuVisualEffectEntity with
+ * Renders all 21 custom 3D Jutsu Models for JutsuVisualEffectEntity with
  * full-bright chakra illumination, smooth animations, and translucent shaders.
  */
 public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectEntity, JutsuVisualEffectRenderer.VisualEffectRenderState> {
