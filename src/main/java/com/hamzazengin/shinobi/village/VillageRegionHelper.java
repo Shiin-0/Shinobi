@@ -55,9 +55,11 @@ public final class VillageRegionHelper {
             if (holderOpt.isEmpty()) {
                 continue;
             }
-            Structure structure = holderOpt.get().value();
+            Holder.Reference<Structure> holder = holderOpt.get();
+            Structure structure = holder.value();
             if (clampedBuffer == 0) {
-                StructureStart start = structureManager.getStructureWithPieceAt(pos, structure);
+                StructureStart start = structureManager.getStructureWithPieceAt(
+                        pos, net.minecraft.core.HolderSet.direct(holder));
                 if (start != null && start.isValid()) {
                     return village;
                 }
