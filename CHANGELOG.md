@@ -6,6 +6,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-27
+
+### Security & Multiplayer
+- **Phase 1 — Multiplayer Security, Mixin Hardening & Persistence (#68):**
+  - Enforced `ServerSecurityValidator.validateBasePacket(...)` in `ServerSquadActionPacket` so dead, spectator, or invalid players cannot execute squad actions.
+  - Added server-wide `maxGlobalActiveClones` config (`default: 64`, `range: 8..512`, 8-locale i18n) with deterministic global FIFO eviction in `ShadowCloneTracker` (preserving decoy clone exemption and shutdown/logout cleanup).
+  - Tracked Paper Bomb placer UUIDs via `PaperBombOwnerSavedData` (`NinjaCapabilityHandler.PAPER_BOMB_OWNERS`) and wired `TraceableEntity` resolution into `TripWireBlockMixin` / `PaperBombEntity` so claim/world-protection checks no longer pass a `null` actor.
+  - Narrowed `ServerGamePacketListenerImplMixin#forceSendPlayerSupportBlocks` cancellation to active water/wall-walk support states only, and added vertical-rise/duration envelopes to Double Jump (30t) and Kawarimi (15t) anti-kick grace windows.
+  - Tightened `LiquidBlockWalkMixin` and `LivingEntityWaterWalkMixin` entry guards around dive hold ticks (`DIVE_SHIFT_HOLD_TICKS`), depth thresholds, and `WaterWalkStateTracker` transitions.
+  - Persisted `DynamicAmbushHandler` per-player cooldowns across restarts (`shinobi_last_ambush_tick` + `playerClone` copy + rollback-safe checks) and wired `PvpDuelManager.onServerStopping` into `ShinobiMod#onServerStopping`.
+
+### Fixed
+- **Phase 2 — Gameplay Rules, Rank Parity & Data-Driven Loot (#69):**
+  - Enforced `canAccept()` rank checks in `SharedMissionHelper` when sharing missions (notifying skipped members across all 8 locales) and extended shared progress propagation across all `NinjaMission.TargetType` goals within `squadMissionShareRange` (64 blocks) without double-counting.
+  - Aligned `NinjaRank.canRankUp()` with `getMissingRequirements()` for Academy → Genin stamina (`>= 100`).
+  - Migrated `ChuninChampionEntity` and `AkatsukiNinjaEntity` drops from hardcoded `dropCustomDeathLoot` to data-driven JSON loot tables (`data/shinobi/loot_table/entities/chunin_champion.json`, `akatsuki_ninja.json`).
+  - Added `sage_mode` to `JutsuUnlockRules` scroll-required set and aligned `SusanooRibcageAbility` Java fallback (`1.0f` → `0.35f`) with JSON parity.
+- **Phase 3 — Client Guide, Reload Cache & Target HUD (#70):**
+  - Enabled clickable Markdown links with viewport-clipped hitboxes, hover highlights, and `SoundEvents.UI_BUTTON_CLICK` in `ShinobiGuideScreen` backed by `GuideRepository.resolveChapterIndexByLink(...)`.
+  - Wired `GuideRepository.clearCache()` into `NarutoRenderer#onResourceManagerReload` (F3+T / language switch).
+  - Removed all vanilla boss bar reflection from `ShinobiTargetHudOverlay`, switching to official NeoForge 26.3 `RenderGuiEvent.Pre` and `CustomizeGuiOverlayEvent.BossEventProgress` events.
+  - Removed the unused `ShinobiCompat.isEmiLoaded()` check and dead `EMI` constant (no official NeoForge 26.3 EMI artifact available).
+
+### Changed & Balanced
+- **Phase 4 — Jutsu Tuning, Legendary Economy & PvE Disruption (#71):**
+  - Balanced `amaterasu` (`base_damage: 38.0 → 28.0`, effective `57.0 → 42.0`, `cooldown_ticks: 180 → 200`, `6.33 → 4.20 DPS`) in both JSON and Java fallback, updated `docs/JUTSU_BALANCE.md`, and added a rank-aware floor to `NinjaMasteryHelper` death penalty (`max(starting*, previousRank.required * 0.60)`).
+  - Tightened `ore_chakra_metal` worldgen (`size: 7 → 5`, `count: 8 → 4`, `maxY: 112 → 64`).
+  - Added non-craftable `shinobi:chakra_relic_core` catalyst (64×64 icon + 8-locale i18n) dropped by bosses (`uchiha_boss` / `sage_trial_boss` 100%, `chunin_champion` 50%, `akatsuki_ninja` 15%) and 5 landmark chests (20%), now required by 9 legendary weapon/armor recipes.
+  - Added lightweight PvE chakra disruption (`applyChakraDisruption(+30t, 80t)`, cap `120t`, resist `20t`, damage multiplier `0.82f`) to `NinjaJutsuCooldowns` / `NinjaJutsuUser`, triggered by `SamehadaItem` hits and Hyūga unarmed passive.
+  - Added `ClanLateGameScaling` for non-Uchiha ANBU/Kage bridge scaling (`nara` CD reduction, `shinobi`/`hyuga` cost discount, `hyuga` unarmed scaling, `kaguya` damage reduction).
+
+### Refactored & Docs
+- **Phase 5 — Modularization, Docs Sync & Hygiene (#72):**
+  - Split `NarutoCommandHandlers` (`668 → 219` lines) into `ResourceProgressCommandHandlers`, `JutsuCommandHandlers`, and `MissionCommandHandlers`.
+  - Modularized `NarutoConfig` (`697 → 233` lines) into `ServerPlayerConfigSection`, `ServerCombatWorldConfigSection`, `ServerSocialConfigSection`, and `ClientConfigSection` with full backward compatibility; updated `scripts/check_lang.py` to scan all `config/*.java` files.
+  - Extracted `capabilities/data/TrackedMasteryMap` from `NinjaData` (`1351 → 1202` lines) and delegated remaining `resetData()` fields to sub-data helpers.
+  - Extracted shared `AbstractShinobiBossEntity` base class for `UchihaGuardianBossEntity` (`749 → 657`) and `SageTrialBossEntity` (`730 → 639`).
+  - Synced `docs/guide/06-komutlar-ayarlar-ve-sss.md` (`autoHideHud = false`, `hudFadeDelayTicks = 100`, `/shinobi mission abandon`, OP vs public commands, `maxGlobalActiveClones`), fixed stale Javadoc/comments in `KirinAbility`, `JutsuVisualEffectRenderer`, `NarutoRenderEvents`, and `RankExamDuelManager`, and added `LOGGER.warn(...)` to `Squad.fromNbt` UUID parse `catch` blocks.
+
 ## [1.1.0] - 2026-12-25
 
 ### Added
@@ -56,6 +95,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - World generation for 5 hidden villages and 5 landmarks, plus rank-based missions and rogue shinobi/boss encounters.
 - Complete 8-language localization, clean procedural assets, and automated unit/GameTest suites.
 
-[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/Shiin-0/Shinobi/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Shiin-0/Shinobi/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Shiin-0/Shinobi/releases/tag/v1.0.0
