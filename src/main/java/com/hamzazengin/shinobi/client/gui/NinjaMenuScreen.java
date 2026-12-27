@@ -17,6 +17,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 import javax.annotation.Nullable;
@@ -156,6 +157,33 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
     }
 
     @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (super.mouseClicked(event, isDoubleClick)) {
+            return true;
+        }
+        if (event != null && this.tabs.get(this.activeTab).mouseClicked(this, event.x(), event.y(), event.button())) {
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (event != null && this.tabs.get(this.activeTab).mouseDragged(this, event.x(), event.y(), event.button(), dragX, dragY)) {
+            return true;
+        }
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (event != null && this.tabs.get(this.activeTab).mouseReleased(this, event.x(), event.y(), event.button())) {
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
@@ -189,12 +217,14 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
 
     @Override
     public int boxWidth() {
-        return Math.max(200, Math.min(BOX_WIDTH, this.width - 16));
+        int base = Math.max(200, Math.min(BOX_WIDTH, this.width - 16));
+        return Math.max(200, Math.min(this.width - 12, this.tabs.get(this.activeTab).preferredBoxWidth(this.width, base)));
     }
 
     @Override
     public int boxHeight() {
-        return Math.max(120, Math.min(BOX_HEIGHT, this.height - 76));
+        int base = Math.max(120, Math.min(BOX_HEIGHT, this.height - 76));
+        return Math.max(120, Math.min(this.height - 58, this.tabs.get(this.activeTab).preferredBoxHeight(this.height, base)));
     }
 
     @Override
