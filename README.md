@@ -46,7 +46,7 @@
 - **Dependencies:** None (standalone — requires only NeoForge and Minecraft).
 
 1. Install [NeoForge](https://neoforged.net/) for Minecraft `26.3`.
-2. Download `shinobi-1.1.1.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases).
+2. Download `shinobi-1.2.0.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases).
 3. Place the JAR in `.minecraft/mods/` and launch the game.
 4. In-game, press **`H`** to open the Shinobi Guide.
 
