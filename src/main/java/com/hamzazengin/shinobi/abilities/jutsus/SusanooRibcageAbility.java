@@ -100,7 +100,7 @@ public class SusanooRibcageAbility extends Ability implements Ability.Toggled, A
 
     public float getSustainedChakraCost(INinjaData ninjaData) {
         int mastery = ninjaData != null ? ninjaData.getAbilityMastery(this) : 0;
-        float baseDrain = getExtraParam("drain_per_tick", 1.0f);
+        float baseDrain = getExtraParam("drain_per_tick", 0.35f);
         return Math.max(0.15f, baseDrain * getChakraCostMultiplier(mastery));
     }
 

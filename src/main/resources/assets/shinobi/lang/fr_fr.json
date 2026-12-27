@@ -897,6 +897,7 @@
   "shinobi.squad.info": "Équipe : %s (%s/%s) | Tir allié : %s",
   "shinobi.squad.mission_none": "Aucune mission active valide à partager.",
   "shinobi.squad.mission_cooldown": "Cette mission est encore en recharge pour vous.",
+  "shinobi.squad.mission_rank_too_low": "Votre rang est trop bas pour cette mission partagée (requis : %s).",
   "shinobi.squad.mission_received": "%s a partagé la mission : %s",
   "shinobi.squad.mission_shared": "Mission partagée avec %s membre(s).",
   "shinobi.squad.btn.create": "Créer équipe",

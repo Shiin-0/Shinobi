@@ -897,6 +897,7 @@
   "shinobi.squad.info": "Esquadrão: %s (%s/%s) | Fogo amigo: %s",
   "shinobi.squad.mission_none": "Nenhuma missão ativa válida para compartilhar.",
   "shinobi.squad.mission_cooldown": "Você ainda está em recarga para esta missão.",
+  "shinobi.squad.mission_rank_too_low": "Seu ranque é baixo demais para esta missão compartilhada (requer %s).",
   "shinobi.squad.mission_received": "%s compartilhou a missão: %s",
   "shinobi.squad.mission_shared": "Missão compartilhada com %s membro(s).",
   "shinobi.squad.btn.create": "Criar esquadrão",

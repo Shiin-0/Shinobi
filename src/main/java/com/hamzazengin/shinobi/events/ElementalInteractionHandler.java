@@ -339,6 +339,7 @@ public class ElementalInteractionHandler {
                         "naruto.mission.completed", active.getTitleComponent())
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             }
+            com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateMissionProgress(player, active.id(), 1);
         }
     }
 

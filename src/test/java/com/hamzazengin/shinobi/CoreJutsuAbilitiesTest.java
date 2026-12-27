@@ -148,10 +148,10 @@ public class CoreJutsuAbilitiesTest {
         assertTrue(susanoo.handleCost(null, ninjaData, 0));
         assertEquals(140.0f, ninjaData.getChakra(), 0.001f, "First tick must deduct 60f initial activation cost");
 
-        // After tick 1 increments activeTicks, subsequent ticks must deduct sustained 1.0f cost
+        // After tick 1 increments activeTicks, subsequent ticks must deduct sustained 0.35f cost (matching JSON)
         assertEquals(1, ninjaData.getToggleAbilityData().incrementAbilityTicks(susanooId));
         assertTrue(susanoo.handleCost(null, ninjaData, 0));
-        assertEquals(139.0f, ninjaData.getChakra(), 0.001f, "Sustained tick must deduct 1.0f chakra");
+        assertEquals(139.65f, ninjaData.getChakra(), 0.001f, "Sustained tick must deduct 0.35f chakra");
 
         // Elemental hat discount & getFinalChakraCost compatibility
         assertEquals(0.0f, Ability.applyElementalHatDiscount(ChakraElement.FIRE, ChakraElement.FIRE, 0.0f), 0.001f);

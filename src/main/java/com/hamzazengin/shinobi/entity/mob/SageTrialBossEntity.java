@@ -227,6 +227,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
                 player.sendSystemMessage(Component.translatable("naruto.mission.completed", active.getTitleComponent())
                         .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
             }
+            com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateMissionProgress(player, active.id(), 1);
         }
     }
 

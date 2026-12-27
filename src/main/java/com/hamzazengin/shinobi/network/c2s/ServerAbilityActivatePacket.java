@@ -154,6 +154,8 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
         }
 
         ninjaData.addJutsuCast();
+        com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateActiveMissionIfType(
+                player, ninjaData, com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.CAST_JUTSU);
         NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
                 .trigger(player, NinjaProgressTrigger.Action.USE_JUTSU, abilityId.getPath());
         if (ability instanceof Ability.Cooldown cooldownAbility) {
@@ -216,6 +218,8 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
             }
             if (ServerSecurityValidator.shouldCountToggleCast(player, abilityId)) {
                 ninjaData.addJutsuCast();
+                com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateActiveMissionIfType(
+                        player, ninjaData, com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.CAST_JUTSU);
                 NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
                         .trigger(player, NinjaProgressTrigger.Action.USE_JUTSU, abilityId.getPath());
             }

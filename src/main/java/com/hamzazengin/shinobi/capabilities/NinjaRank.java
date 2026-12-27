@@ -211,7 +211,7 @@ public enum NinjaRank {
         boolean staminaOk = data.getBaseMaxStamina() >= this.getRequiredStaminaToAdvance();
 
         return switch (this) {
-            case ACADEMY_STUDENT -> chakraOk && data.getJutsusCastCount() >= this.getRequiredJutsusToAdvance();
+            case ACADEMY_STUDENT -> chakraOk && staminaOk && data.getJutsusCastCount() >= this.getRequiredJutsusToAdvance();
             case GENIN -> chakraOk && staminaOk && data.getRogueNinjasDefeated() >= 10 && countMasteredJutsus(data, 50) >= 3;
             case CHUNIN -> chakraOk && staminaOk && data.getAkatsukiNinjasDefeated() >= 1 && hasMasteredAdvancedJutsu(data, 50);
             case JONIN -> chakraOk && staminaOk

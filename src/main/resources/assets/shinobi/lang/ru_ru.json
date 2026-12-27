@@ -897,6 +897,7 @@
   "shinobi.squad.info": "Отряд: %s (%s/%s) | Огонь по своим: %s",
   "shinobi.squad.mission_none": "Нет активной миссии для передачи.",
   "shinobi.squad.mission_cooldown": "Эта миссия всё ещё на перезарядке.",
+  "shinobi.squad.mission_rank_too_low": "Ваш ранг слишком низок для этой общей миссии (требуется %s).",
   "shinobi.squad.mission_received": "%s поделился миссией: %s",
   "shinobi.squad.mission_shared": "Миссия передана %s участнику(ам) отряда.",
   "shinobi.squad.btn.create": "Создать отряд",

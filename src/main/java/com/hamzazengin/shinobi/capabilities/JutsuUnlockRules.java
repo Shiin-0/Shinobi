@@ -21,7 +21,7 @@ public final class JutsuUnlockRules {
                 || path.equals("kirin") || path.equals("amaterasu") || path.equals("susanoo_ribcage")
                 || path.equals("eight_gates") || path.equals("eight_gates_death")
                 || path.equals("stone_spikes") || path.equals("water_dragon")
-                || path.equals("chidori_stream");
+                || path.equals("chidori_stream") || path.equals("sage_mode");
     }
 
     public static boolean isClanRestrictedJutsu(Identifier id) {

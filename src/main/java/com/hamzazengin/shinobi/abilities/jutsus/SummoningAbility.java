@@ -118,6 +118,9 @@ public class SummoningAbility extends Ability implements Ability.Cooldown {
                                 active.getTitleComponent())
                                 .withStyle(net.minecraft.ChatFormatting.GOLD, net.minecraft.ChatFormatting.BOLD));
                     }
+                    if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        com.hamzazengin.shinobi.squad.SharedMissionHelper.propagateMissionProgress(sp, active.id(), 1);
+                    }
                 }
             }
         }
