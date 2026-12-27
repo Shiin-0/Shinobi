@@ -1161,5 +1161,14 @@
   "shinobi.ninja.rank.chunin": "中忍警備",
   "shinobi.ninja.rank.jonin": "上忍警備",
   "shinobi.villager.trade_refused": "敵対中のため、%sは取引を拒否しています。",
-  "shinobi.villager.civilian_tip": "%s（%s）— 評判を上げるには広場の任務掲示板を確認してください。"
+  "shinobi.villager.civilian_tip": "%s（%s）— 評判を上げるには広場の任務掲示板を確認してください。",
+  "entity.shinobi.village_sensei": "里の先生",
+  "entity.shinobi.village_sensei.konoha": "木ノ葉の先生",
+  "entity.shinobi.village_sensei.suna": "砂の先生",
+  "entity.shinobi.village_sensei.kiri": "霧の先生",
+  "entity.shinobi.village_sensei.kumo": "雲の先生",
+  "entity.shinobi.village_sensei.iwa": "岩の先生",
+  "item.shinobi.village_sensei_spawn_egg": "里の先生のスポーンエッグ",
+  "shinobi.sensei.hostile_refusal": "%sとは敵対状態です。先生は話を拒否しています。",
+  "shinobi.sensei.greeting": "%s — 評判：%s · 専門：%s"
 }

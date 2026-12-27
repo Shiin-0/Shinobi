@@ -189,6 +189,12 @@ public class ShinobiEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<ShinobiVillagerEntity>> IWA_VILLAGER =
             registerVillager("iwa_villager", VillageNinjaEntity.VillageType.IWA);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity>> VILLAGE_SENSEI =
+            register("village_sensei",
+                    com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity::new,
+                    MobCategory.CREATURE,
+                    b -> b.sized(0.6F, 1.9F).clientTrackingRange(10));
+
     // --- Utility Entities (1) ---
     public static final DeferredHolder<EntityType<?>, EntityType<SeatEntity>> SEAT =
             register("seat", SeatEntity::new, MobCategory.MISC,
@@ -245,6 +251,8 @@ public class ShinobiEntities {
         event.put(KIRI_VILLAGER.get(), ShinobiVillagerEntity.createAttributes().build());
         event.put(KUMO_VILLAGER.get(), ShinobiVillagerEntity.createAttributes().build());
         event.put(IWA_VILLAGER.get(), ShinobiVillagerEntity.createAttributes().build());
+
+        event.put(VILLAGE_SENSEI.get(), com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity.createAttributes().build());
     }
 
     public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {

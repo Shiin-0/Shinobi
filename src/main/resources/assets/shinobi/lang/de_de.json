@@ -1161,5 +1161,14 @@
   "shinobi.ninja.rank.chunin": "Chunin-Wache",
   "shinobi.ninja.rank.jonin": "Jonin-Wache",
   "shinobi.villager.trade_refused": "%s verweigert den Handel, solange du feindlich gesinnt bist.",
-  "shinobi.villager.civilian_tip": "%s (%s) — Sieh am Missionsbrett auf dem Platz nach, um dein Ansehen zu steigern."
+  "shinobi.villager.civilian_tip": "%s (%s) — Sieh am Missionsbrett auf dem Platz nach, um dein Ansehen zu steigern.",
+  "entity.shinobi.village_sensei": "Dorf-Sensei",
+  "entity.shinobi.village_sensei.konoha": "Blattdorf-Sensei",
+  "entity.shinobi.village_sensei.suna": "Sanddorf-Sensei",
+  "entity.shinobi.village_sensei.kiri": "Nebeldorf-Sensei",
+  "entity.shinobi.village_sensei.kumo": "Wolkendorf-Sensei",
+  "entity.shinobi.village_sensei.iwa": "Steindorf-Sensei",
+  "item.shinobi.village_sensei_spawn_egg": "Dorf-Sensei-Spawn-Ei",
+  "shinobi.sensei.hostile_refusal": "Du bist %s gegenüber feindlich. Der Sensei wird nicht mit dir sprechen.",
+  "shinobi.sensei.greeting": "%s — Ansehen: %s · Spezialität: %s"
 }

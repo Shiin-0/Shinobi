@@ -124,5 +124,48 @@ public final class VillageMissionBoardPostProcessor {
             }
             level.setBlock(partPos, baseState.setValue(MissionBoardBlock.PART, part), Block.UPDATE_CLIENTS);
         }
+
+        if (chunkBox.isInside(worldAnchor) && worldAnchor.getY() >= level.getMinY() && worldAnchor.getY() < level.getMaxY()) {
+            com.hamzazengin.shinobi.village.ShinobiVillage village = resolveVillageForTemplate(placement.templatePath());
+            if (village != null) {
+                BlockPos senseiPos = worldAnchor.relative(worldFacing, 2);
+                if (chunkBox.isInside(senseiPos) && senseiPos.getY() >= level.getMinY() && senseiPos.getY() < level.getMaxY()) {
+                    var existing = level.getEntitiesOfClass(
+                            com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity.class,
+                            new BoundingBox(senseiPos).inflatedBy(24).getCenter() != null
+                                    ? new net.minecraft.world.phys.AABB(senseiPos).inflate(24.0D)
+                                    : new net.minecraft.world.phys.AABB(worldAnchor).inflate(24.0D),
+                            e -> e.isAlive() && e.getVillage() == village);
+                    if (existing.isEmpty()) {
+                        var sensei = com.hamzazengin.shinobi.entity.ShinobiEntities.VILLAGE_SENSEI.get()
+                                .create(level.getLevel(), net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+                        if (sensei != null) {
+                            sensei.setPos(senseiPos.getX() + 0.5D, senseiPos.getY(), senseiPos.getZ() + 0.5D);
+                            sensei.setVillage(village);
+                            sensei.setHomePos(worldAnchor);
+                            sensei.setHomeRadius(com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity.DEFAULT_HOME_RADIUS);
+                            sensei.finalizeSpawn(level, level.getCurrentDifficultyAt(senseiPos),
+                                    net.minecraft.world.entity.EntitySpawnReason.STRUCTURE, null);
+                            level.addFreshEntityWithPassengers(sensei);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Nullable
+    public static com.hamzazengin.shinobi.village.ShinobiVillage resolveVillageForTemplate(String templatePath) {
+        if (templatePath == null) {
+            return null;
+        }
+        return switch (templatePath) {
+            case "konoha_plaza" -> com.hamzazengin.shinobi.village.ShinobiVillage.KONOHA;
+            case "suna_dome" -> com.hamzazengin.shinobi.village.ShinobiVillage.SUNA;
+            case "kiri_tower" -> com.hamzazengin.shinobi.village.ShinobiVillage.KIRI;
+            case "kumo_peak_tower" -> com.hamzazengin.shinobi.village.ShinobiVillage.KUMO;
+            case "iwa_keep" -> com.hamzazengin.shinobi.village.ShinobiVillage.IWA;
+            default -> null;
+        };
     }
 }

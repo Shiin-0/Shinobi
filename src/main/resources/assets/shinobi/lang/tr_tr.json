@@ -1161,5 +1161,14 @@
   "shinobi.ninja.rank.chunin": "Chunin Muhafız",
   "shinobi.ninja.rank.jonin": "Jonin Muhafız",
   "shinobi.villager.trade_refused": "%s, Düşman durumdayken seninle ticaret yapmayı reddediyor.",
-  "shinobi.villager.civilian_tip": "%s (%s) — İtibarını artırmak için meydandaki görev panosuna göz at."
+  "shinobi.villager.civilian_tip": "%s (%s) — İtibarını artırmak için meydandaki görev panosuna göz at.",
+  "entity.shinobi.village_sensei": "Köy Sensei'si",
+  "entity.shinobi.village_sensei.konoha": "Gizli Yaprak Sensei'si",
+  "entity.shinobi.village_sensei.suna": "Gizli Kum Sensei'si",
+  "entity.shinobi.village_sensei.kiri": "Gizli Sis Sensei'si",
+  "entity.shinobi.village_sensei.kumo": "Gizli Bulut Sensei'si",
+  "entity.shinobi.village_sensei.iwa": "Gizli Kaya Sensei'si",
+  "item.shinobi.village_sensei_spawn_egg": "Köy Sensei'si Çağırma Yumurtası",
+  "shinobi.sensei.hostile_refusal": "%s köyüne Düşman durumdasın. Sensei seninle konuşmayacak.",
+  "shinobi.sensei.greeting": "%s — İtibar: %s · Uzmanlık: %s"
 }

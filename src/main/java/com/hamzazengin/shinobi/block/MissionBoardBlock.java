@@ -372,6 +372,7 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
             return InteractionResult.SUCCESS;
         }
         if (level instanceof ServerLevel serverLevel) {
+            com.hamzazengin.shinobi.village.VillageSenseiAnchorHelper.ensureSenseiForVillageBoard(serverLevel, pos);
             if (player instanceof net.minecraft.server.level.ServerPlayer sp && sp.isShiftKeyDown()) {
                 long now = serverLevel.getGameTime();
                 var ninjaData = sp.getData(com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler.NINJA_DATA);

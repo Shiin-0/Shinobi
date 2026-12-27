@@ -315,8 +315,78 @@ def paint_ninja(p: dict, jonin: bool) -> Image.Image:
     return img
 
 
+def paint_sensei(p: dict) -> Image.Image:
+    """Senior village Sensei skin with layered master coat, shoulder armor, sash, and distinctive headband."""
+    img = paint_ninja(p, jonin=True)
+    vest = p["vest"]
+    under = p["under"]
+    accent = p["accent"]
+    trim = p["trim"]
+    plate = p["plate"]
+
+    # Distinguished silver/dark-tinted forehead band with brighter master trim
+    rect(img, 32, 9, 32, 2, shade(under, 0.85))
+    rect(img, 41, 9, 6, 2, shade(plate, 1.12))
+    rect(img, 43, 9, 2, 2, shade(accent, 1.05))
+    rect(img, 41, 11, 6, 1, trim)
+
+    # Long master haori trim & chest emblem on torso
+    rect(img, 20, 20, 8, 1, trim)
+    rect(img, 20, 29, 8, 2, shade(vest, 0.92))
+    rect(img, 20, 30, 8, 1, trim)
+    rect(img, 32, 29, 8, 2, shade(vest, 0.86))
+    rect(img, 32, 30, 8, 1, trim)
+    # Prominent back master crest
+    rect(img, 34, 22, 4, 4, accent)
+    rect(img, 35, 23, 2, 2, trim)
+
+    # Outer-layer scarf / high collar
+    rect(img, 20, 36, 8, 2, accent)
+    rect(img, 21, 38, 6, 1, trim)
+    return img
+
+
+def paint_sensei_spawn_egg() -> Image.Image:
+    """16x16 spawn egg icon matching Shinobi's clean dark-gold Sensei palette."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    base = hex_rgba("#2E4A36")
+    dark = hex_rgba("#1C2D21")
+    gold = hex_rgba("#F59E0B")
+    cream = hex_rgba("#E2E8F0")
+    spots = hex_rgba("#B91C1C")
+    rows = [
+        (6, 10, 2),
+        (5, 11, 3),
+        (4, 12, 4),
+        (4, 12, 5),
+        (3, 13, 6),
+        (3, 13, 7),
+        (3, 13, 8),
+        (3, 13, 9),
+        (3, 13, 10),
+        (3, 13, 11),
+        (4, 12, 12),
+        (5, 11, 13),
+        (6, 10, 14),
+    ]
+    for x0, x1, y in rows:
+        for x in range(x0, x1):
+            c = dark if (x == x0 or x == x1 - 1 or y == 14) else base
+            if x == x0 + 1 and y in (5, 6, 7):
+                c = cream
+            img.putpixel((x, y), c)
+    # Master headband band & emblem spots
+    for x in range(4, 12):
+        img.putpixel((x, 7), gold if x in (7, 8) else hex_rgba("#1E293B"))
+    for (sx, sy) in ((6, 10), (9, 9), (10, 11), (6, 12), (8, 12)):
+        img.putpixel((sx, sy), spots)
+    return img.resize((64, 64), Image.Resampling.NEAREST)
+
+
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    egg_dir = Path("src/main/resources/assets/shinobi/textures/item")
+    egg_dir.mkdir(parents=True, exist_ok=True)
     generated = 0
     for village, palette in PALETTES.items():
         targets = [
@@ -324,6 +394,7 @@ def main() -> None:
             (f"{village}_villager_artisan.png", paint_villager(palette, artisan=True)),
             (f"{village}_ninja.png", paint_ninja(palette, jonin=False)),
             (f"{village}_ninja_jonin.png", paint_ninja(palette, jonin=True)),
+            (f"{village}_sensei.png", paint_sensei(palette)),
         ]
         for filename, image in targets:
             image.save(OUT_DIR / filename, "PNG")
@@ -332,7 +403,8 @@ def main() -> None:
     # Generic fallback ninja texture matches Konoha Chunin style
     paint_ninja(PALETTES["konoha"], jonin=False).save(OUT_DIR / "village_ninja.png", "PNG")
     generated += 1
-    print(f"Generated {generated} 64x64 village NPC skins in {OUT_DIR}")
+    paint_sensei_spawn_egg().save(egg_dir / "village_sensei_spawn_egg.png", "PNG")
+    print(f"Generated {generated} 64x64 village NPC skins in {OUT_DIR} and village_sensei_spawn_egg.png")
 
 
 if __name__ == "__main__":

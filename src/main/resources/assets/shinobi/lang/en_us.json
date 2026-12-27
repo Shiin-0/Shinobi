@@ -1161,5 +1161,14 @@
   "shinobi.ninja.rank.chunin": "Chunin Guard",
   "shinobi.ninja.rank.jonin": "Jonin Guard",
   "shinobi.villager.trade_refused": "%s refuses to trade with you while you are Hostile.",
-  "shinobi.villager.civilian_tip": "%s (%s) — Check the mission board in the plaza to raise your standing."
+  "shinobi.villager.civilian_tip": "%s (%s) — Check the mission board in the plaza to raise your standing.",
+  "entity.shinobi.village_sensei": "Village Sensei",
+  "entity.shinobi.village_sensei.konoha": "Hidden Leaf Sensei",
+  "entity.shinobi.village_sensei.suna": "Hidden Sand Sensei",
+  "entity.shinobi.village_sensei.kiri": "Hidden Mist Sensei",
+  "entity.shinobi.village_sensei.kumo": "Hidden Cloud Sensei",
+  "entity.shinobi.village_sensei.iwa": "Hidden Rock Sensei",
+  "item.shinobi.village_sensei_spawn_egg": "Village Sensei Spawn Egg",
+  "shinobi.sensei.hostile_refusal": "You are Hostile to %s. The Sensei will not speak with you.",
+  "shinobi.sensei.greeting": "%s — Standing: %s · Specialty: %s"
 }

@@ -129,6 +129,32 @@ public final class NinjaJutsuProfile {
         return b.build();
     }
 
+    public static NinjaJutsuProfile senseiPreset(String villageId) {
+        String key = villageId == null ? "konoha" : villageId.toLowerCase(java.util.Locale.ROOT);
+        Builder b = new Builder()
+                .rangedDistances(8.0D, 26.0D)
+                .closeThreatDistance(7.0D)
+                .criticalHealthRatio(0.40F)
+                .globalCooldownTicks(28)
+                .handSealWindupTicks(7)
+                .fireball(false, 80, 20)
+                .waterBullet(false, 75, 20, 12.0F, 28, 1.60D)
+                .earthBullet(false, 80, 20, 13.0F, 30, 1.60D)
+                .vacuumSpheres(false, 75, 20, 7.0F, 26, 2.05D)
+                .chidoriSpark(false, 75, 13.0F)
+                .mudWall(false, 160, 120, 50.0F)
+                .kawarimi(true, 130, 5.5D, 80, 1);
+        switch (key) {
+            case "suna" -> b.vacuumSpheres(true, 72, 20, 7.0F, 26, 2.05D);
+            case "kiri" -> b.waterBullet(true, 72, 20, 12.0F, 28, 1.60D);
+            case "kumo" -> b.chidoriSpark(true, 72, 13.0F);
+            case "iwa" -> b.earthBullet(true, 76, 20, 13.0F, 30, 1.60D)
+                    .mudWall(true, 160, 120, 50.0F);
+            default -> b.fireball(true, 72, 20);
+        }
+        return b.build();
+    }
+
     /**
      * Aggressive S-Rank Akatsuki preset (balanced Fireball/WaterBullet/Kawarimi/MudWall).
      */

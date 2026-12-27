@@ -1161,5 +1161,14 @@
   "shinobi.ninja.rank.chunin": "Страж Чунин",
   "shinobi.ninja.rank.jonin": "Страж Джонин",
   "shinobi.villager.trade_refused": "%s отказывается торговать с вами, пока вы враждебны.",
-  "shinobi.villager.civilian_tip": "%s (%s) — Проверьте доску миссий на площади, чтобы повысить репутацию."
+  "shinobi.villager.civilian_tip": "%s (%s) — Проверьте доску миссий на площади, чтобы повысить репутацию.",
+  "entity.shinobi.village_sensei": "Сенсей деревни",
+  "entity.shinobi.village_sensei.konoha": "Сенсей Листа",
+  "entity.shinobi.village_sensei.suna": "Сенсей Песка",
+  "entity.shinobi.village_sensei.kiri": "Сенсей Тумана",
+  "entity.shinobi.village_sensei.kumo": "Сенсей Облака",
+  "entity.shinobi.village_sensei.iwa": "Сенсей Камня",
+  "item.shinobi.village_sensei_spawn_egg": "Яйцо призыва сенсея деревни",
+  "shinobi.sensei.hostile_refusal": "Вы враждебны к %s. Сенсей не станет с вами говорить.",
+  "shinobi.sensei.greeting": "%s — Репутация: %s · Специализация: %s"
 }
