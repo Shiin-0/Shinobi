@@ -228,7 +228,7 @@ except ImportError:
 
 
 STRUCT_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
     "src", "main", "resources", "data", "shinobi", "structure",
 )
 

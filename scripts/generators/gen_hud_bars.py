@@ -12,7 +12,7 @@ Layout (matched to ChakraAndStaminaGUI.java and BarDesigns.java):
 from pathlib import Path
 from PIL import Image, ImageDraw, PngImagePlugin
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 OUT_DIR = REPO_ROOT / "src/main/resources/assets/shinobi/textures/gui/chakrabars"
 
 W, H = 100, 44

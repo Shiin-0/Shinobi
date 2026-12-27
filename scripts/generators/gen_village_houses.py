@@ -10,7 +10,7 @@
    - iwa_house_citadel.nbt, iwa_house_terrace.nbt
 
 All generated structures pass WorldgenStructureAuditTest, StructureNbtAirCoverageTest,
-foundation.py --check, and check_structure_lanterns.py.
+scripts/generators/foundation.py --check, and scripts/checks/check_structure_lanterns.py.
 """
 import gzip
 import io
@@ -229,7 +229,7 @@ except ImportError:
     nbtlib = _NbtLibShim()
 
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 STRUCT_DIR = os.path.join(REPO_ROOT, "src", "main", "resources", "data", "shinobi", "structure")
 DATA_VERSION = 3465
 

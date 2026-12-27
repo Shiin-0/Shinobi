@@ -3,7 +3,7 @@
 Procedural DSP & foley synthesizer for Shinobi's 15 dedicated boss sound effects
 (Phase 4A — Realistic Foley, Beast Resonance & Japanese War Atmosphere).
 
-Uses scripts/sound_dsp.py (zero pip dependencies) to generate 44.1 kHz 16-bit
+Uses scripts/generators/sound_dsp.py (zero pip dependencies) to generate 44.1 kHz 16-bit
 mono PCM and encode to OGG Vorbis (-q 5) under:
   src/main/resources/assets/shinobi/sounds/boss/*.ogg
 """
@@ -34,7 +34,7 @@ from sound_dsp import (
     white_noise,
 )
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 OUT_DIR = REPO_ROOT / "src/main/resources/assets/shinobi/sounds/boss"
 
 

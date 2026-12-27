@@ -20,7 +20,7 @@ import re
 import struct
 import sys
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SOUNDS_JAVA = os.path.join(REPO_ROOT, "src/main/java/com/hamzazengin/shinobi/sounds/NarutoSounds.java")
 SOUNDS_JSON = os.path.join(REPO_ROOT, "src/main/resources/assets/shinobi/sounds.json")
 SOUNDS_DIR = os.path.join(REPO_ROOT, "src/main/resources/assets/shinobi/sounds")

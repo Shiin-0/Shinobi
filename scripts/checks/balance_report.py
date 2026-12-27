@@ -12,7 +12,7 @@ STARTING_CHAKRA = 100.0
 MAX_CHAKRA_CONFIG = 1000.0
 TICKS_PER_SECOND = 20.0
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 JUTSU_DIR = REPO_ROOT / "src" / "main" / "resources" / "data" / "shinobi" / "jutsus"
 ABILITIES_DIR = REPO_ROOT / "src" / "main" / "java" / "com" / "hamzazengin" / "shinobi" / "abilities"
 NARUTO_ABILITIES_JAVA = ABILITIES_DIR / "NarutoAbilities.java"

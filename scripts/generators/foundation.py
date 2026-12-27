@@ -4,8 +4,8 @@ Audits and repairs foundation support layers (y=0) across all Naruto Mod
 structure .nbt files so no non-bridge structure piece has unsupported base columns.
 
 Usage:
-  python3 scripts/foundation.py          # Repair any unsupported base columns
-  python3 scripts/foundation.py --check  # Verify without modifying files
+  python3 scripts/generators/foundation.py          # Repair any unsupported base columns
+  python3 scripts/generators/foundation.py --check  # Verify without modifying files
 """
 import argparse
 import glob
@@ -15,7 +15,7 @@ import nbtlib
 from nbtlib.tag import Compound, Int, String
 
 STRUCT_DIR = os.path.join(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
     "src", "main", "resources", "data", "shinobi", "structure",
 )
 

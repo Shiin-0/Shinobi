@@ -10,7 +10,7 @@ import math
 import os
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TEX_ITEM = os.path.join(ROOT, "src", "main", "resources", "assets", "shinobi", "textures", "item")
 CONTACT_SHEET_PATH = (
     "/home/antigravity/.gemini/jetski/brain/v1/default/"
@@ -1858,7 +1858,7 @@ def build_all_icons():
     for name, cpal, sym, scr in hb_specs:
         icons[f"armor/headbands/{name}.png"] = ("Headbands", make_headband(cpal, sym, scr))
 
-    # --- Consumables, Paper Bomb & Materials (6; 14 3D weapon GUI icons are rendered by scripts/render_weapon_icons.py) ---
+    # --- Consumables, Paper Bomb & Materials (6; 14 3D weapon GUI icons are rendered by scripts/generators/render_weapon_icons.py) ---
     weapons = {
         "paperbomb": make_paperbomb(),
         "ichiraku_ramen": make_ichiraku_ramen(),

@@ -3,7 +3,7 @@
 Clean-room procedural DSP & foley synthesizer for Shinobi's 39 core, jutsu,
 and weapon sound effects (Phase 4A — Anime-Authentic & Realistic Foley).
 
-Uses scripts/sound_dsp.py (zero pip dependencies) to synthesize 44.1 kHz
+Uses scripts/generators/sound_dsp.py (zero pip dependencies) to synthesize 44.1 kHz
 16-bit mono PCM and encode to OGG Vorbis (-q 5).
 
 Outputs (39 files):
@@ -52,7 +52,7 @@ from sound_dsp import (
     white_noise,
 )
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 SOUNDS_ROOT = REPO_ROOT / "src/main/resources/assets/shinobi/sounds"
 
 

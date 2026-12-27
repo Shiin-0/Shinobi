@@ -8,7 +8,7 @@ import os
 import sys
 
 def main():
-    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     textures_dir = os.path.join(root, "src/main/resources/assets/shinobi/textures")
     models_dir = os.path.join(root, "src/main/resources/assets/shinobi/models")
     java_dir = os.path.join(root, "src/main/java")
