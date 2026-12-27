@@ -65,6 +65,9 @@ public class PacketHandler {
                 ServerDoubleJumpPacket::handle);
         registrar.playToServer(ServerSquadActionPacket.TYPE, ServerSquadActionPacket.STREAM_CODEC,
                 ServerSquadActionPacket::handle);
+        registrar.playToServer(com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket.TYPE,
+                com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket.STREAM_CODEC,
+                com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket::handle);
 
         // --- S2C Payloads (client handlers bound in ClientPayloadHandler via RegisterClientPayloadHandlersEvent) ---
         registrar.playToClient(ClientJutsuEffectPacket.TYPE, ClientJutsuEffectPacket.STREAM_CODEC);
@@ -83,6 +86,8 @@ public class PacketHandler {
                 com.hamzazengin.shinobi.network.s2c.ClientVillageReputationSyncPacket.STREAM_CODEC);
         registrar.playToClient(com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket.TYPE,
                 com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket.STREAM_CODEC);
+        registrar.playToClient(com.hamzazengin.shinobi.network.s2c.ClientOpenSenseiScreenPacket.TYPE,
+                com.hamzazengin.shinobi.network.s2c.ClientOpenSenseiScreenPacket.STREAM_CODEC);
     }
 
     public static void sendToPlayer(CustomPacketPayload obj, ServerPlayer player) {

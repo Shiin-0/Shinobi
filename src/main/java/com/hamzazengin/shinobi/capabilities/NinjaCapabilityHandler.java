@@ -167,6 +167,14 @@ public class NinjaCapabilityHandler {
                     lastAmbushTick
             );
         }
+        net.minecraft.nbt.CompoundTag senseiTraining = original.getPersistentData()
+                .getCompoundOrEmpty(com.hamzazengin.shinobi.village.SenseiTrainingHelper.TRAINING_TAG);
+        if (!senseiTraining.isEmpty()) {
+            future.getPersistentData().put(
+                    com.hamzazengin.shinobi.village.SenseiTrainingHelper.TRAINING_TAG,
+                    senseiTraining.copy()
+            );
+        }
     }
 
     public static void applyDeathPenalty(INinjaData original, INinjaData future) {

@@ -37,6 +37,7 @@ public class ClientPayloadHandler {
         event.register(ClientElementalComboPacket.TYPE, ClientPayloadHandler::handleElementalCombo);
         event.register(ClientVillageReputationSyncPacket.TYPE, ClientPayloadHandler::handleVillageReputationSync);
         event.register(ClientVillageEntryPacket.TYPE, ClientPayloadHandler::handleVillageEntry);
+        event.register(ClientOpenSenseiScreenPacket.TYPE, ClientPayloadHandler::handleOpenSenseiScreen);
     }
 
     public static void handleJutsuEffect(final ClientJutsuEffectPacket msg, final IPayloadContext context) {
@@ -129,5 +130,9 @@ public class ClientPayloadHandler {
     public static void handleVillageEntry(final ClientVillageEntryPacket msg, final IPayloadContext context) {
         context.enqueueWork(() -> com.hamzazengin.shinobi.client.gui.VillageEntryBannerHud.show(
                 msg.villageId(), msg.score()));
+    }
+
+    public static void handleOpenSenseiScreen(final ClientOpenSenseiScreenPacket msg, final IPayloadContext context) {
+        context.enqueueWork(() -> com.hamzazengin.shinobi.client.gui.ClientScreenBridge.openOrUpdateSenseiScreen(msg));
     }
 }

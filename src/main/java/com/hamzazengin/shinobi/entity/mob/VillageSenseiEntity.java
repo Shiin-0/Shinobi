@@ -263,15 +263,9 @@ public class VillageSenseiEntity extends PathfinderMob implements NinjaJutsuUser
      */
     protected void onValidPlayerInteract(ServerPlayer player, VillageReputationTier tier) {
         ShinobiVillage village = this.getVillage();
-        Component senseiTitle = this.getDisplayName();
-        Component tierName = Component.translatable(tier.getTranslationKey()).withColor(tier.getColor());
-        Component elementName = Component.translatable("naruto.element." + village.getElement().getName());
-        player.sendSystemMessage(Component.translatable(
-                "shinobi.sensei.greeting",
-                senseiTitle, tierName, elementName
-        ).withStyle(ChatFormatting.AQUA));
-        this.level().playSound(null, this.blockPosition(), SoundEvents.VILLAGER_AMBIENT,
-                SoundSource.NEUTRAL, 0.7F, 0.9F);
+        int repScore = VillageReputationService.getScore(player, village);
+        com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket.sendRefresh(
+                player, this, village, repScore, "", false);
     }
 
     @Override

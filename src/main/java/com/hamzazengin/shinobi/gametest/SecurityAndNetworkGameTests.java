@@ -155,6 +155,37 @@ final class SecurityAndNetworkGameTests {
             entryBuf.release();
         }
 
+        FriendlyByteBuf senseiOpenBuf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            var sampleOffer = new com.hamzazengin.shinobi.village.SenseiTradeOffer(
+                    "konoha_headband", "shinobi:headband_leaf", 1, 12, "", 0, "ALLY", "GENIN");
+            var pkt = new com.hamzazengin.shinobi.network.s2c.ClientOpenSenseiScreenPacket(
+                    77, "konoha", 250, 1, 2, 12000L, java.util.List.of(sampleOffer), "", false);
+            com.hamzazengin.shinobi.network.s2c.ClientOpenSenseiScreenPacket.encode(senseiOpenBuf, pkt);
+            var decoded = com.hamzazengin.shinobi.network.s2c.ClientOpenSenseiScreenPacket.decode(senseiOpenBuf);
+            helper.assertTrue(decoded.type().equals(com.hamzazengin.shinobi.network.s2c.ClientOpenSenseiScreenPacket.TYPE),
+                    "sensei open packet type");
+            helper.assertValueEqual(decoded.senseiEntityId(), 77, "sensei entity id");
+            helper.assertValueEqual(decoded.villageId(), "konoha", "sensei village id");
+            helper.assertValueEqual(decoded.offers().size(), 1, "sensei offer count");
+        } finally {
+            senseiOpenBuf.release();
+        }
+
+        FriendlyByteBuf senseiActBuf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            var pkt = new com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket(
+                    com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket.Action.TRAIN_JUTSU,
+                    77, "shinobi:fireball");
+            com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket.encode(senseiActBuf, pkt);
+            var decoded = com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket.decode(senseiActBuf);
+            helper.assertTrue(decoded.type().equals(com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket.TYPE),
+                    "sensei action packet type");
+            helper.assertValueEqual(decoded.targetId(), "shinobi:fireball", "sensei action targetId");
+        } finally {
+            senseiActBuf.release();
+        }
+
         helper.succeed();
     }
 }
