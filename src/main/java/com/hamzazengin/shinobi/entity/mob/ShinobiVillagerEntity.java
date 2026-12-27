@@ -46,8 +46,54 @@ import java.util.Optional;
 public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
 
     public static final long RESTOCK_INTERVAL_TICKS = 12000L;
+    public static final int DEFAULT_HOME_RADIUS = 36;
+    public static final double GUARD_ALERT_RADIUS = 28.0D;
+
+    public enum VillagerRole {
+        SUPPLIER("supplier"),
+        ARTISAN("artisan"),
+        CIVILIAN("civilian");
+
+        private final String id;
+
+        VillagerRole(String id) {
+            this.id = id;
+        }
+
+        public String getId() {
+            return this.id;
+        }
+
+        public static VillagerRole fromId(@Nullable String raw) {
+            if (raw != null) {
+                String lower = raw.toLowerCase(java.util.Locale.ROOT);
+                for (VillagerRole role : values()) {
+                    if (role.id.equals(lower)) {
+                        return role;
+                    }
+                }
+            }
+            return CIVILIAN;
+        }
+
+        public static VillagerRole fromUuid(@Nullable java.util.UUID uuid) {
+            if (uuid == null) {
+                return CIVILIAN;
+            }
+            int bucket = Math.floorMod(uuid.hashCode(), 10);
+            if (bucket < 3) {
+                return SUPPLIER;
+            }
+            if (bucket < 6) {
+                return ARTISAN;
+            }
+            return CIVILIAN;
+        }
+    }
 
     private static final EntityDataAccessor<String> DATA_VILLAGE_TYPE =
+            SynchedEntityData.defineId(ShinobiVillagerEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_ROLE =
             SynchedEntityData.defineId(ShinobiVillagerEntity.class, EntityDataSerializers.STRING);
 
     private final VillageNinjaEntity.VillageType fixedVillageType;
@@ -57,6 +103,10 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
     private MerchantOffers offers;
     private int villagerXp = 0;
     private long lastRestockGameTime = -1L;
+    @Nullable
+    private net.minecraft.core.BlockPos homePos;
+    private int homeRadius = DEFAULT_HOME_RADIUS;
+    private boolean roleAssigned = false;
 
     public ShinobiVillagerEntity(EntityType<? extends PathfinderMob> type, Level level,
                                  VillageNinjaEntity.VillageType villageType) {
@@ -69,6 +119,7 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_VILLAGE_TYPE, VillageNinjaEntity.VillageType.KONOHA.getId());
+        builder.define(DATA_ROLE, VillagerRole.CIVILIAN.getId());
     }
 
     public VillageNinjaEntity.VillageType getVillageType() {
@@ -78,6 +129,41 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
     public void setVillageType(VillageNinjaEntity.VillageType type) {
         VillageNinjaEntity.VillageType resolved = type != null ? type : this.fixedVillageType;
         this.entityData.set(DATA_VILLAGE_TYPE, resolved.getId());
+    }
+
+    public VillagerRole getRole() {
+        return VillagerRole.fromId(this.entityData.get(DATA_ROLE));
+    }
+
+    public void setRole(VillagerRole role) {
+        VillagerRole resolved = role != null ? role : VillagerRole.CIVILIAN;
+        this.entityData.set(DATA_ROLE, resolved.getId());
+        this.roleAssigned = true;
+    }
+
+    @Nullable
+    public net.minecraft.core.BlockPos getHomePos() {
+        return this.homePos;
+    }
+
+    public void setHomePos(@Nullable net.minecraft.core.BlockPos pos) {
+        this.homePos = pos != null ? pos.immutable() : null;
+    }
+
+    public int getHomeRadius() {
+        return this.homeRadius;
+    }
+
+    public void setHomeRadius(int radius) {
+        this.homeRadius = Math.max(8, Math.min(96, radius));
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        net.minecraft.world.entity.ai.navigation.GroundPathNavigation nav =
+                new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(this, level);
+        nav.setCanOpenDoors(true);
+        return nav;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -93,9 +179,13 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.35D));
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, RogueNinjaEntity.class, 10.0F, 1.15D, 1.35D));
         this.goalSelector.addGoal(2, new AvoidEntityGoal<>(this, AkatsukiNinjaEntity.class, 10.0F, 1.15D, 1.35D));
-        this.goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, 0.85D));
-        this.goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(3, new com.hamzazengin.shinobi.entity.ai.VillageNpcRoutineGoals.VillagerNightShelterGoal(
+                this, this::getHomePos, 1.05D));
+        this.goalSelector.addGoal(4, new com.hamzazengin.shinobi.entity.ai.VillageNpcRoutineGoals.ReturnToHomeGoal(
+                this, this::getHomePos, this::getHomeRadius, 0.95D));
+        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.85D));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
     }
 
     @Override
@@ -109,21 +199,98 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
                                         @Nullable SpawnGroupData spawnData) {
         SpawnGroupData data = super.finalizeSpawn(level, difficulty, reason, spawnData);
         this.setVillageType(this.fixedVillageType);
-        this.offers = buildVillageOffers(this.fixedVillageType);
+        if (!this.roleAssigned) {
+            this.setRole(VillagerRole.fromUuid(this.getUUID()));
+        }
+        if (this.homePos == null) {
+            this.setHomePos(this.blockPosition());
+        }
+        this.offers = buildRoleOffers(this.getRole(), this.fixedVillageType,
+                com.hamzazengin.shinobi.village.VillageReputationTier.OUTSIDER);
         this.setPersistenceRequired();
         return data;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean damaged = super.hurtServer(level, source, amount);
+        if (damaged && source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && attacker != this) {
+            alertNearbyGuards(level, attacker);
+        }
+        return damaged;
+    }
+
+    private void alertNearbyGuards(ServerLevel level, net.minecraft.world.entity.LivingEntity attacker) {
+        if (attacker instanceof Player player && (player.isCreative() || player.isSpectator())) {
+            return;
+        }
+        if (attacker instanceof VillageNinjaEntity || attacker instanceof ShinobiVillagerEntity) {
+            return;
+        }
+        if (com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(this, attacker)) {
+            return;
+        }
+        net.minecraft.world.phys.AABB searchBox = this.getBoundingBox().inflate(GUARD_ALERT_RADIUS);
+        for (VillageNinjaEntity guard : level.getEntitiesOfClass(VillageNinjaEntity.class, searchBox)) {
+            if (!guard.isAlive()) {
+                continue;
+            }
+            if (guard.getVillageType() == this.getVillageType() || guard.getTarget() == null) {
+                guard.setTarget(attacker);
+            }
+        }
     }
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (this.isAlive() && this.getTradingPlayer() == null && !player.isSecondaryUseActive()) {
             if (!this.level().isClientSide()) {
+                if (!this.roleAssigned) {
+                    this.setRole(VillagerRole.fromUuid(this.getUUID()));
+                }
+                com.hamzazengin.shinobi.village.ShinobiVillage village =
+                        com.hamzazengin.shinobi.village.ShinobiVillage.fromVillageType(this.getVillageType());
+                com.hamzazengin.shinobi.village.VillageReputationTier tier =
+                        com.hamzazengin.shinobi.village.VillageReputationService.getTier(player, village);
+                if (tier.isHostile()) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "shinobi.villager.trade_refused",
+                            net.minecraft.network.chat.Component.translatable(village.getTranslationKey())
+                    ).withStyle(net.minecraft.ChatFormatting.RED));
+                    return InteractionResult.SUCCESS;
+                }
+                if (this.getRole() == VillagerRole.CIVILIAN) {
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                            "shinobi.villager.civilian_tip",
+                            net.minecraft.network.chat.Component.translatable(village.getTranslationKey()),
+                            net.minecraft.network.chat.Component.translatable(tier.getTranslationKey())
+                    ).withStyle(net.minecraft.ChatFormatting.GRAY));
+                    return InteractionResult.SUCCESS;
+                }
+                MerchantOffers dynamicOffers = buildRoleOffers(this.getRole(), this.getVillageType(), tier);
+                if (!dynamicOffers.isEmpty()) {
+                    this.offers = dynamicOffers;
+                }
                 this.setTradingPlayer(player);
-                this.openTradingScreen(player, this.getDisplayName(), 1);
+                this.openTradingScreen(player, net.minecraft.network.chat.Component.translatable(
+                        "shinobi.villager.role." + this.getRole().getId()), 1);
             }
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
+    }
+
+    public static MerchantOffers buildRoleOffers(VillagerRole role,
+                                                 VillageNinjaEntity.VillageType villageType,
+                                                 com.hamzazengin.shinobi.village.VillageReputationTier tier) {
+        if (role == VillagerRole.CIVILIAN) {
+            return new MerchantOffers();
+        }
+        MerchantOffers loaded = com.hamzazengin.shinobi.village.VillagerTradeDataManager.buildOffers(role, villageType, tier);
+        if (!loaded.isEmpty()) {
+            return loaded;
+        }
+        return buildVillageOffers(villageType);
     }
 
     @Override
@@ -226,6 +393,15 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putString("VillageType", this.getVillageType().getId());
+        output.putString("VillagerRole", this.getRole().getId());
+        output.putBoolean("RoleAssigned", this.roleAssigned);
+        if (this.homePos != null) {
+            output.putBoolean("HasHomePos", true);
+            output.putInt("HomeX", this.homePos.getX());
+            output.putInt("HomeY", this.homePos.getY());
+            output.putInt("HomeZ", this.homePos.getZ());
+        }
+        output.putInt("HomeRadius", this.homeRadius);
         output.putInt("VillagerXp", this.villagerXp);
         output.putLong("LastRestockGameTime", this.lastRestockGameTime);
         if (this.offers != null && !this.offers.isEmpty()) {
@@ -238,6 +414,23 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
         super.readAdditionalSaveData(input);
         this.setVillageType(VillageNinjaEntity.VillageType.fromId(
                 input.getStringOr("VillageType", this.fixedVillageType.getId())));
+        boolean hadRole = input.getBooleanOr("RoleAssigned", false);
+        String savedRole = input.getStringOr("VillagerRole", "");
+        if (hadRole || !savedRole.isBlank()) {
+            this.setRole(VillagerRole.fromId(savedRole));
+        } else {
+            this.setRole(VillagerRole.fromUuid(this.getUUID()));
+        }
+        if (input.getBooleanOr("HasHomePos", false)) {
+            this.setHomePos(new net.minecraft.core.BlockPos(
+                    input.getIntOr("HomeX", this.blockPosition().getX()),
+                    input.getIntOr("HomeY", this.blockPosition().getY()),
+                    input.getIntOr("HomeZ", this.blockPosition().getZ())
+            ));
+        } else {
+            this.setHomePos(this.blockPosition());
+        }
+        this.setHomeRadius(input.getIntOr("HomeRadius", DEFAULT_HOME_RADIUS));
         this.villagerXp = input.getIntOr("VillagerXp", 0);
         this.lastRestockGameTime = input.getLongOr("LastRestockGameTime", -1L);
         input.read("Offers", MerchantOffers.CODEC).ifPresent(loaded -> this.offers = loaded);

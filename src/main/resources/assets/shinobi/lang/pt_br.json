@@ -1154,5 +1154,12 @@
   "shinobi.command.reputation.add": "Reputação de %s com %s alterada em %s -> %s (%s)",
   "shinobi.command.reputation.unknown_village": "Aldeia desconhecida: %s (esperado: konoha, suna, kiri, kumo ou iwa)",
   "shinobi.configuration.showVillageEntryBanner": "Banner de Entrada na Aldeia",
-  "shinobi.configuration.showVillageEntryBanner.tooltip": "Exibe um banner minimalista no topo central ao entrar em uma das cinco Grandes Aldeias Shinobi."
+  "shinobi.configuration.showVillageEntryBanner.tooltip": "Exibe um banner minimalista no topo central ao entrar em uma das cinco Grandes Aldeias Shinobi.",
+  "shinobi.villager.role.supplier": "Supridor da Aldeia",
+  "shinobi.villager.role.artisan": "Artesão da Aldeia",
+  "shinobi.villager.role.civilian": "Aldeão",
+  "shinobi.ninja.rank.chunin": "Guarda Chunin",
+  "shinobi.ninja.rank.jonin": "Guarda Jonin",
+  "shinobi.villager.trade_refused": "%s se recusa a negociar com você enquanto estiver Hostil.",
+  "shinobi.villager.civilian_tip": "%s (%s) — Confira o quadro de missões na praça para melhorar sua reputação."
 }

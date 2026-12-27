@@ -1154,5 +1154,12 @@
   "shinobi.command.reputation.add": "%sの%sでの評判を%s変更 -> %s（%s）",
   "shinobi.command.reputation.unknown_village": "不明な里：%s（konoha、suna、kiri、kumo、iwaのいずれか）",
   "shinobi.configuration.showVillageEntryBanner": "里進入バナー",
-  "shinobi.configuration.showVillageEntryBanner.tooltip": "五大忍びの里のいずれかに入った時、画面上部中央にシンプルなバナーを表示します。"
+  "shinobi.configuration.showVillageEntryBanner.tooltip": "五大忍びの里のいずれかに入った時、画面上部中央にシンプルなバナーを表示します。",
+  "shinobi.villager.role.supplier": "里の補給係",
+  "shinobi.villager.role.artisan": "里の職人",
+  "shinobi.villager.role.civilian": "村人",
+  "shinobi.ninja.rank.chunin": "中忍警備",
+  "shinobi.ninja.rank.jonin": "上忍警備",
+  "shinobi.villager.trade_refused": "敵対中のため、%sは取引を拒否しています。",
+  "shinobi.villager.civilian_tip": "%s（%s）— 評判を上げるには広場の任務掲示板を確認してください。"
 }

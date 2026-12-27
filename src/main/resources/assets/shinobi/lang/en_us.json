@@ -1154,5 +1154,12 @@
   "shinobi.command.reputation.add": "Changed %s's standing with %s by %s -> %s (%s)",
   "shinobi.command.reputation.unknown_village": "Unknown village: %s (expected konoha, suna, kiri, kumo, or iwa)",
   "shinobi.configuration.showVillageEntryBanner": "Village Entry Banner",
-  "shinobi.configuration.showVillageEntryBanner.tooltip": "Show a minimalist top-center banner when entering one of the five Great Shinobi Villages."
+  "shinobi.configuration.showVillageEntryBanner.tooltip": "Show a minimalist top-center banner when entering one of the five Great Shinobi Villages.",
+  "shinobi.villager.role.supplier": "Village Supplier",
+  "shinobi.villager.role.artisan": "Village Artisan",
+  "shinobi.villager.role.civilian": "Villager",
+  "shinobi.ninja.rank.chunin": "Chunin Guard",
+  "shinobi.ninja.rank.jonin": "Jonin Guard",
+  "shinobi.villager.trade_refused": "%s refuses to trade with you while you are Hostile.",
+  "shinobi.villager.civilian_tip": "%s (%s) — Check the mission board in the plaza to raise your standing."
 }

@@ -126,13 +126,54 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
         }
     }
 
+    public static final int DEFAULT_HOME_RADIUS = 48;
+
+    public enum NinjaRankVariant {
+        CHUNIN("chunin"),
+        JONIN("jonin");
+
+        private final String id;
+
+        NinjaRankVariant(String id) {
+            this.id = id;
+        }
+
+        public String getId() {
+            return this.id;
+        }
+
+        public boolean isJonin() {
+            return this == JONIN;
+        }
+
+        public static NinjaRankVariant fromId(@Nullable String raw) {
+            if (raw != null && "jonin".equalsIgnoreCase(raw.trim())) {
+                return JONIN;
+            }
+            return CHUNIN;
+        }
+
+        public static NinjaRankVariant fromUuid(@Nullable java.util.UUID uuid) {
+            if (uuid == null) {
+                return CHUNIN;
+            }
+            return Math.floorMod(uuid.hashCode(), 4) == 0 ? JONIN : CHUNIN;
+        }
+    }
+
     private static final EntityDataAccessor<String> DATA_VILLAGE_TYPE =
+            SynchedEntityData.defineId(VillageNinjaEntity.class, EntityDataSerializers.STRING);
+    private static final EntityDataAccessor<String> DATA_RANK_VARIANT =
             SynchedEntityData.defineId(VillageNinjaEntity.class, EntityDataSerializers.STRING);
 
     private final NinjaJutsuCooldowns jutsuCooldowns = new NinjaJutsuCooldowns(45);
     private int kunaiCooldown = 40;
     @Nullable
     private final VillageType fixedVillageType;
+    @Nullable
+    private BlockPos homePos;
+    private int homeRadius = DEFAULT_HOME_RADIUS;
+    private boolean rankAssigned = false;
 
     public VillageNinjaEntity(EntityType<? extends PathfinderMob> type, Level level) {
         this(type, level, null);
@@ -152,6 +193,7 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_VILLAGE_TYPE, VillageType.KONOHA.getId());
+        builder.define(DATA_RANK_VARIANT, NinjaRankVariant.CHUNIN.getId());
     }
 
     public VillageType getVillageType() {
@@ -161,6 +203,58 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
     public void setVillageType(VillageType type) {
         VillageType resolved = this.fixedVillageType != null ? this.fixedVillageType : (type != null ? type : VillageType.KONOHA);
         this.entityData.set(DATA_VILLAGE_TYPE, resolved.getId());
+    }
+
+    public NinjaRankVariant getRankVariant() {
+        return NinjaRankVariant.fromId(this.entityData.get(DATA_RANK_VARIANT));
+    }
+
+    public boolean isJonin() {
+        return getRankVariant().isJonin();
+    }
+
+    public void setRankVariant(NinjaRankVariant rank) {
+        NinjaRankVariant resolved = rank != null ? rank : NinjaRankVariant.CHUNIN;
+        this.entityData.set(DATA_RANK_VARIANT, resolved.getId());
+        this.rankAssigned = true;
+        applyRankStats(resolved);
+    }
+
+    private void applyRankStats(NinjaRankVariant rank) {
+        boolean jonin = rank.isJonin();
+        var maxHp = this.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHp != null) {
+            maxHp.setBaseValue(jonin ? 75.0D : 60.0D);
+            if (this.getHealth() > this.getMaxHealth()) {
+                this.setHealth(this.getMaxHealth());
+            }
+        }
+        var armor = this.getAttribute(Attributes.ARMOR);
+        if (armor != null) {
+            armor.setBaseValue(jonin ? 8.0D : 6.0D);
+        }
+        var attack = this.getAttribute(Attributes.ATTACK_DAMAGE);
+        if (attack != null) {
+            attack.setBaseValue(jonin ? 8.0D : 6.5D);
+        }
+        this.xpReward = jonin ? 24 : 18;
+    }
+
+    @Nullable
+    public BlockPos getHomePos() {
+        return this.homePos;
+    }
+
+    public void setHomePos(@Nullable BlockPos pos) {
+        this.homePos = pos != null ? pos.immutable() : null;
+    }
+
+    public int getHomeRadius() {
+        return this.homeRadius;
+    }
+
+    public void setHomeRadius(int radius) {
+        this.homeRadius = Math.max(12, Math.min(96, radius));
     }
 
     @Override
@@ -180,11 +274,17 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new NinjaJutsuAttackGoal<>(this, () -> NinjaJutsuProfile.villagePreset(this.getVillageType().getId())));
+        this.goalSelector.addGoal(2, new NinjaJutsuAttackGoal<>(this,
+                () -> NinjaJutsuProfile.villagePreset(this.getVillageType().getId(), this.isJonin())));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.25D, false));
-        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0D));
-        this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 10.0F));
-        this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(4, new com.hamzazengin.shinobi.entity.ai.VillageNpcRoutineGoals.ReturnToHomeGoal(
+                this, this::getHomePos, this::getHomeRadius, 1.05D));
+        this.goalSelector.addGoal(5, new com.hamzazengin.shinobi.entity.ai.VillageNpcRoutineGoals.NinjaTrainingDummyGoal(this));
+        this.goalSelector.addGoal(6, new com.hamzazengin.shinobi.entity.ai.VillageNpcRoutineGoals.NinjaNightPatrolGoal(
+                this, this::getHomePos));
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 1.0D));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 10.0F));
+        this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, AkatsukiNinjaEntity.class, true));
@@ -228,7 +328,14 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
             resolved = VillageType.fromBiome(biomeHolder);
         }
         this.setVillageType(resolved);
+        if (!this.rankAssigned) {
+            this.setRankVariant(NinjaRankVariant.fromUuid(this.getUUID()));
+        }
+        if (this.homePos == null) {
+            this.setHomePos(this.blockPosition());
+        }
         this.equipForVillage(resolved, level.getRandom());
+        this.setHealth(this.getMaxHealth());
         this.setPersistenceRequired();
         return data;
     }
@@ -250,18 +357,16 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
         };
         this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(headband));
         this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(vest));
-        this.setDropChance(EquipmentSlot.HEAD, 0.05F);
-        this.setDropChance(EquipmentSlot.CHEST, 0.04F);
+        this.setDropChance(EquipmentSlot.HEAD, 0.0F);
+        this.setDropChance(EquipmentSlot.CHEST, 0.0F);
 
-        int roll = random.nextInt(3);
-        if (roll == 0) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.KUNAI.get()));
-        } else if (roll == 1) {
+        if (this.isJonin()) {
             this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.ANBU_TANTO.get()));
-            this.setDropChance(EquipmentSlot.MAINHAND, 0.03F);
         } else {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
+            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(
+                    random.nextBoolean() ? ShinobiItems.KUNAI.get() : ShinobiItems.SHURIKEN.get()));
         }
+        this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
     public static boolean shouldEquipDefaultGear(boolean mainHandEmpty, boolean chestEmpty, boolean headEmpty) {
@@ -270,7 +375,9 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
 
     @Override
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
-        return new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
+        var nav = new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
+        nav.setCanOpenDoors(true);
+        return nav;
     }
 
     @Override
@@ -316,12 +423,38 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putString("VillageType", this.getVillageType().getId());
+        output.putString("NinjaRankVariant", this.getRankVariant().getId());
+        output.putBoolean("RankAssigned", this.rankAssigned);
+        if (this.homePos != null) {
+            output.putBoolean("HasHomePos", true);
+            output.putInt("HomeX", this.homePos.getX());
+            output.putInt("HomeY", this.homePos.getY());
+            output.putInt("HomeZ", this.homePos.getZ());
+        }
+        output.putInt("HomeRadius", this.homeRadius);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         this.setVillageType(VillageType.fromId(input.getStringOr("VillageType", VillageType.KONOHA.getId())));
+        boolean hadRank = input.getBooleanOr("RankAssigned", false);
+        String savedRank = input.getStringOr("NinjaRankVariant", "");
+        if (hadRank || !savedRank.isBlank()) {
+            this.setRankVariant(NinjaRankVariant.fromId(savedRank));
+        } else {
+            this.setRankVariant(NinjaRankVariant.fromUuid(this.getUUID()));
+        }
+        if (input.getBooleanOr("HasHomePos", false)) {
+            this.setHomePos(new BlockPos(
+                    input.getIntOr("HomeX", this.blockPosition().getX()),
+                    input.getIntOr("HomeY", this.blockPosition().getY()),
+                    input.getIntOr("HomeZ", this.blockPosition().getZ())
+            ));
+        } else {
+            this.setHomePos(this.blockPosition());
+        }
+        this.setHomeRadius(input.getIntOr("HomeRadius", DEFAULT_HOME_RADIUS));
     }
 
     @Override

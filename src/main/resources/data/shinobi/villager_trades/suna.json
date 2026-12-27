@@ -1,0 +1,9 @@
+{
+  "role": "supplier",
+  "village": "suna",
+  "trades": [
+    { "cost_item": "minecraft:sandstone", "cost_count": 24, "result_item": "minecraft:emerald", "result_count": 1, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:cactus", "cost_count": 16, "result_item": "minecraft:emerald", "result_count": 1, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 2, "result_item": "shinobi:senbon", "result_count": 12, "max_uses": 16, "xp": 2 }
+  ]
+}

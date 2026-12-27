@@ -302,17 +302,39 @@ public class ShinobiRenderEvents {
         event.registerEntityRenderer(ShinobiEntities.CHAKRA_WOLF.get(), ChakraWolfRenderer::new);
 
         // Village Defenders & Villagers (11)
-        event.registerEntityRenderer(ShinobiEntities.VILLAGE_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "village_ninja"));
-        event.registerEntityRenderer(ShinobiEntities.KONOHA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_ninja"));
-        event.registerEntityRenderer(ShinobiEntities.SUNA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "suna_ninja"));
-        event.registerEntityRenderer(ShinobiEntities.KIRI_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kiri_ninja"));
-        event.registerEntityRenderer(ShinobiEntities.KUMO_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kumo_ninja"));
-        event.registerEntityRenderer(ShinobiEntities.IWA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "iwa_ninja"));
-        event.registerEntityRenderer(ShinobiEntities.KONOHA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_villager"));
-        event.registerEntityRenderer(ShinobiEntities.SUNA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "suna_villager"));
-        event.registerEntityRenderer(ShinobiEntities.KIRI_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kiri_villager"));
-        event.registerEntityRenderer(ShinobiEntities.KUMO_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kumo_villager"));
-        event.registerEntityRenderer(ShinobiEntities.IWA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "iwa_villager"));
+        event.registerEntityRenderer(ShinobiEntities.VILLAGE_NINJA.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, e -> com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer.resolveNinjaTexture(e, true)));
+        event.registerEntityRenderer(ShinobiEntities.KONOHA_NINJA.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, e -> com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer.resolveNinjaTexture(e, false)));
+        event.registerEntityRenderer(ShinobiEntities.SUNA_NINJA.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, e -> com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer.resolveNinjaTexture(e, false)));
+        event.registerEntityRenderer(ShinobiEntities.KIRI_NINJA.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, e -> com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer.resolveNinjaTexture(e, false)));
+        event.registerEntityRenderer(ShinobiEntities.KUMO_NINJA.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, e -> com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer.resolveNinjaTexture(e, false)));
+        event.registerEntityRenderer(ShinobiEntities.IWA_NINJA.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, e -> com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer.resolveNinjaTexture(e, false)));
+        event.registerEntityRenderer(ShinobiEntities.KONOHA_VILLAGER.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer::resolveVillagerTexture));
+        event.registerEntityRenderer(ShinobiEntities.SUNA_VILLAGER.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer::resolveVillagerTexture));
+        event.registerEntityRenderer(ShinobiEntities.KIRI_VILLAGER.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer::resolveVillagerTexture));
+        event.registerEntityRenderer(ShinobiEntities.KUMO_VILLAGER.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer::resolveVillagerTexture));
+        event.registerEntityRenderer(ShinobiEntities.IWA_VILLAGER.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer::resolveVillagerTexture));
 
         // Utility Entities
         event.registerEntityRenderer(ShinobiEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

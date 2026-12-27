@@ -226,6 +226,9 @@ public class PlayerEvents {
             PlayerEquipmentBonusHandler.applyVillageAndKageAuras(serverLevel, serverPlayer);
             com.hamzazengin.shinobi.village.VillageReputationService.tickVillageEntry(serverPlayer);
         }
+        if (staggeredTime % 2400L == 0L) {
+            com.hamzazengin.shinobi.village.VillagePopulationManager.tickMaintenance(serverPlayer);
+        }
     }
 
     @SubscribeEvent

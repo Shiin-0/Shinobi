@@ -73,6 +73,10 @@ public final class WorldProtectionHelper {
             return false;
         }
 
+        if (controller instanceof com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity) {
+            return false;
+        }
+
         if (controller != null && !(controller instanceof ServerPlayer) && !EventHooks.canEntityGrief(serverLevel, controller)) {
             return false;
         }
@@ -124,6 +128,10 @@ public final class WorldProtectionHelper {
 
         Entity controller = resolveControllingEntity(serverLevel, source);
         if (source != null && controller == null) {
+            return false;
+        }
+
+        if (controller instanceof com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity) {
             return false;
         }
 
