@@ -6,6 +6,40 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-27
+
+### Added
+- **Phase 1 — Data-Driven Visual Jutsu Tree in `JutsuTab` (#77):**
+  - Replaced the flat paginated jutsu list with a minimalist dark-themed visual node tree covering 100% of registered abilities (`48/48`) across 3 categories (`Elemental`, `Clan`, `Core & Special`).
+  - Added pure, headless-testable tree model & DAG layout (`JutsuTreeCategory`, `JutsuTreeNode`, `JutsuTreeEdge`, `JutsuTreeLayout`, `JutsuTreeModel`, `NodeVisualState`) with non-overlapping placement, scissor clipping, drag-pan/scroll, prerequisite edges (`M150`/`MS`), T1–T5 mastery indicators, clan filter (`My Clan / All Clans`), and 8-slot quick loadout assignment/removal.
+  - Exposed read-only metadata helpers in `JutsuUnlockRules` (`getEffectiveRequiredClanPath`, `isEffectivelyScrollRequired`) without changing unlock runtime behavior.
+  - Added `JutsuTreeLayoutTest` verifying full coverage, DAG acyclicity, zero overlap, clan ordering/filtering, node visual states, and viewport hitbox clamping.
+- **Phase 2 — Elemental Combo HUD Feedback, Effects & Anti-Farm Rewards (#78):**
+  - Unified all 8 elemental synergies (`ELECTROCUTION`, `GROUNDING`, `FLAME_TEMPEST`, `MOLTEN_IMPACT`, `STEAM_BURST`, `GALE_SURGE`, `MUD_QUAGMIRE`, `ASH_DETONATION`) under `ElementalComboType`.
+  - Added `ElementalComboRewards` with an 80-tick (4s) per-player/per-combo anti-farm cooldown: enemy hits grant `+5.0F` Chakra XP and `+2` mastery; environmental triggers grant `+1.5F` Chakra XP only. Cleaned up on logout and server stop.
+  - Added S2C `ClientElementalComboPacket` (`PROTOCOL_VERSION = "3"` preserved), minimalist top-center `ElementalComboHud` (monotonic `System.nanoTime()` fade, `TOP_CENTER` target HUD avoidance, replaces redundant actionbar combo text), combo-specific particle bursts & layered existing sounds, and `showElementalComboHud` client config (`default: true`).
+  - Added `ElementalComboFeedbackTest` covering catalog integrity, anti-farm cooldowns, codec round-trips, and HUD lifecycle.
+- **Phase 3 — Tactical Synergy Passives for All 4 Summoning Contracts (#79):**
+  - Added leak-safe `SummonSynergyHelper` centralizing durations, caps, owner isolation, non-stacking duration refresh, and entity/player/server cleanup.
+  - **Toad (`toad`):** Toad Slam applies `TOAD_OIL` (120t); consumed once by owner's fire attacks for `+25%` bonus damage (capped at `+8.0F`) + `60t` ignition.
+  - **Snake (`snake`):** Venomous Strike applies `SNAKE_VENOM` (100t); owner's direct melee/weapon hits deal `×1.18`.
+  - **Slug (`slug`):** Heal Pulse restores `+8.0F` Chakra to owner (`+5.0F` nearby squad allies) and grants `80t` of `×1.25` passive chakra regen via `ChakraStaminaLogic`.
+  - **Ninken (`ninken`):** Strikes apply `NINKEN_MARK` (120t) + `MobEffects.GLOWING` (120t) for `×1.15` damage from owner/clones/summons.
+  - Added `SummonSynergyTest` covering all 4 synergies, caps, ownership isolation, expiry, and cleanup.
+- **Phase 4 — Zero-Lag Hand-Seal Rhythm Pulse & Client Setting (#80):**
+  - Added pure `HandSealRhythmProfile` mapping abilities deterministically to 0 (`leap`/`water_walk`), 1 (`kawarimi`, basic dōjutsu, channels), 2 (standard Genin/Chunin), or 3 (Jonin–Kage signatures) beats with smart fallback for future abilities.
+  - Reused `HandSealRhythmProfile` inside `ServerAbilityActivatePacket#playQuickHandSealSequence` (eliminating duplicate seal sounds) and added monotonic `HandSealRhythmManager` driving a subtle non-obstructing chakra pulse in `FirstPersonJutsuRenderer` via existing `hand_seal_spark` (`PROTOCOL_VERSION = "3"` preserved).
+  - Added `enableHandSealRhythm` client config (`default: true`) and `HandSealRhythmTest`.
+
+### Changed & Improved
+- Expanded all 8 language files (`de_de`, `en_us`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`, `tr_tr`) to exact **`1130`-key parity** (`119` config i18n keys), including all tree labels, combo HUD/effect keys, summon synergy tooltips on `SummoningContractScrollItem`, and new client config options.
+- Updated `03-clans-dojutsu-jutsus.md` and `07-tips-and-audio.md` across all 8 in-game guide locales (preserving the 7-chapter structure with zero orphan `.md` files) and synced `docs/guide/03-jutsular-ve-savas.md` and `docs/guide/06-komutlar-ayarlar-ve-sss.md` (#80).
+
+### Refactored & Chore
+- Reorganized repository scripts and cleaned up repo hygiene (#74).
+- Standardized remaining `Naruto*` class names to `Shinobi*` and documented architecture (#75).
+- Split `ShinobiModGameTests` into domain-focused GameTest classes (#76).
+
 ## [1.1.1] - 2026-12-27
 
 ### Security & Multiplayer
@@ -95,7 +129,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - World generation for 5 hidden villages and 5 landmarks, plus rank-based missions and rogue shinobi/boss encounters.
 - Complete 8-language localization, clean procedural assets, and automated unit/GameTest suites.
 
-[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/Shiin-0/Shinobi/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Shiin-0/Shinobi/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Shiin-0/Shinobi/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/Shiin-0/Shinobi/releases/tag/v1.0.0
