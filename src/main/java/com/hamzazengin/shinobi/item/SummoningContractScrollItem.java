@@ -109,6 +109,9 @@ public class SummoningContractScrollItem extends Item {
         ).withStyle(ChatFormatting.GOLD));
         tooltipAdder.accept(Component.translatable("item.shinobi.summoning_contract_scroll.desc")
                 .withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.translatable(
+                com.hamzazengin.shinobi.entity.SummoningContract.fromId(contract).getSynergyTranslationKey()
+        ).withStyle(ChatFormatting.AQUA));
         super.appendHoverText(stack, context, display, tooltipAdder, flag);
     }
 }

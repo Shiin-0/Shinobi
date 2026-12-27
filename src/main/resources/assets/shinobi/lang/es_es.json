@@ -1122,5 +1122,9 @@
   "shinobi.combo.effect.earth_water": "Lentitud II",
   "shinobi.combo.effect.ash_detonation": "Explosión",
   "shinobi.configuration.showElementalComboHud": "HUD de Combos Elementales",
-  "shinobi.configuration.showElementalComboHud.tooltip": "Muestra una insignia compacta arriba al centro al activar un combo elemental."
+  "shinobi.configuration.showElementalComboHud.tooltip": "Muestra una insignia compacta arriba al centro al activar un combo elemental.",
+  "tooltip.shinobi.summon_synergy.ninken": "Sinergia: Marca presa (Brillo, ×1.15 daño del dueño).",
+  "tooltip.shinobi.summon_synergy.toad": "Sinergia: Golpe cubre de aceite (+25% daño fuego, máx +8).",
+  "tooltip.shinobi.summon_synergy.snake": "Sinergia: Veneno debilita (×1.18 daño cuerpo a cuerpo).",
+  "tooltip.shinobi.summon_synergy.slug": "Sinergia: Pulso da +8 CP (+5 aliados) y ×1.25 regen."
 }

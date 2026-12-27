@@ -33,6 +33,10 @@ public enum SummoningContract {
         return "summon.shinobi." + this.id;
     }
 
+    public String getSynergyTranslationKey() {
+        return "tooltip.shinobi.summon_synergy." + this.id;
+    }
+
     public double getHealthMultiplier() {
         return this.healthMultiplier;
     }

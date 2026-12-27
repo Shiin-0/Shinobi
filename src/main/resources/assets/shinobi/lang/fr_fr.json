@@ -1122,5 +1122,9 @@
   "shinobi.combo.effect.earth_water": "Lenteur II",
   "shinobi.combo.effect.ash_detonation": "Explosion",
   "shinobi.configuration.showElementalComboHud": "HUD de Combos Élémentaires",
-  "shinobi.configuration.showElementalComboHud.tooltip": "Affiche un badge compact en haut au centre lors d'un combo élémentaire."
+  "shinobi.configuration.showElementalComboHud.tooltip": "Affiche un badge compact en haut au centre lors d'un combo élémentaire.",
+  "tooltip.shinobi.summon_synergy.ninken": "Synergie : Marque la proie (Surbrillance, ×1.15 dégâts).",
+  "tooltip.shinobi.summon_synergy.toad": "Synergie : Impact huileux (+25% dégâts feu, max +8).",
+  "tooltip.shinobi.summon_synergy.snake": "Synergie : Venin expose (×1.18 dégâts mêlée).",
+  "tooltip.shinobi.summon_synergy.slug": "Synergie : Onde rend +8 CP (+5 alliés) et ×1.25 régén."
 }

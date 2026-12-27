@@ -1122,5 +1122,9 @@
   "shinobi.combo.effect.earth_water": "Slow II",
   "shinobi.combo.effect.ash_detonation": "Blast",
   "shinobi.configuration.showElementalComboHud": "Elemental Combo HUD",
-  "shinobi.configuration.showElementalComboHud.tooltip": "Show a compact top-center badge when an elemental jutsu combo triggers."
+  "shinobi.configuration.showElementalComboHud.tooltip": "Show a compact top-center badge when an elemental jutsu combo triggers.",
+  "tooltip.shinobi.summon_synergy.ninken": "Synergy: Marks prey (Glowing, ×1.15 damage from owner).",
+  "tooltip.shinobi.summon_synergy.toad": "Synergy: Slam coats targets in oil (+25% fire damage, max +8).",
+  "tooltip.shinobi.summon_synergy.snake": "Synergy: Venom opens targets (×1.18 owner melee damage).",
+  "tooltip.shinobi.summon_synergy.slug": "Synergy: Pulse restores +8 CP (+5 allies) & ×1.25 regen."
 }

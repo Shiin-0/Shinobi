@@ -321,9 +321,26 @@ public class ShinobiSummonEntity extends PathfinderMob {
         boolean hit = super.doHurtTarget(serverLevel, target);
         if (hit) {
             this.triggerActionTicks(12);
-            if (this.getContract() == SummoningContract.SNAKE && target instanceof LivingEntity livingTarget) {
-                livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1));
-                livingTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 0));
+            if (target instanceof LivingEntity livingTarget && !this.isAlliedToEntity(livingTarget)) {
+                UUID ownerId = this.getOwnerUUID();
+                long gameTime = serverLevel.getGameTime();
+                SummoningContract contract = this.getContract();
+                if (contract == SummoningContract.SNAKE) {
+                    livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, 80, 1));
+                    livingTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 0));
+                    SummonSynergyHelper.applyMark(livingTarget.getUUID(),
+                            SummonSynergyHelper.MarkType.SNAKE_VENOM, ownerId, gameTime,
+                            SummonSynergyHelper.SNAKE_VENOM_DURATION_TICKS);
+                } else if (contract == SummoningContract.NINKEN) {
+                    livingTarget.addEffect(new MobEffectInstance(MobEffects.GLOWING,
+                            SummonSynergyHelper.NINKEN_MARK_GLOW_TICKS, 0, false, true));
+                    SummonSynergyHelper.applyMark(livingTarget.getUUID(),
+                            SummonSynergyHelper.MarkType.NINKEN_MARK, ownerId, gameTime,
+                            SummonSynergyHelper.NINKEN_MARK_DURATION_TICKS);
+                    serverLevel.sendParticles(ParticleTypes.CRIT,
+                            livingTarget.getX(), livingTarget.getY() + livingTarget.getBbHeight() * 0.7D, livingTarget.getZ(),
+                            6, 0.25D, 0.25D, 0.25D, 0.04D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                }
             }
         }
         return hit;
@@ -377,11 +394,19 @@ public class ShinobiSummonEntity extends PathfinderMob {
         AABB area = this.getBoundingBox().inflate(4.5D, 2.0D, 4.5D);
         List<LivingEntity> enemies = serverLevel.getEntitiesOfClass(LivingEntity.class, area,
                 e -> e != this && e.isAlive() && !this.isAlliedToEntity(e));
+        UUID ownerId = this.getOwnerUUID();
+        long gameTime = serverLevel.getGameTime();
 
         for (LivingEntity enemy : enemies) {
             enemy.hurtServer(serverLevel, this.damageSources().mobAttack(this), slamDamage);
             Vec3 knock = enemy.position().subtract(this.position()).normalize();
             enemy.push(knock.x * 0.85D, 0.45D, knock.z * 0.85D);
+            SummonSynergyHelper.applyMark(enemy.getUUID(),
+                    SummonSynergyHelper.MarkType.TOAD_OIL, ownerId, gameTime,
+                    SummonSynergyHelper.TOAD_OIL_DURATION_TICKS);
+            serverLevel.sendParticles(ParticleTypes.SQUID_INK,
+                    enemy.getX(), enemy.getY() + enemy.getBbHeight() * 0.5D, enemy.getZ(),
+                    6, 0.3D, 0.25D, 0.3D, 0.02D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
 
         serverLevel.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.25D, this.getZ(),
@@ -396,12 +421,14 @@ public class ShinobiSummonEntity extends PathfinderMob {
 
     private void performSlugHealPulse(ServerLevel serverLevel) {
         Player owner = this.getOwner();
+        long gameTime = serverLevel.getGameTime();
         AABB area = this.getBoundingBox().inflate(10.0D);
         List<LivingEntity> nearby = serverLevel.getEntitiesOfClass(LivingEntity.class, area,
                 e -> e.isAlive() && (e == this || (owner != null && (e == owner || ShadowCloneEntity.areAllies(owner, e)))));
 
         boolean healedAny = false;
         boolean anyCleansed = false;
+        boolean restoredChakra = false;
         for (LivingEntity ally : nearby) {
             if (ally.getHealth() < ally.getMaxHealth()) {
                 ally.heal(3.0F);
@@ -413,13 +440,27 @@ public class ShinobiSummonEntity extends PathfinderMob {
             if (cleansed) {
                 anyCleansed = true;
             }
+            if (ally instanceof Player allyPlayer && owner != null) {
+                var data = allyPlayer.getData(com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler.NINJA_DATA);
+                if (allyPlayer == owner) {
+                    data.addChakra(SummonSynergyHelper.SLUG_OWNER_CHAKRA_RESTORE);
+                    SummonSynergyHelper.applySlugChakraLink(owner.getUUID(), gameTime);
+                    restoredChakra = true;
+                } else {
+                    data.addChakra(SummonSynergyHelper.SLUG_ALLY_CHAKRA_RESTORE);
+                    restoredChakra = true;
+                }
+                serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME,
+                        allyPlayer.getX(), allyPlayer.getY() + allyPlayer.getBbHeight() * 0.55D, allyPlayer.getZ(),
+                        5, 0.3D, 0.35D, 0.3D, 0.02D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            }
             if (cleansed || healedAny) {
                 serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER,
                         ally.getX(), ally.getY() + ally.getBbHeight() * 0.6D, ally.getZ(),
                         6, 0.35D, 0.35D, 0.35D, 0.02D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
             }
         }
-        if (healedAny || anyCleansed) {
+        if (healedAny || anyCleansed || restoredChakra) {
             this.triggerActionTicks(24);
             serverLevel.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
                     SoundSource.NEUTRAL, 0.7f, 1.3f);
