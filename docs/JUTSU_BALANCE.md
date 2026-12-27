@@ -13,8 +13,8 @@
 - **Total Jutsus:** 48
 - **Damaging Jutsus (`base_damage > 0`):** 33
 - **Utility, Mobility & Mode Jutsus (`base_damage == 0`):** 15
-- **Highest Effective DPS:** `amaterasu` (6.33 DPS, 57.0 eff. dmg / 9.00s)
-- **Highest Effective Total Damage:** `amaterasu` (57.0 eff. dmg, 150.0 chakra)
+- **Highest Effective DPS:** `phoenix_flower` (6.00 DPS, 30.0 eff. dmg / 5.00s)
+- **Highest Effective Total Damage:** `kirin` (50.0 eff. dmg, 130.0 chakra)
 - **Highest Chakra Cost:** `shinra_tensei` (160.0 chakra)
 - **Jutsus Exceeding Starting Chakra (`>100`):** `amaterasu` (150.0 chakra), `armored_susanoo` (140.0 chakra), `kirin` (130.0 chakra), `shinra_tensei` (160.0 chakra)
 - **Java ↔ JSON Parity Errors:** 0
@@ -25,9 +25,9 @@ Sorted by Effective DPS (descending).
 
 | Jutsu | Element | Rank | Chakra | Stamina | Cooldown | Base Dmg | Eff. Total Dmg | Eff. DPS | Eff. Dmg/CP | Casts @ 100 CP |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| `amaterasu` | `FIRE` | `JONIN` | 150.0 | 50.0 | 180t (9.00s) | 38.0 | 57.0 (direct + black fire burn) | 6.33 | 0.38 | 0 (requires >100 max chakra) |
 | `phoenix_flower` | `FIRE` | `CHUNIN` | 26.0 | 0.0 | 100t (5.00s) | 7.5 | 30.0 (4 mini fireballs) | 6.00 | 1.15 | 3 |
 | `chidori` | `LIGHTNING` | `CHUNIN` | 35.0 | 0.0 | 120t (6.00s) | 26.0 | 26.0 | 4.33 | 0.74 | 2 |
+| `amaterasu` | `FIRE` | `JONIN` | 150.0 | 50.0 | 200t (10.00s) | 28.0 | 42.0 (direct + black fire burn) | 4.20 | 0.28 | 0 (requires >100 max chakra) |
 | `fireball` | `FIRE` | `GENIN` | 30.0 | 0.0 | 100t (5.00s) | 20.0 | 20.0 | 4.00 | 0.67 | 3 |
 | `vacuum_spheres` | `WIND` | `CHUNIN` | 26.0 | 0.0 | 110t (5.50s) | 6.5 | 19.5 (3 piercing wind spheres) | 3.55 | 0.75 | 3 |
 | `digital_shrapnel` | `NONE` | `CHUNIN` | 26.0 | 0.0 | 160t (8.00s) | 4.5 | 22.5 (5 bone bolts volley) | 2.81 | 0.87 | 3 |

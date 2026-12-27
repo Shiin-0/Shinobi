@@ -3,13 +3,13 @@
   "category": "equipment",
   "pattern": [
     "NCN",
-    "ORO",
+    "OKO",
     " S "
   ],
   "key": {
     "N": "minecraft:netherite_ingot",
     "C": "shinobi:chakra_metal_block",
-    "R": "minecraft:redstone_block",
+    "K": "shinobi:chakra_relic_core",
     "O": "minecraft:obsidian",
     "S": "minecraft:stick"
   },

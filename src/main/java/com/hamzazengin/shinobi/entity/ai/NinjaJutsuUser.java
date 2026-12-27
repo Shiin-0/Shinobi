@@ -27,4 +27,12 @@ public interface NinjaJutsuUser {
     default boolean isBossTelegraphWindingUp() {
         return false;
     }
+
+    default boolean applyChakraDisruption(int addedCooldownTicks, int weakenDurationTicks) {
+        return this.getJutsuCooldowns().applyChakraDisruption(addedCooldownTicks, weakenDurationTicks);
+    }
+
+    default float getDisruptedDamageMultiplier() {
+        return this.getJutsuCooldowns().getDisruptedDamageMultiplier();
+    }
 }

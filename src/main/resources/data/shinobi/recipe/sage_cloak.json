@@ -1,7 +1,7 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "RGR",
+    "RKR",
     "NCN",
     "RBR"
   ],
@@ -9,7 +9,7 @@
     "R": "minecraft:red_wool",
     "B": "shinobi:blank_jutsu_scroll",
     "C": "shinobi:chakra_metal_block",
-    "G": "minecraft:gold_block",
+    "K": "shinobi:chakra_relic_core",
     "N": "minecraft:netherite_scrap"
   },
   "result": {

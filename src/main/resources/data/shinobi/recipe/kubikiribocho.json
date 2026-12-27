@@ -3,14 +3,14 @@
   "pattern": [
     "IC ",
     "ND ",
-    " R "
+    " K "
   ],
   "key": {
     "N": "minecraft:netherite_ingot",
     "C": "shinobi:chakra_metal_block",
     "I": "minecraft:iron_block",
     "D": "minecraft:diamond_sword",
-    "R": "minecraft:red_wool"
+    "K": "shinobi:chakra_relic_core"
   },
   "result": {
     "id": "shinobi:kubikiribocho",

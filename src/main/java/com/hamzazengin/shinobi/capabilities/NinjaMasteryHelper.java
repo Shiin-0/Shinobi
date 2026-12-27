@@ -235,6 +235,24 @@ public final class NinjaMasteryHelper {
         return RankProgression.rankUp(data);
     }
 
+    public static float computeRankPenaltyFloorChakra(NinjaRank rank) {
+        float baseFloor = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingChakra);
+        if (rank == null || rank.getLevel() < NinjaRank.JONIN.getLevel()) {
+            return baseFloor;
+        }
+        NinjaRank previous = NinjaRank.values()[Math.max(0, rank.ordinal() - 1)];
+        return Math.max(baseFloor, previous.getRequiredChakraToAdvance() * 0.60F);
+    }
+
+    public static float computeRankPenaltyFloorStamina(NinjaRank rank) {
+        float baseFloor = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingStamina);
+        if (rank == null || rank.getLevel() < NinjaRank.JONIN.getLevel()) {
+            return baseFloor;
+        }
+        NinjaRank previous = NinjaRank.values()[Math.max(0, rank.ordinal() - 1)];
+        return Math.max(baseFloor, previous.getRequiredStaminaToAdvance() * 0.60F);
+    }
+
     public static void applyDeathPenalty(INinjaData original, INinjaData future, boolean hasEighthGateToggle) {
         if (original == null || future == null) {
             return;
@@ -244,8 +262,9 @@ public final class NinjaMasteryHelper {
                 || hasEighthGateToggle;
         float multiplier = isEighthGateDeath ? 0.75f : 0.95f;
 
-        float minChakra = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingChakra);
-        float minStamina = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingStamina);
+        NinjaRank rank = NinjaRank.fromString(original.getRank());
+        float minChakra = computeRankPenaltyFloorChakra(rank);
+        float minStamina = computeRankPenaltyFloorStamina(rank);
         float newBaseMaxChakra = Math.max(minChakra, original.getBaseMaxChakra() * multiplier);
         float newBaseMaxStamina = Math.max(minStamina, original.getBaseMaxStamina() * multiplier);
 
