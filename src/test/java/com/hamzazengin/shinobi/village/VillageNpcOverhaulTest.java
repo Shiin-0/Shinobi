@@ -117,7 +117,7 @@ class VillageNpcOverhaulTest {
 
         NinjaJutsuProfile kumo = NinjaJutsuProfile.villagePreset("kumo");
         assertTrue(kumo.isChidoriSparkEnabled());
-        assertFalse(kumo.isVacuumSpheresEnabled());
+        assertTrue(kumo.isVacuumSpheresEnabled());
         assertFalse(kumo.isWaterBulletEnabled());
 
         NinjaJutsuProfile iwa = NinjaJutsuProfile.villagePreset("iwa");

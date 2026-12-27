@@ -79,6 +79,9 @@ public record VillagerTradeDefinition(
         if (FORBIDDEN_EXACT_ITEMS.contains(path)) {
             return true;
         }
+        if ("scroll_shelf".equals(path)) {
+            return false;
+        }
         return path.startsWith("scroll_")
                 || path.startsWith("warring_states_")
                 || path.endsWith("_kage_hat")

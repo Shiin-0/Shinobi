@@ -120,7 +120,8 @@ public final class NinjaJutsuProfile {
         switch (key) {
             case "suna" -> b.vacuumSpheres(true, jonin ? 78 : 95, 25, jonin ? 6.5F : 5.5F, 24, 1.98375D);
             case "kiri" -> b.waterBullet(true, jonin ? 78 : 95, 25, jonin ? 11.0F : 9.5F, 26, 1.5375D);
-            case "kumo" -> b.chidoriSpark(true, jonin ? 82 : 100, jonin ? 12.0F : 10.5F);
+            case "kumo" -> b.chidoriSpark(true, jonin ? 82 : 100, jonin ? 12.0F : 10.5F)
+                    .vacuumSpheres(true, jonin ? 100 : 120, 30, jonin ? 5.5F : 5.0F, 23, 1.932D);
             case "iwa" -> b.earthBullet(true, jonin ? 82 : 100, 25, jonin ? 12.0F : 10.5F, 28, 1.5375D)
                     .mudWall(true, 180, 100, 40.0F);
             default -> b.fireball(true, jonin ? 82 : 100, 25);
