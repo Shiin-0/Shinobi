@@ -380,7 +380,7 @@ def paint_sensei_spawn_egg() -> Image.Image:
         img.putpixel((x, 7), gold if x in (7, 8) else hex_rgba("#1E293B"))
     for (sx, sy) in ((6, 10), (9, 9), (10, 11), (6, 12), (8, 12)):
         img.putpixel((sx, sy), spots)
-    return img
+    return img.resize((64, 64), Image.Resampling.NEAREST)
 
 
 def main() -> None:

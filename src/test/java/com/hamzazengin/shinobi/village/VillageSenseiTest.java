@@ -41,8 +41,8 @@ class VillageSenseiTest {
         assertTrue(Files.isRegularFile(eggTex));
         BufferedImage eggImg = ImageIO.read(eggTex.toFile());
         assertNotNull(eggImg);
-        assertEquals(16, eggImg.getWidth());
-        assertEquals(16, eggImg.getHeight());
+        assertEquals(64, eggImg.getWidth());
+        assertEquals(64, eggImg.getHeight());
 
         assertTrue(Files.isRegularFile(Path.of("src/main/resources/assets/shinobi/models/item/village_sensei_spawn_egg.json")));
         assertTrue(Files.isRegularFile(Path.of("src/main/resources/assets/shinobi/items/village_sensei_spawn_egg.json")));
