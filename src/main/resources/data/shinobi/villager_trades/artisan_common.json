@@ -1,0 +1,24 @@
+{
+  "role": "artisan",
+  "village": "all",
+  "trades": [
+    { "cost_item": "minecraft:emerald", "cost_count": 2, "result_item": "shinobi:tatami", "result_count": 4, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 2, "result_item": "shinobi:tatami_slab", "result_count": 6, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:shoji_panel", "result_count": 4, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 4, "result_item": "shinobi:shoji_door", "result_count": 2, "max_uses": 12, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:paper_lantern", "result_count": 2, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 4, "result_item": "shinobi:stone_lantern", "result_count": 2, "max_uses": 16, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:kawara_tiles", "result_count": 8, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:kawara_stairs", "result_count": 6, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 2, "result_item": "shinobi:kawara_slab", "result_count": 8, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:shikkui_plaster", "result_count": 8, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:shikkui_timber_wall", "result_count": 6, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 5, "result_item": "shinobi:bonsai_tree", "result_count": 1, "max_uses": 10, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 2, "result_item": "shinobi:zabuton_cushion", "result_count": 2, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 4, "result_item": "shinobi:chabudai_table", "result_count": 1, "max_uses": 10, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:noren_curtain", "result_count": 2, "max_uses": 12, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 5, "result_item": "shinobi:scroll_shelf", "result_count": 1, "max_uses": 10, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 5, "result_item": "shinobi:weapon_rack", "result_count": 1, "max_uses": 10, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 8, "result_item": "shinobi:training_dummy", "result_count": 1, "max_uses": 8, "xp": 4 }
+  ]
+}

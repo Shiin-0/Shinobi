@@ -1154,5 +1154,12 @@
   "shinobi.command.reputation.add": "%s oyuncusunun %s itibarı %s değişti -> %s (%s)",
   "shinobi.command.reputation.unknown_village": "Bilinmeyen köy: %s (konoha, suna, kiri, kumo veya iwa bekleniyor)",
   "shinobi.configuration.showVillageEntryBanner": "Köy Giriş Bildirimi",
-  "shinobi.configuration.showVillageEntryBanner.tooltip": "Beş Büyük Shinobi Köyü'nden birine girildiğinde üst-ortada sade bir bildirim gösterir."
+  "shinobi.configuration.showVillageEntryBanner.tooltip": "Beş Büyük Shinobi Köyü'nden birine girildiğinde üst-ortada sade bir bildirim gösterir.",
+  "shinobi.villager.role.supplier": "Köy Tedarikçisi",
+  "shinobi.villager.role.artisan": "Köy Ustası",
+  "shinobi.villager.role.civilian": "Köylü",
+  "shinobi.ninja.rank.chunin": "Chunin Muhafız",
+  "shinobi.ninja.rank.jonin": "Jonin Muhafız",
+  "shinobi.villager.trade_refused": "%s, Düşman durumdayken seninle ticaret yapmayı reddediyor.",
+  "shinobi.villager.civilian_tip": "%s (%s) — İtibarını artırmak için meydandaki görev panosuna göz at."
 }

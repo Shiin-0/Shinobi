@@ -1,0 +1,15 @@
+{
+  "role": "supplier",
+  "village": "all",
+  "trades": [
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:ichiraku_ramen", "result_count": 2, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 6, "result_item": "shinobi:military_rations_pill", "result_count": 2, "max_uses": 12, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 4, "result_item": "shinobi:kunai", "result_count": 6, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 4, "result_item": "shinobi:shuriken", "result_count": 6, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 3, "result_item": "shinobi:senbon", "result_count": 10, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 6, "result_item": "shinobi:smoke_bomb", "result_count": 4, "max_uses": 12, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 5, "result_item": "shinobi:makibishi", "result_count": 4, "max_uses": 12, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 5, "result_item": "shinobi:wire_trap", "result_count": 3, "max_uses": 12, "xp": 3 },
+    { "cost_item": "minecraft:emerald", "cost_count": 8, "result_item": "shinobi:paper_bomb", "result_count": 3, "max_uses": 10, "xp": 4 }
+  ]
+}

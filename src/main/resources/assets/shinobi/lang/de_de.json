@@ -1154,5 +1154,12 @@
   "shinobi.command.reputation.add": "Ansehen von %s bei %s um %s geändert -> %s (%s)",
   "shinobi.command.reputation.unknown_village": "Unbekanntes Dorf: %s (erwartet: konoha, suna, kiri, kumo oder iwa)",
   "shinobi.configuration.showVillageEntryBanner": "Dorfeintrittsbanner",
-  "shinobi.configuration.showVillageEntryBanner.tooltip": "Zeigt beim Betreten eines der fünf Großen Shinobi-Dörfer ein schlichtes Banner oben mittig."
+  "shinobi.configuration.showVillageEntryBanner.tooltip": "Zeigt beim Betreten eines der fünf Großen Shinobi-Dörfer ein schlichtes Banner oben mittig.",
+  "shinobi.villager.role.supplier": "Dorfversorger",
+  "shinobi.villager.role.artisan": "Dorfhandwerker",
+  "shinobi.villager.role.civilian": "Dorfbewohner",
+  "shinobi.ninja.rank.chunin": "Chunin-Wache",
+  "shinobi.ninja.rank.jonin": "Jonin-Wache",
+  "shinobi.villager.trade_refused": "%s verweigert den Handel, solange du feindlich gesinnt bist.",
+  "shinobi.villager.civilian_tip": "%s (%s) — Sieh am Missionsbrett auf dem Platz nach, um dein Ansehen zu steigern."
 }

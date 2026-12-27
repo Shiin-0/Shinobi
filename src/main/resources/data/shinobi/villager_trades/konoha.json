@@ -1,0 +1,9 @@
+{
+  "role": "supplier",
+  "village": "konoha",
+  "trades": [
+    { "cost_item": "minecraft:wheat", "cost_count": 18, "result_item": "minecraft:emerald", "result_count": 1, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:oak_log", "cost_count": 16, "result_item": "minecraft:emerald", "result_count": 1, "max_uses": 16, "xp": 2 },
+    { "cost_item": "minecraft:emerald", "cost_count": 2, "result_item": "shinobi:ichiraku_ramen", "result_count": 2, "max_uses": 16, "xp": 2 }
+  ]
+}

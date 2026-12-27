@@ -1154,5 +1154,12 @@
   "shinobi.command.reputation.add": "Репутация %s в %s изменена на %s -> %s (%s)",
   "shinobi.command.reputation.unknown_village": "Неизвестная деревня: %s (ожидается konoha, suna, kiri, kumo или iwa)",
   "shinobi.configuration.showVillageEntryBanner": "Баннер входа в деревню",
-  "shinobi.configuration.showVillageEntryBanner.tooltip": "Показывает минималистичный баннер сверху по центру при входе в одну из пяти Великих Деревень Шиноби."
+  "shinobi.configuration.showVillageEntryBanner.tooltip": "Показывает минималистичный баннер сверху по центру при входе в одну из пяти Великих Деревень Шиноби.",
+  "shinobi.villager.role.supplier": "Снабженец деревни",
+  "shinobi.villager.role.artisan": "Ремесленник деревни",
+  "shinobi.villager.role.civilian": "Житель",
+  "shinobi.ninja.rank.chunin": "Страж Чунин",
+  "shinobi.ninja.rank.jonin": "Страж Джонин",
+  "shinobi.villager.trade_refused": "%s отказывается торговать с вами, пока вы враждебны.",
+  "shinobi.villager.civilian_tip": "%s (%s) — Проверьте доску миссий на площади, чтобы повысить репутацию."
 }

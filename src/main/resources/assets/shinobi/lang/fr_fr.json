@@ -1154,5 +1154,12 @@
   "shinobi.command.reputation.add": "Réputation de %s auprès de %s modifiée de %s -> %s (%s)",
   "shinobi.command.reputation.unknown_village": "Village inconnu : %s (konoha, suna, kiri, kumo ou iwa attendu)",
   "shinobi.configuration.showVillageEntryBanner": "Bannière d'Entrée de Village",
-  "shinobi.configuration.showVillageEntryBanner.tooltip": "Affiche une bannière minimaliste en haut au centre lors de l'entrée dans l'un des cinq Grands Villages Shinobi."
+  "shinobi.configuration.showVillageEntryBanner.tooltip": "Affiche une bannière minimaliste en haut au centre lors de l'entrée dans l'un des cinq Grands Villages Shinobi.",
+  "shinobi.villager.role.supplier": "Intendant du Village",
+  "shinobi.villager.role.artisan": "Artisan du Village",
+  "shinobi.villager.role.civilian": "Villageois",
+  "shinobi.ninja.rank.chunin": "Garde Chunin",
+  "shinobi.ninja.rank.jonin": "Garde Jonin",
+  "shinobi.villager.trade_refused": "%s refuse de commercer avec vous tant que vous êtes Hostile.",
+  "shinobi.villager.civilian_tip": "%s (%s) — Consultez le tableau des missions sur la place pour améliorer votre réputation."
 }

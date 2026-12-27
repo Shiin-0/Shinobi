@@ -79,6 +79,7 @@ public class ShinobiMod {
         NeoForge.EVENT_BUS.addListener(ShinobiCommands::register);
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onDatapackSync);
+        NeoForge.EVENT_BUS.addListener(com.hamzazengin.shinobi.village.VillagerTradeDataManager::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStarting);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStopping);
     }
@@ -118,6 +119,7 @@ public class ShinobiMod {
         com.hamzazengin.shinobi.events.PvpDuelManager.onServerStopping(server);
         com.hamzazengin.shinobi.events.ElementalComboRewards.clearAll();
         com.hamzazengin.shinobi.village.VillageReputationService.clearAll();
+        com.hamzazengin.shinobi.village.VillagePopulationManager.clearAll();
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearAll();
         com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();
         com.hamzazengin.shinobi.worldgen.StructureFoundationBuilder.clearCache();

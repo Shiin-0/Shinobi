@@ -97,20 +97,33 @@ public final class NinjaJutsuProfile {
     }
 
     public static NinjaJutsuProfile villagePreset(String villageId) {
+        return villagePreset(villageId, false);
+    }
+
+    public static NinjaJutsuProfile villagePreset(String villageId, boolean jonin) {
         String key = villageId == null ? "konoha" : villageId.toLowerCase(java.util.Locale.ROOT);
+        int globalCd = jonin ? 34 : 45;
+        int windup = jonin ? 8 : 10;
         Builder b = new Builder()
                 .rangedDistances(8.0D, 24.0D)
                 .closeThreatDistance(6.5D)
                 .criticalHealthRatio(0.35F)
-                .globalCooldownTicks(45)
-                .handSealWindupTicks(10)
-                .kawarimi(true, 180, 5.0D, 80, 0);
+                .globalCooldownTicks(globalCd)
+                .handSealWindupTicks(windup)
+                .fireball(false, 100, 30)
+                .waterBullet(false, 95, 30, 9.5F, 26, 1.5375D)
+                .earthBullet(false, 100, 30, 10.5F, 28, 1.5375D)
+                .vacuumSpheres(false, 95, 30, 5.5F, 24, 1.98375D)
+                .chidoriSpark(false, 100, 10.5F)
+                .mudWall(false, 180, 100, 40.0F)
+                .kawarimi(true, jonin ? 150 : 180, 5.0D, 80, 0);
         switch (key) {
-            case "suna" -> b.vacuumSpheres(true, 95, 30, 5.5F, 24, 1.98375D);
-            case "kiri" -> b.waterBullet(true, 95, 30, 9.5F, 26, 1.5375D);
-            case "kumo" -> b.chidoriSpark(true, 100, 10.5F).vacuumSpheres(true, 120, 30, 5.0F, 23, 1.932D);
-            case "iwa" -> b.earthBullet(true, 100, 30, 10.5F, 28, 1.5375D).mudWall(true, 180, 100, 40.0F);
-            default -> b.fireball(true, 100, 30);
+            case "suna" -> b.vacuumSpheres(true, jonin ? 78 : 95, 25, jonin ? 6.5F : 5.5F, 24, 1.98375D);
+            case "kiri" -> b.waterBullet(true, jonin ? 78 : 95, 25, jonin ? 11.0F : 9.5F, 26, 1.5375D);
+            case "kumo" -> b.chidoriSpark(true, jonin ? 82 : 100, jonin ? 12.0F : 10.5F);
+            case "iwa" -> b.earthBullet(true, jonin ? 82 : 100, 25, jonin ? 12.0F : 10.5F, 28, 1.5375D)
+                    .mudWall(true, 180, 100, 40.0F);
+            default -> b.fireball(true, jonin ? 82 : 100, 25);
         }
         return b.build();
     }
