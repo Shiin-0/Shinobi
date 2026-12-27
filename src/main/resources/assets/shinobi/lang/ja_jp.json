@@ -1122,5 +1122,9 @@
   "shinobi.combo.effect.earth_water": "鈍足II",
   "shinobi.combo.effect.ash_detonation": "爆発",
   "shinobi.configuration.showElementalComboHud": "属性コンボHUD",
-  "shinobi.configuration.showElementalComboHud.tooltip": "属性術コンボ発動時に画面上部中央へコンパクトな通知を表示します。"
+  "shinobi.configuration.showElementalComboHud.tooltip": "属性術コンボ発動時に画面上部中央へコンパクトな通知を表示します。",
+  "tooltip.shinobi.summon_synergy.ninken": "連携: 獲物をマーキング（発光・主の攻撃×1.15）。",
+  "tooltip.shinobi.summon_synergy.toad": "連携: 強打で油付与（炎ダメージ+25%、最大+8）。",
+  "tooltip.shinobi.summon_synergy.snake": "連携: 毒で隙を作る（主の近接×1.18）。",
+  "tooltip.shinobi.summon_synergy.slug": "連携: 脈動で+8 CP（味方+5）＆回復速度×1.25。"
 }

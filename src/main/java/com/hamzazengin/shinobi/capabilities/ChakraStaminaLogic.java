@@ -223,6 +223,8 @@ public final class ChakraStaminaLogic {
             }
             chakraRegen *= getChestplateChakraRegenMultiplier(isSageCloak, isAkatsukiCloak, isJoninVest, isAnbuArmor);
             chakraRegen *= getAccessoryRegenMultiplier(ShinobiArmorItem.getAccessoryChakraRegenBonus(player));
+            chakraRegen *= com.hamzazengin.shinobi.entity.SummonSynergyHelper.getSlugChakraRegenMultiplier(
+                    player.getUUID(), player.level().getGameTime());
             chakraRegen *= Math.max(0.0f, ShinobiConfig.chakraRegenMultiplier);
             data.setRawChakra(data.getChakra() + chakraRegen);
         }

@@ -1122,5 +1122,9 @@
   "shinobi.combo.effect.earth_water": "Langsam II",
   "shinobi.combo.effect.ash_detonation": "Explosion",
   "shinobi.configuration.showElementalComboHud": "Elementarkombo-HUD",
-  "shinobi.configuration.showElementalComboHud.tooltip": "Zeigt oben mittig ein kompaktes Abzeichen bei ausgelöster Elementarkombo."
+  "shinobi.configuration.showElementalComboHud.tooltip": "Zeigt oben mittig ein kompaktes Abzeichen bei ausgelöster Elementarkombo.",
+  "tooltip.shinobi.summon_synergy.ninken": "Synergie: Markiert Beute (Leuchten, ×1.15 Schaden vom Besitzer).",
+  "tooltip.shinobi.summon_synergy.toad": "Synergie: Schlag ölt Ziele ein (+25% Feuerschaden, max. +8).",
+  "tooltip.shinobi.summon_synergy.snake": "Synergie: Gift öffnet Ziele (×1.18 Nahkampfschaden).",
+  "tooltip.shinobi.summon_synergy.slug": "Synergie: Puls gibt +8 CP (+5 Verbündete) & ×1.25 Regen."
 }

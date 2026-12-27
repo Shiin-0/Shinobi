@@ -1122,5 +1122,9 @@
   "shinobi.combo.effect.earth_water": "Yavaşlık II",
   "shinobi.combo.effect.ash_detonation": "Patlama",
   "shinobi.configuration.showElementalComboHud": "Element Kombo HUD",
-  "shinobi.configuration.showElementalComboHud.tooltip": "Element jutsu kombosu tetiklendiğinde üst-ortada kompakt bir rozet gösterir."
+  "shinobi.configuration.showElementalComboHud.tooltip": "Element jutsu kombosu tetiklendiğinde üst-ortada kompakt bir rozet gösterir.",
+  "tooltip.shinobi.summon_synergy.ninken": "Sinerji: Avı işaretler (Parlama, sahibinden ×1.15 hasar).",
+  "tooltip.shinobi.summon_synergy.toad": "Sinerji: Darbe yağla kaplar (+%25 ateş hasarı, maks. +8).",
+  "tooltip.shinobi.summon_synergy.snake": "Sinerji: Zehir açık verir (×1.18 sahip yakın dövüş hasarı).",
+  "tooltip.shinobi.summon_synergy.slug": "Sinerji: Nabız +8 CP (+5 takım) ve ×1.25 yenilenme sağlar."
 }

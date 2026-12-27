@@ -296,6 +296,49 @@ final class PlayerCombatEventHandler {
             amount = PlayerEvents.applyAttackerSageModeBonus(attacker, amount);
         }
 
+        // --- Summon Contract Synergy Modifiers (owner + owner's shadow clones) ---
+        UUID synergyOwnerId = null;
+        if (causingEntity instanceof Player p) {
+            synergyOwnerId = p.getUUID();
+        } else if (causingEntity instanceof ShadowCloneEntity clone && clone.getOwnerUUID() != null) {
+            synergyOwnerId = clone.getOwnerUUID();
+        } else if (causingEntity instanceof com.hamzazengin.shinobi.entity.ShinobiSummonEntity summon && summon.getOwnerUUID() != null) {
+            synergyOwnerId = summon.getOwnerUUID();
+        }
+        if (synergyOwnerId != null && !synergyOwnerId.equals(victim.getUUID()) && victim.level() instanceof ServerLevel synergyLevel) {
+            long gameTime = synergyLevel.getGameTime();
+            boolean isDirectMelee = directEntity == causingEntity;
+            boolean isFireAttack = source.is(DamageTypeTags.IS_FIRE) && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+            if (isFireAttack) {
+                float bonus = com.hamzazengin.shinobi.entity.SummonSynergyHelper.consumeToadOilBonus(
+                        victim.getUUID(), synergyOwnerId, amount, gameTime);
+                if (bonus > 0.0F) {
+                    amount += bonus;
+                    victim.igniteForTicks(com.hamzazengin.shinobi.entity.SummonSynergyHelper.TOAD_OIL_IGNITE_TICKS);
+                    synergyLevel.sendParticles(ParticleTypes.FLAME,
+                            victim.getX(), victim.getY() + victim.getBbHeight() * 0.6D, victim.getZ(),
+                            12, 0.4D, 0.35D, 0.4D, 0.05D,
+                            net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                    synergyLevel.playSound(null, victim.blockPosition(), SoundEvents.FIRECHARGE_USE,
+                            SoundSource.PLAYERS, 0.75F, 1.2F);
+                }
+            }
+            if (isDirectMelee && com.hamzazengin.shinobi.entity.SummonSynergyHelper.hasActiveMark(
+                    victim.getUUID(), com.hamzazengin.shinobi.entity.SummonSynergyHelper.MarkType.SNAKE_VENOM,
+                    synergyOwnerId, gameTime)) {
+                amount = com.hamzazengin.shinobi.entity.SummonSynergyHelper.computeSnakeVenomDamage(amount, true);
+                synergyLevel.sendParticles(ParticleTypes.ITEM_SLIME,
+                        victim.getX(), victim.getY() + victim.getBbHeight() * 0.6D, victim.getZ(),
+                        6, 0.25D, 0.25D, 0.25D, 0.03D,
+                        net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+            }
+            if (com.hamzazengin.shinobi.entity.SummonSynergyHelper.hasActiveMark(
+                    victim.getUUID(), com.hamzazengin.shinobi.entity.SummonSynergyHelper.MarkType.NINKEN_MARK,
+                    synergyOwnerId, gameTime)) {
+                amount = com.hamzazengin.shinobi.entity.SummonSynergyHelper.computeNinkenMarkDamage(amount, true);
+            }
+        }
+
         // --- Defender Defensive Modifiers ---
         if (victim instanceof Player defender) {
             NinjaData defenderData = defender.getData(NinjaCapabilityHandler.NINJA_DATA);
@@ -374,6 +417,7 @@ final class PlayerCombatEventHandler {
         if (victim == null || victim.level().isClientSide()) {
             return;
         }
+        com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearEntity(victim.getUUID());
         if (event.getSource().getEntity() instanceof Player killer) {
             ItemStack mainHand = killer.getMainHandItem();
             if (mainHand.getItem() instanceof KubikiribochoItem) {
