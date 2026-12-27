@@ -120,6 +120,41 @@ final class SecurityAndNetworkGameTests {
             rankBuf.release();
         }
 
+        FriendlyByteBuf repSyncBuf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            int[] sampleScores = {-50, 0, 125, 340, 780};
+            com.hamzazengin.shinobi.network.s2c.ClientVillageReputationSyncPacket.encode(
+                    repSyncBuf,
+                    new com.hamzazengin.shinobi.network.s2c.ClientVillageReputationSyncPacket(sampleScores, "konoha", 25));
+            com.hamzazengin.shinobi.network.s2c.ClientVillageReputationSyncPacket decodedRep =
+                    com.hamzazengin.shinobi.network.s2c.ClientVillageReputationSyncPacket.decode(repSyncBuf);
+            helper.assertTrue(decodedRep.type().equals(com.hamzazengin.shinobi.network.s2c.ClientVillageReputationSyncPacket.TYPE),
+                    "village rep sync packet type");
+            helper.assertValueEqual(decodedRep.lastChangedVillageId(), "konoha", "village rep sync villageId");
+            helper.assertValueEqual(decodedRep.lastDelta(), 25, "village rep sync delta");
+            int[] out = decodedRep.copyScores();
+            for (int i = 0; i < sampleScores.length; i++) {
+                helper.assertValueEqual(out[i], sampleScores[i], "village rep sync score " + i);
+            }
+        } finally {
+            repSyncBuf.release();
+        }
+
+        FriendlyByteBuf entryBuf = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket.encode(
+                    entryBuf,
+                    new com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket("suna", 310));
+            com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket decodedEntry =
+                    com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket.decode(entryBuf);
+            helper.assertTrue(decodedEntry.type().equals(com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket.TYPE),
+                    "village entry packet type");
+            helper.assertValueEqual(decodedEntry.villageId(), "suna", "village entry villageId");
+            helper.assertValueEqual(decodedEntry.score(), 310, "village entry score");
+        } finally {
+            entryBuf.release();
+        }
+
         helper.succeed();
     }
 }

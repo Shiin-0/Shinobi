@@ -146,6 +146,7 @@ public class ShinobiConfig {
     public static MobHudPosition mobHealthHudPosition = MobHudPosition.TOP_LEFT;
     public static boolean movementStatusIconsEnabled = true;
     public static boolean showElementalComboHud = true;
+    public static boolean showVillageEntryBanner = true;
     public static boolean enableHandSealRhythm = true;
 
     static {

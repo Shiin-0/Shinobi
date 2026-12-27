@@ -90,6 +90,10 @@ public final class ElementalComboHud {
         return currentMasteryGain;
     }
 
+    public static boolean isActive() {
+        return currentCombo != null && computeAlpha(nowMs()) > 0.01F;
+    }
+
     public static void clear() {
         currentCombo = null;
         currentBonusXp = false;

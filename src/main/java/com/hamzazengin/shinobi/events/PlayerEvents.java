@@ -224,6 +224,7 @@ public class PlayerEvents {
 
         if (staggeredTime % 20L == 0L) {
             PlayerEquipmentBonusHandler.applyVillageAndKageAuras(serverLevel, serverPlayer);
+            com.hamzazengin.shinobi.village.VillageReputationService.tickVillageEntry(serverPlayer);
         }
     }
 
@@ -275,6 +276,7 @@ public class PlayerEvents {
         PlayerEquipmentBonusHandler.clearPlayerMovementCache(id);
         PlayerCombatEventHandler.clearPlayerCooldowns(id);
         ElementalComboRewards.clearPlayer(id);
+        com.hamzazengin.shinobi.village.VillageReputationService.clearPlayer(id);
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearPlayer(id);
         HiraishinMarkerTracker.clearMarker(id);
         com.hamzazengin.shinobi.abilities.utility.DodgeHelper.clearPlayerState(id);
@@ -291,6 +293,7 @@ public class PlayerEvents {
         PlayerEquipmentBonusHandler.clearAllMovementCaches();
         PlayerCombatEventHandler.clearAllCooldowns();
         ElementalComboRewards.clearAll();
+        com.hamzazengin.shinobi.village.VillageReputationService.clearAll();
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearAll();
         com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearAllState();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();

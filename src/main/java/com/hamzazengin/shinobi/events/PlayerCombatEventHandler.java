@@ -409,6 +409,10 @@ final class PlayerCombatEventHandler {
             );
         }
 
+        if (causingEntity instanceof ServerPlayer attackerPlayer && attackerPlayer != victim && amount > 0.0F) {
+            com.hamzazengin.shinobi.village.VillageReputationService.onEntityDamaged(attackerPlayer, victim);
+        }
+
         event.setAmount(Math.max(0.0F, amount));
     }
 

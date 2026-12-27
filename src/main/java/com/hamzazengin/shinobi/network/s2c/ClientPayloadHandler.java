@@ -35,6 +35,8 @@ public class ClientPayloadHandler {
         event.register(ClientSquadSyncPacket.TYPE, ClientPayloadHandler::handleSquadSync);
         event.register(ClientWarningPacket.TYPE, ClientPayloadHandler::handleWarning);
         event.register(ClientElementalComboPacket.TYPE, ClientPayloadHandler::handleElementalCombo);
+        event.register(ClientVillageReputationSyncPacket.TYPE, ClientPayloadHandler::handleVillageReputationSync);
+        event.register(ClientVillageEntryPacket.TYPE, ClientPayloadHandler::handleVillageEntry);
     }
 
     public static void handleJutsuEffect(final ClientJutsuEffectPacket msg, final IPayloadContext context) {
@@ -118,5 +120,14 @@ public class ClientPayloadHandler {
     public static void handleElementalCombo(final ClientElementalComboPacket msg, final IPayloadContext context) {
         context.enqueueWork(() -> com.hamzazengin.shinobi.client.gui.ElementalComboHud.show(
                 msg.comboTypeId(), msg.bonusXpAwarded(), msg.masteryGain()));
+    }
+
+    public static void handleVillageReputationSync(final ClientVillageReputationSyncPacket msg, final IPayloadContext context) {
+        context.enqueueWork(() -> com.hamzazengin.shinobi.client.ClientVillageReputationState.applySync(msg.copyScores()));
+    }
+
+    public static void handleVillageEntry(final ClientVillageEntryPacket msg, final IPayloadContext context) {
+        context.enqueueWork(() -> com.hamzazengin.shinobi.client.gui.VillageEntryBannerHud.show(
+                msg.villageId(), msg.score()));
     }
 }
