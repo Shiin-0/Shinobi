@@ -443,8 +443,10 @@ public abstract class Ability {
         int cd = getCooldown(mastery);
         if (cd > 0 && ninjaData != null && ninjaData.getClan() != null
                 && "nara".equalsIgnoreCase(ninjaData.getClan().getPath())) {
-            // Nara tactical intellect passive: -10% cooldown on positive-cooldown jutsus only.
-            cd = Math.max(5, Math.round(cd * 0.90F));
+            // Nara tactical intellect passive: -10% base, -14% ANBU, -18% Kage (min 5t).
+            float mult = com.hamzazengin.shinobi.clans.ClanLateGameScaling.getNaraCooldownMultiplier(
+                    NinjaRank.fromString(ninjaData.getRank()));
+            cd = Math.max(5, Math.round(cd * mult));
         }
         return cd;
     }
@@ -511,7 +513,8 @@ public abstract class Ability {
         if (ninjaData != null) {
             Identifier clan = ninjaData.getClan();
             if (SHINOBI_CLAN_ID.equals(clan) || (clan != null && "hyuga".equalsIgnoreCase(clan.getPath()))) {
-                cost *= 0.90F;
+                cost *= com.hamzazengin.shinobi.clans.ClanLateGameScaling.getShinobiChakraCostMultiplier(
+                        NinjaRank.fromString(ninjaData.getRank()));
             }
             ChakraElement elem = getChakraElement();
             if (matchesNatureAffinity(ninjaData)) {

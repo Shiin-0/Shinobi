@@ -2,7 +2,7 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "BNC",
-    "ROR",
+    "RKR",
     "BNB"
   ],
   "key": {
@@ -10,7 +10,7 @@
     "R": "minecraft:red_dye",
     "C": "shinobi:chakra_metal_block",
     "N": "minecraft:netherite_ingot",
-    "O": "minecraft:crying_obsidian"
+    "K": "shinobi:chakra_relic_core"
   },
   "result": {
     "id": "shinobi:akatsuki_cloak",

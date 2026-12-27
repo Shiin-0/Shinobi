@@ -115,6 +115,20 @@
           "name": "shinobi:scroll_kirin"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.2
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:chakra_relic_core"
+        }
+      ]
     }
   ]
 }

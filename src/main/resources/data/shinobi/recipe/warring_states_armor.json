@@ -2,13 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "NCN",
-    "CRC",
+    "CKC",
     "OCO"
   ],
   "key": {
     "N": "minecraft:netherite_ingot",
     "C": "shinobi:chakra_metal_block",
-    "R": "minecraft:red_dye",
+    "K": "shinobi:chakra_relic_core",
     "O": "minecraft:obsidian"
   },
   "result": {

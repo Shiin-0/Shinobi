@@ -244,15 +244,36 @@ final class PlayerCombatEventHandler {
             boolean isMainHandEmpty = attacker.getMainHandItem().isEmpty();
 
             amount = applyRankUnarmedDamageBonus(amount, attackerRank, isMainHandEmpty, isDirectMelee);
+            float hyugaBefore = amount;
             amount = applyHyugaUnarmedDamageBonus(amount, attackerData.getClan(), isMainHandEmpty, isDirectMelee);
+            if (amount > hyugaBefore) {
+                float bonus = (amount - hyugaBefore)
+                        * com.hamzazengin.shinobi.clans.ClanLateGameScaling.getHyugaUnarmedMultiplier(attackerRank);
+                amount = hyugaBefore + bonus;
+            }
 
-            if (PlayerEvents.HYUGA_CLAN_ID.equals(attackerData.getClan())
-                    && isDirectMelee && isMainHandEmpty
-                    && victim instanceof ServerPlayer targetPlayer
-                    && !targetPlayer.isCreative() && !targetPlayer.isSpectator()
-                    && !com.hamzazengin.shinobi.squad.SquadManager.isFriendlyFireBlocked(attacker.getUUID(), targetPlayer.getUUID())) {
-                NinjaData targetData = targetPlayer.getData(NinjaCapabilityHandler.NINJA_DATA);
-                tryApplyHyugaChakraDrain(attacker.getUUID(), targetData, false, victim.level().getGameTime());
+            if (PlayerEvents.HYUGA_CLAN_ID.equals(attackerData.getClan()) && isDirectMelee && isMainHandEmpty) {
+                if (victim instanceof ServerPlayer targetPlayer
+                        && !targetPlayer.isCreative() && !targetPlayer.isSpectator()
+                        && !com.hamzazengin.shinobi.squad.SquadManager.isFriendlyFireBlocked(attacker.getUUID(), targetPlayer.getUUID())) {
+                    NinjaData targetData = targetPlayer.getData(NinjaCapabilityHandler.NINJA_DATA);
+                    tryApplyHyugaChakraDrain(attacker.getUUID(), targetData, false, victim.level().getGameTime());
+                } else if (victim instanceof com.hamzazengin.shinobi.entity.ai.NinjaJutsuUser jutsuUser) {
+                    if (isDojutsuCooldownReady(HYUGA_DRAIN_COOLDOWNS, attacker.getUUID(),
+                            victim.level().getGameTime(), PlayerEvents.HYUGA_CHAKRA_DRAIN_COOLDOWN_TICKS)
+                            && jutsuUser.applyChakraDisruption(
+                                    com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns.DEFAULT_DISRUPTION_COOLDOWN_ADD,
+                                    com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns.DEFAULT_DISRUPTION_WEAKEN_TICKS)) {
+                        recordDojutsuCooldown(HYUGA_DRAIN_COOLDOWNS, attacker.getUUID(), victim.level().getGameTime());
+                        if (victim.level() instanceof ServerLevel sl) {
+                            sl.sendParticles(ParticleTypes.ENCHANT, victim.getX(), victim.getY() + 1.0D, victim.getZ(),
+                                    8, 0.3D, 0.4D, 0.3D, 0.04D,
+                                    net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                            sl.playSound(null, victim.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
+                                    SoundSource.PLAYERS, 0.6F, 1.4F);
+                        }
+                    }
+                }
             }
 
             if (isKaguyaDamageBoosted(attackerData.getClan(), isDirectMelee, attackerData.getActiveHandJutsu())
@@ -318,7 +339,7 @@ final class PlayerCombatEventHandler {
                     source.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
 
             if (KAGUYA_CLAN_ID.equals(defenderData.getClan())) {
-                amount *= 0.85F;
+                amount *= com.hamzazengin.shinobi.clans.ClanLateGameScaling.getKaguyaIncomingDamageMultiplier(defenderRank);
             }
 
             Item chestItem = defender.getItemBySlot(EquipmentSlot.CHEST).getItem();

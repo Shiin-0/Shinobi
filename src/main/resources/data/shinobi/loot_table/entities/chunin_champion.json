@@ -76,6 +76,20 @@
           "name": "shinobi:scroll_water_dragon"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "weight": 1,
+          "name": "shinobi:chakra_relic_core"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:random_chance",
+        "chance": 0.5
+      }
     }
   ]
 }

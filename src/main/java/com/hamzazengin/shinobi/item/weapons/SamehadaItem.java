@@ -61,6 +61,12 @@ public class SamehadaItem extends Item {
             } else {
                 attackerData.addChakra(8.0f);
                 player.heal(2.0f);
+                if (target instanceof com.hamzazengin.shinobi.entity.ai.NinjaJutsuUser jutsuUser) {
+                    jutsuUser.applyChakraDisruption(
+                            com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns.DEFAULT_DISRUPTION_COOLDOWN_ADD,
+                            com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns.DEFAULT_DISRUPTION_WEAKEN_TICKS
+                    );
+                }
             }
             if (attacker.level() instanceof ServerLevel serverLevel) {
                 serverLevel.sendParticles(ParticleTypes.SPLASH, target.getX(), target.getY() + 1.0, target.getZ(),

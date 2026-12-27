@@ -192,12 +192,14 @@ public class RecipeGen extends RecipeProvider {
                 .save(this.output);
 
         shaped(RecipeCategory.COMBAT, NarutoItems.GUNBAI_UCHIWA.get())
-                .pattern("CRC")
-                .pattern("CCC")
+                .pattern("NCN")
+                .pattern("OKO")
                 .pattern(" S ")
-                .define('C', NarutoItems.CHAKRA_METAL.get())
-                .define('R', Items.DYE.red())
-                .define('S', Items.IRON_CHAIN)
+                .define('N', Items.NETHERITE_INGOT)
+                .define('C', NarutoBlocks.ITEM_CHAKRA_METAL_BLOCK.get())
+                .define('K', NarutoItems.CHAKRA_RELIC_CORE.get())
+                .define('O', Items.OBSIDIAN)
+                .define('S', Items.STICK)
                 .unlockedBy("has_chakra_metal", has(NarutoItems.CHAKRA_METAL.get()))
                 .save(this.output);
 
@@ -246,20 +248,24 @@ public class RecipeGen extends RecipeProvider {
                 .save(this.output);
 
         shaped(RecipeCategory.COMBAT, NarutoItems.WARRING_STATES_LEGGINGS.get())
-                .pattern("RRR")
+                .pattern("NKN")
                 .pattern("C C")
-                .pattern("N N")
-                .define('R', Items.DYED_TERRACOTTA.red())
-                .define('C', NarutoItems.CHAKRA_METAL.get())
-                .define('N', Items.NETHERITE_SCRAP)
+                .pattern("R R")
+                .define('N', Items.NETHERITE_INGOT)
+                .define('K', NarutoItems.CHAKRA_RELIC_CORE.get())
+                .define('C', NarutoBlocks.ITEM_CHAKRA_METAL_BLOCK.get())
+                .define('R', Items.DYE.red())
                 .unlockedBy("has_chakra_metal", has(NarutoItems.CHAKRA_METAL.get()))
                 .save(this.output);
 
         shaped(RecipeCategory.COMBAT, NarutoItems.WARRING_STATES_BOOTS.get())
-                .pattern("C C")
+                .pattern("CKC")
+                .pattern("N N")
                 .pattern("R R")
-                .define('C', NarutoItems.CHAKRA_METAL.get())
-                .define('R', Items.DYED_TERRACOTTA.red())
+                .define('C', NarutoBlocks.ITEM_CHAKRA_METAL_BLOCK.get())
+                .define('K', NarutoItems.CHAKRA_RELIC_CORE.get())
+                .define('N', Items.NETHERITE_INGOT)
+                .define('R', Items.DYE.red())
                 .unlockedBy("has_chakra_metal", has(NarutoItems.CHAKRA_METAL.get()))
                 .save(this.output);
 

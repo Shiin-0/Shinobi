@@ -82,6 +82,8 @@ public class NarutoItems {
             "chakra_metal", props -> props.rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> RAW_CHAKRA_METAL = ITEMS.registerSimpleItem(
             "raw_chakra_metal", props -> props.rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> CHAKRA_RELIC_CORE = ITEMS.registerSimpleItem(
+            "chakra_relic_core", props -> props.rarity(Rarity.RARE));
 
     // --- Jutsu Scrolls & Utility Books (16) ---
     public static final DeferredItem<Item> SCROLL_RASENGAN = registerJutsuScroll("scroll_rasengan", "rasengan", Rarity.RARE);
@@ -248,6 +250,7 @@ public class NarutoItems {
                         output.accept(BINGO_BOOK.get());
                         output.accept(CHAKRA_METAL.get());
                         output.accept(RAW_CHAKRA_METAL.get());
+                        output.accept(CHAKRA_RELIC_CORE.get());
                         output.accept(CHAKRA_PAPER.get());
                         // Melee Weapons
                         output.accept(ANBU_TANTO.get());

@@ -109,12 +109,12 @@ class V111Phase2GameplayAndDataTest {
 
         JsonObject championObj = JsonParser.parseString(Files.readString(championJson)).getAsJsonObject();
         assertEquals("minecraft:entity", championObj.get("type").getAsString());
-        assertEquals(4, championObj.getAsJsonArray("pools").size());
+        assertEquals(5, championObj.getAsJsonArray("pools").size());
 
         JsonObject akatsukiObj = JsonParser.parseString(Files.readString(akatsukiJson)).getAsJsonObject();
         assertEquals("minecraft:entity", akatsukiObj.get("type").getAsString());
         JsonArray akatsukiPools = akatsukiObj.getAsJsonArray("pools");
-        assertEquals(5, akatsukiPools.size());
+        assertEquals(6, akatsukiPools.size());
 
         int scrollWeightSum = 0;
         for (JsonElement entry : akatsukiPools.get(3).getAsJsonObject().getAsJsonArray("entries")) {
