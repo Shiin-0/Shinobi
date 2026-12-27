@@ -1111,5 +1111,16 @@
   "shinobi.gui.tree.lane.utility": "Utilitaire",
   "shinobi.gui.tree.lane.core": "Base et Spécial",
   "shinobi.gui.tree.lane.medical": "Médical",
-  "shinobi.gui.tree.lane.forbidden": "Interdit"
+  "shinobi.gui.tree.lane.forbidden": "Interdit",
+  "shinobi.combo.ash_detonation": "Détonation de Cendres",
+  "shinobi.combo.effect.water_lightning": "×1.25",
+  "shinobi.combo.effect.earth_lightning": "×0.85",
+  "shinobi.combo.effect.wind_fire": "×1.35",
+  "shinobi.combo.effect.fire_earth": "×1.35",
+  "shinobi.combo.effect.fire_water_clash": "Vapeur",
+  "shinobi.combo.effect.wind_water": "Recul 5m",
+  "shinobi.combo.effect.earth_water": "Lenteur II",
+  "shinobi.combo.effect.ash_detonation": "Explosion",
+  "shinobi.configuration.showElementalComboHud": "HUD de Combos Élémentaires",
+  "shinobi.configuration.showElementalComboHud.tooltip": "Affiche un badge compact en haut au centre lors d'un combo élémentaire."
 }

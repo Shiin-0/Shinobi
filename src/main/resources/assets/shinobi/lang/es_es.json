@@ -1111,5 +1111,16 @@
   "shinobi.gui.tree.lane.utility": "Utilidad",
   "shinobi.gui.tree.lane.core": "Base y Especial",
   "shinobi.gui.tree.lane.medical": "Médico",
-  "shinobi.gui.tree.lane.forbidden": "Prohibido"
+  "shinobi.gui.tree.lane.forbidden": "Prohibido",
+  "shinobi.combo.ash_detonation": "Detonación de Ceniza",
+  "shinobi.combo.effect.water_lightning": "×1.25",
+  "shinobi.combo.effect.earth_lightning": "×0.85",
+  "shinobi.combo.effect.wind_fire": "×1.35",
+  "shinobi.combo.effect.fire_earth": "×1.35",
+  "shinobi.combo.effect.fire_water_clash": "Vapor",
+  "shinobi.combo.effect.wind_water": "Empuje 5m",
+  "shinobi.combo.effect.earth_water": "Lentitud II",
+  "shinobi.combo.effect.ash_detonation": "Explosión",
+  "shinobi.configuration.showElementalComboHud": "HUD de Combos Elementales",
+  "shinobi.configuration.showElementalComboHud.tooltip": "Muestra una insignia compacta arriba al centro al activar un combo elemental."
 }

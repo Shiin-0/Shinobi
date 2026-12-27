@@ -3,6 +3,9 @@ package com.hamzazengin.shinobi.events;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.advancements.NinjaProgressTrigger;
+import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
+import com.hamzazengin.shinobi.capabilities.NinjaData;
+import com.hamzazengin.shinobi.combat.ElementalComboType;
 import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.EarthBulletEntity;
@@ -10,14 +13,18 @@ import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.MudWallEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.WaterBulletEntity;
+import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
+import com.hamzazengin.shinobi.network.s2c.ClientElementalComboPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
 import com.hamzazengin.shinobi.registries.ShinobiRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -59,6 +66,12 @@ import java.util.List;
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class ElementalInteractionHandler {
 
+    private static final Identifier CHIDORI_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "chidori");
+    private static final Identifier MUD_WALL_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "mud_wall");
+    private static final Identifier FIREBALL_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "fireball");
+    private static final Identifier WATER_BULLET_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "water_bullet");
+    private static final Identifier EARTH_BULLET_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "earth_dragon_bullet");
+
     @SubscribeEvent
     public static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
         LivingEntity target = event.getEntity();
@@ -78,13 +91,8 @@ public class ElementalInteractionHandler {
                 target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ShinobiConfig.waterLightningSlownessTicks, 1));
             }
             ServerPlayer attacker = event.getSource().getEntity() instanceof ServerPlayer sp ? sp : null;
-            if (attacker != null) {
-                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
-                        .trigger(attacker, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "water_lightning");
-                advanceElementalComboMission(attacker);
-            }
-            notifyComboFeedback(serverLevel, attacker, target.position(),
-                    "shinobi.combo.water_lightning", ChatFormatting.AQUA, SoundEvents.LIGHTNING_BOLT_THUNDER, 1.8F);
+            onElementalComboTriggered(serverLevel, attacker, ElementalComboType.ELECTROCUTION,
+                    CHIDORI_ID, target.position(), true);
         }
 
         // 2. EARTH + LIGHTNING (Grounding via MudWallEntity)
@@ -92,13 +100,8 @@ public class ElementalInteractionHandler {
         if (sourcePos != null && isShieldedByMudWall(serverLevel, sourcePos, target)) {
             amount *= ShinobiConfig.earthLightningDamageMultiplier;
             ServerPlayer defender = target instanceof ServerPlayer sp ? sp : null;
-            if (defender != null) {
-                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
-                        .trigger(defender, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "earth_lightning");
-                advanceElementalComboMission(defender);
-            }
-            notifyComboFeedback(serverLevel, defender, target.position(),
-                    "shinobi.combo.earth_lightning", ChatFormatting.GOLD, SoundEvents.ANVIL_LAND, 1.4F);
+            onElementalComboTriggered(serverLevel, defender, ElementalComboType.GROUNDING,
+                    MUD_WALL_ID, target.position(), defender != null);
         }
 
         event.setAmount(amount);
@@ -138,8 +141,15 @@ public class ElementalInteractionHandler {
                 checkBox.inflate(1.5D),
                 e -> e.isAlive() && e.getVisualType() == JutsuVisualEffectEntity.TYPE_ASH_CLOUD
         );
+        ServerPlayer fireballOwner = fireball.getOwner() instanceof ServerPlayer sp ? sp : null;
         for (JutsuVisualEffectEntity ash : ashClouds) {
+            Vec3 ashPos = ash.position();
             ash.detonateAshCloud(serverLevel);
+            boolean hitLiving = !serverLevel.getEntitiesOfClass(LivingEntity.class,
+                    new AABB(ashPos, ashPos).inflate(4.0D),
+                    e -> e.isAlive() && e != fireballOwner).isEmpty();
+            onElementalComboTriggered(serverLevel, fireballOwner, ElementalComboType.ASH_DETONATION,
+                    FIREBALL_ID, ashPos, hitLiving);
         }
         if (fireball.isWindBoosted()) {
             return;
@@ -166,15 +176,10 @@ public class ElementalInteractionHandler {
         fireball.explosionPower *= ShinobiConfig.windFireRadiusMultiplier;
         fireball.needsSync = true;
         ServerPlayer owner = fireball.getOwner() instanceof ServerPlayer sp ? sp : null;
-        if (owner != null) {
-            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
-                    .trigger(owner, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "wind_fire");
-            advanceElementalComboMission(owner);
-        }
         if (fireball.level() instanceof ServerLevel serverLevel) {
             triggerComboShockwave(serverLevel, fireball.position(), 0xFF6622);
-            notifyComboFeedback(serverLevel, owner, fireball.position(),
-                    "shinobi.combo.wind_fire", ChatFormatting.GOLD, SoundEvents.FIRECHARGE_USE, 1.15F);
+            onElementalComboTriggered(serverLevel, owner, ElementalComboType.FLAME_TEMPEST,
+                    FIREBALL_ID, fireball.position(), false);
         }
     }
 
@@ -188,15 +193,10 @@ public class ElementalInteractionHandler {
         earthBullet.setMolten(true);
         earthBullet.setDamage(earthBullet.getDamage() * 1.35F);
         ServerPlayer owner = earthBullet.getOwner() instanceof ServerPlayer sp ? sp : null;
-        if (owner != null) {
-            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
-                    .trigger(owner, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "fire_earth");
-            advanceElementalComboMission(owner);
-        }
         if (earthBullet.level() instanceof ServerLevel serverLevel) {
             triggerComboShockwave(serverLevel, earthBullet.position(), 0xFF4500);
-            notifyComboFeedback(serverLevel, owner, earthBullet.position(),
-                    "shinobi.combo.fire_earth", ChatFormatting.RED, SoundEvents.BLAZE_SHOOT, 0.9F);
+            onElementalComboTriggered(serverLevel, owner, ElementalComboType.MOLTEN_IMPACT,
+                    EARTH_BULLET_ID, earthBullet.position(), false);
         }
     }
 
@@ -227,25 +227,25 @@ public class ElementalInteractionHandler {
         }
 
         AABB cloudBox = new AABB(mid, mid).inflate(4.5D);
+        boolean blindedAny = false;
         for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, cloudBox, LivingEntity::isAlive)) {
             living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 80, 0, false, true));
+            if (living != fireOwner && living != waterOwner) {
+                blindedAny = true;
+            }
         }
 
         if (fireOwner != null) {
-            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
-                    .trigger(fireOwner, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "fire_water_clash");
-            advanceElementalComboMission(fireOwner);
-            fireOwner.sendOverlayMessage(Component.translatable("shinobi.combo.fire_water_clash")
-                    .withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
+            onElementalComboTriggered(level, fireOwner, ElementalComboType.STEAM_BURST,
+                    FIREBALL_ID, mid, blindedAny);
         }
         if (waterOwner != null && waterOwner != fireOwner) {
-            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
-                    .trigger(waterOwner, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "fire_water_clash");
-            advanceElementalComboMission(waterOwner);
-            waterOwner.sendOverlayMessage(Component.translatable("shinobi.combo.fire_water_clash")
-                    .withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
+            onElementalComboTriggered(level, waterOwner, ElementalComboType.STEAM_BURST,
+                    WATER_BULLET_ID, mid, blindedAny);
         }
-        level.playSound(null, mid.x, mid.y, mid.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 1.0F, 0.9F);
+        if (fireOwner == null && waterOwner == null) {
+            playComboFeedbackEffects(level, ElementalComboType.STEAM_BURST, mid);
+        }
         return true;
     }
 
@@ -253,10 +253,12 @@ public class ElementalInteractionHandler {
         Vec3 center = waterBullet.position();
         var owner = waterBullet.getOwner();
         AABB waveBox = new AABB(center, center).inflate(5.0D);
+        boolean hitEnemy = false;
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, waveBox, LivingEntity::isAlive)) {
             if (target == owner || (owner != null && ShadowCloneEntity.areAllies(owner, target))) {
                 continue;
             }
+            hitEnemy = true;
             Vec3 push = target.position().subtract(center);
             Vec3 horiz = new Vec3(push.x, 0.0D, push.z);
             if (horiz.lengthSqr() > 1.0E-4D) {
@@ -267,14 +269,9 @@ public class ElementalInteractionHandler {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 0));
         }
         ServerPlayer sp = owner instanceof ServerPlayer player ? player : null;
-        if (sp != null) {
-            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
-                    .trigger(sp, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "wind_water");
-            advanceElementalComboMission(sp);
-        }
         triggerComboShockwave(level, center, 0x33AAFF);
-        notifyComboFeedback(level, sp, center,
-                "shinobi.combo.wind_water", ChatFormatting.AQUA, SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.1F);
+        onElementalComboTriggered(level, sp, ElementalComboType.GALE_SURGE,
+                WATER_BULLET_ID, center, hitEnemy);
     }
 
     private static void triggerEarthWaterMudTrap(ServerLevel level, EarthBulletEntity earthBullet) {
@@ -297,38 +294,152 @@ public class ElementalInteractionHandler {
         if (!hasWetTarget) {
             return;
         }
+        boolean hitEnemy = false;
         for (LivingEntity target : candidates) {
             if (target == owner || (owner != null && ShadowCloneEntity.areAllies(owner, target))) {
                 continue;
             }
+            hitEnemy = true;
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
         }
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MUD.defaultBlockState()),
                 center.x, center.y + 0.3D, center.z, 24, 1.1D, 0.35D, 1.1D, 0.08D,
-                net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         ServerPlayer sp = owner instanceof ServerPlayer player ? player : null;
-        if (sp != null) {
-            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
-                    .trigger(sp, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "earth_water");
-            advanceElementalComboMission(sp);
-        }
-        notifyComboFeedback(level, sp, center,
-                "shinobi.combo.earth_water", ChatFormatting.DARK_GREEN, SoundEvents.MUD_BREAK, 0.85F);
+        onElementalComboTriggered(level, sp, ElementalComboType.MUD_QUAGMIRE,
+                EARTH_BULLET_ID, center, hitEnemy);
     }
 
-    private static void notifyComboFeedback(ServerLevel level, @Nullable ServerPlayer player, Vec3 pos,
-                                            String langKey, ChatFormatting color, SoundEvent sound, float pitch) {
-        if (player != null) {
-            player.sendOverlayMessage(Component.translatable(langKey).withStyle(color, ChatFormatting.BOLD));
+    /**
+     * Unified server entry point for all 8 elemental synergy combos:
+     * triggers advancement &amp; mission progress, grants anti-farm protected XP/mastery,
+     * plays layered combo feedback particles/sounds, and sends {@link ClientElementalComboPacket}.
+     */
+    private static void onElementalComboTriggered(ServerLevel level,
+                                                  @Nullable ServerPlayer actor,
+                                                  ElementalComboType type,
+                                                  @Nullable Identifier triggeringJutsuId,
+                                                  Vec3 effectPos,
+                                                  boolean hitHostileOrEnemy) {
+        boolean bonusXpAwarded = false;
+        int masteryGain = 0;
+
+        if (actor != null) {
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
+                    .trigger(actor, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, type.id());
+            advanceElementalComboMission(actor);
+
+            ElementalComboRewards.RewardResult reward = ElementalComboRewards.tryGrantReward(
+                    actor.getUUID(), type, level.getGameTime(), hitHostileOrEnemy, triggeringJutsuId);
+            if (reward.awarded()) {
+                NinjaData data = actor.getData(NinjaCapabilityHandler.NINJA_DATA);
+                if (reward.chakraXp() > 0.0F) {
+                    data.addChakraExp(reward.chakraXp());
+                    bonusXpAwarded = true;
+                }
+                if (reward.masteryGain() > 0 && triggeringJutsuId != null
+                        && data.getUnlockedAbilities().contains(triggeringJutsuId)) {
+                    ElementalComboRewards.applyMasteryBonus(data.getJutsuMasteryMap(), triggeringJutsuId, reward.masteryGain());
+                    masteryGain = reward.masteryGain();
+                }
+            }
+
+            PacketHandler.sendToPlayer(new ClientElementalComboPacket(type.id(), bonusXpAwarded, masteryGain), actor);
         }
-        level.playSound(null, pos.x, pos.y, pos.z, sound, SoundSource.PLAYERS, 0.9F, pitch);
+
+        playComboFeedbackEffects(level, type, effectPos);
+    }
+
+    private static void playComboFeedbackEffects(ServerLevel level, ElementalComboType type, Vec3 pos) {
+        ParticleOptions primaryParticle;
+        SoundEvent primarySound;
+        float primaryPitch;
+        SoundEvent accentSound;
+        float accentPitch;
+        int count = 14;
+
+        switch (type) {
+            case ELECTROCUTION -> {
+                primaryParticle = ParticleTypes.ELECTRIC_SPARK;
+                primarySound = SoundEvents.LIGHTNING_BOLT_THUNDER;
+                primaryPitch = 1.8F;
+                accentSound = SoundEvents.PLAYER_SPLASH_HIGH_SPEED;
+                accentPitch = 1.35F;
+            }
+            case GROUNDING -> {
+                primaryParticle = ParticleTypes.CRIT;
+                primarySound = SoundEvents.ANVIL_LAND;
+                primaryPitch = 1.4F;
+                accentSound = SoundEvents.GRAVEL_BREAK;
+                accentPitch = 0.85F;
+                count = 10;
+            }
+            case FLAME_TEMPEST -> {
+                primaryParticle = ParticleTypes.FLAME;
+                primarySound = SoundEvents.FIRECHARGE_USE;
+                primaryPitch = 1.15F;
+                accentSound = SoundEvents.ELYTRA_FLYING;
+                accentPitch = 1.4F;
+                count = 16;
+            }
+            case MOLTEN_IMPACT -> {
+                primaryParticle = ParticleTypes.LAVA;
+                primarySound = SoundEvents.BLAZE_SHOOT;
+                primaryPitch = 0.9F;
+                accentSound = SoundEvents.GENERIC_EXPLODE.value();
+                accentPitch = 1.35F;
+                count = 12;
+            }
+            case STEAM_BURST -> {
+                primaryParticle = ParticleTypes.CLOUD;
+                primarySound = SoundEvents.FIRE_EXTINGUISH;
+                primaryPitch = 0.9F;
+                accentSound = SoundEvents.BREEZE_IDLE_AIR;
+                accentPitch = 1.1F;
+                count = 18;
+            }
+            case GALE_SURGE -> {
+                primaryParticle = ParticleTypes.SPLASH;
+                primarySound = SoundEvents.PLAYER_SPLASH_HIGH_SPEED;
+                primaryPitch = 1.1F;
+                accentSound = SoundEvents.BREEZE_SHOOT;
+                accentPitch = 1.0F;
+                count = 16;
+            }
+            case MUD_QUAGMIRE -> {
+                primaryParticle = ParticleTypes.COMPOSTER;
+                primarySound = SoundEvents.MUD_BREAK;
+                primaryPitch = 0.85F;
+                accentSound = SoundEvents.SLIME_SQUISH;
+                accentPitch = 0.75F;
+                count = 10;
+            }
+            case ASH_DETONATION -> {
+                primaryParticle = ParticleTypes.LARGE_SMOKE;
+                primarySound = SoundEvents.GENERIC_EXPLODE.value();
+                primaryPitch = 1.05F;
+                accentSound = SoundEvents.FIRECHARGE_USE;
+                accentPitch = 0.8F;
+                count = 18;
+            }
+            default -> {
+                return;
+            }
+        }
+
+        level.sendParticles(primaryParticle,
+                pos.x, pos.y + 0.5D, pos.z,
+                count, 0.75D, 0.45D, 0.75D, 0.06D,
+                ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+        level.playSound(null, pos.x, pos.y, pos.z, primarySound, SoundSource.PLAYERS, 0.85F, primaryPitch);
+        level.playSound(null, pos.x, pos.y, pos.z, accentSound, SoundSource.PLAYERS, 0.55F, accentPitch);
     }
 
     private static void advanceElementalComboMission(ServerPlayer player) {
         if (player == null) {
             return;
         }
-        var data = player.getData(com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler.NINJA_DATA);
+        var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         var active = com.hamzazengin.shinobi.capabilities.MissionDataManager.get(data.getActiveMissionId());
         if (active != null
                 && active.targetType() == com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.ELEMENTAL_COMBO

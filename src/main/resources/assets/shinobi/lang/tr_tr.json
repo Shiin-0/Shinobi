@@ -1111,5 +1111,16 @@
   "shinobi.gui.tree.lane.utility": "Yardımcı",
   "shinobi.gui.tree.lane.core": "Temel ve Özel",
   "shinobi.gui.tree.lane.medical": "Medikal",
-  "shinobi.gui.tree.lane.forbidden": "Yasaklı"
+  "shinobi.gui.tree.lane.forbidden": "Yasaklı",
+  "shinobi.combo.ash_detonation": "Kül Patlaması",
+  "shinobi.combo.effect.water_lightning": "×1.25",
+  "shinobi.combo.effect.earth_lightning": "×0.85",
+  "shinobi.combo.effect.wind_fire": "×1.35",
+  "shinobi.combo.effect.fire_earth": "×1.35",
+  "shinobi.combo.effect.fire_water_clash": "Buhar",
+  "shinobi.combo.effect.wind_water": "5m İtme",
+  "shinobi.combo.effect.earth_water": "Yavaşlık II",
+  "shinobi.combo.effect.ash_detonation": "Patlama",
+  "shinobi.configuration.showElementalComboHud": "Element Kombo HUD",
+  "shinobi.configuration.showElementalComboHud.tooltip": "Element jutsu kombosu tetiklendiğinde üst-ortada kompakt bir rozet gösterir."
 }

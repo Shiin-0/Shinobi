@@ -1111,5 +1111,16 @@
   "shinobi.gui.tree.lane.utility": "Утилиты",
   "shinobi.gui.tree.lane.core": "База и особые",
   "shinobi.gui.tree.lane.medical": "Медицина",
-  "shinobi.gui.tree.lane.forbidden": "Запретные"
+  "shinobi.gui.tree.lane.forbidden": "Запретные",
+  "shinobi.combo.ash_detonation": "Пепельная детонация",
+  "shinobi.combo.effect.water_lightning": "×1.25",
+  "shinobi.combo.effect.earth_lightning": "×0.85",
+  "shinobi.combo.effect.wind_fire": "×1.35",
+  "shinobi.combo.effect.fire_earth": "×1.35",
+  "shinobi.combo.effect.fire_water_clash": "Пар",
+  "shinobi.combo.effect.wind_water": "Толчок 5м",
+  "shinobi.combo.effect.earth_water": "Замедл. II",
+  "shinobi.combo.effect.ash_detonation": "Взрыв",
+  "shinobi.configuration.showElementalComboHud": "HUD стихийных комбо",
+  "shinobi.configuration.showElementalComboHud.tooltip": "Показывает компактный значок сверху по центру при срабатывании стихийного комбо."
 }

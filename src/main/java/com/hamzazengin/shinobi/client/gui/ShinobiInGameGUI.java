@@ -71,6 +71,7 @@ public class ShinobiInGameGUI {
             SquadHudOverlay.render(guiGraphics);
             ShinobiTargetHudOverlay.render(guiGraphics);
             ShinobiWarningHud.render(guiGraphics);
+            ElementalComboHud.render(guiGraphics);
         }
     }
 

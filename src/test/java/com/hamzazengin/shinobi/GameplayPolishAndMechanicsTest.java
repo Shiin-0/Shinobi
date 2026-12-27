@@ -85,7 +85,7 @@ public class GameplayPolishAndMechanicsTest {
         assertTrue(handlerSrc.contains("tryFireWaterClash"));
         assertTrue(handlerSrc.contains("triggerWindWaterMistWave"));
         assertTrue(handlerSrc.contains("triggerEarthWaterMudTrap"));
-        assertTrue(handlerSrc.contains("notifyComboFeedback"));
+        assertTrue(handlerSrc.contains("onElementalComboTriggered"));
 
         String fireballSrc = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/entity/jutsuprojectile/FireballJutsuEntity.java"));
         assertTrue(fireballSrc.contains("tryFireWaterClash"));

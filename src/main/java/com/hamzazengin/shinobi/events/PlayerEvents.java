@@ -274,6 +274,7 @@ public class PlayerEvents {
         UUID id = player.getUUID();
         PlayerEquipmentBonusHandler.clearPlayerMovementCache(id);
         PlayerCombatEventHandler.clearPlayerCooldowns(id);
+        ElementalComboRewards.clearPlayer(id);
         HiraishinMarkerTracker.clearMarker(id);
         com.hamzazengin.shinobi.abilities.utility.DodgeHelper.clearPlayerState(id);
         com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(id);
@@ -288,6 +289,7 @@ public class PlayerEvents {
     public static void clearAllPlayerCaches() {
         PlayerEquipmentBonusHandler.clearAllMovementCaches();
         PlayerCombatEventHandler.clearAllCooldowns();
+        ElementalComboRewards.clearAll();
         com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearAllState();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
         com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearAllGrace();

@@ -145,6 +145,7 @@ public class ShinobiConfig {
     public static boolean mobHealthHudEnabled = true;
     public static MobHudPosition mobHealthHudPosition = MobHudPosition.TOP_LEFT;
     public static boolean movementStatusIconsEnabled = true;
+    public static boolean showElementalComboHud = true;
 
     static {
         SERVER_BUILDER.push(SERVER);
