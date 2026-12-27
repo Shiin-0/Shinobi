@@ -13,3 +13,6 @@
 - **49 sonidos** y **47 claves de subtítulo** (`shinobi.subtitle.*`).
 - Activar en: **Opciones → Música y sonidos → Mostrar subtítulos: Sí**.
 - Muestra subtítulos direccionales para jutsus, armas, trampas y jefes.
+## Ritmo de Sellos y Ajustes v1.2
+- Lanzar jutsus reproduce un **ritmo de sellos** sin retraso (`seal_a`/`seal_b`/`seal_c`): 0 golpes para movilidad, 1 para dōjutsu/canal, 2 para estándar y 3 para élite Jonin–Kage.
+- **Nuevas Opciones de Cliente:** `showElementalComboHud` (`true`) y `enableHandSealRhythm` (`true`).

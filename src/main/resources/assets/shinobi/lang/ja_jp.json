@@ -1126,5 +1126,7 @@
   "tooltip.shinobi.summon_synergy.ninken": "連携: 獲物をマーキング（発光・主の攻撃×1.15）。",
   "tooltip.shinobi.summon_synergy.toad": "連携: 強打で油付与（炎ダメージ+25%、最大+8）。",
   "tooltip.shinobi.summon_synergy.snake": "連携: 毒で隙を作る（主の近接×1.18）。",
-  "tooltip.shinobi.summon_synergy.slug": "連携: 脈動で+8 CP（味方+5）＆回復速度×1.25。"
+  "tooltip.shinobi.summon_synergy.slug": "連携: 脈動で+8 CP（味方+5）＆回復速度×1.25。",
+  "shinobi.configuration.enableHandSealRhythm": "印のリズムパルス",
+  "shinobi.configuration.enableHandSealRhythm.tooltip": "印のリズムに同期した一人称チャクラパルスを表示します。"
 }

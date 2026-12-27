@@ -33,3 +33,25 @@ Aynı anda tek bir göz tekniği aktif olur; `{{key:key.shinobi.dojutsu}}` ile s
 - **Bedel:** 25.0 Çakra | **Bekleme:** 5s | **Temel Hasar:** 12.0
 - Havada büyüyen ağır bir su mermisi fırlatır (`3.2` blok sıçrama alanı, %65 alan hasarı ve geri savurma).
 - 2 blok içindeki normal ateşi söndürür (Amaterasu sönmez), **blok kırmaz**, ustalıkla hızı ve menzili artar.
+## Görsel Jutsu Ağacı (`JutsuTab`)
+- **3 Kategori:** `Elemental`, `Klan` ve `Temel ve Özel` sekmeleri tüm 48 yeteneği önkoşul çizgileri ve ustalık göstergeleriyle (`T1`–`T5`) düzenler.
+- **Hızlı Loadout:** Maliyet, bekleme süresi ve gereksinimleri görmek için bir düğüm seç; `#1`–`#8` slotlarına tıkla (veya açık düğüme sağ tıkla) ve anında ata/çıkar.
+- **Klan Filtresi:** `Tüm Klanlar` (kendi klanın en üstte vurgulu) ve `Klanım` görünümü arasında geçiş yap.
+
+## Element Komboları (8) ve HUD
+- Etkileşimler tetiklendiğinde üst-ortada minimalist bir **Element Kombo HUD** rozeti, partikül ve katmanlı ses vurgusu görünür:
+  - **Su + Yıldırım:** ×1.25 hasar + Yavaşlık II
+  - **Toprak + Yıldırım:** Çamur Duvarı arkasında ×0.85 topraklama
+  - **Rüzgar + Ateş:** ×1.35 hız ve patlama yarıçapı
+  - **Ateş + Toprak:** ×1.35 erimiş hasar
+  - **Ateş + Su:** Havada çarpışma → kör edici Buhar Bulutu
+  - **Rüzgar + Su:** 5m itmeli Sis Dalgası + Yavaşlık I
+  - **Toprak + Su:** Çamur Bataklığı (Yavaşlık II)
+  - **Ateş + Kül Bulutu:** Zincirleme Kül Patlaması
+- **Anti-Farm Ödüller:** Kombo türü başına 4s (80t) bekleme süresi. Düşman isabeti **+5.0 Chakra XP** ve **+2 ustalık**; çevresel tetikleme yalnızca **+1.5 Chakra XP** verir.
+
+## Çağırma Sözleşmesi Sinerjileri (4)
+- **Kurbağa (`toad`):** Darbe düşmanları yağla kaplar (**+%25 ateş hasarı**, maks. **+8.0**, tek seferlik + 3s yanma).
+- **Yılan (`snake`):** Zehir açık verir (5s boyunca **×1.18** sahip yakın dövüş hasarı).
+- **Sümüklüböcek (`slug`):** İyileştirme Nabzı sahibine **+8 CP** (takım arkadaşlarına **+5 CP**) ve 4s **×1.25** pasif chakra yenilenmesi verir.
+- **Ninken (`ninken`):** Saldırıları avı işaretler (6s **Parlama** + sahibinden **×1.15** hasar).

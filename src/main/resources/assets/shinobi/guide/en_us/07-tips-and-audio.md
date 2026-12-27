@@ -13,3 +13,7 @@
 - Includes **49 sound events** and **47 unique subtitle keys** (`shinobi.subtitle.*`).
 - Enable via: **Options → Music & Sounds → Show Subtitles: ON**.
 - Directional captions display jutsu, weapon, trap, and boss audio cues in your active language.
+## Hand-Seal Rhythm & v1.2 Client Settings
+- Casting plays a zero-lag tiered **hand-seal rhythm** (`seal_a`/`seal_b`/`seal_c`): silent for rapid mobility (`leap`, `water_walk`), 1 beat for quick utilities/dōjutsu, 2 beats for standard jutsus, and 3 beats for Jonin–Kage signatures.
+- **New Client Toggles:** `showElementalComboHud` (default `true`) and `enableHandSealRhythm` (default `true`).
+- **Tactical Tip:** Pair summon synergies with elemental combos — e.g., **Toad Slam → Fireball** for oil burst damage, or **Water Bullet → Chidori** for electrocution.

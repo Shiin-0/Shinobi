@@ -32,3 +32,24 @@
 - **Coste:** 25.0 Chakra | **Espera:** 5s | **Daño base:** 12.0
 - Proyectil de agua creciente con **salpicadura de 3.2 bloques** (65% daño de área + empuje).
 - Apaga fuego normal en 2 bloques (no Amaterasu), **sin romper bloques**.
+## Árbol Visual de Jutsus (`JutsuTab`)
+- **3 Categorías:** `Elemental`, `Clan` y `Base y Especial` organizan las 48 habilidades con líneas de requisitos y maestría (`T1`–`T5`).
+- **Equipamiento Rápido:** Selecciona un nodo para ver detalles; haz clic en `#1`–`#8` (o clic derecho en un nodo desbloqueado) para asignar o quitar.
+
+## Combos Elementales (8) y HUD
+- Al activarse, aparece un **HUD de Combos Elementales** compacto arriba al centro:
+  - **Agua + Rayo:** ×1.25 daño + Lentitud II
+  - **Tierra + Rayo:** ×0.85 reducción tras Muro de Barro
+  - **Viento + Fuego:** ×1.35 velocidad y radio
+  - **Fuego + Tierra:** ×1.35 daño fundido
+  - **Fuego + Agua:** Choque aéreo → Nube de Vapor (Ceguera)
+  - **Viento + Agua:** Empuje 5m + Lentitud I
+  - **Tierra + Agua:** Trampa de Lodo (Lentitud II)
+  - **Fuego + Ceniza:** Detonación de Cenizas
+- **Recompensas Anti-Farm:** 4s (80t) de enfriamiento por combo. Golpe a enemigos: **+5.0 XP Chakra** y **+2 maestría**; entorno: **+1.5 XP Chakra**.
+
+## Sinergias de Invocación (4)
+- **Sapo (`toad`):** Aceite (**+25% daño de fuego**, máx. **+8.0**, un uso + 3s llamas).
+- **Serpiente (`snake`):** Veneno (5s **×1.18** daño cuerpo a cuerpo del dueño).
+- **Babosa (`slug`):** Pulso cura y da **+8 CP** (**+5 CP** aliados) + 4s **×1.25** regen de chakra.
+- **Ninken (`ninken`):** Marca presa (6s **Brillo** + **×1.15** daño del dueño).

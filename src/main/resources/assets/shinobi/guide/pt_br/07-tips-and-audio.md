@@ -13,3 +13,6 @@
 - **49 sons** e **47 legendas** (`shinobi.subtitle.*`).
 - Ativar em: **Opções → Músicas e sons → Mostrar legendas: Sim**.
 - Legendas direcionais para jutsus, armas, armadilhas e chefes.
+## Ritmo de Selos e Opções v1.2
+- Os jutsus tocam um **ritmo de selos** sem atraso (`seal_a`/`seal_b`/`seal_c`): 0 toques para mobilidade, 1 para dōjutsu/canal, 2 para padrão e 3 para Jonin–Kage.
+- **Novas Opções do Cliente:** `showElementalComboHud` (`true`) e `enableHandSealRhythm` (`true`).

@@ -1126,5 +1126,7 @@
   "tooltip.shinobi.summon_synergy.ninken": "Synergie : Marque la proie (Surbrillance, ×1.15 dégâts).",
   "tooltip.shinobi.summon_synergy.toad": "Synergie : Impact huileux (+25% dégâts feu, max +8).",
   "tooltip.shinobi.summon_synergy.snake": "Synergie : Venin expose (×1.18 dégâts mêlée).",
-  "tooltip.shinobi.summon_synergy.slug": "Synergie : Onde rend +8 CP (+5 alliés) et ×1.25 régén."
+  "tooltip.shinobi.summon_synergy.slug": "Synergie : Onde rend +8 CP (+5 alliés) et ×1.25 régén.",
+  "shinobi.configuration.enableHandSealRhythm": "Impulsion de Rythme des Sceaux",
+  "shinobi.configuration.enableHandSealRhythm.tooltip": "Affiche une impulsion de chakra à la première personne synchronisée avec les sceaux."
 }

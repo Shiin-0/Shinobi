@@ -48,6 +48,7 @@ public class ShinobiClientMod {
     @SubscribeEvent
     public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         CameraShakeManager.reset();
+        com.hamzazengin.shinobi.client.events.HandSealRhythmManager.clear();
         FlashOverlayManager.clear();
         ShinobiWarningHud.clear();
         com.hamzazengin.shinobi.client.gui.ElementalComboHud.clear();
@@ -63,6 +64,7 @@ public class ShinobiClientMod {
     @SubscribeEvent
     public static void onClientPlayerClone(ClientPlayerNetworkEvent.Clone event) {
         CameraShakeManager.reset();
+        com.hamzazengin.shinobi.client.events.HandSealRhythmManager.clear();
         FlashOverlayManager.clear();
         ShinobiWarningHud.clear();
         com.hamzazengin.shinobi.client.gui.ElementalComboHud.clear();

@@ -13,3 +13,6 @@
 - **49 Sound-Ereignisse** und **47 Untertitel-Schlüssel** (`shinobi.subtitle.*`).
 - Aktivieren unter: **Optionen → Musik & Geräusche → Untertitel anzeigen: Ein**.
 - Zeigt Richtung und Art von Jutsu-, Waffen-, Fallen- und Boss-Geräuschen.
+## Fingerzeichen-Rhythmus & v1.2-Einstellungen
+- Beim Wirken ertönt ein verzögerungsfreier **Fingerzeichen-Rhythmus** (`seal_a`/`seal_b`/`seal_c`): 0 Schläge für Mobilität, 1 für Dōjutsu/Kanal, 2 für Standard-, 3 für Jonin–Kage-Jutsus.
+- **Neue Client-Optionen:** `showElementalComboHud` (`true`) und `enableHandSealRhythm` (`true`).

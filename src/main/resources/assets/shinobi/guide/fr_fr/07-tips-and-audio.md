@@ -13,3 +13,6 @@
 - **49 sons** et **47 clés de sous-titres** (`shinobi.subtitle.*`).
 - Activer : **Options → Musique et sons → Afficher les sous-titres : Oui**.
 - Sous-titres directionnels pour jutsus, armes, pièges et boss.
+## Rythme des Sceaux & Options v1.2
+- Les jutsus jouent un **rythme de sceaux** sans latence (`seal_a`/`seal_b`/`seal_c`) : 0 coup pour mobilité, 1 pour dōjutsu/canal, 2 pour standard, 3 pour Jonin–Kage.
+- **Nouvelles Options Client :** `showElementalComboHud` (`true`) et `enableHandSealRhythm` (`true`).
