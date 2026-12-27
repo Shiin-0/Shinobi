@@ -163,7 +163,6 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
         net.minecraft.world.entity.ai.navigation.GroundPathNavigation nav =
                 new net.minecraft.world.entity.ai.navigation.GroundPathNavigation(this, level);
         nav.setCanOpenDoors(true);
-        nav.setCanPassDoors(true);
         return nav;
     }
 

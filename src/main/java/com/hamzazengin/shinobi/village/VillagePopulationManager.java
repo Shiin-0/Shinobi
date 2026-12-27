@@ -179,8 +179,8 @@ public final class VillagePopulationManager {
     @Nullable
     private static BlockPos findSafeSpawnPos(ServerLevel level, BlockPos center, int radius) {
         for (int attempt = 0; attempt < 8; attempt++) {
-            int dx = level.random.nextInt(radius * 2 + 1) - radius;
-            int dz = level.random.nextInt(radius * 2 + 1) - radius;
+            int dx = level.getRandom().nextInt(radius * 2 + 1) - radius;
+            int dz = level.getRandom().nextInt(radius * 2 + 1) - radius;
             int x = center.getX() + dx;
             int z = center.getZ() + dz;
             if (!level.isLoaded(new BlockPos(x, center.getY(), z))) {

@@ -251,7 +251,7 @@ public final class VillageNpcRoutineGoals {
                 this.swingDelay--;
                 return;
             }
-            this.mob.swing(InteractionHand.MAIN_HAND);
+            this.mob.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
             this.mob.level().playSound(null, this.dummyPos, SoundEvents.WOOD_HIT, SoundSource.NEUTRAL, 0.45F, 1.05F);
             this.swingsRemaining--;
             this.swingDelay = 18;
@@ -345,8 +345,8 @@ public final class VillageNpcRoutineGoals {
             BlockPos found = null;
             int tries = 10;
             for (int i = 0; i < tries; i++) {
-                int dx = level.random.nextInt(radius * 2 + 1) - radius;
-                int dz = level.random.nextInt(radius * 2 + 1) - radius;
+                int dx = level.getRandom().nextInt(radius * 2 + 1) - radius;
+                int dz = level.getRandom().nextInt(radius * 2 + 1) - radius;
                 for (int dy = -2; dy <= 3; dy++) {
                     BlockPos pos = origin.offset(dx, dy, dz);
                     if (!level.isLoaded(pos)) {

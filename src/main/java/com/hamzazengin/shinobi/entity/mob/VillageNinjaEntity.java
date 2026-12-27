@@ -377,7 +377,6 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
     protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
         var nav = new com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation(this, level);
         nav.setCanOpenDoors(true);
-        nav.setCanPassDoors(true);
         return nav;
     }
 
