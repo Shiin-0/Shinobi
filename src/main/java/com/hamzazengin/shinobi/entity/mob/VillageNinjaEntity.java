@@ -189,7 +189,15 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, AkatsukiNinjaEntity.class, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, RogueNinjaEntity.class, true));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+                (target, serverLevel) -> target instanceof Player player
+                        && !player.isCreative()
+                        && !player.isSpectator()
+                        && com.hamzazengin.shinobi.village.VillageReputationService.getTier(
+                                player,
+                                com.hamzazengin.shinobi.village.ShinobiVillage.fromVillageType(this.getVillageType())
+                        ).isHostile()));
+        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Monster.class, 10, true, false,
                 (target, serverLevel) -> !(target instanceof RogueNinjaEntity) && !(target instanceof AkatsukiNinjaEntity)));
     }
 

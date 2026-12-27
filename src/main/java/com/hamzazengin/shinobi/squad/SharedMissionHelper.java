@@ -129,6 +129,14 @@ public final class SharedMissionHelper {
             }
             if (canReceiveSharedMission(memberRank, def, currentStatus, false)
                     && MissionLogic.acceptMission(memberData, def)) {
+                com.hamzazengin.shinobi.village.ShinobiVillage sharedVillage =
+                        com.hamzazengin.shinobi.village.VillageReputationService.getData(sharer).getActiveMissionSourceVillage();
+                if (sharedVillage == null) {
+                    sharedVillage = com.hamzazengin.shinobi.village.VillageRegionHelper.findVillageAt(
+                            sharer.level(), sharer.blockPosition());
+                }
+                com.hamzazengin.shinobi.village.VillageReputationService.getData(member)
+                        .setActiveMissionSourceVillage(sharedVillage);
                 NinjaDataSyncManager.flushDirty(member, memberData);
                 sharedCount++;
                 member.sendSystemMessage(Component.translatable("shinobi.squad.mission_received",

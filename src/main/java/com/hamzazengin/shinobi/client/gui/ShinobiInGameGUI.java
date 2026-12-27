@@ -72,6 +72,7 @@ public class ShinobiInGameGUI {
             ShinobiTargetHudOverlay.render(guiGraphics);
             ShinobiWarningHud.render(guiGraphics);
             ElementalComboHud.render(guiGraphics);
+            VillageEntryBannerHud.render(guiGraphics);
         }
     }
 

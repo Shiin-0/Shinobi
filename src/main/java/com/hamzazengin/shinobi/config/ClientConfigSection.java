@@ -26,6 +26,7 @@ final class ClientConfigSection {
     final ModConfigSpec.EnumValue<ShinobiConfig.MobHudPosition> mobHealthHudPosition;
     final ModConfigSpec.BooleanValue movementStatusIconsEnabled;
     final ModConfigSpec.BooleanValue showElementalComboHud;
+    final ModConfigSpec.BooleanValue showVillageEntryBanner;
     final ModConfigSpec.BooleanValue enableHandSealRhythm;
 
     ClientConfigSection(ModConfigSpec.Builder builder) {
@@ -70,6 +71,9 @@ final class ClientConfigSection {
         showElementalComboHud = builder.comment("Show compact top-center notification when an elemental jutsu combo triggers")
                 .translation("shinobi.configuration.showElementalComboHud")
                 .define("showElementalComboHud", true);
+        showVillageEntryBanner = builder.comment("Show minimalist top-center banner when entering one of the five Great Shinobi Villages")
+                .translation("shinobi.configuration.showVillageEntryBanner")
+                .define("showVillageEntryBanner", true);
         enableHandSealRhythm = builder.comment("Show responsive first-person chakra pulse synchronized with hand-seal rhythm")
                 .translation("shinobi.configuration.enableHandSealRhythm")
                 .define("enableHandSealRhythm", true);
@@ -93,6 +97,7 @@ final class ClientConfigSection {
         ShinobiConfig.mobHealthHudPosition = mobHealthHudPosition.get();
         ShinobiConfig.movementStatusIconsEnabled = movementStatusIconsEnabled.get();
         ShinobiConfig.showElementalComboHud = showElementalComboHud.get();
+        ShinobiConfig.showVillageEntryBanner = showVillageEntryBanner.get();
         ShinobiConfig.enableHandSealRhythm = enableHandSealRhythm.get();
     }
 }

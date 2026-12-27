@@ -195,7 +195,8 @@ public class ProfileTab implements NinjaMenuTab {
                 baseStamina >= maxStaminaCap ? 1f : (sNeededExp > 0 ? staminaExp / sNeededExp : 0f), 0xFF22AA66, 0xFF003318);
         y += 9;
 
-        renderExamCard(graphics, font, ninjaData, rank, baseChakra, baseStamina, x, y, contentW);
+        int stripY = renderExamCard(graphics, font, ninjaData, rank, baseChakra, baseStamina, x, y, contentW);
+        renderVillageStandingStrip(graphics, font, x, stripY, contentW);
     }
 
     public static String formatStatValue(float value) {
@@ -212,6 +213,12 @@ public class ProfileTab implements NinjaMenuTab {
         if (ninjaData == null) {
             return;
         }
+        int boxX = context.centerX() - context.boxWidth() / 2;
+        int x = boxX + 12;
+        int contentW = context.boxWidth() - 24;
+        int stripY = context.boxY() + 143;
+        renderVillageStandingTooltip(graphics, context.font(), x, stripY, contentW, mouseX, mouseY);
+
         NinjaRank rank = NinjaRank.fromString(ninjaData.getRank());
         if (rank.getLevel() < NinjaRank.KAGE.getLevel() && !ninjaData.canRankUp()) {
             int btnY = context.boxY() + context.boxHeight() - 24;
@@ -245,20 +252,20 @@ public class ProfileTab implements NinjaMenuTab {
         return Component.translatable(pendingKey).withStyle(ChatFormatting.GRAY);
     }
 
-    private static void renderExamCard(GuiGraphicsExtractor graphics, Font font, INinjaData ninjaData,
-                                       NinjaRank rank, float baseChakra, float baseStamina,
-                                       int x, int examBoxY, int contentW) {
-        int examBoxH = (rank == NinjaRank.KAGE) ? 68 : 56;
+    private static int renderExamCard(GuiGraphicsExtractor graphics, Font font, INinjaData ninjaData,
+                                      NinjaRank rank, float baseChakra, float baseStamina,
+                                      int x, int examBoxY, int contentW) {
+        int examBoxH = 48;
         boolean ready = ninjaData.canRankUp();
 
         if (rank == NinjaRank.KAGE) {
             graphics.fill(x, examBoxY, x + contentW, examBoxY + examBoxH, 0x33FFAA00);
             graphics.outline(x, examBoxY, contentW, examBoxH, 0xFFFFAA00);
-            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.kage.title").withStyle(ChatFormatting.GOLD), x + 6, examBoxY + 6, 0xFFFFAA00);
+            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.kage.title").withStyle(ChatFormatting.GOLD), x + 6, examBoxY + 4, 0xFFFFAA00);
             NinjaMenuRenderUtils.drawWrapped(font, graphics,
                     Component.translatable("naruto.gui.ninja_menu.kage_congrats").copy().withStyle(ChatFormatting.GREEN),
-                    x + 6, examBoxY + 20, contentW - 12, 0xFFFFFFFF);
-            return;
+                    x + 6, examBoxY + 15, contentW - 12, 0xFFFFFFFF);
+            return examBoxY + examBoxH + 3;
         }
 
         graphics.fill(x, examBoxY, x + contentW, examBoxY + examBoxH, ready ? 0x3322AA22 : 0x22333344);
@@ -270,33 +277,33 @@ public class ProfileTab implements NinjaMenuTab {
             boolean reqC = baseChakra >= needC;
             boolean reqJ = ninjaData.getJutsusCastCount() >= needJ;
 
-            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.academy.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 5, 0xFFFFAA00);
-            graphics.text(font, examRequirement(reqC, "shinobi.gui.menu.exam.base_chakra", (int) Math.min(baseChakra, needC), needC), x + 6, examBoxY + 18, 0xFFFFFFFF);
-            graphics.text(font, examRequirement(reqJ, "shinobi.gui.menu.exam.jutsu_practice", Math.min(ninjaData.getJutsusCastCount(), needJ), needJ), x + 160, examBoxY + 18, 0xFFFFFFFF);
-            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.academy.ready", "shinobi.gui.menu.exam.academy.pending"), x + 6, examBoxY + 36, 0xFFAAAAAA);
+            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.academy.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 4, 0xFFFFAA00);
+            graphics.text(font, examRequirement(reqC, "shinobi.gui.menu.exam.base_chakra", (int) Math.min(baseChakra, needC), needC), x + 6, examBoxY + 16, 0xFFFFFFFF);
+            graphics.text(font, examRequirement(reqJ, "shinobi.gui.menu.exam.jutsu_practice", Math.min(ninjaData.getJutsusCastCount(), needJ), needJ), x + 160, examBoxY + 16, 0xFFFFFFFF);
+            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.academy.ready", "shinobi.gui.menu.exam.academy.pending"), x + 6, examBoxY + 35, 0xFFAAAAAA);
         } else if (rank == NinjaRank.GENIN) {
             int needC = (int) rank.getRequiredChakraToAdvance();
             int needS = (int) rank.getRequiredStaminaToAdvance();
             int rogueKills = ninjaData.getRogueNinjasDefeated();
             int masteredCount = NinjaRank.countMasteredJutsus(ninjaData, 50);
 
-            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.genin.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 5, 0xFFFFAA00);
+            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.genin.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 4, 0xFFFFAA00);
             MutableComponent row1 = examRequirement(baseChakra >= needC, "shinobi.gui.menu.exam.chakra", (int) Math.min(baseChakra, needC), needC)
                     .append(Component.literal("   "))
                     .append(examRequirement(baseStamina >= needS, "shinobi.gui.menu.exam.stamina", (int) Math.min(baseStamina, needS), needS));
             MutableComponent row2 = examRequirement(rogueKills >= 10, "shinobi.gui.menu.exam.rogue_ninjas", Math.min(rogueKills, 10), 10)
                     .append(Component.literal("   "))
                     .append(examRequirement(masteredCount >= 3, "shinobi.gui.menu.exam.mastered_jutsus", Math.min(masteredCount, 3), 3));
-            graphics.text(font, row1, x + 6, examBoxY + 18, 0xFFFFFFFF);
-            graphics.text(font, row2, x + 6, examBoxY + 30, 0xFFFFFFFF);
-            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.genin.ready", "shinobi.gui.menu.exam.genin.pending"), x + 6, examBoxY + 43, 0xFFAAAAAA);
+            graphics.text(font, row1, x + 6, examBoxY + 15, 0xFFFFFFFF);
+            graphics.text(font, row2, x + 6, examBoxY + 25, 0xFFFFFFFF);
+            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.genin.ready", "shinobi.gui.menu.exam.genin.pending"), x + 6, examBoxY + 36, 0xFFAAAAAA);
         } else if (rank == NinjaRank.CHUNIN) {
             int needC = (int) rank.getRequiredChakraToAdvance();
             int needS = (int) rank.getRequiredStaminaToAdvance();
             int akatsukiKills = ninjaData.getAkatsukiNinjasDefeated();
             boolean reqAdv = NinjaRank.hasMasteredAdvancedJutsu(ninjaData, 50);
 
-            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.chunin.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 5, 0xFFFFAA00);
+            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.chunin.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 4, 0xFFFFAA00);
             MutableComponent row1 = examRequirement(baseChakra >= needC, "shinobi.gui.menu.exam.chakra", (int) Math.min(baseChakra, needC), needC)
                     .append(Component.literal("   "))
                     .append(examRequirement(baseStamina >= needS, "shinobi.gui.menu.exam.stamina", (int) Math.min(baseStamina, needS), needS));
@@ -304,9 +311,9 @@ public class ProfileTab implements NinjaMenuTab {
             MutableComponent row2 = examRequirement(akatsukiKills >= 1, "shinobi.gui.menu.exam.akatsuki", Math.min(akatsukiKills, 1), 1)
                     .append(Component.literal("   "))
                     .append(examRequirement(reqAdv, "shinobi.gui.menu.exam.advanced_jutsu", advStatus));
-            graphics.text(font, row1, x + 6, examBoxY + 18, 0xFFFFFFFF);
-            graphics.text(font, row2, x + 6, examBoxY + 30, 0xFFFFFFFF);
-            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.chunin.ready", "shinobi.gui.menu.exam.chunin.pending"), x + 6, examBoxY + 43, 0xFFAAAAAA);
+            graphics.text(font, row1, x + 6, examBoxY + 15, 0xFFFFFFFF);
+            graphics.text(font, row2, x + 6, examBoxY + 25, 0xFFFFFFFF);
+            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.chunin.ready", "shinobi.gui.menu.exam.chunin.pending"), x + 6, examBoxY + 36, 0xFFAAAAAA);
         } else if (rank == NinjaRank.JONIN) {
             int needC = (int) rank.getRequiredChakraToAdvance();
             int needS = (int) rank.getRequiredStaminaToAdvance();
@@ -316,7 +323,7 @@ public class ProfileTab implements NinjaMenuTab {
             int bossOrAkatsuki = ninjaData.getAkatsukiNinjasDefeated() + ninjaData.getBossesDefeated();
             int missionsDone = ninjaData.getCompletedMissionsCount();
 
-            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.jonin.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 5, 0xFFFFAA00);
+            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.jonin.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 4, 0xFFFFAA00);
             MutableComponent row1 = examRequirement(baseChakra >= needC, "shinobi.gui.menu.exam.chakra", (int) Math.min(baseChakra, needC), needC)
                     .append(Component.literal(" "))
                     .append(examRequirement(baseStamina >= needS, "shinobi.gui.menu.exam.stamina", (int) Math.min(baseStamina, needS), needS))
@@ -327,9 +334,9 @@ public class ProfileTab implements NinjaMenuTab {
                     .append(examRequirement(missionsDone >= 3, "shinobi.gui.menu.exam.missions_completed", Math.min(missionsDone, 3), 3))
                     .append(Component.literal(" "))
                     .append(examRequirement(unlocked >= needJ, "shinobi.gui.menu.exam.scrolls", Math.min(unlocked, needJ), needJ));
-            graphics.text(font, row1, x + 6, examBoxY + 18, 0xFFFFFFFF);
-            graphics.text(font, row2, x + 6, examBoxY + 30, 0xFFFFFFFF);
-            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.jonin.ready", "shinobi.gui.menu.exam.jonin.pending"), x + 6, examBoxY + 43, 0xFFAAAAAA);
+            graphics.text(font, row1, x + 6, examBoxY + 15, 0xFFFFFFFF);
+            graphics.text(font, row2, x + 6, examBoxY + 25, 0xFFFFFFFF);
+            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.jonin.ready", "shinobi.gui.menu.exam.jonin.pending"), x + 6, examBoxY + 36, 0xFFAAAAAA);
         } else {
             int needC = (int) rank.getRequiredChakraToAdvance();
             int needS = (int) rank.getRequiredStaminaToAdvance();
@@ -339,7 +346,7 @@ public class ProfileTab implements NinjaMenuTab {
             int bosses = ninjaData.getBossesDefeated();
             int sRankMissions = ninjaData.getSRankMissionsCompleted();
 
-            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.anbu.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 5, 0xFFFFAA00);
+            graphics.text(font, Component.translatable("shinobi.gui.menu.exam.anbu.title").withStyle(ChatFormatting.YELLOW), x + 6, examBoxY + 4, 0xFFFFAA00);
             MutableComponent row1 = examRequirement(baseChakra >= needC, "shinobi.gui.menu.exam.chakra", (int) Math.min(baseChakra, needC), needC)
                     .append(Component.literal(" "))
                     .append(examRequirement(baseStamina >= needS, "shinobi.gui.menu.exam.stamina", (int) Math.min(baseStamina, needS), needS))
@@ -350,9 +357,87 @@ public class ProfileTab implements NinjaMenuTab {
                     .append(examRequirement(sRankMissions >= 1, "shinobi.gui.menu.exam.s_rank_missions", Math.min(sRankMissions, 1), 1))
                     .append(Component.literal(" "))
                     .append(examRequirement(unlocked >= needJ, "shinobi.gui.menu.exam.scrolls", Math.min(unlocked, needJ), needJ));
-            graphics.text(font, row1, x + 6, examBoxY + 18, 0xFFFFFFFF);
-            graphics.text(font, row2, x + 6, examBoxY + 30, 0xFFFFFFFF);
-            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.anbu.ready", "shinobi.gui.menu.exam.anbu.pending"), x + 6, examBoxY + 43, 0xFFAAAAAA);
+            graphics.text(font, row1, x + 6, examBoxY + 15, 0xFFFFFFFF);
+            graphics.text(font, row2, x + 6, examBoxY + 25, 0xFFFFFFFF);
+            graphics.text(font, examHint(ready, "shinobi.gui.menu.exam.anbu.ready", "shinobi.gui.menu.exam.anbu.pending"), x + 6, examBoxY + 36, 0xFFAAAAAA);
+        }
+        return examBoxY + examBoxH + 3;
+    }
+
+    private static void renderVillageStandingStrip(GuiGraphicsExtractor graphics, Font font,
+                                                   int x, int stripY, int contentW) {
+        com.hamzazengin.shinobi.village.ShinobiVillage[] villages =
+                com.hamzazengin.shinobi.village.ShinobiVillage.values();
+        int gap = 3;
+        int colW = (contentW - gap * (villages.length - 1)) / villages.length;
+        int colH = 25;
+
+        for (int i = 0; i < villages.length; i++) {
+            com.hamzazengin.shinobi.village.ShinobiVillage village = villages[i];
+            int score = com.hamzazengin.shinobi.client.ClientVillageReputationState.getScore(village);
+            com.hamzazengin.shinobi.village.VillageReputationTier tier =
+                    com.hamzazengin.shinobi.village.VillageReputationTier.fromScore(score);
+            int colX = x + i * (colW + gap);
+
+            graphics.fill(colX, stripY, colX + colW, stripY + colH, 0xCC0F111A);
+            graphics.outline(colX, stripY, colW, colH, 0xFF33384F);
+            graphics.fill(colX + 1, stripY + 1, colX + 3, stripY + colH - 1, village.getAccentColorArgb());
+
+            String shortName = Component.translatable(village.getShortTranslationKey()).getString();
+            String scoreStr = String.valueOf(score);
+            int scoreW = font.width(scoreStr);
+            int maxNameW = Math.max(12, colW - scoreW - 8);
+            if (font.width(shortName) > maxNameW) {
+                shortName = font.plainSubstrByWidth(shortName, maxNameW);
+            }
+            graphics.text(font, shortName, colX + 5, stripY + 3, 0xFFE2E8F0, false);
+            graphics.text(font, scoreStr, colX + colW - scoreW - 2, stripY + 3, 0xFFCBD5E1, false);
+
+            String tierLabel = Component.translatable(tier.getTranslationKey()).getString();
+            int maxTierW = Math.max(16, colW - 7);
+            if (font.width(tierLabel) > maxTierW) {
+                tierLabel = font.plainSubstrByWidth(tierLabel, Math.max(10, maxTierW - 5)) + "…";
+            }
+            graphics.text(font, tierLabel, colX + 5, stripY + 14, tier.getColorArgb(), false);
+        }
+    }
+
+    private static void renderVillageStandingTooltip(GuiGraphicsExtractor graphics, Font font,
+                                                     int x, int stripY, int contentW,
+                                                     int mouseX, int mouseY) {
+        int colH = 25;
+        if (mouseY < stripY || mouseY > stripY + colH) {
+            return;
+        }
+        com.hamzazengin.shinobi.village.ShinobiVillage[] villages =
+                com.hamzazengin.shinobi.village.ShinobiVillage.values();
+        int gap = 3;
+        int colW = (contentW - gap * (villages.length - 1)) / villages.length;
+
+        for (int i = 0; i < villages.length; i++) {
+            int colX = x + i * (colW + gap);
+            if (mouseX >= colX && mouseX <= colX + colW) {
+                com.hamzazengin.shinobi.village.ShinobiVillage village = villages[i];
+                int score = com.hamzazengin.shinobi.client.ClientVillageReputationState.getScore(village);
+                com.hamzazengin.shinobi.village.VillageReputationTier tier =
+                        com.hamzazengin.shinobi.village.VillageReputationTier.fromScore(score);
+                List<Component> lines = new ArrayList<>();
+                lines.add(Component.translatable("shinobi.gui.menu.profile.village_standing").withStyle(ChatFormatting.GRAY));
+                lines.add(Component.translatable(village.getTranslationKey()).withColor(village.getAccentColor()));
+                lines.add(Component.translatable(tier.getTranslationKey()).withColor(tier.getColor())
+                        .append(Component.literal(" (" + score + ")").withStyle(ChatFormatting.WHITE)));
+                if (tier.nextTier() != null) {
+                    lines.add(Component.translatable("shinobi.reputation.next_tier",
+                            tier.pointsToNextTier(score),
+                            Component.translatable(tier.nextTier().getTranslationKey())).withStyle(ChatFormatting.GRAY));
+                }
+                if (tier.getDiscountPercent() > 0) {
+                    lines.add(Component.translatable("shinobi.reputation.discount", tier.getDiscountPercent())
+                            .withStyle(ChatFormatting.GREEN));
+                }
+                graphics.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+                return;
+            }
         }
     }
 }

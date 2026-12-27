@@ -103,6 +103,7 @@ public class ServerMissionActionPacket implements CustomPacketPayload {
                         return;
                     }
                     MissionLogic.acceptMission(ninjaData, mission);
+                    com.hamzazengin.shinobi.village.VillageReputationService.onMissionAccepted(player);
                     player.sendSystemMessage(Component.translatable("naruto.mission.accepted",
                             mission.getTitleComponent().copy().withStyle(ChatFormatting.GOLD))
                             .withStyle(ChatFormatting.GREEN));
@@ -114,6 +115,7 @@ public class ServerMissionActionPacket implements CustomPacketPayload {
                         CompoundTag cooldowns = persistentData.getCompoundOrEmpty(MISSION_COOLDOWNS_TAG);
                         MissionLogic.recordMissionCooldown(cooldowns, active, player.level().getGameTime());
                         persistentData.put(MISSION_COOLDOWNS_TAG, cooldowns);
+                        com.hamzazengin.shinobi.village.VillageReputationService.onMissionCompleted(player, active.rankLabel());
                         player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
                                 SoundSource.PLAYERS, 1.0f, 1.2f);
                         player.sendSystemMessage(Component.translatable("naruto.mission.reward_claimed",
@@ -124,6 +126,7 @@ public class ServerMissionActionPacket implements CustomPacketPayload {
                 case ABANDON_MISSION -> {
                     if (!ninjaData.getActiveMissionId().isEmpty()) {
                         ninjaData.abandonMission();
+                        com.hamzazengin.shinobi.village.VillageReputationService.onMissionAbandoned(player);
                         player.sendSystemMessage(Component.translatable("naruto.mission.abandoned")
                                 .withStyle(ChatFormatting.YELLOW));
                     }

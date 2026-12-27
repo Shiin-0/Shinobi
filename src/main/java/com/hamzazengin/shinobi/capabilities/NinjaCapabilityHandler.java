@@ -75,6 +75,14 @@ public class NinjaCapabilityHandler {
                     () -> AttachmentType.serializable(com.hamzazengin.shinobi.block.weapons.PaperBombOwnerSavedData::new).build()
             );
 
+    public static final Supplier<AttachmentType<com.hamzazengin.shinobi.village.VillageReputationData>> VILLAGE_REPUTATION =
+            ATTACHMENT_TYPES.register(
+                    "village_reputation",
+                    () -> AttachmentType.serializable(com.hamzazengin.shinobi.village.VillageReputationData::new)
+                            .copyOnDeath()
+                            .build()
+            );
+
     public static void register(IEventBus eventBus) {
         ATTACHMENT_TYPES.register(eventBus);
     }
@@ -176,6 +184,7 @@ public class NinjaCapabilityHandler {
             NinjaData data = serverPlayer.getData(NINJA_DATA);
             NinjaDataSyncManager.reconcileTransientStateOnLogin(serverPlayer, data);
             NinjaDataSyncManager.sendFullSync(serverPlayer);
+            com.hamzazengin.shinobi.village.VillageReputationService.syncToPlayer(serverPlayer);
         }
     }
 
@@ -189,6 +198,7 @@ public class NinjaCapabilityHandler {
             NinjaData data = serverPlayer.getData(NINJA_DATA);
             data.updateServerData(serverPlayer);
             NinjaDataSyncManager.sendFullSync(serverPlayer);
+            com.hamzazengin.shinobi.village.VillageReputationService.syncToPlayer(serverPlayer);
         }
     }
 
@@ -200,6 +210,7 @@ public class NinjaCapabilityHandler {
             com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(playerId);
             com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(playerId);
             NinjaDataSyncManager.sendFullSync(serverPlayer);
+            com.hamzazengin.shinobi.village.VillageReputationService.syncToPlayer(serverPlayer);
         }
     }
 
@@ -220,6 +231,7 @@ public class NinjaCapabilityHandler {
             com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearPlayerState(playerId);
             com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(playerId);
             com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(playerId);
+            com.hamzazengin.shinobi.village.VillageReputationService.clearPlayer(playerId);
         }
     }
 
@@ -266,6 +278,7 @@ public class NinjaCapabilityHandler {
         }
 
         updateKillMissionProgress(killerPlayer, killerData, victim, victimClass);
+        com.hamzazengin.shinobi.village.VillageReputationService.onEntityKilled(killerPlayer, victim);
     }
 
     @Nullable

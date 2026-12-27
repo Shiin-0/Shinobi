@@ -79,6 +79,10 @@ public class PacketHandler {
         registrar.playToClient(ClientSquadSyncPacket.TYPE, ClientSquadSyncPacket.STREAM_CODEC);
         registrar.playToClient(ClientWarningPacket.TYPE, ClientWarningPacket.STREAM_CODEC);
         registrar.playToClient(ClientElementalComboPacket.TYPE, ClientElementalComboPacket.STREAM_CODEC);
+        registrar.playToClient(com.hamzazengin.shinobi.network.s2c.ClientVillageReputationSyncPacket.TYPE,
+                com.hamzazengin.shinobi.network.s2c.ClientVillageReputationSyncPacket.STREAM_CODEC);
+        registrar.playToClient(com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket.TYPE,
+                com.hamzazengin.shinobi.network.s2c.ClientVillageEntryPacket.STREAM_CODEC);
     }
 
     public static void sendToPlayer(CustomPacketPayload obj, ServerPlayer player) {

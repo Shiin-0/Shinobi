@@ -47,6 +47,14 @@ public class ShinobiCommands {
         return SharedSuggestionProvider.suggest(suggestions, builder);
     };
 
+    private static final SuggestionProvider<CommandSourceStack> VILLAGE_SUGGESTIONS = (ctx, builder) -> {
+        List<String> suggestions = new ArrayList<>();
+        for (com.hamzazengin.shinobi.village.ShinobiVillage village : com.hamzazengin.shinobi.village.ShinobiVillage.values()) {
+            suggestions.add(village.getId());
+        }
+        return SharedSuggestionProvider.suggest(suggestions, builder);
+    };
+
     public static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("shinobi")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
@@ -227,6 +235,30 @@ public class ShinobiCommands {
                         .executes(ctx -> ShinobiCommandHandlers.resetMission(ctx.getSource(), ctx.getSource().getPlayerOrException()))
                         .then(Commands.argument("target", EntityArgument.player())
                                 .executes(ctx -> ShinobiCommandHandlers.resetMission(ctx.getSource(), EntityArgument.getPlayer(ctx, "target"))))));
+
+        // /shinobi reputation <player> <village> <get|set|add> [amount]
+        root.then(Commands.literal("reputation")
+                .then(Commands.argument("target", EntityArgument.player())
+                        .then(Commands.argument("village", StringArgumentType.word()).suggests(VILLAGE_SUGGESTIONS)
+                                .then(Commands.literal("get")
+                                        .executes(ctx -> ReputationCommandHandlers.getReputation(
+                                                ctx.getSource(),
+                                                EntityArgument.getPlayer(ctx, "target"),
+                                                StringArgumentType.getString(ctx, "village"))))
+                                .then(Commands.literal("set")
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(-100, 1000))
+                                                .executes(ctx -> ReputationCommandHandlers.setReputation(
+                                                        ctx.getSource(),
+                                                        EntityArgument.getPlayer(ctx, "target"),
+                                                        StringArgumentType.getString(ctx, "village"),
+                                                        IntegerArgumentType.getInteger(ctx, "amount")))))
+                                .then(Commands.literal("add")
+                                        .then(Commands.argument("delta", IntegerArgumentType.integer(-1100, 1100))
+                                                .executes(ctx -> ReputationCommandHandlers.addReputation(
+                                                        ctx.getSource(),
+                                                        EntityArgument.getPlayer(ctx, "target"),
+                                                        StringArgumentType.getString(ctx, "village"),
+                                                        IntegerArgumentType.getInteger(ctx, "delta"))))))));
 
         event.getDispatcher().register(root);
 

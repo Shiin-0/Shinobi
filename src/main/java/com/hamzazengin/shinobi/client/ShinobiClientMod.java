@@ -52,6 +52,8 @@ public class ShinobiClientMod {
         FlashOverlayManager.clear();
         ShinobiWarningHud.clear();
         com.hamzazengin.shinobi.client.gui.ElementalComboHud.clear();
+        com.hamzazengin.shinobi.client.gui.VillageEntryBannerHud.clear();
+        com.hamzazengin.shinobi.client.ClientVillageReputationState.clear();
         ShinobiTargetHudOverlay.clear();
         JutsuWheelOverlay.close();
         ShinobiKeyHandler.resetState();
@@ -68,6 +70,7 @@ public class ShinobiClientMod {
         FlashOverlayManager.clear();
         ShinobiWarningHud.clear();
         com.hamzazengin.shinobi.client.gui.ElementalComboHud.clear();
+        com.hamzazengin.shinobi.client.gui.VillageEntryBannerHud.clear();
         ShinobiTargetHudOverlay.clear();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllClientState();
     }
