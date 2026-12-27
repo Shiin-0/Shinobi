@@ -4,13 +4,17 @@ import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.abilities.JutsuDataManager;
 import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
-import com.hamzazengin.shinobi.abilities.jutsus.EightGatesAbility;
-import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
+import com.hamzazengin.shinobi.capabilities.ChakraNatureLogic;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
-import com.hamzazengin.shinobi.capabilities.NinjaData;
+import com.hamzazengin.shinobi.capabilities.JutsuUnlockRules;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.capabilities.toggleabilitydata.ToggleAbilityData;
 import com.hamzazengin.shinobi.client.gui.NinjaMenuRenderUtils;
+import com.hamzazengin.shinobi.client.gui.tree.JutsuTreeCategory;
+import com.hamzazengin.shinobi.client.gui.tree.JutsuTreeEdge;
+import com.hamzazengin.shinobi.client.gui.tree.JutsuTreeLayout;
+import com.hamzazengin.shinobi.client.gui.tree.JutsuTreeModel;
+import com.hamzazengin.shinobi.client.gui.tree.JutsuTreeNode;
+import com.hamzazengin.shinobi.client.gui.tree.NodeVisualState;
 import com.hamzazengin.shinobi.network.c2s.ServerUpdateJutsuLoadoutPacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -23,19 +27,39 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Jutsu Loadout &amp; Encyclopedia tab for {@link com.hamzazengin.shinobi.client.gui.NinjaMenuScreen}.
+ * Data-driven visual Jutsu Tree &amp; 8-slot loadout tab for {@link com.hamzazengin.shinobi.client.gui.NinjaMenuScreen}.
  */
 public class JutsuTab implements NinjaMenuTab {
 
-    public static final int JUTSUS_PER_PAGE = 3;
+    public static final int PREFERRED_WIDTH = 460;
+    public static final int PREFERRED_HEIGHT = 250;
+    public static final int SIDE_BY_SIDE_MIN_WIDTH = 300;
+    private static final int TOP_BAR_H = 22;
 
-    private int jutsuPage = 0;
+    private JutsuTreeModel treeModel;
+    private JutsuTreeCategory activeCategory = JutsuTreeCategory.ELEMENTAL;
+    private boolean myClanOnly = false;
     private int editingWheelSlot = -1;
+    @Nullable
+    private Identifier selectedNodeId = null;
+
+    private double panX = 0.0;
+    private double panY = 0.0;
+    private boolean draggingCanvas = false;
+
+    // Cached viewport bounds updated on init/render for mouse interaction
+    private int canvasX;
+    private int canvasY;
+    private int canvasW;
+    private int canvasH;
+    @Nullable
+    private JutsuTreeLayout currentLayout;
 
     @Override
     public Component getTitle() {
@@ -43,61 +67,233 @@ public class JutsuTab implements NinjaMenuTab {
     }
 
     @Override
+    public int preferredBoxWidth(int screenWidth, int defaultWidth) {
+        return Math.max(defaultWidth, Math.min(PREFERRED_WIDTH, screenWidth - 16));
+    }
+
+    @Override
+    public int preferredBoxHeight(int screenHeight, int defaultHeight) {
+        return Math.max(defaultHeight, Math.min(PREFERRED_HEIGHT, screenHeight - 62));
+    }
+
+    @Override
     public void onSelected() {
-        this.jutsuPage = 0;
+        this.panX = 0.0;
+        this.panY = 0.0;
+        this.draggingCanvas = false;
     }
 
     public int getJutsuPage() {
-        return this.jutsuPage;
+        return 0;
     }
 
     public int getEditingWheelSlot() {
         return this.editingWheelSlot;
     }
 
+    public JutsuTreeCategory getActiveCategory() {
+        return this.activeCategory;
+    }
+
+    public boolean isMyClanOnly() {
+        return this.myClanOnly;
+    }
+
+    private JutsuTreeModel ensureModel() {
+        if (this.treeModel == null || this.treeModel.totalNodeCount() == 0) {
+            this.treeModel = JutsuTreeModel.buildFromRegistry();
+        }
+        return this.treeModel;
+    }
+
+    @Nullable
+    private String resolvePlayerClanPath(@Nullable INinjaData ninjaData) {
+        if (ninjaData == null || ninjaData.getClan() == null) {
+            return null;
+        }
+        return ninjaData.getClan().getPath();
+    }
+
+    private JutsuTreeLayout rebuildLayout(@Nullable INinjaData ninjaData) {
+        JutsuTreeModel model = ensureModel();
+        String playerClan = resolvePlayerClanPath(ninjaData);
+        boolean filterClan = this.activeCategory == JutsuTreeCategory.CLAN && this.myClanOnly && playerClan != null;
+        this.currentLayout = model.layout(this.activeCategory, playerClan, filterClan);
+        return this.currentLayout;
+    }
+
+    private boolean isSideBySide(int boxWidth) {
+        return boxWidth >= SIDE_BY_SIDE_MIN_WIDTH;
+    }
+
+    private void computeRegions(TabContext context) {
+        int boxX = context.centerX() - context.boxWidth() / 2;
+        int boxY = context.boxY();
+        int boxW = context.boxWidth();
+        int boxH = context.boxHeight();
+
+        int bodyY = boxY + TOP_BAR_H + 3;
+        int bodyH = Math.max(40, boxH - TOP_BAR_H - 6);
+
+        if (isSideBySide(boxW)) {
+            int detailW = Math.min(138, Math.max(114, boxW / 3));
+            this.canvasX = boxX + 4;
+            this.canvasY = bodyY;
+            this.canvasW = Math.max(80, boxW - detailW - 12);
+            this.canvasH = bodyH;
+        } else {
+            int detailH = Math.max(66, Math.min(82, bodyH / 2));
+            this.canvasX = boxX + 4;
+            this.canvasY = bodyY;
+            this.canvasW = Math.max(80, boxW - 8);
+            this.canvasH = Math.max(40, bodyH - detailH - 4);
+        }
+    }
+
     @Override
     public void init(TabContext context) {
         INinjaData ninjaData = context.ninjaData();
-        List<Ability> allAbilities = context.unlockedAbilities();
         if (this.editingWheelSlot < 0 || this.editingWheelSlot >= INinjaData.MAX_JUTSU_SLOTS) {
             this.editingWheelSlot = ninjaData != null
                     ? Math.max(0, Math.min(INinjaData.MAX_JUTSU_SLOTS - 1, ninjaData.getSelectedJutsuSlot()))
                     : 0;
         }
 
-        int centerX = context.centerX();
-        int boxY = context.boxY();
-        int boxWidth = context.boxWidth();
-        int boxHeight = context.boxHeight();
-        int boxX = centerX - boxWidth / 2;
+        computeRegions(context);
+        JutsuTreeLayout layout = rebuildLayout(ninjaData);
 
-        // 8-slot Radial Wheel Loadout Bar
-        int slotBtnW = 38;
-        int slotGap = 3;
-        int totalSlotsW = slotBtnW * INinjaData.MAX_JUTSU_SLOTS + slotGap * (INinjaData.MAX_JUTSU_SLOTS - 1);
-        int slotStartX = centerX - totalSlotsW / 2;
-        int slotY = boxY + 14;
+        if (this.selectedNodeId == null || layout.getNode(this.selectedNodeId) == null) {
+            this.selectedNodeId = layout.nodes().isEmpty() ? null : layout.nodes().getFirst().id();
+        }
+        this.panX = layout.clampPanX(this.panX, this.canvasW);
+        this.panY = layout.clampPanY(this.panY, this.canvasH);
+
+        int boxX = context.centerX() - context.boxWidth() / 2;
+        int boxY = context.boxY();
+        int boxW = context.boxWidth();
+        int boxH = context.boxHeight();
+
+        // Top Bar: 3 Category Tab Buttons
+        int catGap = 3;
+        int catW = Math.min(76, Math.max(54, (boxW - 120) / 3));
+        int catX = boxX + 4;
+        int catY = boxY + 2;
+        for (JutsuTreeCategory category : JutsuTreeCategory.values()) {
+            final JutsuTreeCategory targetCat = category;
+            boolean isActive = this.activeCategory == category;
+            Component label = isActive
+                    ? Component.literal("§6§l").append(Component.translatable(category.getTranslationKey()))
+                    : Component.translatable(category.getTranslationKey());
+            Button catBtn = Button.builder(label, b -> {
+                if (this.activeCategory != targetCat) {
+                    this.activeCategory = targetCat;
+                    this.panX = 0.0;
+                    this.panY = 0.0;
+                    this.selectedNodeId = null;
+                    context.reinit();
+                }
+            }).bounds(catX, catY, catW, 18).build();
+            context.addWidget(catBtn);
+            catX += catW + catGap;
+        }
+
+        // Optional Clan filter toggle (shown only in CLAN tab)
+        if (this.activeCategory == JutsuTreeCategory.CLAN) {
+            String filterKey = this.myClanOnly
+                    ? "shinobi.gui.tree.filter.all_clans"
+                    : "shinobi.gui.tree.filter.my_clan";
+            int filterW = Math.min(84, Math.max(56, boxX + boxW - 54 - catX));
+            if (filterW >= 46) {
+                Button filterBtn = Button.builder(Component.translatable(filterKey), b -> {
+                    this.myClanOnly = !this.myClanOnly;
+                    this.panX = 0.0;
+                    this.panY = 0.0;
+                    this.selectedNodeId = null;
+                    context.reinit();
+                }).bounds(catX + 2, catY, filterW, 18).build();
+                context.addWidget(filterBtn);
+            }
+        }
+
+        // Detail & 8-Slot Loadout Buttons
+        initLoadoutWidgets(context, ninjaData, layout, boxX, boxY, boxW, boxH);
+    }
+
+    private void initLoadoutWidgets(TabContext context,
+                                    @Nullable INinjaData ninjaData,
+                                    JutsuTreeLayout layout,
+                                    int boxX, int boxY, int boxW, int boxH) {
+        JutsuTreeNode selectedNode = this.selectedNodeId != null ? layout.getNode(this.selectedNodeId) : null;
+        boolean canAssignSelected = selectedNode != null
+                && selectedNode.wheelEquippable()
+                && ninjaData != null
+                && JutsuUnlockRules.checkAbilityUnlocked(ninjaData, selectedNode.ability(), selectedNode.id());
+
+        int panelX;
+        int panelW;
+        int slotStartY;
+        int cols;
+        int rows;
+        int slotBtnW;
+        int slotBtnH;
+        int slotGap = 2;
+
+        if (isSideBySide(boxW)) {
+            int detailW = boxW - this.canvasW - 12;
+            panelX = this.canvasX + this.canvasW + 4;
+            panelW = detailW;
+            cols = 4;
+            rows = 2;
+            slotBtnW = Math.max(24, (panelW - 8 - slotGap * (cols - 1)) / cols);
+            slotBtnH = 16;
+            slotStartY = boxY + boxH - (rows * slotBtnH + (rows - 1) * slotGap + 22);
+        } else {
+            panelX = boxX + 4;
+            panelW = boxW - 8;
+            cols = 8;
+            rows = 1;
+            slotBtnW = Math.max(20, (panelW - 8 - slotGap * (cols - 1)) / cols);
+            slotBtnH = 16;
+            slotStartY = boxY + boxH - slotBtnH - 22;
+        }
+
+        int gridTotalW = cols * slotBtnW + (cols - 1) * slotGap;
+        int gridStartX = panelX + (panelW - gridTotalW) / 2;
 
         for (int slot = 0; slot < INinjaData.MAX_JUTSU_SLOTS; slot++) {
             final int targetSlot = slot;
+            int col = slot % cols;
+            int row = slot / cols;
             Identifier equippedId = ninjaData != null ? ninjaData.getEquippedJutsu(slot) : null;
             Ability equippedAbility = equippedId != null ? ShinobiAbilities.getAbility(equippedId) : null;
             boolean isOccupied = equippedId != null;
-            boolean isSelected = slot == this.editingWheelSlot;
+            boolean isTargetSelected = slot == this.editingWheelSlot;
+            boolean hasSelectedHere = selectedNode != null && selectedNode.id().equals(equippedId);
 
-            Component slotLabel;
-            if (isSelected) {
-                slotLabel = Component.literal("§6§l*#" + (slot + 1) + (isOccupied ? "•" : ""));
+            String labelText;
+            if (hasSelectedHere) {
+                labelText = "§a§l" + (slot + 1);
+            } else if (isTargetSelected) {
+                labelText = "§6" + (slot + 1) + (isOccupied ? "•" : "");
             } else if (isOccupied) {
-                slotLabel = Component.literal("§a#" + (slot + 1) + "•");
+                labelText = "§f" + (slot + 1) + "•";
             } else {
-                slotLabel = Component.literal("§7#" + (slot + 1));
+                labelText = "§7" + (slot + 1);
             }
 
-            Button slotBtn = Button.builder(slotLabel, b -> {
+            Button slotBtn = Button.builder(Component.literal(labelText), b -> {
+                if (ninjaData == null) {
+                    return;
+                }
                 this.editingWheelSlot = targetSlot;
+                if (canAssignSelected) {
+                    assignToSlot(ninjaData, targetSlot, selectedNode.id());
+                } else {
+                    ClientPacketDistributor.sendToServer(ServerUpdateJutsuLoadoutPacket.selectSlot(targetSlot));
+                    ninjaData.setSelectedJutsuSlot(targetSlot);
+                }
                 context.reinit();
-            }).bounds(slotStartX + slot * (slotBtnW + slotGap), slotY, slotBtnW, 20).build();
+            }).bounds(gridStartX + col * (slotBtnW + slotGap), slotStartY + row * (slotBtnH + slotGap), slotBtnW, slotBtnH).build();
 
             if (equippedAbility != null) {
                 slotBtn.setTooltip(Tooltip.create(
@@ -113,86 +309,124 @@ public class JutsuTab implements NinjaMenuTab {
             context.addWidget(slotBtn);
         }
 
-        // Compact Clear button for the selected wheel slot
-        int clearW = 62;
+        // Clear button for the active/equipped slot
+        int clearY = slotStartY + rows * slotBtnH + (rows - 1) * slotGap + 3;
+        int clearW = Math.min(panelW - 8, 68);
+        int equippedSlotOfSelected = selectedNode != null ? NodeVisualState.resolveEquippedSlot(selectedNode.id(), ninjaData) : -1;
+        int slotToClear = equippedSlotOfSelected >= 0 ? equippedSlotOfSelected : this.editingWheelSlot;
         Button clearBtn = Button.builder(Component.translatable("naruto.gui.ninja_menu.jutsu.clear_slot"), b -> {
-            if (ninjaData != null) {
-                ClientPacketDistributor.sendToServer(ServerUpdateJutsuLoadoutPacket.assignSlot(this.editingWheelSlot, null));
-                ninjaData.setEquippedJutsu(this.editingWheelSlot, null);
+            if (ninjaData != null && slotToClear >= 0 && slotToClear < INinjaData.MAX_JUTSU_SLOTS) {
+                assignToSlot(ninjaData, slotToClear, null);
                 context.reinit();
             }
-        }).bounds(boxX + boxWidth - clearW - 6, boxY + 37, clearW, 18).build();
-        clearBtn.active = ninjaData != null && ninjaData.getEquippedJutsu(this.editingWheelSlot) != null;
+        }).bounds(panelX + (panelW - clearW) / 2, clearY, clearW, 15).build();
+        clearBtn.active = ninjaData != null && slotToClear >= 0 && ninjaData.getEquippedJutsu(slotToClear) != null;
         context.addWidget(clearBtn);
+    }
 
-        // Jutsu Cards & Equip Buttons
-        int maxPages = Math.max(1, (int) Math.ceil((double) allAbilities.size() / JUTSUS_PER_PAGE));
-        if (this.jutsuPage >= maxPages) {
-            this.jutsuPage = maxPages - 1;
+    private void assignToSlot(INinjaData ninjaData, int slot, @Nullable Identifier abilityId) {
+        ClientPacketDistributor.sendToServer(ServerUpdateJutsuLoadoutPacket.assignSlot(slot, abilityId));
+        ninjaData.setEquippedJutsu(slot, abilityId);
+    }
+
+    private void quickToggleOrAssign(INinjaData ninjaData, JutsuTreeNode node) {
+        if (!node.wheelEquippable()) {
+            return;
         }
-        int startIndex = this.jutsuPage * JUTSUS_PER_PAGE;
-        int endIndex = Math.min(startIndex + JUTSUS_PER_PAGE, allAbilities.size());
-        int cardStartY = boxY + 60;
-        int cardH = 40;
-        int cardGap = 4;
-
-        if (ninjaData != null) {
-            for (int i = startIndex; i < endIndex; i++) {
-                Ability ability = allAbilities.get(i);
-                Identifier id = ability.getRegistryName();
-                if (id == null || !ability.isWheelEquippable()) continue;
-
-                int cardY = cardStartY + (i - startIndex) * (cardH + cardGap);
-                int equippedSlot = -1;
-                for (int s = 0; s < INinjaData.MAX_JUTSU_SLOTS; s++) {
-                    if (id.equals(ninjaData.getEquippedJutsu(s))) {
-                        equippedSlot = s;
-                        break;
-                    }
+        if (!JutsuUnlockRules.checkAbilityUnlocked(ninjaData, node.ability(), node.id())) {
+            return;
+        }
+        int existingSlot = NodeVisualState.resolveEquippedSlot(node.id(), ninjaData);
+        if (existingSlot >= 0) {
+            assignToSlot(ninjaData, existingSlot, null);
+            return;
+        }
+        int targetSlot = this.editingWheelSlot;
+        if (targetSlot < 0 || targetSlot >= INinjaData.MAX_JUTSU_SLOTS || ninjaData.getEquippedJutsu(targetSlot) != null) {
+            for (int s = 0; s < INinjaData.MAX_JUTSU_SLOTS; s++) {
+                if (ninjaData.getEquippedJutsu(s) == null) {
+                    targetSlot = s;
+                    break;
                 }
-
-                Component equipLabel = equippedSlot >= 0
-                        ? Component.literal("§a").append(Component.translatable("naruto.gui.ninja_menu.jutsu.equipped", equippedSlot + 1))
-                        : Component.translatable("naruto.gui.ninja_menu.jutsu.equip", this.editingWheelSlot + 1);
-
-                Button equipBtn = Button.builder(equipLabel, b -> {
-                    ClientPacketDistributor.sendToServer(ServerUpdateJutsuLoadoutPacket.assignSlot(this.editingWheelSlot, id));
-                    ninjaData.setEquippedJutsu(this.editingWheelSlot, id);
-
-                    int nextSlot = -1;
-                    for (int offset = 1; offset <= INinjaData.MAX_JUTSU_SLOTS; offset++) {
-                        int candidate = (this.editingWheelSlot + offset) % INinjaData.MAX_JUTSU_SLOTS;
-                        if (ninjaData.getEquippedJutsu(candidate) == null) {
-                            nextSlot = candidate;
-                            break;
-                        }
-                    }
-                    if (nextSlot < 0) {
-                        nextSlot = (this.editingWheelSlot + 1) % INinjaData.MAX_JUTSU_SLOTS;
-                    }
-                    this.editingWheelSlot = nextSlot;
-                    context.reinit();
-                }).bounds(boxX + boxWidth - 78, cardY + 10, 72, 20).build();
-
-                context.addWidget(equipBtn);
             }
         }
-
-        int btnY = Math.min(boxY + boxHeight + 4, context.height() - 24);
-
-        if (this.jutsuPage > 0) {
-            context.addWidget(Button.builder(Component.translatable("naruto.gui.ninja_menu.btn.previous"), b -> {
-                this.jutsuPage--;
-                context.reinit();
-            }).bounds(centerX - 150, btnY, 75, 20).build());
+        if (targetSlot < 0 || targetSlot >= INinjaData.MAX_JUTSU_SLOTS) {
+            targetSlot = 0;
         }
+        this.editingWheelSlot = targetSlot;
+        assignToSlot(ninjaData, targetSlot, node.id());
+    }
 
-        if (this.jutsuPage < maxPages - 1) {
-            context.addWidget(Button.builder(Component.translatable("naruto.gui.ninja_menu.btn.next"), b -> {
-                this.jutsuPage++;
-                context.reinit();
-            }).bounds(centerX + 75, btnY, 75, 20).build());
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (this.currentLayout == null) {
+            return false;
         }
+        if (mouseX < this.canvasX || mouseX >= this.canvasX + this.canvasW
+                || mouseY < this.canvasY || mouseY >= this.canvasY + this.canvasH) {
+            return false;
+        }
+        boolean shifted = false;
+        if (Math.abs(scrollX) > 0.001) {
+            this.panX = this.currentLayout.clampPanX(this.panX - scrollX * 22.0, this.canvasW);
+            shifted = true;
+        }
+        if (Math.abs(scrollY) > 0.001) {
+            double nextY = this.currentLayout.clampPanY(this.panY - scrollY * 22.0, this.canvasH);
+            if (Math.abs(nextY - this.panY) > 0.001) {
+                this.panY = nextY;
+                shifted = true;
+            } else if (this.currentLayout.maxPanX(this.canvasW) > 0) {
+                this.panX = this.currentLayout.clampPanX(this.panX - scrollY * 22.0, this.canvasW);
+                shifted = true;
+            }
+        }
+        return shifted;
+    }
+
+    @Override
+    public boolean mouseClicked(TabContext context, double mouseX, double mouseY, int button) {
+        if (this.currentLayout == null) {
+            return false;
+        }
+        if (mouseX < this.canvasX || mouseX >= this.canvasX + this.canvasW
+                || mouseY < this.canvasY || mouseY >= this.canvasY + this.canvasH) {
+            return false;
+        }
+        JutsuTreeNode hit = this.currentLayout.findNodeAt(
+                mouseX, mouseY, this.canvasX, this.canvasY, this.canvasW, this.canvasH, this.panX, this.panY);
+        if (hit != null) {
+            this.selectedNodeId = hit.id();
+            if (button == 1 && context.ninjaData() != null) {
+                quickToggleOrAssign(context.ninjaData(), hit);
+            }
+            context.reinit();
+            return true;
+        }
+        if (button == 0) {
+            this.draggingCanvas = true;
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseDragged(TabContext context, double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (!this.draggingCanvas || button != 0 || this.currentLayout == null) {
+            return false;
+        }
+        this.panX = this.currentLayout.clampPanX(this.panX - dragX, this.canvasW);
+        this.panY = this.currentLayout.clampPanY(this.panY - dragY, this.canvasH);
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(TabContext context, double mouseX, double mouseY, int button) {
+        if (this.draggingCanvas && button == 0) {
+            this.draggingCanvas = false;
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -202,345 +436,508 @@ public class JutsuTab implements NinjaMenuTab {
             return;
         }
         Font font = context.font();
-        List<Ability> allAbilities = context.unlockedAbilities();
-        int centerX = context.centerX();
+        computeRegions(context);
+        JutsuTreeLayout layout = rebuildLayout(ninjaData);
+        this.panX = layout.clampPanX(this.panX, this.canvasW);
+        this.panY = layout.clampPanY(this.panY, this.canvasH);
+
+        int boxX = context.centerX() - context.boxWidth() / 2;
         int boxY = context.boxY();
-        int boxWidth = context.boxWidth();
-        int boxHeight = context.boxHeight();
-        int boxX = centerX - boxWidth / 2;
+        int boxW = context.boxWidth();
+        int boxH = context.boxHeight();
 
-        // Top 8-slot Radial Wheel Loadout Bar container
-        graphics.fill(boxX, boxY, boxX + boxWidth, boxY + 56, 0xCC111118);
-        graphics.outline(boxX, boxY, boxWidth, 56, 0xFF444466);
+        // Outer minimalist dark panel
+        graphics.fill(boxX, boxY, boxX + boxW, boxY + boxH, 0xCC111118);
+        graphics.outline(boxX, boxY, boxW, boxH, 0xFF444466);
 
-        String hintStr = Component.translatable("naruto.gui.ninja_menu.jutsu.loadout_hint").getString();
-        if (font.width(hintStr) > boxWidth - 8) {
-            hintStr = font.plainSubstrByWidth(hintStr, boxWidth - 16) + "...";
+        // Top bar divider + unlocked/total counter
+        graphics.fill(boxX, boxY + TOP_BAR_H, boxX + boxW, boxY + TOP_BAR_H + 1, 0xFF33334A);
+        int unlockedCount = 0;
+        for (JutsuTreeNode node : layout.nodes()) {
+            if (JutsuUnlockRules.checkAbilityUnlocked(ninjaData, node.ability(), node.id())) {
+                unlockedCount++;
+            }
         }
-        graphics.centeredText(font, "§e" + hintStr, centerX, boxY + 2, 0xFFEEDD88);
+        String countText = Component.translatable("shinobi.gui.tree.counter", unlockedCount, layout.nodes().size()).getString();
+        graphics.text(font, countText, boxX + boxW - font.width(countText) - 6, boxY + 7, 0xFFCCCCDD);
 
-        int safeSlot = Math.max(0, Math.min(INinjaData.MAX_JUTSU_SLOTS - 1, this.editingWheelSlot));
-        Identifier slotAbilityId = ninjaData.getEquippedJutsu(safeSlot);
-        Ability slotAbility = slotAbilityId != null ? ShinobiAbilities.getAbility(slotAbilityId) : null;
-        String slotPreview;
-        if (slotAbility != null) {
-            ChatFormatting slotElemColor = NinjaMenuRenderUtils.getElementColor(slotAbility.getChakraElement());
-            String slotName = Component.translatable(slotAbility.getTranslationKey()).getString();
-            slotPreview = "§6#" + (safeSlot + 1) + ": " + slotElemColor + slotName;
+        // Canvas viewport background
+        graphics.fill(this.canvasX, this.canvasY, this.canvasX + this.canvasW, this.canvasY + this.canvasH, 0xDD0B0B12);
+        graphics.outline(this.canvasX, this.canvasY, this.canvasW, this.canvasH, 0xFF33334A);
+
+        JutsuTreeNode hoveredNode = layout.findNodeAt(
+                mouseX, mouseY, this.canvasX, this.canvasY, this.canvasW, this.canvasH, this.panX, this.panY);
+
+        renderTreeCanvas(graphics, font, ninjaData, layout, hoveredNode);
+        renderDetailPanel(graphics, font, ninjaData, layout, boxX, boxY, boxW, boxH);
+    }
+
+    private void renderTreeCanvas(GuiGraphicsExtractor graphics,
+                                  Font font,
+                                  INinjaData ninjaData,
+                                  JutsuTreeLayout layout,
+                                  @Nullable JutsuTreeNode hoveredNode) {
+        graphics.enableScissor(this.canvasX + 1, this.canvasY + 1, this.canvasX + this.canvasW - 1, this.canvasY + this.canvasH - 1);
+        int ox = this.canvasX - (int) Math.round(this.panX);
+        int oy = this.canvasY - (int) Math.round(this.panY);
+        String playerClan = resolvePlayerClanPath(ninjaData);
+
+        // Lane headers & subtle separators
+        for (JutsuTreeLayout.LaneHeader header : layout.laneHeaders()) {
+            int hy = oy + header.y();
+            int accent = resolveLaneAccentColor(layout.category(), header.laneKey());
+            boolean isOtherClan = layout.category() == JutsuTreeCategory.CLAN
+                    && (playerClan == null || !playerClan.equals(header.laneKey()));
+            int labelColor = isOtherClan ? 0xFF777788 : (0xFF000000 | (accent & 0x00FFFFFF));
+            String laneLabel = formatLaneLabel(layout.category(), header.laneKey());
+            graphics.text(font, laneLabel, ox + JutsuTreeModel.CANVAS_PAD_X, hy + 1, labelColor);
+            int lineX = ox + JutsuTreeModel.CANVAS_PAD_X + font.width(laneLabel) + 4;
+            int lineEnd = ox + Math.max(layout.contentWidth() - JutsuTreeModel.CANVAS_PAD_X, this.canvasW - 8);
+            if (lineEnd > lineX) {
+                graphics.fill(lineX, hy + 5, lineEnd, hy + 6, isOtherClan ? 0x44555566 : ((accent & 0x00FFFFFF) | 0x55000000));
+            }
+        }
+
+        // Prerequisite edges (orthogonal elbow lines)
+        for (JutsuTreeEdge edge : layout.edges()) {
+            JutsuTreeNode src = layout.getNode(edge.sourceId());
+            JutsuTreeNode dst = layout.getNode(edge.targetId());
+            if (src == null || dst == null) {
+                continue;
+            }
+            NodeVisualState srcState = NodeVisualState.resolve(src.ability(), src.id(), ninjaData);
+            NodeVisualState dstState = NodeVisualState.resolve(dst.ability(), dst.id(), ninjaData);
+            boolean isHighlighted = (this.selectedNodeId != null && (edge.sourceId().equals(this.selectedNodeId) || edge.targetId().equals(this.selectedNodeId)))
+                    || (hoveredNode != null && (edge.sourceId().equals(hoveredNode.id()) || edge.targetId().equals(hoveredNode.id())));
+
+            int lineColor;
+            if (isHighlighted) {
+                lineColor = 0xFFFFD166;
+            } else if (srcState == NodeVisualState.LOCKED || srcState == NodeVisualState.AVAILABLE) {
+                lineColor = 0x88555566;
+            } else if (dstState == NodeVisualState.UNLOCKED || dstState == NodeVisualState.EQUIPPED) {
+                lineColor = 0xFF4ADE80;
+            } else {
+                lineColor = 0xBB7AA2F7;
+            }
+
+            int x1 = ox + src.rightEdgeX();
+            int y1 = oy + src.centerY();
+            int x2 = ox + dst.x();
+            int y2 = oy + dst.centerY();
+            int midX = (x1 + x2) / 2;
+
+            drawHorizontalLine(graphics, x1, midX, y1, lineColor);
+            drawVerticalLine(graphics, midX, y1, y2, lineColor);
+            drawHorizontalLine(graphics, midX, x2, y2, lineColor);
+            // Tiny arrowhead at target left edge
+            graphics.fill(x2 - 2, y2 - 1, x2, y2 + 2, lineColor);
+
+            if (isHighlighted && edge.requiredMastery() > 0) {
+                String tag = "sharingan".equals(edge.sourceId().getPath()) && edge.requiredMastery() >= 700
+                        ? "MS"
+                        : "M" + edge.requiredMastery();
+                int tw = font.width(tag);
+                int lx = midX - tw / 2;
+                int ly = (y1 + y2) / 2 - 4;
+                graphics.fill(lx - 1, ly - 1, lx + tw + 1, ly + font.lineHeight, 0xEE0B0B12);
+                graphics.text(font, tag, lx, ly, 0xFFFFD166);
+            }
+        }
+
+        // Nodes
+        for (JutsuTreeNode node : layout.nodes()) {
+            int nx = ox + node.x();
+            int ny = oy + node.y();
+            int nw = node.width();
+            int nh = node.height();
+
+            NodeVisualState state = NodeVisualState.resolve(node.ability(), node.id(), ninjaData);
+            boolean isSelected = node.id().equals(this.selectedNodeId);
+            boolean isHovered = hoveredNode != null && node.id().equals(hoveredNode.id());
+            boolean isOtherClan = layout.category() == JutsuTreeCategory.CLAN
+                    && node.requiredClanPath() != null
+                    && (playerClan == null || !playerClan.equals(node.requiredClanPath()));
+
+            int accentColor = resolveLaneAccentColor(node.category(), node.laneKey());
+            int bgColor = switch (state) {
+                case EQUIPPED -> 0xDD152E1E;
+                case UNLOCKED -> 0xDD14212B;
+                case AVAILABLE -> 0xDD2A2112;
+                case LOCKED -> isOtherClan ? 0xAA121218 : 0xCC161620;
+            };
+            int borderColor;
+            if (isSelected) {
+                borderColor = 0xFFFFC857;
+            } else if (isHovered) {
+                borderColor = 0xFF93C5FD;
+            } else {
+                borderColor = switch (state) {
+                    case EQUIPPED -> 0xFF4ADE80;
+                    case UNLOCKED -> 0xFF4E89AE;
+                    case AVAILABLE -> 0xFFD97706;
+                    case LOCKED -> isOtherClan ? 0xFF2B2B38 : 0xFF3E3E52;
+                };
+            }
+
+            graphics.fill(nx, ny, nx + nw, ny + nh, bgColor);
+            graphics.outline(nx, ny, nw, nh, borderColor);
+            // Left element/clan accent bar
+            graphics.fill(nx + 1, ny + 1, nx + 3, ny + nh - 1, isOtherClan ? 0xFF3A3A4A : (0xFF000000 | (accentColor & 0x00FFFFFF)));
+
+            // Row 1: Short name + state marker
+            String stateGlyph = switch (state) {
+                case AVAILABLE -> "§6✦";
+                case LOCKED -> "§8×";
+                default -> "";
+            };
+            int glyphW = stateGlyph.isEmpty() ? 0 : font.width(stateGlyph) + 2;
+            String rawName = Component.translatable(node.ability().getTranslationKey()).getString();
+            int maxNameW = Math.max(20, nw - 8 - glyphW);
+            String shortName = font.width(rawName) > maxNameW
+                    ? font.plainSubstrByWidth(rawName, Math.max(10, maxNameW - 6)) + "…"
+                    : rawName;
+            int nameColor = switch (state) {
+                case EQUIPPED -> 0xFFE6FFEA;
+                case UNLOCKED -> 0xFFE8EEF5;
+                case AVAILABLE -> 0xFFFDE68A;
+                case LOCKED -> isOtherClan ? 0xFF777788 : 0xFF9999AA;
+            };
+            graphics.text(font, shortName, nx + 5, ny + 3, nameColor);
+            if (!stateGlyph.isEmpty()) {
+                graphics.text(font, stateGlyph, nx + nw - glyphW - 1, ny + 3, 0xFFFFFFFF);
+            }
+
+            // Row 2: 5-tier mastery dots + slot/type tag
+            int mastery = ninjaData.getMastery(node.id());
+            int tier = Ability.getMasteryTier(mastery);
+            int dotY = ny + nh - 7;
+            for (int t = 1; t <= 5; t++) {
+                int dx = nx + 5 + (t - 1) * 5;
+                int dotColor;
+                if (state == NodeVisualState.LOCKED || state == NodeVisualState.AVAILABLE) {
+                    dotColor = 0xFF2B2B3A;
+                } else {
+                    dotColor = t <= tier ? 0xFF5EEAD4 : 0xFF334155;
+                }
+                graphics.fill(dx, dotY, dx + 3, dotY + 3, dotColor);
+            }
+
+            int equippedSlot = NodeVisualState.resolveEquippedSlot(node.id(), ninjaData);
+            String rightTag;
+            int rightColor;
+            if (equippedSlot >= 0) {
+                rightTag = "#" + (equippedSlot + 1);
+                rightColor = 0xFF4ADE80;
+            } else if (node.dojutsu()) {
+                rightTag = "D";
+                rightColor = 0xFFC084FC;
+            } else if (node.utility()) {
+                rightTag = "U";
+                rightColor = 0xFF94A3B8;
+            } else {
+                rightTag = "T" + tier;
+                rightColor = state == NodeVisualState.LOCKED ? 0xFF666677 : 0xFF99AABB;
+            }
+            graphics.text(font, rightTag, nx + nw - font.width(rightTag) - 3, ny + nh - 9, rightColor);
+        }
+
+        graphics.disableScissor();
+    }
+
+    private void renderDetailPanel(GuiGraphicsExtractor graphics,
+                                   Font font,
+                                   INinjaData ninjaData,
+                                   JutsuTreeLayout layout,
+                                   int boxX, int boxY, int boxW, int boxH) {
+        boolean sideBySide = isSideBySide(boxW);
+        int panelX;
+        int panelY;
+        int panelW;
+        int panelH;
+        if (sideBySide) {
+            panelX = this.canvasX + this.canvasW + 4;
+            panelY = this.canvasY;
+            panelW = boxW - this.canvasW - 12;
+            panelH = this.canvasH;
         } else {
-            slotPreview = "§6#" + (safeSlot + 1) + ": §7" + Component.translatable("naruto.gui.jutsu_wheel.empty").getString();
+            panelX = boxX + 4;
+            panelY = this.canvasY + this.canvasH + 4;
+            panelW = boxW - 8;
+            panelH = Math.max(40, boxY + boxH - panelY - 3);
         }
-        int maxPreviewWidth = boxWidth - 80;
-        if (font.width(slotPreview) > maxPreviewWidth) {
-            slotPreview = font.plainSubstrByWidth(slotPreview, maxPreviewWidth - 8) + "...";
-        }
-        graphics.text(font, slotPreview, boxX + 8, boxY + 42, 0xFFFFFFFF);
 
-        if (allAbilities.isEmpty()) {
-            graphics.centeredText(font, Component.translatable("shinobi.gui.menu.jutsu.none_learned").withStyle(ChatFormatting.GRAY), centerX, boxY + 95, 0xFFAAAAAA);
+        graphics.fill(panelX, panelY, panelX + panelW, panelY + panelH, 0xCC14141F);
+        graphics.outline(panelX, panelY, panelW, panelH, 0xFF3A3A54);
+
+        JutsuTreeNode node = this.selectedNodeId != null ? layout.getNode(this.selectedNodeId) : null;
+        if (node == null) {
+            graphics.centeredText(font, Component.translatable("shinobi.gui.tree.select_hint").withStyle(ChatFormatting.GRAY),
+                    panelX + panelW / 2, panelY + 14, 0xFF888899);
             return;
         }
 
-        int startIndex = this.jutsuPage * JUTSUS_PER_PAGE;
-        int endIndex = Math.min(startIndex + JUTSUS_PER_PAGE, allAbilities.size());
+        Ability ability = node.ability();
+        Identifier id = node.id();
+        Player player = Minecraft.getInstance() != null ? Minecraft.getInstance().player : null;
+        NodeVisualState state = NodeVisualState.resolve(ability, id, ninjaData);
 
-        int cardStartY = boxY + 60;
-        int cardH = 40;
-        int cardGap = 4;
-        int maxContentWidth = boxWidth - 92; // Leave space on the right for the 72px Equip button
-        ToggleAbilityData toggleData = ninjaData.getToggleAbilityData();
+        int y = panelY + 4;
+        int textX = panelX + 5;
+        int innerW = panelW - 10;
 
-        for (int i = startIndex; i < endIndex; i++) {
-            Ability ability = allAbilities.get(i);
-            Identifier id = ability.getRegistryName();
-            int cardY = cardStartY + (i - startIndex) * (cardH + cardGap);
-            boolean wheelEquippable = ability.isWheelEquippable();
+        // Node name
+        String name = Component.translatable(ability.getTranslationKey()).getString();
+        if (font.width(name) > innerW) {
+            name = font.plainSubstrByWidth(name, Math.max(12, innerW - 6)) + "…";
+        }
+        graphics.text(font, "§f§l" + name, textX, y, 0xFFFFFFFF);
+        y += 11;
 
-            int equippedSlot = -1;
-            if (wheelEquippable && id != null) {
-                for (int s = 0; s < INinjaData.MAX_JUTSU_SLOTS; s++) {
-                    if (id.equals(ninjaData.getEquippedJutsu(s))) {
-                        equippedSlot = s;
+        // Type + Element/Clan badge line
+        String typeStr = ability.activationType().name();
+        ChatFormatting elemColor = NinjaMenuRenderUtils.getElementColor(ability.getChakraElement());
+        boolean hasAffinity = ChakraNatureLogic.hasNatureBonus(ninjaData, ability);
+        String elemStr = Component.translatable("naruto.element." + ability.getChakraElement().getName()).getString();
+        String metaLine = "§7" + typeStr + " · " + elemColor + elemStr + (hasAffinity ? " §a★" : "");
+        if (font.width(metaLine) > innerW) {
+            metaLine = font.plainSubstrByWidth(metaLine, Math.max(12, innerW - 6)) + "…";
+        }
+        graphics.text(font, metaLine, textX, y, 0xFFBBBBCC);
+        y += 10;
+
+        // Compact stats line (cost / cooldown / damage)
+        String costStr = NinjaMenuRenderUtils.formatStatNumber(resolveEffectiveChakraCost(ability, player, ninjaData));
+        String cdStr = String.format(Locale.ROOT, "%.1fs", resolveEffectiveCooldown(ability, ninjaData) / 20.0f);
+        float effDmg = resolveEffectiveDamage(ability, ninjaData);
+        String statsLine = effDmg > 0.05f
+                ? "§b" + costStr + "C §7· §e" + cdStr + " §7· §c" + NinjaMenuRenderUtils.formatStatNumber(effDmg)
+                : "§b" + costStr + "C §7· §e" + cdStr;
+        graphics.text(font, statsLine, textX, y, 0xFFDDDDDD);
+        y += 10;
+
+        if (sideBySide) {
+            // Mastery bar
+            int mastery = ninjaData.getMastery(id);
+            int tier = Ability.getMasteryTier(mastery);
+            String mLabel = Component.translatable("shinobi.gui.tree.mastery_short", tier, mastery).getString();
+            graphics.text(font, mLabel, textX, y, 0xFF5EEAD4);
+            y += 9;
+            NinjaMenuRenderUtils.renderBar(graphics, textX, y, innerW, 4,
+                    (float) Ability.getMasteryProgress(mastery), 0xFF2DD4BF, 0xFF1F2937);
+            y += 8;
+
+            // Status / Missing requirements
+            int slotAreaTop = boxY + boxH - (2 * 16 + 2 + 22) - 4;
+            if (state == NodeVisualState.UNLOCKED || state == NodeVisualState.EQUIPPED) {
+                if (!node.wheelEquippable()) {
+                    String keyHint = node.dojutsu()
+                            ? Component.translatable("naruto.gui.ninja_menu.jutsu.dojutsu_key").getString()
+                            : Component.translatable("shinobi.gui.tree.utility_keybind").getString();
+                    NinjaMenuRenderUtils.drawWrapped(font, graphics, Component.literal(keyHint).withStyle(ChatFormatting.LIGHT_PURPLE), textX, y, innerW, 0xFFD8B4FE);
+                } else {
+                    String statusKey = state == NodeVisualState.EQUIPPED ? "shinobi.gui.tree.state.equipped" : "shinobi.gui.tree.state.unlocked";
+                    graphics.text(font, Component.translatable(statusKey).withStyle(ChatFormatting.GREEN), textX, y, 0xFF4ADE80);
+                }
+            } else {
+                List<Component> reqs = buildMissingRequirements(ability, id, ninjaData);
+                for (Component req : reqs) {
+                    if (y + font.lineHeight > slotAreaTop) {
                         break;
                     }
-                }
-            }
-
-            boolean isDojutsuActive = !wheelEquippable && id != null && toggleData != null && toggleData.hasToggleAbility(id);
-            int bgColor;
-            int borderColor;
-            if (!wheelEquippable) {
-                bgColor = isDojutsuActive ? 0xCC2A183D : 0xCC1E1428;
-                borderColor = isDojutsuActive ? 0xFF9333EA : 0xFF6B21A8;
-            } else {
-                bgColor = equippedSlot == safeSlot ? 0xCC162D16 : (equippedSlot >= 0 ? 0xCC122814 : 0xCC112211);
-                borderColor = equippedSlot == safeSlot ? 0xFFFFAA00 : (equippedSlot >= 0 ? 0xFF33AA33 : 0xFF228822);
-            }
-            graphics.fill(boxX, cardY, boxX + boxWidth, cardY + cardH, bgColor);
-            graphics.outline(boxX, cardY, boxWidth, cardH, borderColor);
-
-            // Row 1: Jutsu name + ChakraElement color tag (+ affinity indicator via single helper)
-            ChakraElement element = ability.getChakraElement();
-            ChatFormatting elemColor = NinjaMenuRenderUtils.getElementColor(element);
-            boolean hasAffinity = com.hamzazengin.shinobi.capabilities.ChakraNatureLogic.hasNatureBonus(ninjaData, ability);
-            String elemTag = elemColor + "[" + Component.translatable("naruto.element." + element.getName()).getString() + "]"
-                    + (hasAffinity ? " §a★" : "");
-            int elemTagWidth = font.width(elemTag);
-            String name = Component.translatable(ability.getTranslationKey()).getString();
-            int maxNameWidth = Math.max(40, maxContentWidth - elemTagWidth - 6);
-            String displayName = font.width(name) > maxNameWidth ? font.plainSubstrByWidth(name, maxNameWidth - 8) + "..." : name;
-            String titleText = "§f§l" + displayName;
-            graphics.text(font, titleText, boxX + 8, cardY + 4, 0xFFFFFFFF);
-            graphics.text(font, elemTag, boxX + 8 + font.width(titleText) + 5, cardY + 4, 0xFFFFFFFF);
-
-            // Row 2: Effective Chakra cost + Cooldown summary + Mastery level (Lv.X)
-            Player currentPlayer = Minecraft.getInstance() != null ? Minecraft.getInstance().player : null;
-            String costStr = NinjaMenuRenderUtils.formatStatNumber(resolveEffectiveChakraCost(ability, currentPlayer, ninjaData));
-            String cdStr = String.format(Locale.ROOT, "%.1fs", resolveEffectiveCooldown(ability, ninjaData) / 20.0f);
-            String summaryText = Component.translatable("shinobi.gui.menu.jutsu.summary", costStr, cdStr).getString();
-
-            int mastery = ninjaData.getMastery(id);
-            String masteryText;
-            if (id != null && "sharingan".equals(id.getPath())) {
-                SharinganAbility.SharinganStage stage = SharinganAbility.getStage(mastery);
-                masteryText = "§aLv." + Ability.getMasteryTier(mastery) + " §7(" + Component.translatable(stage.getTranslationKey()).getString() + ")";
-            } else if (id != null && "eight_gates".equals(id.getPath())) {
-                EightGatesAbility.GateStage gstage = EightGatesAbility.getStage(mastery);
-                masteryText = "§aLv." + Ability.getMasteryTier(mastery) + " §7(" + Component.translatable(gstage.getTranslationKey()).getString() + ")";
-            } else {
-                masteryText = "§aLv." + Ability.getMasteryTier(mastery) + " §7(" + mastery + ")";
-            }
-            int maxMasteryWidth = Math.max(36, maxContentWidth - font.width(summaryText) - 8);
-            if (font.width(masteryText) > maxMasteryWidth) {
-                masteryText = "§aLv." + Ability.getMasteryTier(mastery);
-            }
-            int masteryWidth = font.width(masteryText);
-            graphics.text(font, summaryText, boxX + 8, cardY + 16, 0xFFDDDDDD);
-            graphics.text(font, masteryText, boxX + boxWidth - 84 - masteryWidth, cardY + 16, 0xFFFFFF88);
-
-            // Row 3: Requirement badge
-            String reqBadge = resolveRequirementBadge(ability, id);
-            if (font.width(reqBadge) > maxContentWidth) {
-                reqBadge = font.plainSubstrByWidth(reqBadge, maxContentWidth - 8) + "...";
-            }
-            graphics.text(font, reqBadge, boxX + 8, cardY + 28, 0xFFAAAAAA);
-
-            // Right-side dedicated keybind badge for non-wheel-equippable abilities (e.g. Dōjutsu)
-            if (!wheelEquippable) {
-                Component badgeComp = Component.translatable("naruto.gui.ninja_menu.jutsu.dojutsu_key");
-                int maxBadgeWidth = 68;
-                int badgeW = font.width(badgeComp);
-                int badgeY = cardY + 15;
-                if (badgeW > maxBadgeWidth) {
-                    String truncated = font.plainSubstrByWidth(badgeComp.getString(), maxBadgeWidth - 6) + "...";
-                    int drawW = font.width(truncated);
-                    int badgeX = Math.max(boxX + boxWidth - 82, boxX + boxWidth - 10 - drawW);
-                    graphics.fill(badgeX - 4, badgeY - 3, badgeX + drawW + 4, badgeY + font.lineHeight + 2, 0x992D1646);
-                    graphics.outline(badgeX - 4, badgeY - 3, drawW + 8, font.lineHeight + 5, borderColor);
-                    graphics.text(font, truncated, badgeX, badgeY, 0xFFD8B4FE);
-                } else {
-                    int badgeX = Math.max(boxX + boxWidth - 82, boxX + boxWidth - 10 - badgeW);
-                    graphics.fill(badgeX - 4, badgeY - 3, badgeX + badgeW + 4, badgeY + font.lineHeight + 2, 0x992D1646);
-                    graphics.outline(badgeX - 4, badgeY - 3, badgeW + 8, font.lineHeight + 5, borderColor);
-                    graphics.text(font, badgeComp, badgeX, badgeY, 0xFFD8B4FE);
+                    String reqStr = req.getString();
+                    if (font.width(reqStr) > innerW) {
+                        reqStr = font.plainSubstrByWidth(reqStr, Math.max(12, innerW - 6)) + "…";
+                    }
+                    graphics.text(font, reqStr, textX, y, state == NodeVisualState.AVAILABLE ? 0xFFFBBF24 : 0xFFF87171);
+                    y += 9;
                 }
             }
         }
-
-        int maxPages = Math.max(1, (int) Math.ceil((double) allAbilities.size() / JUTSUS_PER_PAGE));
-        int navTextY = Math.min(boxY + boxHeight + 10, context.height() - 18);
-        graphics.centeredText(font, Component.translatable("shinobi.gui.menu.jutsu.page", this.jutsuPage + 1, maxPages).withStyle(ChatFormatting.YELLOW), centerX, navTextY, 0xFFFFFF88);
     }
 
-    public static float resolveEffectiveChakraCost(Ability ability, @javax.annotation.Nullable Player player, @javax.annotation.Nullable INinjaData ninjaData) {
+    private static List<Component> buildMissingRequirements(Ability ability, Identifier id, INinjaData ninjaData) {
+        List<Component> list = new ArrayList<>();
+        String requiredClan = JutsuUnlockRules.getEffectiveRequiredClanPath(ability, id);
+        if (requiredClan != null) {
+            Identifier playerClan = ninjaData.getClan();
+            if (playerClan == null || !requiredClan.equals(playerClan.getPath())) {
+                list.add(Component.translatable("shinobi.gui.tree.req.clan", formatClanDisplay(requiredClan)));
+            }
+        }
+        NinjaRank reqRank = ability.getRequiredRank();
+        NinjaRank curRank = NinjaRank.fromString(ninjaData.getRank());
+        if (!curRank.isAtLeast(reqRank)) {
+            list.add(Component.translatable("shinobi.gui.tree.req.rank", Component.translatable(reqRank.getTranslationKey())));
+        }
+        int reqMastery = ability.getRequiredMastery();
+        for (Identifier prereq : ability.getPrerequisites()) {
+            if (prereq == null) {
+                continue;
+            }
+            boolean ok = reqMastery > 0
+                    ? ninjaData.getMastery(prereq) >= reqMastery
+                    : ninjaData.isAbilityUnlocked(prereq);
+            if (!ok) {
+                Ability pa = ShinobiAbilities.getAbility(prereq);
+                String pName = pa != null ? Component.translatable(pa.getTranslationKey()).getString() : prereq.getPath();
+                if (reqMastery > 0) {
+                    list.add(Component.translatable("shinobi.gui.tree.req.prereq_mastery", pName, reqMastery));
+                } else {
+                    list.add(Component.translatable("shinobi.gui.tree.req.prereq", pName));
+                }
+            }
+        }
+        boolean scrollReq = JutsuUnlockRules.isEffectivelyScrollRequired(ability, id);
+        if (scrollReq && !ninjaData.getUnlockedAbilities().contains(id)) {
+            list.add(Component.translatable("shinobi.gui.tree.req.scroll"));
+        }
+        return list;
+    }
+
+    @Override
+    public void renderPostWidgets(GuiGraphicsExtractor graphics, TabContext context, int mouseX, int mouseY) {
+        INinjaData ninjaData = context.ninjaData();
+        if (ninjaData == null || this.currentLayout == null) {
+            return;
+        }
+        JutsuTreeNode hovered = this.currentLayout.findNodeAt(
+                mouseX, mouseY, this.canvasX, this.canvasY, this.canvasW, this.canvasH, this.panX, this.panY);
+        if (hovered == null) {
+            return;
+        }
+
+        Ability ability = hovered.ability();
+        Identifier id = hovered.id();
+        JutsuDataManager.JutsuStats syncedStats = JutsuDataManager.get(id);
+        Player player = Minecraft.getInstance() != null ? Minecraft.getInstance().player : null;
+        int mastery = ninjaData.getMastery(id);
+        int tier = Ability.getMasteryTier(mastery);
+        NodeVisualState state = NodeVisualState.resolve(ability, id, ninjaData);
+
+        List<Component> tooltip = new ArrayList<>();
+        tooltip.add(Component.translatable(ability.getTranslationKey()).copy().withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+
+        ChakraElement element = ability.getChakraElement();
+        Component elemName = Component.translatable("naruto.element." + element.getName())
+                .withStyle(NinjaMenuRenderUtils.getElementColor(element));
+        tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.element", elemName).withStyle(ChatFormatting.GRAY));
+
+        float effCost = resolveEffectiveChakraCost(ability, player, ninjaData);
+        tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.chakra_cost",
+                Component.literal(NinjaMenuRenderUtils.formatStatNumber(effCost)).withStyle(ChatFormatting.AQUA))
+                .withStyle(ChatFormatting.GRAY));
+
+        int effCd = resolveEffectiveCooldown(ability, ninjaData);
+        tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.cooldown",
+                Component.literal(String.format(Locale.ROOT, "%.1fs", effCd / 20.0f)).withStyle(ChatFormatting.YELLOW))
+                .withStyle(ChatFormatting.GRAY));
+
+        float rawDmg = (syncedStats != null && syncedStats.baseDamage() >= 0f)
+                ? syncedStats.baseDamage()
+                : ability.getDefaultDamage();
+        if (rawDmg > 0f) {
+            float effDmg = resolveEffectiveDamage(ability, ninjaData);
+            tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.base_damage",
+                    Component.literal(NinjaMenuRenderUtils.formatStatNumber(effDmg)).withStyle(ChatFormatting.RED))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+
+        if (state == NodeVisualState.UNLOCKED || state == NodeVisualState.EQUIPPED) {
+            tooltip.add(Component.translatable("naruto.gui.ninja_menu.mastery.level", tier, mastery));
+            if (hovered.wheelEquippable()) {
+                tooltip.add(Component.translatable("shinobi.gui.tree.hint.right_click").withStyle(ChatFormatting.DARK_GRAY));
+            }
+        } else {
+            for (Component req : buildMissingRequirements(ability, id, ninjaData)) {
+                tooltip.add(req.copy().withStyle(state == NodeVisualState.AVAILABLE ? ChatFormatting.YELLOW : ChatFormatting.RED));
+            }
+        }
+
+        graphics.setComponentTooltipForNextFrame(context.font(), tooltip, mouseX, mouseY);
+    }
+
+    private static void drawHorizontalLine(GuiGraphicsExtractor graphics, int x1, int x2, int y, int color) {
+        int start = Math.min(x1, x2);
+        int end = Math.max(x1, x2);
+        graphics.fill(start, y, end + 1, y + 1, color);
+    }
+
+    private static void drawVerticalLine(GuiGraphicsExtractor graphics, int x, int y1, int y2, int color) {
+        int start = Math.min(y1, y2);
+        int end = Math.max(y1, y2);
+        graphics.fill(x, start, x + 1, end + 1, color);
+    }
+
+    private static int resolveLaneAccentColor(JutsuTreeCategory category, String laneKey) {
+        if (laneKey == null) {
+            return 0xFF94A3B8;
+        }
+        return switch (category) {
+            case ELEMENTAL -> switch (laneKey) {
+                case "fire" -> 0xFFEF4444;
+                case "water" -> 0xFF3B82F6;
+                case "earth" -> 0xFFD97706;
+                case "wind" -> 0xFF22C55E;
+                case "lightning" -> 0xFF38BDF8;
+                default -> 0xFF94A3B8;
+            };
+            case CLAN -> switch (laneKey) {
+                case "uchiha" -> 0xFFDC2626;
+                case "hyuga" -> 0xFFE2E8F0;
+                case "uzumaki" -> 0xFFF97316;
+                case "nara" -> 0xFF94A3B8;
+                case "senju" -> 0xFF16A34A;
+                case "kaguya" -> 0xFFCBD5E1;
+                default -> 0xFFA78BFA;
+            };
+            case CORE_AND_SPECIAL -> switch (laneKey) {
+                case "utility" -> 0xFF94A3B8;
+                case "medical" -> 0xFF34D399;
+                case "forbidden" -> 0xFFFB7185;
+                default -> 0xFF60A5FA;
+            };
+        };
+    }
+
+    private static String formatLaneLabel(JutsuTreeCategory category, String laneKey) {
+        if (category == JutsuTreeCategory.ELEMENTAL) {
+            return Component.translatable("naruto.element." + laneKey).getString();
+        }
+        if (category == JutsuTreeCategory.CLAN) {
+            return formatClanDisplay(laneKey);
+        }
+        return Component.translatable("shinobi.gui.tree.lane." + laneKey).getString();
+    }
+
+    private static String formatClanDisplay(String clanPath) {
+        if (clanPath == null || clanPath.isEmpty()) {
+            return "-";
+        }
+        return switch (clanPath) {
+            case "hyuga" -> "Hyūga";
+            default -> Character.toUpperCase(clanPath.charAt(0)) + clanPath.substring(1);
+        };
+    }
+
+    public static float resolveEffectiveChakraCost(Ability ability, @Nullable Player player, @Nullable INinjaData ninjaData) {
         if (ability == null) {
             return 0f;
         }
         return ability.getFinalChakraCost(player, ninjaData);
     }
 
-    public static int resolveEffectiveCooldown(Ability ability, @javax.annotation.Nullable INinjaData ninjaData) {
+    public static int resolveEffectiveCooldown(Ability ability, @Nullable INinjaData ninjaData) {
         if (ability == null) {
             return 0;
         }
         return ability.getCooldown(ninjaData);
     }
 
-    public static float resolveEffectiveDamage(Ability ability, @javax.annotation.Nullable INinjaData ninjaData) {
+    public static float resolveEffectiveDamage(Ability ability, @Nullable INinjaData ninjaData) {
         if (ability == null) {
             return 0f;
         }
         return ability.getDamage(ninjaData);
-    }
-
-    @Override
-    public void renderPostWidgets(GuiGraphicsExtractor graphics, TabContext context, int mouseX, int mouseY) {
-        INinjaData ninjaData = context.ninjaData();
-        if (ninjaData == null) {
-            return;
-        }
-        List<Ability> allAbilities = context.unlockedAbilities();
-        int startIndex = this.jutsuPage * JUTSUS_PER_PAGE;
-        int endIndex = Math.min(startIndex + JUTSUS_PER_PAGE, allAbilities.size());
-        int boxWidth = context.boxWidth();
-        int boxX = context.centerX() - boxWidth / 2;
-        int cardStartY = context.boxY() + 60;
-        int cardH = 40;
-        int cardGap = 4;
-
-        for (int i = startIndex; i < endIndex; i++) {
-            int cardY = cardStartY + (i - startIndex) * (cardH + cardGap);
-            if (mouseX >= boxX && mouseX <= boxX + boxWidth - 82 && mouseY >= cardY && mouseY <= cardY + cardH) {
-                Ability ability = allAbilities.get(i);
-                Identifier id = ability.getRegistryName();
-                JutsuDataManager.JutsuStats syncedStats = id != null ? JutsuDataManager.get(id) : null;
-                Player currentPlayer = Minecraft.getInstance() != null ? Minecraft.getInstance().player : null;
-
-                int mastery = ninjaData.getMastery(id);
-                int tier = Ability.getMasteryTier(mastery);
-
-                List<Component> tooltip = new ArrayList<>();
-                tooltip.add(Component.translatable(ability.getTranslationKey()).copy().withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-
-                // 1. Element Type (ChakraElement color & name)
-                ChakraElement element = ability.getChakraElement();
-                ChatFormatting elementColor = NinjaMenuRenderUtils.getElementColor(element);
-                Component elementName = Component.translatable("naruto.element." + element.getName()).withStyle(elementColor);
-                tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.element", elementName).withStyle(ChatFormatting.GRAY));
-
-                // 2. Effective Chakra Cost (from JutsuDataManager with mastery/nature/Rinnegan/equipment modifiers)
-                float rawChakraCost = (syncedStats != null && syncedStats.chakraCost() >= 0f)
-                        ? syncedStats.chakraCost()
-                        : ability.getDefaultChakraCost();
-                float effectiveChakraCost = resolveEffectiveChakraCost(ability, currentPlayer, ninjaData);
-                String costDisplay = Math.abs(effectiveChakraCost - rawChakraCost) >= 0.05f
-                        ? NinjaMenuRenderUtils.formatStatNumber(effectiveChakraCost)
-                                + " (" + NinjaMenuRenderUtils.formatStatNumber(rawChakraCost) + ")"
-                        : NinjaMenuRenderUtils.formatStatNumber(effectiveChakraCost);
-                tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.chakra_cost",
-                        Component.literal(costDisplay).withStyle(ChatFormatting.AQUA)).withStyle(ChatFormatting.GRAY));
-
-                // 3. Effective Cooldown in seconds (from JutsuDataManager cooldown_ticks + mastery scaling)
-                int rawCooldownTicks = (syncedStats != null && syncedStats.cooldownTicks() >= 0)
-                        ? syncedStats.cooldownTicks()
-                        : ability.getDefaultCooldown();
-                int effectiveCooldownTicks = resolveEffectiveCooldown(ability, ninjaData);
-                String cooldownSeconds = String.format(Locale.ROOT, "%.1fs", effectiveCooldownTicks / 20.0f);
-                if (effectiveCooldownTicks != rawCooldownTicks) {
-                    cooldownSeconds += String.format(Locale.ROOT, " (%.1fs)", rawCooldownTicks / 20.0f);
-                }
-                tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.cooldown",
-                        Component.literal(cooldownSeconds).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY));
-
-                // 4. Effective Base Damage (only if > 0, applying mastery/nature/Rinnegan modifiers)
-                float rawBaseDamage = (syncedStats != null && syncedStats.baseDamage() >= 0f)
-                        ? syncedStats.baseDamage()
-                        : ability.getDefaultDamage();
-                if (rawBaseDamage > 0f) {
-                    float effectiveDamage = resolveEffectiveDamage(ability, ninjaData);
-                    String damageDisplay = Math.abs(effectiveDamage - rawBaseDamage) >= 0.05f
-                            ? NinjaMenuRenderUtils.formatStatNumber(effectiveDamage)
-                                    + " (" + NinjaMenuRenderUtils.formatStatNumber(rawBaseDamage) + ")"
-                            : NinjaMenuRenderUtils.formatStatNumber(effectiveDamage);
-                    tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.base_damage",
-                            Component.literal(damageDisplay).withStyle(ChatFormatting.RED)).withStyle(ChatFormatting.GRAY));
-                }
-
-                // 5. Unlocked Requirement (NinjaMenuScreen.allAbilities only contains unlocked abilities)
-                NinjaRank reqRank = null;
-                if (syncedStats != null && syncedStats.requiredRank() != null && !syncedStats.requiredRank().isBlank()) {
-                    reqRank = NinjaRank.parseExact(syncedStats.requiredRank());
-                }
-                if (reqRank == null) {
-                    reqRank = ability.getRequiredRank();
-                }
-                Component reqComp = reqRank != null
-                        ? Component.translatable(reqRank.getTranslationKey())
-                        : Component.literal("-");
-                tooltip.add(Component.translatable("naruto.gui.ninja_menu.jutsu_detail.status_unlocked", reqComp)
-                        .withStyle(ChatFormatting.GREEN));
-
-                // Mastery breakdown
-                tooltip.add(Component.empty());
-                tooltip.add(Component.translatable("naruto.gui.ninja_menu.mastery.level", tier, mastery));
-
-                int discountPercent = (int) Math.round((1.0f - Ability.getChakraCostMultiplier(mastery)) * 100);
-                int powerBonusPercent = (int) Math.round((Ability.getPowerMultiplier(mastery) - 1.0f) * 100);
-                int cdReductionPercent = (int) Math.round((1.0f - Ability.getCooldownMultiplier(mastery)) * 100);
-
-                if (discountPercent > 0) {
-                    tooltip.add(Component.translatable("naruto.gui.ninja_menu.mastery.chakra_discount", "§a-%" + discountPercent));
-                } else {
-                    tooltip.add(Component.translatable("naruto.gui.ninja_menu.mastery.chakra_discount", "§7%0"));
-                }
-
-                if (powerBonusPercent > 0) {
-                    tooltip.add(Component.translatable("naruto.gui.ninja_menu.mastery.power_bonus", "§a+%" + powerBonusPercent));
-                } else {
-                    tooltip.add(Component.translatable("naruto.gui.ninja_menu.mastery.power_bonus", "§7%0"));
-                }
-
-                if (cdReductionPercent > 0) {
-                    tooltip.add(Component.translatable("naruto.gui.ninja_menu.mastery.cooldown_reduction", "§a-%" + cdReductionPercent));
-                }
-
-                graphics.setComponentTooltipForNextFrame(context.font(), tooltip, mouseX, mouseY);
-                break;
-            }
-        }
-    }
-
-    private static String resolveRequirementBadge(Ability ability, Identifier id) {
-        if (!ability.getPrerequisites().isEmpty()) {
-            StringBuilder sbPrereq = new StringBuilder();
-            for (Identifier p : ability.getPrerequisites()) {
-                Ability pa = ShinobiAbilities.getAbility(p);
-                String paName = pa != null ? Component.translatable(pa.getTranslationKey()).getString() : p.getPath();
-                if (sbPrereq.length() > 0) sbPrereq.append(", ");
-                sbPrereq.append(paName);
-            }
-            return "§b" + Component.translatable("shinobi.gui.menu.jutsu.badge.prereq", sbPrereq.toString(), ability.getRequiredMastery()).getString();
-        }
-        if (id != null) {
-            String path = id.getPath();
-            if (path.equals("amaterasu") || path.equals("susanoo_ribcage")) {
-                return "§c" + Component.translatable("shinobi.gui.menu.jutsu.badge.uchiha_scroll").getString();
-            }
-            if (path.equals("eight_gates_death")) {
-                return "§4" + Component.translatable("shinobi.gui.menu.jutsu.badge.ultimate_forbidden").getString();
-            }
-            if (path.equals("eight_gates")) {
-                return "§4" + Component.translatable("shinobi.gui.menu.jutsu.badge.forbidden").getString();
-            }
-            if (path.equals("rasenshuriken")) {
-                return "§b" + Component.translatable("shinobi.gui.menu.jutsu.badge.s_rank_scroll").getString();
-            }
-            if (path.equals("sharingan")) {
-                return "§c" + Component.translatable("shinobi.gui.menu.jutsu.badge.uchiha_clan").getString();
-            }
-            if (path.equals("byakugan")) {
-                return "§f" + Component.translatable("shinobi.gui.menu.jutsu.badge.hyuga_clan").getString();
-            }
-            if (path.equals("wood_prison")) {
-                return "§2" + Component.translatable("shinobi.gui.menu.jutsu.badge.senju_clan").getString();
-            }
-            if (path.equals("bone_dance")) {
-                return "§f" + Component.translatable("shinobi.gui.menu.jutsu.badge.kaguya_clan").getString();
-            }
-            if (path.equals("shadow_possession")) {
-                return "§8" + Component.translatable("shinobi.gui.menu.jutsu.badge.nara_clan").getString();
-            }
-            if (path.equals("adamantine_chains")) {
-                return "§c" + Component.translatable("shinobi.gui.menu.jutsu.badge.uzumaki_clan").getString();
-            }
-        }
-        if (NinjaData.isScrollRequiredJutsu(id)) {
-            return "§6" + Component.translatable("shinobi.gui.menu.jutsu.badge.scroll_required").getString();
-        }
-        if (ability.getRequiredRank() == NinjaRank.ACADEMY_STUDENT) {
-            return "§7" + Component.translatable("shinobi.gui.menu.jutsu.badge.basic").getString();
-        }
-        return "§a" + Component.translatable("shinobi.gui.menu.jutsu.badge.rank",
-                Component.translatable(ability.getRequiredRank().getTranslationKey()).getString()).getString();
     }
 }

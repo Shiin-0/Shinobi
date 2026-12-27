@@ -61,14 +61,33 @@ public final class JutsuUnlockRules {
         };
     }
 
-    public static boolean checkAbilityUnlocked(INinjaData data, Ability ability, Identifier abilityId) {
-        if (ability == null || data == null) return false;
-
-        boolean requiresScroll = ability.requiresScroll() || isScrollRequiredJutsu(abilityId);
-        String requiredClanPath = ability.getRequiredClanPath();
+    /**
+     * Read-only metadata helper returning the effective required clan path for an ability
+     * (combining {@link Ability#getRequiredClanPath()} and legacy fallback rules).
+     */
+    @javax.annotation.Nullable
+    public static String getEffectiveRequiredClanPath(@javax.annotation.Nullable Ability ability,
+                                                      @javax.annotation.Nullable Identifier abilityId) {
+        String requiredClanPath = ability != null ? ability.getRequiredClanPath() : null;
         if (requiredClanPath == null && abilityId != null) {
             requiredClanPath = legacyRequiredClanPath(abilityId);
         }
+        return requiredClanPath;
+    }
+
+    /**
+     * Read-only metadata helper returning whether an ability effectively requires a scroll.
+     */
+    public static boolean isEffectivelyScrollRequired(@javax.annotation.Nullable Ability ability,
+                                                      @javax.annotation.Nullable Identifier abilityId) {
+        return (ability != null && ability.requiresScroll()) || isScrollRequiredJutsu(abilityId);
+    }
+
+    public static boolean checkAbilityUnlocked(INinjaData data, Ability ability, Identifier abilityId) {
+        if (ability == null || data == null) return false;
+
+        boolean requiresScroll = isEffectivelyScrollRequired(ability, abilityId);
+        String requiredClanPath = getEffectiveRequiredClanPath(ability, abilityId);
 
         boolean isHybridScrollOrPrereq = requiresScroll && requiredClanPath == null
                 && !ability.getPrerequisites().isEmpty()
