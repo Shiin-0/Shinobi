@@ -8,6 +8,7 @@ import com.hamzazengin.shinobi.capabilities.data.NinjaJutsuData;
 import com.hamzazengin.shinobi.capabilities.data.NinjaMissionData;
 import com.hamzazengin.shinobi.capabilities.data.NinjaProgressionData;
 import com.hamzazengin.shinobi.capabilities.data.NinjaResourceData;
+import com.hamzazengin.shinobi.capabilities.data.TrackedMasteryMap;
 import com.hamzazengin.shinobi.capabilities.toggleabilitydata.ToggleAbilityData;
 import com.hamzazengin.shinobi.network.sync.NinjaSyncFields;
 import net.minecraft.nbt.CompoundTag;
@@ -22,9 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.function.BiFunction;
 import java.util.function.Consumer;
-import java.util.function.Function;
 
 /**
  * Concrete {@link INinjaData} implementation with fully private field encapsulation,
@@ -56,7 +55,10 @@ public class NinjaData implements INinjaData {
     private int akatsukiNinjasDefeated;
     private int jutsusCastCount;
     private String unlockedJutsus = "";
-    private final TrackedMasteryMap jutsuMastery = new TrackedMasteryMap();
+    private final TrackedMasteryMap jutsuMastery = new TrackedMasteryMap(() -> {
+        markSelfDirty(NinjaSyncFields.SELF_JUTSU_MASTERY);
+        recomputeDerivedVisualStages(true);
+    });
     private String activeMissionId = "";
     private int missionProgress;
     private int completedMissionsCount;
@@ -846,14 +848,6 @@ public class NinjaData implements INinjaData {
         this.resourceData.reset(this);
         this.jutsuData.reset(this);
         this.missionData.reset(this);
-        clearActiveHandJutsu();
-        setRawCurrentlyChanneled(null);
-        setRawTicksChanneled(0);
-        setRawKageHatEquipped(false);
-        setRawSummoningContract("ninken");
-        setRawBossesDefeated(0);
-        setRawSRankMissionsCompleted(0);
-        setShimonPenaltyActive(false);
         recomputeDerivedVisualStages(true);
     }
 
@@ -1204,148 +1198,5 @@ public class NinjaData implements INinjaData {
     public void deserialize(ValueInput input) {
         NinjaDataSerializer.deserialize(this, input);
         recomputeDerivedVisualStages(false);
-    }
-
-    private final class TrackedMasteryMap extends HashMap<Identifier, Integer> {
-
-        private void onMutation() {
-            markSelfDirty(NinjaSyncFields.SELF_JUTSU_MASTERY);
-            recomputeDerivedVisualStages(true);
-        }
-
-        void replaceSilently(@Nullable Map<Identifier, Integer> source) {
-            super.clear();
-            if (source != null) {
-                for (Map.Entry<Identifier, Integer> entry : source.entrySet()) {
-                    if (entry != null && entry.getKey() != null && entry.getValue() != null) {
-                        super.put(entry.getKey(), entry.getValue());
-                    }
-                }
-            }
-        }
-
-        @Override
-        public Integer put(Identifier key, Integer value) {
-            boolean existed = containsKey(key);
-            Integer previous = super.put(key, value);
-            if (!existed || !Objects.equals(previous, value)) {
-                onMutation();
-            }
-            return previous;
-        }
-
-        @Override
-        public void putAll(Map<? extends Identifier, ? extends Integer> m) {
-            if (m == null || m.isEmpty()) {
-                return;
-            }
-            boolean changed = false;
-            for (Map.Entry<? extends Identifier, ? extends Integer> entry : m.entrySet()) {
-                boolean existed = containsKey(entry.getKey());
-                Integer prev = super.put(entry.getKey(), entry.getValue());
-                if (!existed || !Objects.equals(prev, entry.getValue())) {
-                    changed = true;
-                }
-            }
-            if (changed) {
-                onMutation();
-            }
-        }
-
-        @Override
-        public Integer remove(Object key) {
-            if (!containsKey(key)) {
-                return null;
-            }
-            Integer removed = super.remove(key);
-            onMutation();
-            return removed;
-        }
-
-        @Override
-        public boolean remove(Object key, Object value) {
-            boolean removed = super.remove(key, value);
-            if (removed) {
-                onMutation();
-            }
-            return removed;
-        }
-
-        @Override
-        public void clear() {
-            if (!isEmpty()) {
-                super.clear();
-                onMutation();
-            }
-        }
-
-        @Override
-        public Integer replace(Identifier key, Integer value) {
-            if (!containsKey(key)) {
-                return null;
-            }
-            Integer prev = super.replace(key, value);
-            if (!Objects.equals(prev, value)) {
-                onMutation();
-            }
-            return prev;
-        }
-
-        @Override
-        public boolean replace(Identifier key, Integer oldValue, Integer newValue) {
-            boolean replaced = super.replace(key, oldValue, newValue);
-            if (replaced && !Objects.equals(oldValue, newValue)) {
-                onMutation();
-            }
-            return replaced;
-        }
-
-        @Override
-        public Integer computeIfAbsent(Identifier key, Function<? super Identifier, ? extends Integer> mappingFunction) {
-            boolean existed = containsKey(key);
-            Integer result = super.computeIfAbsent(key, mappingFunction);
-            if (!existed && containsKey(key)) {
-                onMutation();
-            }
-            return result;
-        }
-
-        @Override
-        public Integer computeIfPresent(Identifier key,
-                                        BiFunction<? super Identifier, ? super Integer, ? extends Integer> remappingFunction) {
-            boolean existed = containsKey(key);
-            Integer before = get(key);
-            Integer result = super.computeIfPresent(key, remappingFunction);
-            if (existed && (!containsKey(key) || !Objects.equals(before, result))) {
-                onMutation();
-            }
-            return result;
-        }
-
-        @Override
-        public Integer compute(Identifier key,
-                               BiFunction<? super Identifier, ? super Integer, ? extends Integer> remappingFunction) {
-            boolean existed = containsKey(key);
-            Integer before = get(key);
-            Integer result = super.compute(key, remappingFunction);
-            boolean existsAfter = containsKey(key);
-            if (existed != existsAfter || (existsAfter && !Objects.equals(before, result))) {
-                onMutation();
-            }
-            return result;
-        }
-
-        @Override
-        public Integer merge(Identifier key, Integer value,
-                             BiFunction<? super Integer, ? super Integer, ? extends Integer> remappingFunction) {
-            boolean existed = containsKey(key);
-            Integer before = get(key);
-            Integer result = super.merge(key, value, remappingFunction);
-            boolean existsAfter = containsKey(key);
-            if (existed != existsAfter || (existsAfter && !Objects.equals(before, result))) {
-                onMutation();
-            }
-            return result;
-        }
     }
 }

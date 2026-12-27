@@ -37,8 +37,14 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Manages promotion exam duels for Genin -> Chunin, Chunin -> Jonin, and Jonin -> Kage.
- * Academy -> Genin remains an instant promotion without an exam duel.
+ * Manages promotion exam duels:
+ * <ul>
+ *   <li>Genin &rarr; Ch&#363;nin: 1 Ch&#363;nin Champion</li>
+ *   <li>Ch&#363;nin &rarr; J&#333;nin: 1 Ch&#363;nin Champion + 2 Rogue Ninjas</li>
+ *   <li>J&#333;nin &rarr; ANBU: 2 Akatsuki Ninjas</li>
+ *   <li>ANBU &rarr; Kage: 2 Akatsuki Ninjas</li>
+ * </ul>
+ * Academy &rarr; Genin remains an instant promotion without an exam duel.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class RankExamDuelManager {

@@ -39,7 +39,17 @@ public class NpcWaterWalkTest {
         for (Class<?> cls : walkers) {
             assertTrue(ChakraWaterWalker.class.isAssignableFrom(cls),
                     cls.getSimpleName() + " must implement ChakraWaterWalker");
-            assertNotNull(cls.getDeclaredMethod("createNavigation", Level.class),
+            boolean overridesNavigation = false;
+            for (Class<?> cur = cls; cur != null && cur != net.minecraft.world.entity.Mob.class; cur = cur.getSuperclass()) {
+                try {
+                    cur.getDeclaredMethod("createNavigation", Level.class);
+                    overridesNavigation = true;
+                    break;
+                } catch (NoSuchMethodException ignored) {
+                    // continue walking up to shared Shinobi base class
+                }
+            }
+            assertTrue(overridesNavigation,
                     cls.getSimpleName() + " must override createNavigation(Level)");
         }
         assertFalse(ChakraWaterWalker.class.isAssignableFrom(ShinobiVillagerEntity.class),

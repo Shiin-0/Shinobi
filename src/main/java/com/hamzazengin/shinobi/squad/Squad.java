@@ -4,6 +4,8 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -18,6 +20,7 @@ import java.util.UUID;
  */
 public final class Squad {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(Squad.class);
     public static final int MAX_NAME_LENGTH = 24;
 
     private final UUID squadId;
@@ -167,7 +170,8 @@ public final class Squad {
                 if (!raw.isEmpty()) {
                     try {
                         parsedMembers.add(UUID.fromString(raw));
-                    } catch (IllegalArgumentException ignored) {
+                    } catch (IllegalArgumentException e) {
+                        LOGGER.warn("Skipping invalid squad member UUID '{}' in squad '{}'", raw, squadId, e);
                     }
                 }
             }
@@ -179,7 +183,9 @@ public final class Squad {
                 }
             }
             return squad;
-        } catch (IllegalArgumentException ignored) {
+        } catch (IllegalArgumentException e) {
+            LOGGER.warn("Failed to deserialize squad from NBT due to invalid UUID: id='{}', leader='{}'",
+                    tag.getStringOr("id", ""), tag.getStringOr("leader", ""), e);
             return null;
         }
     }

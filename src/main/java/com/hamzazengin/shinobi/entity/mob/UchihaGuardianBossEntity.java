@@ -80,10 +80,9 @@ import java.util.UUID;
  * to {@link UchihaBossAttackHelper}.
  * Entity drops are defined in {@code data/shinobi/loot_table/entities/uchiha_boss.json}.
  */
-public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJutsuUser, ChakraWaterWalker {
+public class UchihaGuardianBossEntity extends AbstractShinobiBossEntity {
 
     public static final Identifier SHARINGAN_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "sharingan");
-    public static final double BOSS_PARTICIPATION_RADIUS = 32.0D;
     public static final int SHARINGAN_MASTERY_BONUS = 150;
     public static final int SUSANOO_STAGE_NONE = 0;
     public static final int SUSANOO_STAGE_RIBCAGE = 1;
@@ -107,56 +106,23 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
     private static final EntityDataAccessor<Integer> DATA_SUSANOO_STAGE =
             SynchedEntityData.defineId(UchihaGuardianBossEntity.class, EntityDataSerializers.INT);
 
-    private final ServerBossEvent bossEvent = new ServerBossEvent(
-            UUID.randomUUID(),
-            Component.translatable("entity.shinobi.uchiha_boss"),
-            BossEvent.BossBarColor.PURPLE,
-            BossEvent.BossBarOverlay.NOTCHED_10);
-
-    private final Set<ServerPlayer> trackingPlayers = new HashSet<>();
-    private final Set<UUID> participantUuids = new HashSet<>();
-    private final NinjaJutsuCooldowns jutsuCooldowns = new NinjaJutsuCooldowns(32);
-
     private int dashCooldown = 55;
     private int amaterasuCooldown = 85;
     private int susanooSlashCooldown = 70;
     private int shockwaveCooldown = 120;
-    private boolean duelActive = false;
     private int susanooStage = SUSANOO_STAGE_NONE;
-    private boolean pendingPhase2Shockwave = false;
-
-    private BossTelegraphHelper.TelegraphType activeTelegraph = BossTelegraphHelper.TelegraphType.NONE;
-    private int telegraphTicksRemaining = 0;
-    private int telegraphTotalTicks = 0;
-    @Nullable
-    private Vec3 telegraphLockedTargetPos = null;
-    private Vec3 telegraphLockedDir = Vec3.ZERO;
-    private double pendingShockwaveRadius = 5.2D;
-    private float pendingShockwaveDamage = 5.5F;
 
     public UchihaGuardianBossEntity(EntityType<? extends PathfinderMob> type, Level level) {
-        super(type, level);
-        this.xpReward = 220;
-        this.bossEvent.setVisible(false);
-        this.setPathfindingMalus(PathType.WATER, 0.0F);
-    }
-
-    @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new ShinobiWaterWalkNavigation(this, level);
-    }
-
-    public BossTelegraphHelper.TelegraphType getActiveTelegraph() {
-        return this.activeTelegraph;
-    }
-
-    public int getTelegraphTicksRemaining() {
-        return this.telegraphTicksRemaining;
-    }
-
-    @Override
-    public boolean isBossTelegraphWindingUp() {
-        return BossTelegraphHelper.isWindingUp(this.activeTelegraph, this.telegraphTicksRemaining);
+        super(
+                type,
+                level,
+                Component.translatable("entity.shinobi.uchiha_boss"),
+                BossEvent.BossBarColor.PURPLE,
+                BossEvent.BossBarOverlay.NOTCHED_10,
+                220,
+                32,
+                5.2D,
+                5.5F);
     }
 
     @Override
@@ -166,6 +132,7 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         builder.define(DATA_SUSANOO_STAGE, SUSANOO_STAGE_NONE);
     }
 
+    @Override
     public boolean isDuelActive() {
         return this.duelActive || this.entityData.get(DATA_DUEL_ACTIVE);
     }
@@ -180,10 +147,6 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         this.entityData.set(DATA_SUSANOO_STAGE, clamped);
     }
 
-    Set<ServerPlayer> getTrackingPlayers() {
-        return this.trackingPlayers;
-    }
-
     void applyArmoredTransitionCooldowns() {
         this.dashCooldown = Math.min(this.dashCooldown, 20);
         this.susanooSlashCooldown = 30;
@@ -191,6 +154,7 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         this.pendingPhase2Shockwave = true;
     }
 
+    @Override
     public boolean isPhaseTwo() {
         return this.getSusanooStage() >= SUSANOO_STAGE_ARMORED;
     }
@@ -206,11 +170,6 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
                 .waterBullet(false, 90, 20, 9.0F, 32, 1.25D)
                 .kawarimi(true, 150, 5.5D, 70, 1)
                 .build();
-    }
-
-    @Override
-    public NinjaJutsuCooldowns getJutsuCooldowns() {
-        return this.jutsuCooldowns;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -314,11 +273,6 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
             return this.duelActive && super.canAttack(target);
         }
         return super.canAttack(target);
-    }
-
-    @Override
-    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return false;
     }
 
     @Nullable
@@ -644,51 +598,23 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         }
     }
 
-    private void clearTelegraph() {
-        this.activeTelegraph = BossTelegraphHelper.TelegraphType.NONE;
-        this.telegraphTicksRemaining = 0;
-        this.telegraphTotalTicks = 0;
-        this.telegraphLockedTargetPos = null;
-        this.telegraphLockedDir = Vec3.ZERO;
-    }
-
-    @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        this.trackingPlayers.add(player);
-        if (this.duelActive) {
-            this.bossEvent.addPlayer(player);
-        }
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        this.trackingPlayers.remove(player);
-        this.bossEvent.removePlayer(player);
-    }
-
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.putBoolean("DuelActive", this.duelActive);
+        this.saveCommonBossData(output);
         output.putInt("SusanooStage", this.susanooStage);
-        output.store("Participants", UUIDUtil.CODEC.listOf(), List.copyOf(this.participantUuids));
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.duelActive = input.getBooleanOr("DuelActive", false);
+        this.readCommonBossData(input);
         int loadedStage = input.getIntOr(
                 "SusanooStage",
                 input.getBooleanOr("PhaseTwoTriggered", false) ? SUSANOO_STAGE_ARMORED : SUSANOO_STAGE_NONE
         );
         this.entityData.set(DATA_DUEL_ACTIVE, this.duelActive);
         this.setSusanooStage(loadedStage);
-        this.bossEvent.setVisible(this.duelActive);
-        this.participantUuids.clear();
-        input.read("Participants", UUIDUtil.CODEC.listOf()).ifPresent(this.participantUuids::addAll);
     }
 
     @Override
@@ -697,18 +623,7 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
         this.pendingPhase2Shockwave = false;
         super.die(source);
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
-            Set<ServerPlayer> winners = new HashSet<>();
-            if (source.getEntity() instanceof ServerPlayer killer) {
-                winners.add(killer);
-            }
-
-            double maxDistSq = BOSS_PARTICIPATION_RADIUS * BOSS_PARTICIPATION_RADIUS;
-            for (ServerPlayer sp : serverLevel.players()) {
-                if (sp.distanceToSqr(this) <= maxDistSq
-                        && (this.participantUuids.contains(sp.getUUID()) || this.bossEvent.getPlayers().contains(sp))) {
-                    winners.add(sp);
-                }
-            }
+            Set<ServerPlayer> winners = this.collectBossWinners(serverLevel, source, BOSS_PARTICIPATION_RADIUS);
 
             this.bossEvent.removeAllPlayers();
             this.trackingPlayers.clear();
@@ -738,12 +653,5 @@ public class UchihaGuardianBossEntity extends PathfinderMob implements NinjaJuts
                     20, 0.6D, 0.7D, 0.6D, 0.18D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
-    }
-
-    @Override
-    public void remove(Entity.RemovalReason reason) {
-        this.trackingPlayers.clear();
-        this.bossEvent.removeAllPlayers();
-        super.remove(reason);
     }
 }

@@ -262,13 +262,13 @@ public class P2BossTelegraphTest {
                 AkatsukiNinjaEntity.class,
                 ChuninChampionEntity.class)) {
             assertEquals(TelegraphType.class,
-                    bossClass.getDeclaredMethod("getActiveTelegraph").getReturnType(),
+                    bossClass.getMethod("getActiveTelegraph").getReturnType(),
                     bossClass.getSimpleName() + " must expose getActiveTelegraph()");
             assertEquals(int.class,
-                    bossClass.getDeclaredMethod("getTelegraphTicksRemaining").getReturnType(),
+                    bossClass.getMethod("getTelegraphTicksRemaining").getReturnType(),
                     bossClass.getSimpleName() + " must expose getTelegraphTicksRemaining()");
             assertEquals(boolean.class,
-                    bossClass.getDeclaredMethod("isBossTelegraphWindingUp").getReturnType(),
+                    bossClass.getMethod("isBossTelegraphWindingUp").getReturnType(),
                     bossClass.getSimpleName() + " must override isBossTelegraphWindingUp()");
             assertEquals(boolean.class,
                     bossClass.getDeclaredMethod("doHurtTarget", ServerLevel.class, Entity.class).getReturnType(),

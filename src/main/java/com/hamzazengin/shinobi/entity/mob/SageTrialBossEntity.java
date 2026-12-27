@@ -87,10 +87,9 @@ import java.util.function.BiConsumer;
  * Defeating this boss unlocks {@code shinobi:sage_mode} for participating duelists.
  * Entity drops are defined in {@code data/shinobi/loot_table/entities/sage_trial_boss.json}.
  */
-public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser, ChakraWaterWalker {
+public class SageTrialBossEntity extends AbstractShinobiBossEntity {
 
     public static final Identifier SAGE_MODE_ID = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "sage_mode");
-    public static final double BOSS_PARTICIPATION_RADIUS = 32.0D;
     public static final int NATURE_SHOCKWAVE_WINDUP_TICKS =
             BossTelegraphHelper.TelegraphType.NATURE_SHOCKWAVE.getDefaultWindupTicks();
     public static final int CHAKRA_DASH_WINDUP_TICKS =
@@ -107,56 +106,24 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
     @Nullable
     private static BiConsumer<ServerPlayer, INinjaData> bossDefeatMissionHook;
 
-    private final ServerBossEvent bossEvent = new ServerBossEvent(
-            UUID.randomUUID(),
-            Component.translatable("entity.shinobi.sage_trial_boss"),
-            BossEvent.BossBarColor.GREEN,
-            BossEvent.BossBarOverlay.NOTCHED_10);
-
-    private final Set<ServerPlayer> trackingPlayers = new HashSet<>();
-    private final Set<UUID> participantUuids = new HashSet<>();
-    private final NinjaJutsuCooldowns jutsuCooldowns = new NinjaJutsuCooldowns(36);
     private int dashCooldown = 50;
     private int shockwaveCooldown = 130;
     private int leapAirTicks = 0;
     private int prevLeapTicks = 0;
     private boolean leapSlamArmed = false;
-    private boolean duelActive = false;
     private boolean phaseTwoTriggered = false;
-    private boolean pendingPhase2Shockwave = false;
-
-    private BossTelegraphHelper.TelegraphType activeTelegraph = BossTelegraphHelper.TelegraphType.NONE;
-    private int telegraphTicksRemaining = 0;
-    private int telegraphTotalTicks = 0;
-    @Nullable
-    private Vec3 telegraphLockedTargetPos = null;
-    private Vec3 telegraphLockedDir = Vec3.ZERO;
-    private double pendingShockwaveRadius = 5.0D;
-    private float pendingShockwaveDamage = 4.0F;
 
     public SageTrialBossEntity(EntityType<? extends PathfinderMob> type, Level level) {
-        super(type, level);
-        this.xpReward = 200;
-        this.bossEvent.setVisible(false);
-        this.setPathfindingMalus(PathType.WATER, 0.0F);
-    }
-
-    @Override
-    protected PathNavigation createNavigation(Level level) {
-        return new ShinobiWaterWalkNavigation(this, level);
-    }
-
-    public BossTelegraphHelper.TelegraphType getActiveTelegraph() {
-        return this.activeTelegraph;
-    }
-
-    public int getTelegraphTicksRemaining() {
-        return this.telegraphTicksRemaining;
-    }
-
-    @Override
-    public boolean isBossTelegraphWindingUp() {
-        return BossTelegraphHelper.isWindingUp(this.activeTelegraph, this.telegraphTicksRemaining);
+        super(
+                type,
+                level,
+                Component.translatable("entity.shinobi.sage_trial_boss"),
+                BossEvent.BossBarColor.GREEN,
+                BossEvent.BossBarOverlay.NOTCHED_10,
+                200,
+                36,
+                5.0D,
+                4.0F);
     }
 
     @Override
@@ -167,16 +134,14 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
         builder.define(DATA_LEAP_TICKS, 0);
     }
 
+    @Override
     public boolean isDuelActive() {
         return this.duelActive || this.entityData.get(DATA_DUEL_ACTIVE);
     }
 
+    @Override
     public boolean isPhaseTwo() {
         return this.phaseTwoTriggered || this.entityData.get(DATA_PHASE_TWO);
-    }
-
-    Set<ServerPlayer> getTrackingPlayers() {
-        return this.trackingPlayers;
     }
 
     void markPhaseTwoTriggered() {
@@ -242,11 +207,6 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
                 .vacuumSpheres(true, 90, 20, 4.5F, 32, 1.60D)
                 .kawarimi(true, 220, 5.5D, 75, 1)
                 .build();
-    }
-
-    @Override
-    public NinjaJutsuCooldowns getJutsuCooldowns() {
-        return this.jutsuCooldowns;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -336,11 +296,6 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
             return this.duelActive && super.canAttack(target);
         }
         return super.canAttack(target);
-    }
-
-    @Override
-    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return false;
     }
 
     @Nullable
@@ -633,48 +588,20 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
         }
     }
 
-    private void clearTelegraph() {
-        this.activeTelegraph = BossTelegraphHelper.TelegraphType.NONE;
-        this.telegraphTicksRemaining = 0;
-        this.telegraphTotalTicks = 0;
-        this.telegraphLockedTargetPos = null;
-        this.telegraphLockedDir = Vec3.ZERO;
-    }
-
-    @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
-        this.trackingPlayers.add(player);
-        if (this.duelActive) {
-            this.bossEvent.addPlayer(player);
-        }
-    }
-
-    @Override
-    public void stopSeenByPlayer(ServerPlayer player) {
-        super.stopSeenByPlayer(player);
-        this.trackingPlayers.remove(player);
-        this.bossEvent.removePlayer(player);
-    }
-
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.putBoolean("DuelActive", this.duelActive);
+        this.saveCommonBossData(output);
         output.putBoolean("PhaseTwoTriggered", this.phaseTwoTriggered);
-        output.store("Participants", UUIDUtil.CODEC.listOf(), List.copyOf(this.participantUuids));
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.duelActive = input.getBooleanOr("DuelActive", false);
+        this.readCommonBossData(input);
         this.phaseTwoTriggered = input.getBooleanOr("PhaseTwoTriggered", false);
         this.entityData.set(DATA_DUEL_ACTIVE, this.duelActive);
         this.entityData.set(DATA_PHASE_TWO, this.phaseTwoTriggered);
-        this.bossEvent.setVisible(this.duelActive);
-        this.participantUuids.clear();
-        input.read("Participants", UUIDUtil.CODEC.listOf()).ifPresent(this.participantUuids::addAll);
     }
 
     @Override
@@ -685,18 +612,7 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
         this.leapAirTicks = 0;
         super.die(source);
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
-            Set<ServerPlayer> winners = new HashSet<>();
-            if (source.getEntity() instanceof ServerPlayer killer) {
-                winners.add(killer);
-            }
-
-            double maxDistSq = BOSS_PARTICIPATION_RADIUS * BOSS_PARTICIPATION_RADIUS;
-            for (ServerPlayer sp : serverLevel.players()) {
-                if (sp.distanceToSqr(this) <= maxDistSq
-                        && (this.participantUuids.contains(sp.getUUID()) || this.bossEvent.getPlayers().contains(sp))) {
-                    winners.add(sp);
-                }
-            }
+            Set<ServerPlayer> winners = this.collectBossWinners(serverLevel, source, BOSS_PARTICIPATION_RADIUS);
 
             this.bossEvent.removeAllPlayers();
             this.trackingPlayers.clear();
@@ -719,12 +635,5 @@ public class SageTrialBossEntity extends PathfinderMob implements NinjaJutsuUser
                     32, 0.7D, 0.8D, 0.7D, 0.2D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
-    }
-
-    @Override
-    public void remove(Entity.RemovalReason reason) {
-        this.trackingPlayers.clear();
-        this.bossEvent.removeAllPlayers();
-        super.remove(reason);
     }
 }
