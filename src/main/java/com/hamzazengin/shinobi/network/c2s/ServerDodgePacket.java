@@ -66,7 +66,7 @@ public class ServerDodgePacket implements CustomPacketPayload {
             }
             DodgeHelper.DodgeDirection dir = values[msg.directionOrdinal];
 
-            if (!com.hamzazengin.shinobi.config.NarutoConfig.dodgeEnabled) {
+            if (!com.hamzazengin.shinobi.config.ShinobiConfig.dodgeEnabled) {
                 return;
             }
             if (!(player.level() instanceof ServerLevel serverLevel)) {
@@ -75,9 +75,9 @@ public class ServerDodgePacket implements CustomPacketPayload {
             long gameTime = serverLevel.getGameTime();
             boolean onSurface = player.onGround() || WaterWalkAbility.isStandingOnWaterSurface(player);
             NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-            float staminaCost = com.hamzazengin.shinobi.config.NarutoConfig.dodgeStaminaCost;
-            int cooldownTicks = com.hamzazengin.shinobi.config.NarutoConfig.dodgeCooldownTicks;
-            int iframeTicks = com.hamzazengin.shinobi.config.NarutoConfig.dodgeIframeTicks;
+            float staminaCost = com.hamzazengin.shinobi.config.ShinobiConfig.dodgeStaminaCost;
+            int cooldownTicks = com.hamzazengin.shinobi.config.ShinobiConfig.dodgeCooldownTicks;
+            int iframeTicks = com.hamzazengin.shinobi.config.ShinobiConfig.dodgeIframeTicks;
             float effectiveStamina = player.isCreative() ? staminaCost : data.getStamina();
             long lastDodgeTick = DodgeHelper.getLastDodgeTick(player.getUUID());
 
@@ -99,8 +99,8 @@ public class ServerDodgePacket implements CustomPacketPayload {
             DodgeHelper.recordDodge(player.getUUID(), gameTime, iframeTicks);
 
             Vec3 vel = DodgeHelper.computeDodgeVelocity(player.getYRot(), dir,
-                    com.hamzazengin.shinobi.config.NarutoConfig.dodgeHorizontalSpeed,
-                    com.hamzazengin.shinobi.config.NarutoConfig.dodgeVerticalBoost);
+                    com.hamzazengin.shinobi.config.ShinobiConfig.dodgeHorizontalSpeed,
+                    com.hamzazengin.shinobi.config.ShinobiConfig.dodgeVerticalBoost);
             player.setDeltaMovement(vel);
             player.needsSync = true;
             PacketHandler.sendToPlayer(new ClientPlayerVelocityPacket(vel.x, vel.y, vel.z, true), player);

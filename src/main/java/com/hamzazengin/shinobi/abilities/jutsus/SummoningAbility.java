@@ -2,13 +2,13 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShinobiSummonEntity;
 import com.hamzazengin.shinobi.entity.SummoningContract;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -83,11 +83,11 @@ public class SummoningAbility extends Ability implements Ability.Cooldown {
         Vec3 look = player.getLookAngle();
         Vec3 spawnPos = player.position().add(look.x * 2.0, 0.2, look.z * 2.0);
 
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.CLONE_POOF.get(), SoundSource.PLAYERS, 1.4f, 0.85f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.CLONE_POOF.get(), SoundSource.PLAYERS, 1.4f, 0.85f);
         serverLevel.sendParticles(ParticleTypes.CLOUD, spawnPos.x, spawnPos.y + 0.5, spawnPos.z, 30, 0.6, 0.5, 0.6, 0.08,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
-        ShinobiSummonEntity summon = NarutoEntities.SHINOBI_SUMMON.get().create(serverLevel, EntitySpawnReason.MOB_SUMMONED);
+        ShinobiSummonEntity summon = ShinobiEntities.SHINOBI_SUMMON.get().create(serverLevel, EntitySpawnReason.MOB_SUMMONED);
         if (summon != null) {
             summon.snapTo(spawnPos.x, spawnPos.y, spawnPos.z, player.getYRot(), 0.0f);
             summon.setOwner(player);

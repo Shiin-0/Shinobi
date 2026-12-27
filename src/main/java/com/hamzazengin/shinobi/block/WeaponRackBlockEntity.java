@@ -27,7 +27,7 @@ public class WeaponRackBlockEntity extends BlockEntity {
     private final NonNullList<ItemStack> items = NonNullList.withSize(SLOT_COUNT, ItemStack.EMPTY);
 
     public WeaponRackBlockEntity(BlockPos pos, BlockState state) {
-        super(NarutoBlockEntities.WEAPON_RACK.get(), pos, state);
+        super(ShinobiBlockEntities.WEAPON_RACK.get(), pos, state);
     }
 
     public static int computeComparatorSignal(int occupiedSlots) {

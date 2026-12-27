@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.item;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import net.minecraft.ChatFormatting;
@@ -60,7 +60,7 @@ public class JutsuScrollItem extends Item {
         if (this.fixedJutsuId != null) {
             return this.fixedJutsuId;
         }
-        return stack.get(NarutoDataComponents.JUTSU_SCROLL_ABILITY.get());
+        return stack.get(ShinobiDataComponents.JUTSU_SCROLL_ABILITY.get());
     }
 
     @Override
@@ -73,10 +73,10 @@ public class JutsuScrollItem extends Item {
 
             if (targetJutsu == null) {
                 List<Identifier> candidates = new ArrayList<>();
-                candidates.add(NarutoAbilities.RASENGAN.getId());
-                candidates.add(NarutoAbilities.CHIDORI.getId());
-                candidates.add(NarutoAbilities.SHADOW_CLONE.getId());
-                candidates.add(NarutoAbilities.KIRIN.getId());
+                candidates.add(ShinobiAbilities.RASENGAN.getId());
+                candidates.add(ShinobiAbilities.CHIDORI.getId());
+                candidates.add(ShinobiAbilities.SHADOW_CLONE.getId());
+                candidates.add(ShinobiAbilities.KIRIN.getId());
 
                 for (Identifier c : candidates) {
                     if (!ninjaData.isAbilityUnlocked(c)) {
@@ -85,11 +85,11 @@ public class JutsuScrollItem extends Item {
                     }
                 }
                 if (targetJutsu == null) {
-                    targetJutsu = NarutoAbilities.RASENGAN.getId();
+                    targetJutsu = ShinobiAbilities.RASENGAN.getId();
                 }
             }
 
-            Ability ability = NarutoAbilities.getAbility(targetJutsu);
+            Ability ability = ShinobiAbilities.getAbility(targetJutsu);
             if (ability == null) {
                 player.sendSystemMessage(Component.translatable("jutsu.scroll.invalid").withStyle(ChatFormatting.RED));
                 return InteractionResult.PASS;
@@ -134,7 +134,7 @@ public class JutsuScrollItem extends Item {
                 StringBuilder prereqNames = new StringBuilder();
                 for (int i = 0; i < prereqs.size(); i++) {
                     Identifier p = prereqs.get(i);
-                    Ability pa = NarutoAbilities.getAbility(p);
+                    Ability pa = ShinobiAbilities.getAbility(p);
                     String paName = pa != null ? Component.translatable(pa.getTranslationKey()).getString() : p.getPath();
                     if (i > 0) prereqNames.append(", ");
                     prereqNames.append(paName);
@@ -175,7 +175,7 @@ public class JutsuScrollItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltip, TooltipFlag flag) {
         Identifier jutsuId = getTargetJutsu(stack);
         if (jutsuId != null) {
-            Ability ability = NarutoAbilities.getAbility(jutsuId);
+            Ability ability = ShinobiAbilities.getAbility(jutsuId);
             if (ability != null) {
                 tooltip.accept(Component.translatable("jutsu.scroll.contains",
                         Component.translatable(ability.getTranslationKey()).withStyle(ChatFormatting.GOLD)).withStyle(ChatFormatting.GRAY));
@@ -186,7 +186,7 @@ public class JutsuScrollItem extends Item {
                     StringBuilder prereqNames = new StringBuilder();
                     for (int i = 0; i < prereqs.size(); i++) {
                         Identifier p = prereqs.get(i);
-                        Ability pa = NarutoAbilities.getAbility(p);
+                        Ability pa = ShinobiAbilities.getAbility(p);
                         String paName = pa != null ? Component.translatable(pa.getTranslationKey()).getString() : p.getPath();
                         if (i > 0) prereqNames.append(", ");
                         prereqNames.append(paName);

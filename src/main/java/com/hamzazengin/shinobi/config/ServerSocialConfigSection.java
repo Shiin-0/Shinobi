@@ -18,7 +18,7 @@ final class ServerSocialConfigSection {
     final ModConfigSpec.IntValue duelOutOfBoundsGraceSeconds;
 
     ServerSocialConfigSection(ModConfigSpec.Builder builder) {
-        builder.push(NarutoConfig.CATEGORY_SQUAD);
+        builder.push(ShinobiConfig.CATEGORY_SQUAD);
         squadMaxSize = builder.comment("Maximum number of players allowed in a squad")
                 .defineInRange("squadMaxSize", 4, 2, 8);
         squadInviteTimeoutSeconds = builder.comment("Seconds before a pending squad invite expires")
@@ -29,7 +29,7 @@ final class ServerSocialConfigSection {
                 .defineInRange("squadMissionShareRange", 64.0D, 16.0D, 256.0D);
         builder.pop();
 
-        builder.push(NarutoConfig.CATEGORY_DUEL);
+        builder.push(ShinobiConfig.CATEGORY_DUEL);
         duelCountdownSeconds = builder.comment("Countdown seconds before a 1v1 PvP duel begins")
                 .defineInRange("duelCountdownSeconds", 5, 3, 15);
         duelMaxDurationSeconds = builder.comment("Maximum duration in seconds for a PvP duel")
@@ -42,26 +42,26 @@ final class ServerSocialConfigSection {
     }
 
     void loadIntoCache() {
-        NarutoConfig.squadMaxSize = squadMaxSize.get();
-        NarutoConfig.squadInviteTimeoutSeconds = squadInviteTimeoutSeconds.get();
-        NarutoConfig.squadDefaultFriendlyFire = squadDefaultFriendlyFire.get();
-        NarutoConfig.squadMissionShareRange = squadMissionShareRange.get();
+        ShinobiConfig.squadMaxSize = squadMaxSize.get();
+        ShinobiConfig.squadInviteTimeoutSeconds = squadInviteTimeoutSeconds.get();
+        ShinobiConfig.squadDefaultFriendlyFire = squadDefaultFriendlyFire.get();
+        ShinobiConfig.squadMissionShareRange = squadMissionShareRange.get();
 
-        NarutoConfig.duelCountdownSeconds = duelCountdownSeconds.get();
-        NarutoConfig.duelMaxDurationSeconds = duelMaxDurationSeconds.get();
-        NarutoConfig.duelArenaRadius = duelArenaRadius.get();
-        NarutoConfig.duelOutOfBoundsGraceSeconds = duelOutOfBoundsGraceSeconds.get();
+        ShinobiConfig.duelCountdownSeconds = duelCountdownSeconds.get();
+        ShinobiConfig.duelMaxDurationSeconds = duelMaxDurationSeconds.get();
+        ShinobiConfig.duelArenaRadius = duelArenaRadius.get();
+        ShinobiConfig.duelOutOfBoundsGraceSeconds = duelOutOfBoundsGraceSeconds.get();
     }
 
     static void resetDefaults() {
-        NarutoConfig.squadMaxSize = 4;
-        NarutoConfig.squadInviteTimeoutSeconds = 60;
-        NarutoConfig.squadDefaultFriendlyFire = false;
-        NarutoConfig.squadMissionShareRange = 64.0D;
+        ShinobiConfig.squadMaxSize = 4;
+        ShinobiConfig.squadInviteTimeoutSeconds = 60;
+        ShinobiConfig.squadDefaultFriendlyFire = false;
+        ShinobiConfig.squadMissionShareRange = 64.0D;
 
-        NarutoConfig.duelCountdownSeconds = 5;
-        NarutoConfig.duelMaxDurationSeconds = 180;
-        NarutoConfig.duelArenaRadius = 32.0D;
-        NarutoConfig.duelOutOfBoundsGraceSeconds = 5;
+        ShinobiConfig.duelCountdownSeconds = 5;
+        ShinobiConfig.duelMaxDurationSeconds = 180;
+        ShinobiConfig.duelArenaRadius = 32.0D;
+        ShinobiConfig.duelOutOfBoundsGraceSeconds = 5;
     }
 }

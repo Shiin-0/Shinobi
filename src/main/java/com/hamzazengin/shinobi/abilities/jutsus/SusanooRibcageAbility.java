@@ -119,7 +119,7 @@ public class SusanooRibcageAbility extends Ability implements Ability.Toggled, A
         }
         Ability conflictAbility = null;
         try {
-            conflictAbility = com.hamzazengin.shinobi.abilities.NarutoAbilities.getAbility(ARMORED_SUSANOO_ID);
+            conflictAbility = com.hamzazengin.shinobi.abilities.ShinobiAbilities.getAbility(ARMORED_SUSANOO_ID);
         } catch (Throwable ignored) {
             // Non-bootstrapped unit test environment
         }

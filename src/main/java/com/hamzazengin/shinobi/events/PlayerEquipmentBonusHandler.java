@@ -5,8 +5,8 @@ import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorItem;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorItem;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -53,41 +53,41 @@ final class PlayerEquipmentBonusHandler {
         if (item == null) {
             return false;
         }
-        return item == NarutoItems.KAGE_HAT.get()
-                || item == NarutoItems.KAZEKAGE_HAT.get()
-                || item == NarutoItems.MIZUKAGE_HAT.get()
-                || item == NarutoItems.RAIKAGE_HAT.get()
-                || item == NarutoItems.TSUCHIKAGE_HAT.get();
+        return item == ShinobiItems.KAGE_HAT.get()
+                || item == ShinobiItems.KAZEKAGE_HAT.get()
+                || item == ShinobiItems.MIZUKAGE_HAT.get()
+                || item == ShinobiItems.RAIKAGE_HAT.get()
+                || item == ShinobiItems.TSUCHIKAGE_HAT.get();
     }
 
     static boolean isJoninVest(@Nullable Item item) {
         if (item == null) {
             return false;
         }
-        return item == NarutoItems.JONIN_VEST.get()
-                || item == NarutoItems.SAND_JONIN_VEST.get()
-                || item == NarutoItems.MIST_JONIN_VEST.get()
-                || item == NarutoItems.CLOUD_JONIN_VEST.get()
-                || item == NarutoItems.ROCK_JONIN_VEST.get();
+        return item == ShinobiItems.JONIN_VEST.get()
+                || item == ShinobiItems.SAND_JONIN_VEST.get()
+                || item == ShinobiItems.MIST_JONIN_VEST.get()
+                || item == ShinobiItems.CLOUD_JONIN_VEST.get()
+                || item == ShinobiItems.ROCK_JONIN_VEST.get();
     }
 
     static ChakraElement getKageHatElement(@Nullable Item item) {
         if (item == null) {
             return ChakraElement.NONE;
         }
-        if (item == NarutoItems.KAGE_HAT.get()) {
+        if (item == ShinobiItems.KAGE_HAT.get()) {
             return ChakraElement.FIRE;
         }
-        if (item == NarutoItems.KAZEKAGE_HAT.get()) {
+        if (item == ShinobiItems.KAZEKAGE_HAT.get()) {
             return ChakraElement.WIND;
         }
-        if (item == NarutoItems.MIZUKAGE_HAT.get()) {
+        if (item == ShinobiItems.MIZUKAGE_HAT.get()) {
             return ChakraElement.WATER;
         }
-        if (item == NarutoItems.RAIKAGE_HAT.get()) {
+        if (item == ShinobiItems.RAIKAGE_HAT.get()) {
             return ChakraElement.LIGHTNING;
         }
-        if (item == NarutoItems.TSUCHIKAGE_HAT.get()) {
+        if (item == ShinobiItems.TSUCHIKAGE_HAT.get()) {
             return ChakraElement.EARTH;
         }
         return ChakraElement.NONE;
@@ -139,8 +139,8 @@ final class PlayerEquipmentBonusHandler {
             MOVEMENT_STATE_CACHE.clear();
         }
         String rankName = data.getRank();
-        float moveBonus = NarutoArmorItem.getTotalMovementSpeedBonus(player);
-        float stealthBonus = NarutoArmorItem.getTotalStealthSpeedBonus(player);
+        float moveBonus = ShinobiArmorItem.getTotalMovementSpeedBonus(player);
+        float stealthBonus = ShinobiArmorItem.getTotalStealthSpeedBonus(player);
         boolean crouching = player.isCrouching();
 
         CachedMovementState cached = MOVEMENT_STATE_CACHE.get(player.getUUID());
@@ -218,14 +218,14 @@ final class PlayerEquipmentBonusHandler {
             }
         }
 
-        if (helmet == NarutoItems.MIZUKAGE_HAT.get() && player.isInWaterOrRain()) {
+        if (helmet == ShinobiItems.MIZUKAGE_HAT.get() && player.isInWaterOrRain()) {
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 45, 0, true, false));
             player.addEffect(new MobEffectInstance(MobEffects.DOLPHINS_GRACE, 45, 0, true, false));
         }
-        if (helmet == NarutoItems.RAIKAGE_HAT.get()) {
+        if (helmet == ShinobiItems.RAIKAGE_HAT.get()) {
             player.addEffect(new MobEffectInstance(MobEffects.SPEED, 45, 0, true, false));
         }
-        if (chest == NarutoItems.MIST_JONIN_VEST.get()) {
+        if (chest == ShinobiItems.MIST_JONIN_VEST.get()) {
             player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 240, 0, true, false));
         }
     }
@@ -236,10 +236,10 @@ final class PlayerEquipmentBonusHandler {
         }
         float strength = event.getStrength();
         if (com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge.resolvePrimaryKageHat(player)
-                == NarutoItems.TSUCHIKAGE_HAT.get()) {
+                == ShinobiItems.TSUCHIKAGE_HAT.get()) {
             strength *= 0.60F;
         }
-        float kbBonus = NarutoArmorItem.getTotalKnockbackResistance(player);
+        float kbBonus = ShinobiArmorItem.getTotalKnockbackResistance(player);
         event.setStrength(applyKnockbackResistance(strength, kbBonus));
     }
 
@@ -247,7 +247,7 @@ final class PlayerEquipmentBonusHandler {
         if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
             return;
         }
-        if (player.getItemBySlot(EquipmentSlot.CHEST).getItem() == NarutoItems.SAGE_CLOAK.get()) {
+        if (player.getItemBySlot(EquipmentSlot.CHEST).getItem() == ShinobiItems.SAGE_CLOAK.get()) {
             event.setDistance(0.0D);
             event.setDamageMultiplier(0.0F);
             return;
@@ -261,7 +261,7 @@ final class PlayerEquipmentBonusHandler {
         } else {
             distance = 2.7D + (distance - 9.0D) * 0.6D;
         }
-        distance = applyArmorFallReduction(distance, NarutoArmorItem.getTotalFallDamageReduction(player));
+        distance = applyArmorFallReduction(distance, ShinobiArmorItem.getTotalFallDamageReduction(player));
         NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         distance = applyRankFallDistanceReduction(distance, NinjaRank.fromString(data.getRank()));
         event.setDistance(Math.max(0.0D, distance));

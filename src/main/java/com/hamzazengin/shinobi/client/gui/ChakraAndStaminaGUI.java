@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.gui;
 import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -119,12 +119,12 @@ public class ChakraAndStaminaGUI {
         boolean resourcesNotFull = (this.targetMaxChakra > 0.0F && this.targetChakra < this.targetMaxChakra - 0.5F)
                 || (this.targetMaxStamina > 0.0F && this.targetStamina < this.targetMaxStamina - 0.5F);
 
-        if (!NarutoConfig.autoHideHud) {
+        if (!ShinobiConfig.autoHideHud) {
             this.hudAlpha = 1.0F;
-            this.fadeDelayRemaining = Math.max(0, NarutoConfig.hudFadeDelayTicks);
+            this.fadeDelayRemaining = Math.max(0, ShinobiConfig.hudFadeDelayTicks);
         } else if (resourcesChanged || damaged || resourcesNotFull || JutsuWheelOverlay.isOpen()) {
             this.hudAlpha = 1.0F;
-            this.fadeDelayRemaining = Math.max(0, NarutoConfig.hudFadeDelayTicks);
+            this.fadeDelayRemaining = Math.max(0, ShinobiConfig.hudFadeDelayTicks);
         } else if (this.fadeDelayRemaining > 0) {
             this.fadeDelayRemaining--;
         } else {
@@ -152,7 +152,7 @@ public class ChakraAndStaminaGUI {
         this.displayChakra = Mth.lerp(alphaSmooth, this.displayChakra, this.targetChakra);
         this.displayStamina = Mth.lerp(alphaSmooth, this.displayStamina, this.targetStamina);
 
-        int designIndex = NarutoConfig.getChakraBarDesign();
+        int designIndex = ShinobiConfig.getChakraBarDesign();
         BarDesigns.BarInfo barInfo = barTypes[designIndex];
 
         int screenWidth = guiGraphics.guiWidth();
@@ -199,7 +199,7 @@ public class ChakraAndStaminaGUI {
                     staminaFillPx, BAR_HEIGHT, TEX_WIDTH, TEX_HEIGHT, staminaTint);
         }
 
-        if (NarutoConfig.showBarText && alphaByte >= 24 && mc.font != null) {
+        if (ShinobiConfig.showBarText && alphaByte >= 24 && mc.font != null) {
             updateLabelCaches();
             Font font = mc.font;
             int textY = screenHeight - 26;
@@ -214,7 +214,7 @@ public class ChakraAndStaminaGUI {
         }
 
         // Mini 14x14 movement status icons — ONLY drawn when actively engaged on water or wall surface
-        if (NarutoConfig.movementStatusIconsEnabled && mc.player != null) {
+        if (ShinobiConfig.movementStatusIconsEnabled && mc.player != null) {
             boolean showWater = WaterWalkAbility.isWaterWalkSurfaceActive(mc.player);
             boolean showWall = WaterWalkAbility.isActivelyClingingToWall(mc.player);
             if (showWater || showWall) {

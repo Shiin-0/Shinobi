@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -77,7 +77,7 @@ public class FireballJutsuAbility extends Ability implements Ability.Cooldown {
         player.level().addFreshEntity(fireball);
 
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                NarutoSounds.FIREBALL_CAST.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+                ShinobiSounds.FIREBALL_CAST.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.GHAST_SHOOT, SoundSource.PLAYERS, 0.85F, 1.0F);
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) {

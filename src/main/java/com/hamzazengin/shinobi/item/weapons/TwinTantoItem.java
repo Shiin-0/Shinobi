@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.item.weapons;
 
-import com.hamzazengin.shinobi.item.NarutoDataComponents;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.item.ShinobiDataComponents;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -91,20 +91,20 @@ public class TwinTantoItem extends Item {
     public static boolean isDrawn(ItemStack stack) {
         return stack != null
                 && !stack.isEmpty()
-                && stack.is(NarutoItems.TWIN_TANTO.get())
-                && Boolean.TRUE.equals(stack.get(NarutoDataComponents.TWIN_TANTO_DRAWN.get()));
+                && stack.is(ShinobiItems.TWIN_TANTO.get())
+                && Boolean.TRUE.equals(stack.get(ShinobiDataComponents.TWIN_TANTO_DRAWN.get()));
     }
 
     public static String getPairId(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return null;
         }
-        String id = stack.get(NarutoDataComponents.TWIN_TANTO_PAIR_ID.get());
+        String id = stack.get(ShinobiDataComponents.TWIN_TANTO_PAIR_ID.get());
         return (id == null || id.isEmpty()) ? null : id;
     }
 
     public static boolean areLinkedPair(ItemStack mainStack, ItemStack offhandStack) {
-        if (!isDrawn(mainStack) || offhandStack == null || !offhandStack.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+        if (!isDrawn(mainStack) || offhandStack == null || !offhandStack.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
             return false;
         }
         String mainId = getPairId(mainStack);
@@ -139,17 +139,17 @@ public class TwinTantoItem extends Item {
     }
 
     public static void markSheathed(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || !stack.is(NarutoItems.TWIN_TANTO.get())) {
+        if (stack == null || stack.isEmpty() || !stack.is(ShinobiItems.TWIN_TANTO.get())) {
             return;
         }
-        stack.remove(NarutoDataComponents.TWIN_TANTO_DRAWN.get());
-        stack.remove(NarutoDataComponents.TWIN_TANTO_PAIR_ID.get());
+        stack.remove(ShinobiDataComponents.TWIN_TANTO_DRAWN.get());
+        stack.remove(ShinobiDataComponents.TWIN_TANTO_PAIR_ID.get());
         stack.set(DataComponents.ATTRIBUTE_MODIFIERS, createSheathedModifiers());
     }
 
     public static ItemStack createLinkedOffhand(ItemStack mainStack, String pairId) {
-        ItemStack offhand = new ItemStack(NarutoItems.TWIN_TANTO_OFFHAND.get());
-        offhand.set(NarutoDataComponents.TWIN_TANTO_PAIR_ID.get(), pairId);
+        ItemStack offhand = new ItemStack(ShinobiItems.TWIN_TANTO_OFFHAND.get());
+        offhand.set(ShinobiDataComponents.TWIN_TANTO_PAIR_ID.get(), pairId);
         if (mainStack.isDamageableItem()) {
             offhand.setDamageValue(mainStack.getDamageValue());
         }
@@ -175,11 +175,11 @@ public class TwinTantoItem extends Item {
      * If the inventory is full, aborts without deleting any item.
      */
     public static boolean tryDraw(Player player, ItemStack mainStack) {
-        if (player == null || mainStack == null || mainStack.isEmpty() || !mainStack.is(NarutoItems.TWIN_TANTO.get())) {
+        if (player == null || mainStack == null || mainStack.isEmpty() || !mainStack.is(ShinobiItems.TWIN_TANTO.get())) {
             return false;
         }
         ItemStack currentOffhand = player.getOffhandItem();
-        if (!currentOffhand.isEmpty() && !currentOffhand.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+        if (!currentOffhand.isEmpty() && !currentOffhand.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
             Inventory inv = player.getInventory();
             int freeSlot = inv.getFreeSlot();
             if (freeSlot == -1) {
@@ -194,13 +194,13 @@ public class TwinTantoItem extends Item {
         }
 
         String pairId = UUID.randomUUID().toString();
-        mainStack.set(NarutoDataComponents.TWIN_TANTO_DRAWN.get(), Boolean.TRUE);
-        mainStack.set(NarutoDataComponents.TWIN_TANTO_PAIR_ID.get(), pairId);
+        mainStack.set(ShinobiDataComponents.TWIN_TANTO_DRAWN.get(), Boolean.TRUE);
+        mainStack.set(ShinobiDataComponents.TWIN_TANTO_PAIR_ID.get(), pairId);
         mainStack.set(DataComponents.ATTRIBUTE_MODIFIERS, createDrawnModifiers());
 
         ItemStack offhandStack = createLinkedOffhand(mainStack, pairId);
         player.setItemInHand(InteractionHand.OFF_HAND, offhandStack);
-        player.level().playSound(null, player.blockPosition(), NarutoSounds.TWIN_TANTO_DRAW.get(),
+        player.level().playSound(null, player.blockPosition(), ShinobiSounds.TWIN_TANTO_DRAW.get(),
                 SoundSource.PLAYERS, 0.85F, 1.0F);
         return true;
     }
@@ -208,20 +208,20 @@ public class TwinTantoItem extends Item {
     public static void sheathe(Player player, ItemStack mainStack, boolean playSound) {
         if (player != null) {
             ItemStack offhand = player.getOffhandItem();
-            if (offhand.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+            if (offhand.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
                 player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             }
             // Also sweep any stray offhand copy
             Inventory inv = player.getInventory();
             for (int i = 0; i < inv.getContainerSize(); i++) {
-                if (inv.getItem(i).is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+                if (inv.getItem(i).is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
                     inv.setItem(i, ItemStack.EMPTY);
                 }
             }
         }
         markSheathed(mainStack);
         if (playSound && player != null) {
-            player.level().playSound(null, player.blockPosition(), NarutoSounds.TWIN_TANTO_SHEATHE.get(),
+            player.level().playSound(null, player.blockPosition(), ShinobiSounds.TWIN_TANTO_SHEATHE.get(),
                     SoundSource.PLAYERS, 0.85F, 1.0F);
         }
     }

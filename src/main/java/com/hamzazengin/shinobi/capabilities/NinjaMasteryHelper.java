@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.capabilities;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import net.minecraft.resources.Identifier;
 
 import java.util.Collections;
@@ -179,9 +179,9 @@ public final class NinjaMasteryHelper {
         if (data == null || abilityId == null) return false;
         Ability ability = null;
         try {
-            ability = NarutoAbilities.getAbility(abilityId);
+            ability = ShinobiAbilities.getAbility(abilityId);
         } catch (Throwable ignored) {
-            // NarutoAbilities or registry may not be initialized in standalone unit tests
+            // ShinobiAbilities or registry may not be initialized in standalone unit tests
         }
         if (ability == null) {
             return data.getUnlockedAbilities().contains(abilityId);
@@ -236,7 +236,7 @@ public final class NinjaMasteryHelper {
     }
 
     public static float computeRankPenaltyFloorChakra(NinjaRank rank) {
-        float baseFloor = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingChakra);
+        float baseFloor = Math.max(10.0F, com.hamzazengin.shinobi.config.ShinobiConfig.startingChakra);
         if (rank == null || rank.getLevel() < NinjaRank.JONIN.getLevel()) {
             return baseFloor;
         }
@@ -245,7 +245,7 @@ public final class NinjaMasteryHelper {
     }
 
     public static float computeRankPenaltyFloorStamina(NinjaRank rank) {
-        float baseFloor = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingStamina);
+        float baseFloor = Math.max(10.0F, com.hamzazengin.shinobi.config.ShinobiConfig.startingStamina);
         if (rank == null || rank.getLevel() < NinjaRank.JONIN.getLevel()) {
             return baseFloor;
         }

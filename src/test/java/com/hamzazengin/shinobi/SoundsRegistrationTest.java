@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.Assertions;
@@ -19,7 +19,7 @@ import java.util.*;
 import java.util.stream.Stream;
 
 /**
- * Unit test verifying that all SoundEvents registered in NarutoSounds are properly mapped in sounds.json
+ * Unit test verifying that all SoundEvents registered in ShinobiSounds are properly mapped in sounds.json
  * and that no duplicate placeholder .ogg files exist.
  */
 public class SoundsRegistrationTest {
@@ -39,7 +39,7 @@ public class SoundsRegistrationTest {
         Assertions.assertTrue(Files.exists(SOUNDS_JSON), "sounds.json must exist!");
 
         Set<String> registeredSounds = new HashSet<>();
-        NarutoSounds.SOUNDS.getEntries().forEach(entry -> registeredSounds.add(entry.getId().getPath()));
+        ShinobiSounds.SOUNDS.getEntries().forEach(entry -> registeredSounds.add(entry.getId().getPath()));
 
         Assertions.assertFalse(registeredSounds.isEmpty(), "At least one SoundEvent must be registered!");
 
@@ -50,7 +50,7 @@ public class SoundsRegistrationTest {
         missing.removeAll(jsonKeys);
 
         Assertions.assertTrue(missing.isEmpty(),
-                "SoundEvents registered in NarutoSounds but missing in sounds.json: " + missing);
+                "SoundEvents registered in ShinobiSounds but missing in sounds.json: " + missing);
     }
 
     @Test
@@ -116,13 +116,13 @@ public class SoundsRegistrationTest {
         );
 
         Set<String> registeredPaths = new HashSet<>();
-        NarutoSounds.SOUNDS.getEntries().forEach(entry -> registeredPaths.add(entry.getId().getPath()));
+        ShinobiSounds.SOUNDS.getEntries().forEach(entry -> registeredPaths.add(entry.getId().getPath()));
 
         JsonObject soundsJson = JsonParser.parseString(Files.readString(SOUNDS_JSON)).getAsJsonObject();
 
         for (String key : expectedBossSoundKeys) {
             Assertions.assertTrue(registeredPaths.contains(key),
-                    "NarutoSounds must register boss sound event: " + key);
+                    "ShinobiSounds must register boss sound event: " + key);
             Assertions.assertTrue(soundsJson.has(key),
                     "sounds.json must define boss sound event: " + key);
 
@@ -163,12 +163,12 @@ public class SoundsRegistrationTest {
         );
 
         Set<String> registeredPaths = new HashSet<>();
-        NarutoSounds.SOUNDS.getEntries().forEach(entry -> registeredPaths.add(entry.getId().getPath()));
+        ShinobiSounds.SOUNDS.getEntries().forEach(entry -> registeredPaths.add(entry.getId().getPath()));
 
         JsonObject soundsJson = JsonParser.parseString(Files.readString(SOUNDS_JSON)).getAsJsonObject();
 
         for (String key : expectedKeys) {
-            Assertions.assertTrue(registeredPaths.contains(key), "NarutoSounds must register: " + key);
+            Assertions.assertTrue(registeredPaths.contains(key), "ShinobiSounds must register: " + key);
             Assertions.assertTrue(soundsJson.has(key), "sounds.json must define: " + key);
 
             JsonObject entry = soundsJson.getAsJsonObject(key);

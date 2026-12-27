@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -88,7 +88,7 @@ public class BoneDanceAbility extends Ability implements Ability.Cooldown {
         // Grant temporary calcified bone armor resistance and materialize Kaguya Bone Sword if empty handed
         player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, resistTicks, resistAmp));
         if (player.getMainHandItem().isEmpty()) {
-            player.setItemInHand( net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(NarutoItems.BONE_SWORD.get()));
+            player.setItemInHand( net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(ShinobiItems.BONE_SWORD.get()));
         }
 
         Vec3 origin = player.position();
@@ -114,7 +114,7 @@ public class BoneDanceAbility extends Ability implements Ability.Cooldown {
                 if (!(p.level() instanceof ServerLevel sLevel)) return;
                 double radius = rIndex * (2.2D + (getMasteryTier(mastery) >= 3 ? 0.3D : 0.0D));
 
-                sLevel.playSound(null, p.blockPosition(), com.hamzazengin.shinobi.sounds.NarutoSounds.BONE_DANCE_ERUPT.get(), SoundSource.PLAYERS, 1.4f, 0.95f);
+                sLevel.playSound(null, p.blockPosition(), com.hamzazengin.shinobi.sounds.ShinobiSounds.BONE_DANCE_ERUPT.get(), SoundSource.PLAYERS, 1.4f, 0.95f);
                 sLevel.playSound(null, p.blockPosition(), SoundEvents.TRIDENT_HIT_GROUND, SoundSource.PLAYERS, 1.5f, 0.8f);
 
                 int spikes = 10 + rIndex * 4;

@@ -12,8 +12,8 @@ import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.BoneShrapnelEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorItem;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorItem;
 import com.hamzazengin.shinobi.item.weapons.AnbuTantoItem;
 import com.hamzazengin.shinobi.item.weapons.KubikiribochoItem;
 import net.minecraft.core.particles.ParticleTypes;
@@ -104,7 +104,7 @@ final class PlayerCombatEventHandler {
         if (amount <= 0.0F) {
             return 0.0F;
         }
-        return hasSynergy ? amount * (1.0F + NarutoArmorItem.ANBU_BOOTS_BACKSTAB_SYNERGY_BONUS) : amount;
+        return hasSynergy ? amount * (1.0F + ShinobiArmorItem.ANBU_BOOTS_BACKSTAB_SYNERGY_BONUS) : amount;
     }
 
     static float applyRankUnarmedDamageBonus(float baseDamage, @Nullable NinjaRank rank,
@@ -284,13 +284,13 @@ final class PlayerCombatEventHandler {
             if (isDirectMelee && attacker.getMainHandItem().getItem() instanceof AnbuTantoItem
                     && AnbuTantoItem.isStealthBackstab(attacker, victim)) {
                 amount *= AnbuTantoItem.BACKSTAB_MULTIPLIER;
-                if (NarutoArmorItem.hasAnbuStealthSynergy(attacker)) {
+                if (ShinobiArmorItem.hasAnbuStealthSynergy(attacker)) {
                     amount = applyAnbuStealthSynergyDamage(amount, true);
                 }
             }
 
             boolean wearingSageCloak = attacker.getItemBySlot(EquipmentSlot.CHEST).getItem()
-                    == NarutoItems.SAGE_CLOAK.get();
+                    == ShinobiItems.SAGE_CLOAK.get();
             amount = applySageCloakDamageMultiplier(amount, wearingSageCloak);
 
             amount = PlayerEvents.applyAttackerSageModeBonus(attacker, amount);
@@ -343,12 +343,12 @@ final class PlayerCombatEventHandler {
             }
 
             Item chestItem = defender.getItemBySlot(EquipmentSlot.CHEST).getItem();
-            boolean wearingWarringStates = chestItem == NarutoItems.WARRING_STATES_ARMOR.get();
+            boolean wearingWarringStates = chestItem == ShinobiItems.WARRING_STATES_ARMOR.get();
             boolean isJutsuOrExplosion = isWarringStatesReducedDamage(source);
             amount = applyWarringStatesReduction(amount, wearingWarringStates, isJutsuOrExplosion);
 
             if (isJutsuOrExplosion) {
-                amount = applyDeclarativeJutsuDamageReduction(amount, NarutoArmorItem.getTotalJutsuDamageReduction(defender));
+                amount = applyDeclarativeJutsuDamageReduction(amount, ShinobiArmorItem.getTotalJutsuDamageReduction(defender));
             }
 
             ChakraElement hatAffinity = PlayerEquipmentBonusHandler.getKageHatElement(
@@ -356,9 +356,9 @@ final class PlayerCombatEventHandler {
             amount = applyVillageArmorDamageReduction(
                     amount,
                     hatAffinity,
-                    chestItem == NarutoItems.SAND_JONIN_VEST.get(),
-                    chestItem == NarutoItems.CLOUD_JONIN_VEST.get(),
-                    chestItem == NarutoItems.ROCK_JONIN_VEST.get(),
+                    chestItem == ShinobiItems.SAND_JONIN_VEST.get(),
+                    chestItem == ShinobiItems.CLOUD_JONIN_VEST.get(),
+                    chestItem == ShinobiItems.ROCK_JONIN_VEST.get(),
                     source.is(DamageTypeTags.IS_FIRE),
                     source.is(DamageTypeTags.IS_LIGHTNING),
                     source.is(DamageTypeTags.IS_EXPLOSION),

@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.util.TemporaryLightManager;
 import com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure;
@@ -105,15 +105,15 @@ public class P1WorldgenAndLightTest {
 
         // Shinobi namespace blocks must never be classified as natural overhang blocks
         List<DeferredBlock<?>> modBlocks = List.of(
-                NarutoBlocks.TATAMI,
-                NarutoBlocks.TATAMI_SLAB,
-                NarutoBlocks.SHOJI_PANEL,
-                NarutoBlocks.STONE_LANTERN,
-                NarutoBlocks.BONSAI_TREE,
-                NarutoBlocks.TRAINING_DUMMY,
-                NarutoBlocks.WEAPON_RACK,
-                NarutoBlocks.MISSION_BOARD,
-                NarutoBlocks.CHAKRA_METAL_BLOCK
+                ShinobiBlocks.TATAMI,
+                ShinobiBlocks.TATAMI_SLAB,
+                ShinobiBlocks.SHOJI_PANEL,
+                ShinobiBlocks.STONE_LANTERN,
+                ShinobiBlocks.BONSAI_TREE,
+                ShinobiBlocks.TRAINING_DUMMY,
+                ShinobiBlocks.WEAPON_RACK,
+                ShinobiBlocks.MISSION_BOARD,
+                ShinobiBlocks.CHAKRA_METAL_BLOCK
         );
         for (DeferredBlock<?> modBlock : modBlocks) {
             Assertions.assertEquals(ShinobiMod.MOD_ID, modBlock.getId().getNamespace());

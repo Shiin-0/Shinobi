@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.capabilities.SageModeHelper;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -41,7 +41,7 @@ public class SharinganEyesLayer<S extends HumanoidRenderState, M extends Humanoi
         if (state == null || state.isInvisible || poseStack == null || submitNodeCollector == null) {
             return;
         }
-        NarutoRenderEvents.NinjaRenderStateData data = state.getRenderData(NarutoRenderEvents.NINJA_RENDER_DATA_KEY);
+        ShinobiRenderEvents.NinjaRenderStateData data = state.getRenderData(ShinobiRenderEvents.NINJA_RENDER_DATA_KEY);
         if (data == null || (!data.hasRinnegan() && !data.hasSharingan() && !data.hasByakugan() && !data.hasSageMode())) {
             return;
         }

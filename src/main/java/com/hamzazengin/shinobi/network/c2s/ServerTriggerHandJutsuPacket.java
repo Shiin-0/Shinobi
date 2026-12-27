@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.network.c2s;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.abilities.jutsus.ChidoriAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.RasenganAbility;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
@@ -61,11 +61,11 @@ public class ServerTriggerHandJutsuPacket implements CustomPacketPayload {
             }
 
             Ability struckAbility = "rasengan".equalsIgnoreCase(activeJutsu)
-                    ? NarutoAbilities.RASENGAN.get()
+                    ? ShinobiAbilities.RASENGAN.get()
                     : "chidori".equalsIgnoreCase(activeJutsu)
-                    ? NarutoAbilities.CHIDORI.get()
+                    ? ShinobiAbilities.CHIDORI.get()
                     : "chakra_scalpel".equalsIgnoreCase(activeJutsu)
-                    ? NarutoAbilities.CHAKRA_SCALPEL.get()
+                    ? ShinobiAbilities.CHAKRA_SCALPEL.get()
                     : null;
             if (struckAbility == null || !ServerSecurityValidator.isAbilityUnlocked(ninjaData, struckAbility)) {
                 return;

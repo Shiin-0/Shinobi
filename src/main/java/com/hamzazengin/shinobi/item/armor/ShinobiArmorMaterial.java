@@ -20,7 +20,7 @@ import java.util.Map;
 /**
  * Shinobi {@link ArmorMaterial} definitions for Shinobi armor tiers, headbands, masks, and Kage regalia.
  */
-public final class NarutoArmorMaterial {
+public final class ShinobiArmorMaterial {
 
     public static final ArmorMaterial ANBU_MAT = create(
             38,
@@ -110,7 +110,7 @@ public final class NarutoArmorMaterial {
             "sage"
     );
 
-    private NarutoArmorMaterial() {
+    private ShinobiArmorMaterial() {
     }
 
     private static Map<ArmorType, Integer> defense(int boots, int leggings, int chestplate, int helmet, int body) {

@@ -5,7 +5,7 @@ import com.google.gson.JsonParser;
 import com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility;
 import com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper;
 import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ShadowCloneTracker;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.SharedConstants;
@@ -54,10 +54,10 @@ public class Stage1CriticalMultiplayerFixesTest {
     // --- Phase 1: Global Shadow Clone Cap ---
 
     @Test
-    @DisplayName("Phase 1: NarutoConfig defines maxActiveClonesPerPlayer (default 8, range 1..32) and FIFO eviction math holds")
+    @DisplayName("Phase 1: ShinobiConfig defines maxActiveClonesPerPlayer (default 8, range 1..32) and FIFO eviction math holds")
     void testShadowCloneCapConfigAndFifoEvictionMath() {
-        Object specObj = NarutoConfig.SERVER_CONFIG.getSpec()
-                .get(List.of(NarutoConfig.SERVER, NarutoConfig.CATEGORY_CLONES, "maxActiveClonesPerPlayer"));
+        Object specObj = ShinobiConfig.SERVER_CONFIG.getSpec()
+                .get(List.of(ShinobiConfig.SERVER, ShinobiConfig.CATEGORY_CLONES, "maxActiveClonesPerPlayer"));
         assertInstanceOf(ModConfigSpec.ValueSpec.class, specObj,
                 "maxActiveClonesPerPlayer ValueSpec must be registered under server.clones");
         ModConfigSpec.ValueSpec valueSpec = (ModConfigSpec.ValueSpec) specObj;
@@ -93,7 +93,7 @@ public class Stage1CriticalMultiplayerFixesTest {
     void testSyncedConfigRegistrationResetAndLocalization() throws IOException {
         String shinobiModSrc = Files.readString(
                 Path.of("src/main/java/com/hamzazengin/shinobi/ShinobiMod.java"), StandardCharsets.UTF_8);
-        assertTrue(shinobiModSrc.contains("registerConfig(ModConfig.Type.SYNCED, NarutoConfig.SERVER_CONFIG)"),
+        assertTrue(shinobiModSrc.contains("registerConfig(ModConfig.Type.SYNCED, ShinobiConfig.SERVER_CONFIG)"),
                 "ShinobiMod must register SERVER_CONFIG as ModConfig.Type.SYNCED");
         assertFalse(shinobiModSrc.contains("ModConfig.Type.LOCAL"),
                 "ShinobiMod must no longer register SERVER_CONFIG as ModConfig.Type.LOCAL");
@@ -104,23 +104,23 @@ public class Stage1CriticalMultiplayerFixesTest {
                 "ShinobiClientMod.onClientLoggingOut must reset synced server config variables");
 
         // Mutate server config fields and verify resetServerVariablesToDefaults restores all defaults
-        float origMaxChakra = NarutoConfig.maxChakra;
-        double origWaterSpeed = NarutoConfig.waterWalkSpeed;
-        int origMaxClones = NarutoConfig.maxActiveClonesPerPlayer;
+        float origMaxChakra = ShinobiConfig.maxChakra;
+        double origWaterSpeed = ShinobiConfig.waterWalkSpeed;
+        int origMaxClones = ShinobiConfig.maxActiveClonesPerPlayer;
         try {
-            NarutoConfig.maxChakra = 9999.0F;
-            NarutoConfig.waterWalkSpeed = 2.5D;
-            NarutoConfig.maxActiveClonesPerPlayer = 24;
+            ShinobiConfig.maxChakra = 9999.0F;
+            ShinobiConfig.waterWalkSpeed = 2.5D;
+            ShinobiConfig.maxActiveClonesPerPlayer = 24;
 
-            NarutoConfig.resetServerVariablesToDefaults();
+            ShinobiConfig.resetServerVariablesToDefaults();
 
-            assertEquals(1000.0F, NarutoConfig.maxChakra, 1.0E-4F);
-            assertEquals(1.0D, NarutoConfig.waterWalkSpeed, 1.0E-4D);
-            assertEquals(8, NarutoConfig.maxActiveClonesPerPlayer);
+            assertEquals(1000.0F, ShinobiConfig.maxChakra, 1.0E-4F);
+            assertEquals(1.0D, ShinobiConfig.waterWalkSpeed, 1.0E-4D);
+            assertEquals(8, ShinobiConfig.maxActiveClonesPerPlayer);
         } finally {
-            NarutoConfig.maxChakra = origMaxChakra;
-            NarutoConfig.waterWalkSpeed = origWaterSpeed;
-            NarutoConfig.maxActiveClonesPerPlayer = origMaxClones;
+            ShinobiConfig.maxChakra = origMaxChakra;
+            ShinobiConfig.waterWalkSpeed = origWaterSpeed;
+            ShinobiConfig.maxActiveClonesPerPlayer = origMaxClones;
         }
 
         // Verify all 8 locales have synced section + maxActiveClonesPerPlayer keys

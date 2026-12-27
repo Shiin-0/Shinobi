@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.hamzazengin.shinobi.entity.projectile.FlashBombEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -40,7 +40,7 @@ public class FlashBombRenderer extends EntityRenderer<FlashBombEntity, FlashBomb
         super.extractRenderState(entity, state, partialTicks);
         state.spin = (entity.tickCount + partialTicks) * 28.0F;
         if (this.flashBombStack == null) {
-            this.flashBombStack = new ItemStack(NarutoItems.FLASH_BOMB.get());
+            this.flashBombStack = new ItemStack(ShinobiItems.FLASH_BOMB.get());
         }
         this.itemModelResolver.updateForNonLiving(state.item, this.flashBombStack, ItemDisplayContext.NONE, entity);
     }

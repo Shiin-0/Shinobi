@@ -53,7 +53,7 @@ import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.c2s.ServerAbilityActivatePacket;
 import com.hamzazengin.shinobi.network.c2s.ServerAbilityChannelPacket;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -76,10 +76,10 @@ import java.util.Map;
  * O(1) ID lookup cache, client-to-server ability packet bridge, and player dōjutsu cycling.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
-public class NarutoAbilities {
+public class ShinobiAbilities {
 
     public static final DeferredRegister<Ability> ABILITY =
-            DeferredRegister.create(NarutoRegistries.ABILITY_KEY, ShinobiMod.MOD_ID);
+            DeferredRegister.create(ShinobiRegistries.ABILITY_KEY, ShinobiMod.MOD_ID);
 
     // --- Utility Abilities (3) ---
     public static final DeferredHolder<Ability, LeapAbility> LEAP =
@@ -199,11 +199,11 @@ public class NarutoAbilities {
 
     @SubscribeEvent
     public static void setup(FMLCommonSetupEvent event) {
-        event.enqueueWork(NarutoAbilities::cacheAbilitiesById);
+        event.enqueueWork(ShinobiAbilities::cacheAbilitiesById);
     }
 
     public static Collection<Identifier> getAllAbilityIds() {
-        java.util.Set<Identifier> registryKeys = NarutoRegistries.ABILITY.keySet();
+        java.util.Set<Identifier> registryKeys = ShinobiRegistries.ABILITY.keySet();
         if (!registryKeys.isEmpty()) {
             return registryKeys;
         }
@@ -216,7 +216,7 @@ public class NarutoAbilities {
 
     public static void cacheAbilitiesById() {
         Map<Identifier, Ability> map = new HashMap<>();
-        for (var entry : NarutoRegistries.ABILITY.entrySet()) {
+        for (var entry : ShinobiRegistries.ABILITY.entrySet()) {
             Identifier id = entry.getKey().identifier();
             Ability ability = entry.getValue();
             if (ability != null) {
@@ -249,7 +249,7 @@ public class NarutoAbilities {
                 return cached;
             }
         }
-        Ability registryAbility = NarutoRegistries.ABILITY.getValue(id);
+        Ability registryAbility = ShinobiRegistries.ABILITY.getValue(id);
         if (registryAbility != null) {
             if (registryAbility.getRegistryName() == null) {
                 registryAbility.setRegistryName(id);

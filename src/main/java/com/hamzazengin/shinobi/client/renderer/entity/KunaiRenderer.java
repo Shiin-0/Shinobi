@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.entity.projectile.KunaiEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -50,7 +50,7 @@ public class KunaiRenderer extends EntityRenderer<KunaiEntity, KunaiRenderer.Kun
         state.yRot = entity.getYRot(partialTicks);
         state.xRot = entity.getXRot(partialTicks);
         if (this.kunaiStack == null) {
-            this.kunaiStack = new ItemStack(NarutoItems.KUNAI.get());
+            this.kunaiStack = new ItemStack(ShinobiItems.KUNAI.get());
         }
         this.itemModelResolver.updateForNonLiving(state.item, this.kunaiStack, ItemDisplayContext.NONE, entity);
     }

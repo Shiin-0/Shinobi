@@ -51,7 +51,7 @@ Jutsuların, Patlayıcı Kunai'lerin ve Kağıt Bombaların blokları kırmasın
 ```
 *(Varsayılan değer `true` olarak gelir.)*
 
-### Önemli Config Seçenekleri (`NarutoConfig.java`)
+### Önemli Config Seçenekleri (`ShinobiConfig.java`)
 - **Sunucu Ayarları:** Başlangıç/maksimum çakra ve kondisyon sınırları, pasif yenilenme hızları, su üstünde yürüme hızı, Kawarimi ustalık ölçeklemesi, element kombo çarpanları, Amaterasu yanma süresi, jutsu/patlayıcı kunai/kağıt bomba blok hasarı, kullanım gecikmesi ve küresel aktif klon limiti (`maxGlobalActiveClones`, varsayılan `64`, aralık `8–512`).
 - **İstemci (Görsel) Ayarları:**
   - `chakraBarDesign`: Çakra/Kondisyon barı tasarım stili.

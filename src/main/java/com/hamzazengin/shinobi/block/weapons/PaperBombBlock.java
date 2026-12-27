@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.block.weapons;
 
-import com.hamzazengin.shinobi.block.NarutoBlockStates;
+import com.hamzazengin.shinobi.block.ShinobiBlockStates;
 import com.hamzazengin.shinobi.entity.item.PaperBombEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,7 +42,7 @@ import java.util.function.BiConsumer;
  */
 public class PaperBombBlock extends FaceAttachedHorizontalDirectionalBlock {
 
-    public static final BooleanProperty HIDDEN = NarutoBlockStates.HIDDEN;
+    public static final BooleanProperty HIDDEN = ShinobiBlockStates.HIDDEN;
     protected static final int TRANSPARENT_DELAY = 100;
 
     private static final VoxelShape FLOOR_NS = Block.box(5.0D, 0.0D, 4.0D, 11.0D, 2.0D, 12.0D);
@@ -239,6 +239,6 @@ public class PaperBombBlock extends FaceAttachedHorizontalDirectionalBlock {
         }
         worldIn.removeBlock(pos, false);
         worldIn.addFreshEntity(bombEntity);
-        worldIn.playSound(null, spawnX, spawnY, spawnZ, NarutoSounds.SIZZLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+        worldIn.playSound(null, spawnX, spawnY, spawnZ, ShinobiSounds.SIZZLE.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 }

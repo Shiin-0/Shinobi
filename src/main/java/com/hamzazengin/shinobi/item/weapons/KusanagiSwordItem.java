@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.item.weapons;
 
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
-import com.hamzazengin.shinobi.item.NarutoDataComponents;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiDataComponents;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -46,13 +46,13 @@ public class KusanagiSwordItem extends Item {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        if (!Boolean.TRUE.equals(stack.get(NarutoDataComponents.KUSANAGI_CHAKRA_ACTIVE.get()))) {
+        if (!Boolean.TRUE.equals(stack.get(ShinobiDataComponents.KUSANAGI_CHAKRA_ACTIVE.get()))) {
             return false;
         }
-        Long until = stack.get(NarutoDataComponents.KUSANAGI_ACTIVE_UNTIL.get());
+        Long until = stack.get(ShinobiDataComponents.KUSANAGI_ACTIVE_UNTIL.get());
         if (level != null && until != null && level.getGameTime() > until) {
             if (!level.isClientSide()) {
-                stack.set(NarutoDataComponents.KUSANAGI_CHAKRA_ACTIVE.get(), false);
+                stack.set(ShinobiDataComponents.KUSANAGI_CHAKRA_ACTIVE.get(), false);
             }
             return false;
         }
@@ -61,7 +61,7 @@ public class KusanagiSwordItem extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        if (Boolean.TRUE.equals(stack.get(NarutoDataComponents.KUSANAGI_CHAKRA_ACTIVE.get()))) {
+        if (Boolean.TRUE.equals(stack.get(ShinobiDataComponents.KUSANAGI_CHAKRA_ACTIVE.get()))) {
             return true;
         }
         return super.isFoil(stack);
@@ -69,10 +69,10 @@ public class KusanagiSwordItem extends Item {
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
-        if (Boolean.TRUE.equals(stack.get(NarutoDataComponents.KUSANAGI_CHAKRA_ACTIVE.get()))) {
-            Long until = stack.get(NarutoDataComponents.KUSANAGI_ACTIVE_UNTIL.get());
+        if (Boolean.TRUE.equals(stack.get(ShinobiDataComponents.KUSANAGI_CHAKRA_ACTIVE.get()))) {
+            Long until = stack.get(ShinobiDataComponents.KUSANAGI_ACTIVE_UNTIL.get());
             if (until != null && level.getGameTime() >= until) {
-                stack.set(NarutoDataComponents.KUSANAGI_CHAKRA_ACTIVE.get(), false);
+                stack.set(ShinobiDataComponents.KUSANAGI_CHAKRA_ACTIVE.get(), false);
             }
         }
         super.inventoryTick(stack, level, entity, slot);
@@ -92,7 +92,7 @@ public class KusanagiSwordItem extends Item {
             if (!hasChakra) {
                 for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
                     ItemStack invStack = player.getInventory().getItem(i);
-                    if (!invStack.isEmpty() && invStack.is(NarutoItems.CHAKRA_METAL.get())) {
+                    if (!invStack.isEmpty() && invStack.is(ShinobiItems.CHAKRA_METAL.get())) {
                         metalSlot = i;
                         break;
                     }
@@ -112,8 +112,8 @@ public class KusanagiSwordItem extends Item {
             }
 
             // Activate Chakra Flow on blade for 10 seconds via Data Components
-            stack.set(NarutoDataComponents.KUSANAGI_CHAKRA_ACTIVE.get(), true);
-            stack.set(NarutoDataComponents.KUSANAGI_ACTIVE_UNTIL.get(), level.getGameTime() + ACTIVE_DURATION_TICKS);
+            stack.set(ShinobiDataComponents.KUSANAGI_CHAKRA_ACTIVE.get(), true);
+            stack.set(ShinobiDataComponents.KUSANAGI_ACTIVE_UNTIL.get(), level.getGameTime() + ACTIVE_DURATION_TICKS);
 
             player.getCooldowns().addCooldown(stack, 160); // 8s cooldown
 

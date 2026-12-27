@@ -205,17 +205,17 @@ public class P2EconomyAndBingoBookTest {
     }
 
     @Test
-    @DisplayName("NarutoCommandHandlers.setRank triggers select_clan advancement for wandering shinobi")
+    @DisplayName("ShinobiCommandHandlers.setRank triggers select_clan advancement for wandering shinobi")
     void testCommandSetRankTriggersWanderingClanAdvancement() throws Exception {
         Path handlersPath = Paths.get("src/main/java/com/hamzazengin/shinobi/commands/ResourceProgressCommandHandlers.java");
         String src = Files.readString(handlersPath);
         int setRankIdx = src.indexOf("static int setRank(");
-        assertTrue(setRankIdx > 0, "Expected setRank method in NarutoCommandHandlers");
+        assertTrue(setRankIdx > 0, "Expected setRank method in ShinobiCommandHandlers");
         String setRankBody = src.substring(setRankIdx, src.indexOf("static int listRanks(", setRankIdx));
         assertTrue(setRankBody.contains("ServerRankUpPacket.shouldGrantWanderingClanAdvancement("),
-                "NarutoCommandHandlers.setRank must check ServerRankUpPacket.shouldGrantWanderingClanAdvancement");
+                "ShinobiCommandHandlers.setRank must check ServerRankUpPacket.shouldGrantWanderingClanAdvancement");
         assertTrue(setRankBody.contains("NinjaProgressTrigger.Action.SELECT_CLAN, \"shinobi\""),
-                "NarutoCommandHandlers.setRank must trigger SELECT_CLAN shinobi advancement");
+                "ShinobiCommandHandlers.setRank must trigger SELECT_CLAN shinobi advancement");
     }
 
     private static void assertTranslatableKey(String expectedKey, Component component) {

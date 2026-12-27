@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.entity.projectile.ShurikenEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -59,7 +59,7 @@ public class ShurikenRenderer extends EntityRenderer<ShurikenEntity, ShurikenRen
         state.spinDegrees = interpTicks * -50.0F;
 
         if (this.shurikenStack == null) {
-            this.shurikenStack = new ItemStack(NarutoItems.SHURIKEN.get());
+            this.shurikenStack = new ItemStack(ShinobiItems.SHURIKEN.get());
         }
         this.itemModelResolver.updateForNonLiving(state.item, this.shurikenStack, ItemDisplayContext.NONE, entity);
     }

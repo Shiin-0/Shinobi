@@ -20,7 +20,7 @@ import java.util.function.Consumer;
  * Custom shinobi armor item supporting 3D model/texture binding, nameplate hiding,
  * gold passive tooltips, and declarative equipment slot passive bonus aggregation.
  */
-public class NarutoArmorItem extends Item implements IShouldHideNameplate {
+public class ShinobiArmorItem extends Item implements IShouldHideNameplate {
 
     public static final float ANBU_BOOTS_BACKSTAB_SYNERGY_BONUS = 0.15F;
 
@@ -66,7 +66,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
     private float stealthSpeedBonus;
     private boolean anbuStealthSynergy;
 
-    public NarutoArmorItem(ArmorMaterial material, ArmorType type, Properties properties) {
+    public ShinobiArmorItem(ArmorMaterial material, ArmorType type, Properties properties) {
         super(properties.humanoidArmor(material, type));
     }
 
@@ -75,7 +75,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.armorModel;
     }
 
-    public NarutoArmorItem setArmorModel(@Nullable Object armorModel) {
+    public ShinobiArmorItem setArmorModel(@Nullable Object armorModel) {
         this.armorModel = armorModel;
         return this;
     }
@@ -85,12 +85,12 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.armorTexture;
     }
 
-    public NarutoArmorItem setArmorTexture(@Nullable String armorTexture) {
+    public ShinobiArmorItem setArmorTexture(@Nullable String armorTexture) {
         this.armorTexture = armorTexture;
         return this;
     }
 
-    public NarutoArmorItem setShouldHideNameplate(boolean hideNameplate) {
+    public ShinobiArmorItem setShouldHideNameplate(boolean hideNameplate) {
         this.hideNameplate = hideNameplate;
         return this;
     }
@@ -100,7 +100,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.hideNameplate;
     }
 
-    public NarutoArmorItem setTooltipKey(@Nullable String tooltipKey) {
+    public ShinobiArmorItem setTooltipKey(@Nullable String tooltipKey) {
         this.tooltipKey = tooltipKey;
         return this;
     }
@@ -110,7 +110,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.tooltipKey;
     }
 
-    public NarutoArmorItem setStaminaRegenBonus(float bonus) {
+    public ShinobiArmorItem setStaminaRegenBonus(float bonus) {
         this.staminaRegenBonus = sanitizeNonNegative(bonus);
         return this;
     }
@@ -119,7 +119,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.staminaRegenBonus;
     }
 
-    public NarutoArmorItem setChakraRegenBonus(float bonus) {
+    public ShinobiArmorItem setChakraRegenBonus(float bonus) {
         this.chakraRegenBonus = sanitizeNonNegative(bonus);
         return this;
     }
@@ -128,7 +128,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.chakraRegenBonus;
     }
 
-    public NarutoArmorItem setFallDamageReduction(float reduction) {
+    public ShinobiArmorItem setFallDamageReduction(float reduction) {
         this.fallDamageReduction = sanitizeReduction(reduction);
         return this;
     }
@@ -137,7 +137,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.fallDamageReduction;
     }
 
-    public NarutoArmorItem setKnockbackResistanceBonus(float bonus) {
+    public ShinobiArmorItem setKnockbackResistanceBonus(float bonus) {
         this.knockbackResistanceBonus = sanitizeReduction(bonus);
         return this;
     }
@@ -146,7 +146,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.knockbackResistanceBonus;
     }
 
-    public NarutoArmorItem setJutsuDamageReduction(float reduction) {
+    public ShinobiArmorItem setJutsuDamageReduction(float reduction) {
         this.jutsuDamageReduction = sanitizeReduction(reduction);
         return this;
     }
@@ -155,7 +155,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.jutsuDamageReduction;
     }
 
-    public NarutoArmorItem setMovementSpeedBonus(float bonus) {
+    public ShinobiArmorItem setMovementSpeedBonus(float bonus) {
         this.movementSpeedBonus = sanitizeNonNegative(bonus);
         return this;
     }
@@ -164,7 +164,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.movementSpeedBonus;
     }
 
-    public NarutoArmorItem setStealthSpeedBonus(float bonus) {
+    public ShinobiArmorItem setStealthSpeedBonus(float bonus) {
         this.stealthSpeedBonus = sanitizeNonNegative(bonus);
         return this;
     }
@@ -173,7 +173,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         return this.stealthSpeedBonus;
     }
 
-    public NarutoArmorItem setAnbuStealthSynergy(boolean enabled) {
+    public ShinobiArmorItem setAnbuStealthSynergy(boolean enabled) {
         this.anbuStealthSynergy = enabled;
         return this;
     }
@@ -197,7 +197,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         float total = 0.0F;
         for (EquipmentSlot slot : ALL_ARMOR_SLOTS) {
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
+            if (!stack.isEmpty() && stack.getItem() instanceof ShinobiArmorItem armor) {
                 total += armor.getFallDamageReduction();
             }
         }
@@ -211,7 +211,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         float total = 0.0F;
         for (EquipmentSlot slot : ALL_ARMOR_SLOTS) {
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
+            if (!stack.isEmpty() && stack.getItem() instanceof ShinobiArmorItem armor) {
                 total += armor.getKnockbackResistanceBonus();
             }
         }
@@ -225,7 +225,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         float total = 0.0F;
         for (EquipmentSlot slot : ALL_ARMOR_SLOTS) {
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
+            if (!stack.isEmpty() && stack.getItem() instanceof ShinobiArmorItem armor) {
                 total += armor.getJutsuDamageReduction();
             }
         }
@@ -239,7 +239,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         float total = 0.0F;
         for (EquipmentSlot slot : ALL_ARMOR_SLOTS) {
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
+            if (!stack.isEmpty() && stack.getItem() instanceof ShinobiArmorItem armor) {
                 total += armor.getMovementSpeedBonus();
             }
         }
@@ -253,7 +253,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         float total = 0.0F;
         for (EquipmentSlot slot : ALL_ARMOR_SLOTS) {
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
+            if (!stack.isEmpty() && stack.getItem() instanceof ShinobiArmorItem armor) {
                 total += armor.getStealthSpeedBonus();
             }
         }
@@ -266,7 +266,7 @@ public class NarutoArmorItem extends Item implements IShouldHideNameplate {
         }
         for (EquipmentSlot slot : ALL_ARMOR_SLOTS) {
             ItemStack stack = player.getItemBySlot(slot);
-            if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor && armor.hasAnbuStealthSynergy()) {
+            if (!stack.isEmpty() && stack.getItem() instanceof ShinobiArmorItem armor && armor.hasAnbuStealthSynergy()) {
                 return true;
             }
         }

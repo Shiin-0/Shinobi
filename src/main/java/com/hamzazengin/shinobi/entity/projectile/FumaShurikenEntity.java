@@ -1,10 +1,10 @@
 package com.hamzazengin.shinobi.entity.projectile;
 
 import com.hamzazengin.shinobi.advancements.NinjaProgressTrigger;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
@@ -35,7 +35,7 @@ public class FumaShurikenEntity extends AbstractArrow {
     }
 
     public FumaShurikenEntity(Level level, LivingEntity shooter) {
-        super(NarutoEntities.FUMA_SHURIKEN.get(), shooter, level, new ItemStack(NarutoItems.FUMA_SHURIKEN.get()), null);
+        super(ShinobiEntities.FUMA_SHURIKEN.get(), shooter, level, new ItemStack(ShinobiItems.FUMA_SHURIKEN.get()), null);
         Vec3 eyePos = new Vec3(shooter.getX(), shooter.getEyeY() - 0.1D, shooter.getZ());
         Vec3 spawnPos = computeSafeSpawnPosition(
                 eyePos.x,
@@ -54,7 +54,7 @@ public class FumaShurikenEntity extends AbstractArrow {
     }
 
     public FumaShurikenEntity(Level level, double x, double y, double z, ItemStack pickupItem) {
-        super(NarutoEntities.FUMA_SHURIKEN.get(), x, y, z, level, pickupItem, null);
+        super(ShinobiEntities.FUMA_SHURIKEN.get(), x, y, z, level, pickupItem, null);
         this.pickup = Pickup.ALLOWED;
     }
 
@@ -84,7 +84,7 @@ public class FumaShurikenEntity extends AbstractArrow {
         if (!this.level().isClientSide()) {
             this.piercedCount++;
             if (this.piercedCount >= 2 && this.getOwner() instanceof ServerPlayer serverPlayer) {
-                NarutoRegistries.NINJA_PROGRESS_TRIGGER.get().trigger(
+                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get().trigger(
                         serverPlayer, NinjaProgressTrigger.Action.PIERCE_HIT, "fuma_shuriken");
             }
         }
@@ -114,11 +114,11 @@ public class FumaShurikenEntity extends AbstractArrow {
 
     @Override
     protected SoundEvent getDefaultHitGroundSoundEvent() {
-        return NarutoSounds.KUNAI_THUD.get();
+        return ShinobiSounds.KUNAI_THUD.get();
     }
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return new ItemStack(NarutoItems.FUMA_SHURIKEN.get());
+        return new ItemStack(ShinobiItems.FUMA_SHURIKEN.get());
     }
 }

@@ -23,11 +23,11 @@ final class ClientConfigSection {
     final ModConfigSpec.BooleanValue hideTargetHudIfExternal;
     final ModConfigSpec.DoubleValue targetInfoMaxDistance;
     final ModConfigSpec.BooleanValue mobHealthHudEnabled;
-    final ModConfigSpec.EnumValue<NarutoConfig.MobHudPosition> mobHealthHudPosition;
+    final ModConfigSpec.EnumValue<ShinobiConfig.MobHudPosition> mobHealthHudPosition;
     final ModConfigSpec.BooleanValue movementStatusIconsEnabled;
 
     ClientConfigSection(ModConfigSpec.Builder builder) {
-        builder.push(NarutoConfig.CATEGORY_UI);
+        builder.push(ShinobiConfig.CATEGORY_UI);
         chakraBarDesign = builder.comment("Index of the chakra/stamina HUD bar design")
                 .defineInRange("chakraBarDesign", 0, 0, Math.max(0, BAR_DESIGN_COUNT - 1));
         autoHideHud = builder.comment("Automatically fade chakra/stamina HUD when idle and full")
@@ -41,7 +41,7 @@ final class ClientConfigSection {
         enableFirstPersonJutsu = builder.comment("Render first-person jutsu visual effects")
                 .define("enableFirstPersonJutsu", true);
 
-        builder.push(NarutoConfig.CATEGORY_DODGE);
+        builder.push(ShinobiConfig.CATEGORY_DODGE);
         dodgeDoubleTapWindowMs = builder.comment("Double-tap window in milliseconds for A/S/D dodge")
                 .defineInRange("dodgeDoubleTapWindowMs", 160, 80, 300);
         dodgeFovPulseEnabled = builder.comment("Enable brief FOV pulse when dodging")
@@ -61,7 +61,7 @@ final class ClientConfigSection {
                 .define("mobHealthHudEnabled", true);
         mobHealthHudPosition = builder.comment("Screen position for the compact Mob Health HUD (TOP_LEFT or TOP_CENTER)")
                 .translation("shinobi.configuration.mobHealthHudPosition")
-                .defineEnum("mobHealthHudPosition", NarutoConfig.MobHudPosition.TOP_LEFT);
+                .defineEnum("mobHealthHudPosition", ShinobiConfig.MobHudPosition.TOP_LEFT);
         movementStatusIconsEnabled = builder.comment("Show mini Wall Walk and Water Walk status icons next to the Stamina bar when active")
                 .translation("shinobi.configuration.movementStatusIconsEnabled")
                 .define("movementStatusIconsEnabled", true);
@@ -69,20 +69,20 @@ final class ClientConfigSection {
     }
 
     void loadIntoCache() {
-        NarutoConfig.chakraBarDesign = NarutoConfig.clampChakraBarDesign(chakraBarDesign.get());
-        NarutoConfig.autoHideHud = autoHideHud.get();
-        NarutoConfig.hudFadeDelayTicks = hudFadeDelayTicks.get();
-        NarutoConfig.cameraShakeMultiplier = cameraShakeMultiplier.get();
-        NarutoConfig.showBarText = showBarText.get();
-        NarutoConfig.enableFirstPersonJutsu = enableFirstPersonJutsu.get();
-        NarutoConfig.dodgeDoubleTapWindowMs = dodgeDoubleTapWindowMs.get();
-        NarutoConfig.dodgeFovPulseEnabled = dodgeFovPulseEnabled.get();
-        NarutoConfig.dodgeFovPulseStrength = dodgeFovPulseStrength.get().floatValue();
-        NarutoConfig.showTargetInfoHud = showTargetInfoHud.get();
-        NarutoConfig.hideTargetHudIfExternalLoaded = hideTargetHudIfExternal.get();
-        NarutoConfig.targetInfoMaxDistance = targetInfoMaxDistance.get();
-        NarutoConfig.mobHealthHudEnabled = mobHealthHudEnabled.get();
-        NarutoConfig.mobHealthHudPosition = mobHealthHudPosition.get();
-        NarutoConfig.movementStatusIconsEnabled = movementStatusIconsEnabled.get();
+        ShinobiConfig.chakraBarDesign = ShinobiConfig.clampChakraBarDesign(chakraBarDesign.get());
+        ShinobiConfig.autoHideHud = autoHideHud.get();
+        ShinobiConfig.hudFadeDelayTicks = hudFadeDelayTicks.get();
+        ShinobiConfig.cameraShakeMultiplier = cameraShakeMultiplier.get();
+        ShinobiConfig.showBarText = showBarText.get();
+        ShinobiConfig.enableFirstPersonJutsu = enableFirstPersonJutsu.get();
+        ShinobiConfig.dodgeDoubleTapWindowMs = dodgeDoubleTapWindowMs.get();
+        ShinobiConfig.dodgeFovPulseEnabled = dodgeFovPulseEnabled.get();
+        ShinobiConfig.dodgeFovPulseStrength = dodgeFovPulseStrength.get().floatValue();
+        ShinobiConfig.showTargetInfoHud = showTargetInfoHud.get();
+        ShinobiConfig.hideTargetHudIfExternalLoaded = hideTargetHudIfExternal.get();
+        ShinobiConfig.targetInfoMaxDistance = targetInfoMaxDistance.get();
+        ShinobiConfig.mobHealthHudEnabled = mobHealthHudEnabled.get();
+        ShinobiConfig.mobHealthHudPosition = mobHealthHudPosition.get();
+        ShinobiConfig.movementStatusIconsEnabled = movementStatusIconsEnabled.get();
     }
 }

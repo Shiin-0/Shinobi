@@ -2,8 +2,8 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -56,12 +56,12 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
 
     public static double getScaledTeleportDistance(int mastery) {
         double t = Mth.clamp(mastery / 100.0, 0.0, 1.0);
-        return Mth.lerp(t, NarutoConfig.kawarimiMaxDistance, NarutoConfig.kawarimiMinDistance);
+        return Mth.lerp(t, ShinobiConfig.kawarimiMaxDistance, ShinobiConfig.kawarimiMinDistance);
     }
 
     public static int getScaledCooldownTicks(int mastery) {
         float t = Mth.clamp(mastery / 100.0f, 0.0f, 1.0f);
-        return Math.round(Mth.lerp(t, NarutoConfig.kawarimiMaxCooldownTicks, NarutoConfig.kawarimiMinCooldownTicks));
+        return Math.round(Mth.lerp(t, ShinobiConfig.kawarimiMaxCooldownTicks, ShinobiConfig.kawarimiMinCooldownTicks));
     }
 
     @Override
@@ -71,7 +71,7 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
         }
         // The config range acts as a mastery curve: the base cooldown (JSON) is scaled by
         // kawarimiMin/MaxCooldownTicks, so config edits stay functional.
-        int cfgMax = Math.max(1, NarutoConfig.kawarimiMaxCooldownTicks);
+        int cfgMax = Math.max(1, ShinobiConfig.kawarimiMaxCooldownTicks);
         float ratio = getScaledCooldownTicks(mastery) / (float) cfgMax;
         return Math.max(5, Math.round(baseCooldown * ratio));
     }
@@ -79,7 +79,7 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
     @Override
     public int getScaledActivationDelay(int mastery) {
         float t = Mth.clamp(mastery / 100.0f, 0.0f, 1.0f);
-        return Math.max(0, Math.round(Mth.lerp(t, NarutoConfig.kawarimiMaxCastTicks, NarutoConfig.kawarimiMinCastTicks)));
+        return Math.max(0, Math.round(Mth.lerp(t, ShinobiConfig.kawarimiMaxCastTicks, ShinobiConfig.kawarimiMinCastTicks)));
     }
 
     @Override
@@ -216,7 +216,7 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
         }
 
         // Spawn silent decoy ShadowCloneEntity at oldPos before teleporting
-        ShadowCloneEntity decoy = NarutoEntities.SHADOW_CLONE.get().create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        ShadowCloneEntity decoy = ShinobiEntities.SHADOW_CLONE.get().create(serverLevel, net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
         if (decoy != null) {
             decoy.snapTo(oldPos.x, oldPos.y, oldPos.z, player.getYRot(), player.getXRot());
             decoy.yHeadRot = player.yHeadRot;

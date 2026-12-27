@@ -2,12 +2,12 @@ package com.hamzazengin.shinobi.entity;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.ShadowCloneRenderer;
 import com.hamzazengin.shinobi.client.renderer.entity.UchihaGuardianBossRenderer;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.ArmoredSusanooLayer;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
@@ -149,19 +149,19 @@ public class UchihaGuardianBossTest {
 
         Identifier expectedEye = SharinganAbility.SharinganStage.MANGEKYOU.getTexture();
 
-        NarutoRenderEvents.NinjaRenderStateData stageZero = UchihaGuardianBossRenderer.createBossRenderStateData(0);
+        ShinobiRenderEvents.NinjaRenderStateData stageZero = UchihaGuardianBossRenderer.createBossRenderStateData(0);
         assertTrue(stageZero.hasSharingan());
         assertEquals(expectedEye, stageZero.eyeTexture());
         assertFalse(stageZero.hasSusanooRibcage());
         assertFalse(stageZero.hasArmoredSusanoo());
 
-        NarutoRenderEvents.NinjaRenderStateData stageOne = UchihaGuardianBossRenderer.createBossRenderStateData(1);
+        ShinobiRenderEvents.NinjaRenderStateData stageOne = UchihaGuardianBossRenderer.createBossRenderStateData(1);
         assertTrue(stageOne.hasSharingan());
         assertEquals(expectedEye, stageOne.eyeTexture());
         assertTrue(stageOne.hasSusanooRibcage());
         assertFalse(stageOne.hasArmoredSusanoo());
 
-        NarutoRenderEvents.NinjaRenderStateData stageTwo = UchihaGuardianBossRenderer.createBossRenderStateData(2);
+        ShinobiRenderEvents.NinjaRenderStateData stageTwo = UchihaGuardianBossRenderer.createBossRenderStateData(2);
         assertTrue(stageTwo.hasSharingan());
         assertEquals(expectedEye, stageTwo.eyeTexture());
         assertFalse(stageTwo.hasSusanooRibcage());
@@ -169,9 +169,9 @@ public class UchihaGuardianBossTest {
 
         // Verify ArmoredSusanooLayer.shouldRender works cleanly with UchihaBossRenderState
         UchihaGuardianBossRenderer.UchihaBossRenderState bossState = new UchihaGuardianBossRenderer.UchihaBossRenderState();
-        bossState.setRenderData(NarutoRenderEvents.NINJA_RENDER_DATA_KEY, stageOne);
+        bossState.setRenderData(ShinobiRenderEvents.NINJA_RENDER_DATA_KEY, stageOne);
         assertFalse(ArmoredSusanooLayer.shouldRender(bossState));
-        bossState.setRenderData(NarutoRenderEvents.NINJA_RENDER_DATA_KEY, stageTwo);
+        bossState.setRenderData(ShinobiRenderEvents.NINJA_RENDER_DATA_KEY, stageTwo);
         assertTrue(ArmoredSusanooLayer.shouldRender(bossState));
         assertFalse(ArmoredSusanooLayer.shouldRender(null));
     }
@@ -253,21 +253,21 @@ public class UchihaGuardianBossTest {
     @DisplayName("All 4 bosses expose dedicated custom SoundEvents and distinct boss sound IDs")
     public void testDedicatedBossSoundEventsAndOverrides() throws NoSuchMethodException {
         List<DeferredHolder<SoundEvent, SoundEvent>> bossHolders = List.of(
-                NarutoSounds.UCHIHA_BOSS_AMBIENT,
-                NarutoSounds.UCHIHA_BOSS_HURT,
-                NarutoSounds.UCHIHA_BOSS_DEATH,
-                NarutoSounds.UCHIHA_BOSS_CHALLENGE,
-                NarutoSounds.UCHIHA_BOSS_SUSANOO,
-                NarutoSounds.SAGE_BOSS_AMBIENT,
-                NarutoSounds.SAGE_BOSS_HURT,
-                NarutoSounds.SAGE_BOSS_DEATH,
-                NarutoSounds.SAGE_BOSS_ROAR,
-                NarutoSounds.AKATSUKI_BOSS_AMBIENT,
-                NarutoSounds.AKATSUKI_BOSS_HURT,
-                NarutoSounds.AKATSUKI_BOSS_DEATH,
-                NarutoSounds.CHUNIN_BOSS_AMBIENT,
-                NarutoSounds.CHUNIN_BOSS_HURT,
-                NarutoSounds.CHUNIN_BOSS_DEATH
+                ShinobiSounds.UCHIHA_BOSS_AMBIENT,
+                ShinobiSounds.UCHIHA_BOSS_HURT,
+                ShinobiSounds.UCHIHA_BOSS_DEATH,
+                ShinobiSounds.UCHIHA_BOSS_CHALLENGE,
+                ShinobiSounds.UCHIHA_BOSS_SUSANOO,
+                ShinobiSounds.SAGE_BOSS_AMBIENT,
+                ShinobiSounds.SAGE_BOSS_HURT,
+                ShinobiSounds.SAGE_BOSS_DEATH,
+                ShinobiSounds.SAGE_BOSS_ROAR,
+                ShinobiSounds.AKATSUKI_BOSS_AMBIENT,
+                ShinobiSounds.AKATSUKI_BOSS_HURT,
+                ShinobiSounds.AKATSUKI_BOSS_DEATH,
+                ShinobiSounds.CHUNIN_BOSS_AMBIENT,
+                ShinobiSounds.CHUNIN_BOSS_HURT,
+                ShinobiSounds.CHUNIN_BOSS_DEATH
         );
 
         Set<Identifier> uniqueIds = new HashSet<>();
@@ -297,10 +297,10 @@ public class UchihaGuardianBossTest {
     }
 
     @Test
-    @DisplayName("NarutoRenderEvents.registerRenderStateModifiers runs cleanly and boss/clone renderers populate NINJA_RENDER_DATA_KEY in extractRenderState")
+    @DisplayName("ShinobiRenderEvents.registerRenderStateModifiers runs cleanly and boss/clone renderers populate NINJA_RENDER_DATA_KEY in extractRenderState")
     public void testRenderStateModifiersRegisteredForBossAndShadowClone() throws Exception {
         RegisterRenderStateModifiersEvent event = new RegisterRenderStateModifiersEvent();
-        assertDoesNotThrow(() -> NarutoRenderEvents.registerRenderStateModifiers(event));
+        assertDoesNotThrow(() -> ShinobiRenderEvents.registerRenderStateModifiers(event));
 
         String uchihaRendererSrc = java.nio.file.Files.readString(java.nio.file.Path.of(
                 "src/main/java/com/hamzazengin/shinobi/client/renderer/entity/UchihaGuardianBossRenderer.java"));

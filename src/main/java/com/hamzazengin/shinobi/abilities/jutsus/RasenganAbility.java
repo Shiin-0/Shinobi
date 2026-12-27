@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -67,8 +67,8 @@ public class RasenganAbility extends Ability implements Ability.Cooldown {
         // Activate hand holding window (scaled with mastery)
         ninjaData.setActiveHandJutsu("rasengan", holdTicks);
 
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.RASENGAN.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.RASENGAN_LOOP.get(), SoundSource.PLAYERS, 0.9f, 1.0f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.RASENGAN.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.RASENGAN_LOOP.get(), SoundSource.PLAYERS, 0.9f, 1.0f);
         player.sendOverlayMessage(Component.translatable("jutsu.rasengan.ready").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
             com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator.triggerSynchronizedCloneCombo(sp, "rasengan", player.getLookAngle());
@@ -101,9 +101,9 @@ public class RasenganAbility extends Ability implements Ability.Cooldown {
                     e -> e != player && e.isAlive() && !com.hamzazengin.shinobi.entity.ShadowCloneEntity.areAllies(player, e)));
         }
 
-        int mastery = ninjaData != null ? ninjaData.getMastery(com.hamzazengin.shinobi.abilities.NarutoAbilities.RASENGAN.getId()) : 0;
+        int mastery = ninjaData != null ? ninjaData.getMastery(com.hamzazengin.shinobi.abilities.ShinobiAbilities.RASENGAN.getId()) : 0;
         float powerMult = getPowerMultiplier(mastery);
-        float strikeDamage = com.hamzazengin.shinobi.abilities.NarutoAbilities.RASENGAN.get().getDamage(ninjaData);
+        float strikeDamage = com.hamzazengin.shinobi.abilities.ShinobiAbilities.RASENGAN.get().getDamage(ninjaData);
         for (LivingEntity hit : hitTargets) {
             hit.hurtServer(serverLevel, player.damageSources().playerAttack(player), strikeDamage);
             Vec3 knockback = look.scale(2.5 * powerMult).add(0, 0.6 * powerMult, 0);
@@ -118,7 +118,7 @@ public class RasenganAbility extends Ability implements Ability.Cooldown {
         }
 
         serverLevel.playSound(null, BlockPos.containing(strikePos), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2f, 1.1f);
-        serverLevel.playSound(null, BlockPos.containing(strikePos), NarutoSounds.RASENGAN.get(), SoundSource.PLAYERS, 1.4f, 1.2f);
+        serverLevel.playSound(null, BlockPos.containing(strikePos), ShinobiSounds.RASENGAN.get(), SoundSource.PLAYERS, 1.4f, 1.2f);
         serverLevel.sendParticles(ParticleTypes.SWEEP_ATTACK, strikePos.x, strikePos.y, strikePos.z, 8, 0.3, 0.3, 0.3, 0.05,
                 net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 

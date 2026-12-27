@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
@@ -119,7 +119,7 @@ public class ChakraScalpelAbility extends Ability implements Ability.Cooldown {
                     e -> e.isAlive() && e != player && !ShadowCloneEntity.areAllies(player, e)));
         }
 
-        float strikeDamage = NarutoAbilities.CHAKRA_SCALPEL.get().getDamage(ninjaData);
+        float strikeDamage = ShinobiAbilities.CHAKRA_SCALPEL.get().getDamage(ninjaData);
         for (LivingEntity hit : hitTargets) {
             hit.hurtServer(serverLevel, player.damageSources().indirectMagic(player, player), strikeDamage);
             hit.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));

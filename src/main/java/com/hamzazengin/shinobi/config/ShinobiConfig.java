@@ -16,7 +16,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
  * {@link ServerSocialConfigSection}, and {@link ClientConfigSection}) while preserving all
  * public static fields, TOML paths, keys, and defaults.</p>
  */
-public class NarutoConfig {
+public class ShinobiConfig {
 
     public static final String SERVER = "server";
     public static final String CLIENT = "client";

@@ -1,12 +1,12 @@
 package com.hamzazengin.shinobi;
 
 import com.hamzazengin.shinobi.block.MissionBoardBlock;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.FlashBombRenderer;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.projectile.FlashBombEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import com.hamzazengin.shinobi.item.weapons.FlashBombItem;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -30,12 +30,12 @@ public class FlashBombAndMissionBoardTest {
 
     @Test
     public void testRegistryAndAssetWiring() throws Exception {
-        assertEquals("flash_bomb", NarutoItems.FLASH_BOMB.getId().getPath());
-        assertEquals("mission_board", NarutoBlocks.MISSION_BOARD.getId().getPath());
-        assertEquals("flash_bomb", NarutoEntities.FLASH_BOMB.getId().getPath());
+        assertEquals("flash_bomb", ShinobiItems.FLASH_BOMB.getId().getPath());
+        assertEquals("mission_board", ShinobiBlocks.MISSION_BOARD.getId().getPath());
+        assertEquals("flash_bomb", ShinobiEntities.FLASH_BOMB.getId().getPath());
         assertTrue(EntityRenderer.class.isAssignableFrom(FlashBombRenderer.class),
                 "FlashBombRenderer must extend EntityRenderer");
-        assertNotNull(NarutoRenderEvents.class.getDeclaredMethod(
+        assertNotNull(ShinobiRenderEvents.class.getDeclaredMethod(
                 "entityRenderers", EntityRenderersEvent.RegisterRenderers.class));
 
         assertTrue(Files.exists(Paths.get("src/main/resources/data/shinobi/recipe/flash_bomb.json")));

@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.client.gui;
 
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 
 import javax.annotation.Nullable;
 
@@ -58,15 +58,15 @@ public final class ShinobiTargetInfoFormatter {
         return (0xFF << 24) | (r << 16) | (g << 8) | b;
     }
 
-    public static int computeHudX(NarutoConfig.MobHudPosition position, int screenWidth, int boxWidth) {
-        if (position == NarutoConfig.MobHudPosition.TOP_CENTER) {
+    public static int computeHudX(ShinobiConfig.MobHudPosition position, int screenWidth, int boxWidth) {
+        if (position == ShinobiConfig.MobHudPosition.TOP_CENTER) {
             return Math.max(MARGIN, (screenWidth - boxWidth) / 2);
         }
         return MARGIN;
     }
 
-    public static int computeHudY(NarutoConfig.MobHudPosition position, int activeBossBarCount) {
-        if (position == NarutoConfig.MobHudPosition.TOP_CENTER && activeBossBarCount > 0) {
+    public static int computeHudY(ShinobiConfig.MobHudPosition position, int activeBossBarCount) {
+        if (position == ShinobiConfig.MobHudPosition.TOP_CENTER && activeBossBarCount > 0) {
             return MARGIN + activeBossBarCount * BOSS_BAR_STEP_Y;
         }
         return MARGIN;

@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.renderer.entity.layers;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.client.model.entity.SusanooRibcageModel;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.EntityModelSet;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -24,7 +24,7 @@ public class SusanooRibcageLayer<S extends HumanoidRenderState, M extends Humano
 
     public SusanooRibcageLayer(RenderLayerParent<S, M> parent, EntityModelSet modelSet) {
         super(parent);
-        this.ribcageModel = new SusanooRibcageModel(modelSet.bakeLayer(NarutoRenderEvents.SUSANOO_RIBCAGE_LAYER));
+        this.ribcageModel = new SusanooRibcageModel(modelSet.bakeLayer(ShinobiRenderEvents.SUSANOO_RIBCAGE_LAYER));
     }
 
     @Override
@@ -33,7 +33,7 @@ public class SusanooRibcageLayer<S extends HumanoidRenderState, M extends Humano
         if (state == null || state.isInvisible || poseStack == null || submitNodeCollector == null || this.ribcageModel == null) {
             return;
         }
-        NarutoRenderEvents.NinjaRenderStateData data = state.getRenderData(NarutoRenderEvents.NINJA_RENDER_DATA_KEY);
+        ShinobiRenderEvents.NinjaRenderStateData data = state.getRenderData(ShinobiRenderEvents.NINJA_RENDER_DATA_KEY);
         if (data == null || !data.hasSusanooRibcage() || data.hasArmoredSusanoo()) {
             return;
         }

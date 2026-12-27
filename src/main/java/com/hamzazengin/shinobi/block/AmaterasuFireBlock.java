@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.block;
 
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.damagesource.NarutoDamageSource;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.damagesource.ShinobiDamageSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * Derived from {@link BaseFireBlock} (NOT {@link net.minecraft.world.level.block.FireBlock})
  * so it never spreads uncontrollably to adjacent blocks or forests.
  * Inflicts brief searing damage and dark particles to entities stepping on it,
- * and self-extinguishes automatically after {@link NarutoConfig#amaterasuDurationTicks}.
+ * and self-extinguishes automatically after {@link ShinobiConfig#amaterasuDurationTicks}.
  */
 public class AmaterasuFireBlock extends BaseFireBlock {
 
@@ -63,7 +63,7 @@ public class AmaterasuFireBlock extends BaseFireBlock {
     }
 
     public static int getSelfExtinguishTicks() {
-        return Math.max(1, NarutoConfig.amaterasuDurationTicks);
+        return Math.max(1, ShinobiConfig.amaterasuDurationTicks);
     }
 
     @Override
@@ -96,7 +96,7 @@ public class AmaterasuFireBlock extends BaseFireBlock {
             if (level instanceof ServerLevel serverLevel) {
                 living.igniteForSeconds(3.0F);
                 if (living.tickCount % 10 == 0) {
-                    living.hurtServer(serverLevel, NarutoDamageSource.amaterasu(serverLevel, null, null), CONTACT_DAMAGE);
+                    living.hurtServer(serverLevel, ShinobiDamageSource.amaterasu(serverLevel, null, null), CONTACT_DAMAGE);
                     serverLevel.sendParticles(ParticleTypes.SQUID_INK,
                             living.getX(), living.getY() + 0.3D, living.getZ(),
                             4, 0.2D, 0.2D, 0.2D, 0.02D);

@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.entity.ai;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.WaterBulletEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -106,7 +106,7 @@ public final class ShadowCloneGoals {
                 this.timeToRecalcPath = 10;
                 Vec3 offset = NinjaTacticalAIHelper.computeFormationOffset(
                         this.clone.getUUID(),
-                        com.hamzazengin.shinobi.config.NarutoConfig.cloneFormationRadius);
+                        com.hamzazengin.shinobi.config.ShinobiConfig.cloneFormationRadius);
                 this.clone.getNavigation().moveTo(
                         owner.getX() + offset.x, owner.getY(), owner.getZ() + offset.z, this.speedModifier);
             }
@@ -262,14 +262,14 @@ public final class ShadowCloneGoals {
             Identifier chosen = candidates.get(this.clone.getRandom().nextInt(candidates.size()));
             this.clone.getLookControl().setLookAt(target, 30.0F, 30.0F);
             this.clone.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-            serverLevel.playSound(null, this.clone.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.PLAYERS, 0.9F, 1.1F);
+            serverLevel.playSound(null, this.clone.blockPosition(), ShinobiSounds.JUTSU_CAST.get(), SoundSource.PLAYERS, 0.9F, 1.1F);
 
             Vec3 dir = NinjaTacticalAIHelper.computeLeadAimDirection(
                     this.clone.getEyePosition(),
                     target.getEyePosition(),
                     target.getDeltaMovement(),
                     1.4D,
-                    com.hamzazengin.shinobi.config.NarutoConfig.aiLeadFactorClone);
+                    com.hamzazengin.shinobi.config.ShinobiConfig.aiLeadFactorClone);
             String path = chosen.getPath();
             if (("fireball".equals(path) || "water_bullet".equals(path))
                     && NinjaTacticalAIHelper.isAllyInLineOfFire(serverLevel, this.clone, dir)) {
@@ -306,13 +306,13 @@ public final class ShadowCloneGoals {
                 serverLevel.sendParticles(ParticleTypes.END_ROD, target.getX(), target.getY() + 1.0, target.getZ(), 20, 0.3, 0.3, 0.3, 0.15,
                         ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
                 target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 14.0F * jutsuDamageMult);
-                serverLevel.playSound(null, target.blockPosition(), NarutoSounds.RASENGAN.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                serverLevel.playSound(null, target.blockPosition(), ShinobiSounds.RASENGAN.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
             } else if ("chidori".equals(path)) {
                 this.clone.setActiveHandJutsu("chidori", 25);
                 serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY() + 1.0, target.getZ(), 24, 0.4, 0.4, 0.4, 0.2,
                         ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
                 target.hurtServer(serverLevel, this.clone.damageSources().mobAttack(this.clone), 14.0F * jutsuDamageMult);
-                serverLevel.playSound(null, target.blockPosition(), NarutoSounds.CHIDORI.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                serverLevel.playSound(null, target.blockPosition(), ShinobiSounds.CHIDORI.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
             }
 
             this.clone.setCloneJutsuCooldown(this.clone.isFastJutsuCooldown() ? FAST_COOLDOWN_TICKS : NORMAL_COOLDOWN_TICKS);
@@ -359,8 +359,8 @@ public final class ShadowCloneGoals {
                 return;
             }
             this.patrolCooldownTicks = 45 + this.clone.getRandom().nextInt(26);
-            double minR = com.hamzazengin.shinobi.config.NarutoConfig.clonePatrolMinRadius;
-            double maxR = Math.max(minR, com.hamzazengin.shinobi.config.NarutoConfig.clonePatrolMaxRadius);
+            double minR = com.hamzazengin.shinobi.config.ShinobiConfig.clonePatrolMinRadius;
+            double maxR = Math.max(minR, com.hamzazengin.shinobi.config.ShinobiConfig.clonePatrolMaxRadius);
             double radius = minR + this.clone.getRandom().nextDouble() * (maxR - minR);
             double angle = this.clone.getRandom().nextDouble() * Math.PI * 2.0D;
             double tx = owner.getX() + Math.cos(angle) * radius;
@@ -388,7 +388,7 @@ public final class ShadowCloneGoals {
             if (anchor == null) {
                 return false;
             }
-            double maxDist = com.hamzazengin.shinobi.config.NarutoConfig.cloneHoldMaxDistance;
+            double maxDist = com.hamzazengin.shinobi.config.ShinobiConfig.cloneHoldMaxDistance;
             double distSq = this.clone.blockPosition().distSqr(anchor);
             if (distSq > maxDist * maxDist) {
                 this.clone.setTarget(null);

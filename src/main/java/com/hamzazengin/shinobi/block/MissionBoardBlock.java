@@ -377,8 +377,8 @@ public class MissionBoardBlock extends RotatableDecorativeBlock {
                 var ninjaData = sp.getData(com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler.NINJA_DATA);
                 if (canClaimDailyRation(ninjaData.getLastRationClaimTick(), now)) {
                     ninjaData.setLastRationClaimTick(now);
-                    ItemStack ramen = new ItemStack(com.hamzazengin.shinobi.item.NarutoItems.ICHIRAKU_RAMEN.get());
-                    ItemStack pill = new ItemStack(com.hamzazengin.shinobi.item.NarutoItems.MILITARY_RATIONS_PILL.get());
+                    ItemStack ramen = new ItemStack(com.hamzazengin.shinobi.item.ShinobiItems.ICHIRAKU_RAMEN.get());
+                    ItemStack pill = new ItemStack(com.hamzazengin.shinobi.item.ShinobiItems.MILITARY_RATIONS_PILL.get());
                     if (!sp.getInventory().add(ramen)) {
                         sp.spawnAtLocation(serverLevel, ramen);
                     }

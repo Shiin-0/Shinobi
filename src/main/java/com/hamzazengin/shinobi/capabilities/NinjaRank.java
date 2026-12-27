@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.capabilities;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -257,7 +257,7 @@ public enum NinjaRank {
             return true;
         }
         try {
-            Ability ability = NarutoAbilities.getAbility(id);
+            Ability ability = ShinobiAbilities.getAbility(id);
             if (ability != null && ability.getRequiredRank().getLevel() >= JONIN.getLevel()) {
                 return true;
             }

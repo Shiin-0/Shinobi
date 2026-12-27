@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.client.gui;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.client.gui.tabs.ClanTab;
@@ -105,7 +105,7 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
         this.allAbilities.clear();
         INinjaData ninjaData = this.ninjaData();
         if (ninjaData != null) {
-            NarutoAbilities.ABILITY.getEntries().forEach(entry -> {
+            ShinobiAbilities.ABILITY.getEntries().forEach(entry -> {
                 Ability ability = entry.get();
                 if (!ability.isUtilityAbility() && ninjaData.isAbilityUnlocked(ability)) {
                     this.allAbilities.add(ability);

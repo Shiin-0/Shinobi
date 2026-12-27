@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.entity;
 
-import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -29,7 +29,7 @@ public class SeatEntity extends Entity {
     }
 
     public static SeatEntity create(Level level, BlockPos pos) {
-        SeatEntity seat = new SeatEntity(NarutoEntities.SEAT.get(), level);
+        SeatEntity seat = new SeatEntity(ShinobiEntities.SEAT.get(), level);
         // Cushion top surface is 2.5/16 = 0.15625 blocks above the block bottom.
         seat.setPos(pos.getX() + 0.5D, pos.getY() + (2.5D / 16.0D), pos.getZ() + 0.5D);
         return seat;
@@ -59,7 +59,7 @@ public class SeatEntity extends Entity {
     public void tick() {
         super.tick();
         if (!this.level().isClientSide()) {
-            if (!this.isVehicle() || !this.level().getBlockState(this.blockPosition()).is(NarutoBlocks.ZABUTON_CUSHION.get())) {
+            if (!this.isVehicle() || !this.level().getBlockState(this.blockPosition()).is(ShinobiBlocks.ZABUTON_CUSHION.get())) {
                 this.discard();
             }
         }

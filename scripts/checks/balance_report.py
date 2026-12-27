@@ -7,7 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-# Default chakra configuration values from NarutoConfig.java
+# Default chakra configuration values from ShinobiConfig.java
 STARTING_CHAKRA = 100.0
 MAX_CHAKRA_CONFIG = 1000.0
 TICKS_PER_SECOND = 20.0
@@ -15,7 +15,7 @@ TICKS_PER_SECOND = 20.0
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 JUTSU_DIR = REPO_ROOT / "src" / "main" / "resources" / "data" / "shinobi" / "jutsus"
 ABILITIES_DIR = REPO_ROOT / "src" / "main" / "java" / "com" / "hamzazengin" / "shinobi" / "abilities"
-NARUTO_ABILITIES_JAVA = ABILITIES_DIR / "NarutoAbilities.java"
+SHINOBI_ABILITIES_JAVA = ABILITIES_DIR / "ShinobiAbilities.java"
 
 # Verified effective hit/tick multipliers from Java projectile/ability implementations.
 # Maps jutsu_id -> (multiplier, short note).
@@ -39,7 +39,7 @@ DUAL_NATURE_LABELS: dict[str, str] = {
 
 
 def load_java_registry_map() -> dict[str, Path]:
-    nab_src = NARUTO_ABILITIES_JAVA.read_text(encoding="utf-8")
+    nab_src = SHINOBI_ABILITIES_JAVA.read_text(encoding="utf-8")
     reg_map = dict(re.findall(r'ABILITY\.register\("([^"]+)",\s*([A-Za-z0-9_]+)::new\)', nab_src))
     java_files = {p.stem: p for p in ABILITIES_DIR.rglob("*.java")}
     return {jid: java_files[cls] for jid, cls in reg_map.items() if cls in java_files}
@@ -118,7 +118,7 @@ def load_jutsus(jutsu_dir: Path) -> tuple[list[dict], list[str]]:
 
         java_path = java_map.get(jid)
         if java_path is None:
-            parity_errors.append(f"{jid}: missing Java class mapping in NarutoAbilities.java")
+            parity_errors.append(f"{jid}: missing Java class mapping in ShinobiAbilities.java")
             element = "NONE"
             rank = json_rank or "GENIN"
         else:
@@ -236,8 +236,8 @@ def generate_report(entries: list[dict], parity_errors: list[str]) -> str:
     out.append("")
     out.append("## Configuration Reference")
     out.append("")
-    out.append(f"- **Starting Chakra (`STARTING_CHAKRA`):** `{STARTING_CHAKRA:.1f}` (`NarutoConfig.java` default)")
-    out.append(f"- **Max Chakra Config (`MAX_CHAKRA_CONFIG`):** `{MAX_CHAKRA_CONFIG:.1f}` (`NarutoConfig.java` default)")
+    out.append(f"- **Starting Chakra (`STARTING_CHAKRA`):** `{STARTING_CHAKRA:.1f}` (`ShinobiConfig.java` default)")
+    out.append(f"- **Max Chakra Config (`MAX_CHAKRA_CONFIG`):** `{MAX_CHAKRA_CONFIG:.1f}` (`ShinobiConfig.java` default)")
     out.append(f"- **Tick Rate:** `{int(TICKS_PER_SECOND)}` ticks/second")
     out.append("")
     out.append("## Summary Statistics")

@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.keybinds;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.client.ClientPacketHelper;
@@ -32,7 +32,7 @@ import java.util.function.Consumer;
  * to ability activation, channeling, jutsu wheel selection, the ninja menu, and the mod guide screen.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID, value = Dist.CLIENT)
-public class NarutoKeyHandler {
+public class ShinobiKeyHandler {
 
     public static final KeyMapping.Category NARUTO_CATEGORY =
             new KeyMapping.Category(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "keys"));
@@ -62,14 +62,14 @@ public class NarutoKeyHandler {
         if (!REGISTERED_KEYS.isEmpty()) {
             return;
         }
-        JUTSU_WHEEL_KEY = registerKeyBind("key.shinobi.jutsu_wheel", InputConstants.KEY_V, NarutoKeyHandler::onJutsuWheelKey);
-        USE_JUTSU_KEY = registerKeyBind("key.shinobi.use_jutsu", InputConstants.KEY_R, NarutoKeyHandler::onUseJutsuKey);
-        CHAKRA_CHARGE_KEY = registerKeyBind("key.shinobi.chakra_charge", InputConstants.KEY_C, NarutoKeyHandler::onChakraChargeKey);
-        WATER_WALK_KEY = registerKeyBind("key.shinobi.water_walk", InputConstants.KEY_B, NarutoKeyHandler::onWaterWalkKey);
-        LEAP_KEY = registerKeyBind("key.shinobi.leap", InputConstants.KEY_X, NarutoKeyHandler::onLeapKey);
-        NINJA_MENU_KEY = registerKeyBind("key.shinobi.ninja_menu", InputConstants.KEY_J, NarutoKeyHandler::onNinjaMenuKey);
-        DOJUTSU_KEY = registerKeyBind("key.shinobi.dojutsu", InputConstants.KEY_G, NarutoKeyHandler::onDojutsuKey);
-        GUIDE_KEY = registerKeyBind("key.shinobi.guide", InputConstants.KEY_H, NarutoKeyHandler::onGuideKey);
+        JUTSU_WHEEL_KEY = registerKeyBind("key.shinobi.jutsu_wheel", InputConstants.KEY_V, ShinobiKeyHandler::onJutsuWheelKey);
+        USE_JUTSU_KEY = registerKeyBind("key.shinobi.use_jutsu", InputConstants.KEY_R, ShinobiKeyHandler::onUseJutsuKey);
+        CHAKRA_CHARGE_KEY = registerKeyBind("key.shinobi.chakra_charge", InputConstants.KEY_C, ShinobiKeyHandler::onChakraChargeKey);
+        WATER_WALK_KEY = registerKeyBind("key.shinobi.water_walk", InputConstants.KEY_B, ShinobiKeyHandler::onWaterWalkKey);
+        LEAP_KEY = registerKeyBind("key.shinobi.leap", InputConstants.KEY_X, ShinobiKeyHandler::onLeapKey);
+        NINJA_MENU_KEY = registerKeyBind("key.shinobi.ninja_menu", InputConstants.KEY_J, ShinobiKeyHandler::onNinjaMenuKey);
+        DOJUTSU_KEY = registerKeyBind("key.shinobi.dojutsu", InputConstants.KEY_G, ShinobiKeyHandler::onDojutsuKey);
+        GUIDE_KEY = registerKeyBind("key.shinobi.guide", InputConstants.KEY_H, ShinobiKeyHandler::onGuideKey);
     }
 
     public static KeyBindingTickHeld registerKeyBind(String name, int keyCode, @Nullable Consumer<Boolean> clickConsumer) {
@@ -145,27 +145,27 @@ public class NarutoKeyHandler {
             if (selectedId == null) {
                 return;
             }
-            Ability ability = NarutoAbilities.getAbility(selectedId);
+            Ability ability = ShinobiAbilities.getAbility(selectedId);
             if (ability == null) {
                 return;
             }
             if (ability.activationType() == Ability.ActivationType.CHANNELED) {
                 activeSlotChannelId = selectedId;
-                NarutoAbilities.handleCharging(selectedId, ServerAbilityChannelPacket.ChannelStatus.START);
+                ShinobiAbilities.handleCharging(selectedId, ServerAbilityChannelPacket.ChannelStatus.START);
             } else {
-                NarutoAbilities.triggerAbility(selectedId);
+                ShinobiAbilities.triggerAbility(selectedId);
             }
         } else if (activeSlotChannelId != null) {
             Identifier id = activeSlotChannelId;
             activeSlotChannelId = null;
             if (mc.player != null) {
-                Ability ability = NarutoAbilities.getAbility(id);
+                Ability ability = ShinobiAbilities.getAbility(id);
                 int heldTicks = USE_JUTSU_KEY != null ? USE_JUTSU_KEY.consumeReleaseDuration() : 0;
                 ServerAbilityChannelPacket.ChannelStatus status = ServerAbilityChannelPacket.ChannelStatus.STOP;
                 if (ability instanceof Ability.Channeled channeled && heldTicks < channeled.getMinChannelTicks()) {
                     status = ServerAbilityChannelPacket.ChannelStatus.MIN_ACTIVATE;
                 }
-                NarutoAbilities.handleCharging(id, status);
+                ShinobiAbilities.handleCharging(id, status);
             }
         }
     }
@@ -175,17 +175,17 @@ public class NarutoKeyHandler {
         if (mc == null) {
             return;
         }
-        Identifier id = NarutoAbilities.CHAKRA_CHARGE.getId();
+        Identifier id = ShinobiAbilities.CHAKRA_CHARGE.getId();
         if (pressed) {
             if (!canDispatchWorldInput()) {
                 return;
             }
             chargingChakra = true;
-            NarutoAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.START);
+            ShinobiAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.START);
         } else if (chargingChakra) {
             chargingChakra = false;
             if (mc.player != null) {
-                NarutoAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.STOP);
+                ShinobiAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.STOP);
             }
         }
     }
@@ -194,19 +194,19 @@ public class NarutoKeyHandler {
         if (!pressed || !canDispatchWorldInput()) {
             return;
         }
-        NarutoAbilities.triggerAbility(NarutoAbilities.WATER_WALK.getId());
+        ShinobiAbilities.triggerAbility(ShinobiAbilities.WATER_WALK.getId());
     }
 
     private static void onLeapKey(boolean pressed) {
         if (!pressed || !canDispatchWorldInput()) {
             return;
         }
-        Identifier id = NarutoAbilities.LEAP.getId();
-        Ability leap = NarutoAbilities.getAbility(id);
+        Identifier id = ShinobiAbilities.LEAP.getId();
+        Ability leap = ShinobiAbilities.getAbility(id);
         if (leap != null && leap.activationType() == Ability.ActivationType.CHANNELED) {
-            NarutoAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.START);
+            ShinobiAbilities.handleCharging(id, ServerAbilityChannelPacket.ChannelStatus.START);
         } else {
-            NarutoAbilities.triggerAbility(id);
+            ShinobiAbilities.triggerAbility(id);
         }
     }
 
@@ -230,9 +230,9 @@ public class NarutoKeyHandler {
             return;
         }
         NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-        Identifier targetDojutsu = NarutoAbilities.resolveNextDojutsuForCycle(data);
+        Identifier targetDojutsu = ShinobiAbilities.resolveNextDojutsuForCycle(data);
         if (targetDojutsu != null) {
-            NarutoAbilities.triggerAbility(targetDojutsu);
+            ShinobiAbilities.triggerAbility(targetDojutsu);
         }
     }
 

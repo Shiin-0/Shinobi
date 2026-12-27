@@ -6,7 +6,7 @@ import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.ChidoriBurst
 import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.EightGatesAuraModel;
 import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.RasenganSphereModel;
 import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.VisualState;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.jutsuprojectile.JutsuVisualEffectRenderer;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -35,10 +35,10 @@ public class JutsuHandAuraLayer<S extends HumanoidRenderState, M extends Humanoi
 
     public JutsuHandAuraLayer(RenderLayerParent<S, M> parent, EntityModelSet modelSet) {
         super(parent);
-        this.rasenganHandModel = new RasenganSphereModel(modelSet.bakeLayer(NarutoRenderEvents.RASENGAN_SPHERE_LAYER));
-        this.chidoriHandModel = new ChidoriBurstModel(modelSet.bakeLayer(NarutoRenderEvents.CHIDORI_BURST_LAYER));
-        this.scalpelHandModel = new ChakraScalpelModel(modelSet.bakeLayer(NarutoRenderEvents.CHAKRA_SCALPEL_LAYER));
-        this.gatesAuraModel = new EightGatesAuraModel(modelSet.bakeLayer(NarutoRenderEvents.EIGHT_GATES_AURA_LAYER));
+        this.rasenganHandModel = new RasenganSphereModel(modelSet.bakeLayer(ShinobiRenderEvents.RASENGAN_SPHERE_LAYER));
+        this.chidoriHandModel = new ChidoriBurstModel(modelSet.bakeLayer(ShinobiRenderEvents.CHIDORI_BURST_LAYER));
+        this.scalpelHandModel = new ChakraScalpelModel(modelSet.bakeLayer(ShinobiRenderEvents.CHAKRA_SCALPEL_LAYER));
+        this.gatesAuraModel = new EightGatesAuraModel(modelSet.bakeLayer(ShinobiRenderEvents.EIGHT_GATES_AURA_LAYER));
     }
 
     @Override
@@ -48,7 +48,7 @@ public class JutsuHandAuraLayer<S extends HumanoidRenderState, M extends Humanoi
         if (state == null || state.isInvisible || poseStack == null || submitNodeCollector == null || parentModel == null) {
             return;
         }
-        NarutoRenderEvents.NinjaRenderStateData data = state.getRenderData(NarutoRenderEvents.NINJA_RENDER_DATA_KEY);
+        ShinobiRenderEvents.NinjaRenderStateData data = state.getRenderData(ShinobiRenderEvents.NINJA_RENDER_DATA_KEY);
         if (data == null) {
             return;
         }

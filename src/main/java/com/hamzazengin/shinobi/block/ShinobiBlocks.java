@@ -27,7 +27,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Central NeoForge registry for all 26 Shinobi blocks and 25 corresponding {@link BlockItem}s.
  */
-public class NarutoBlocks {
+public class ShinobiBlocks {
 
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ShinobiMod.MOD_ID);
     public static final DeferredRegister.Items BLOCK_ITEMS = DeferredRegister.createItems(ShinobiMod.MOD_ID);

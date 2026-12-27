@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -99,7 +99,7 @@ public class ByakugoSealAbility extends Ability implements Ability.Toggled, Abil
         ensureSustainedEffect(player, MobEffects.RESISTANCE, 40, 0, true);
 
         if (ticksActive == 1 && player.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, player.blockPosition(), NarutoSounds.BYAKUGO_ACTIVATE.get(), SoundSource.PLAYERS, 1.15f, 1.05f);
+            serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.BYAKUGO_ACTIVATE.get(), SoundSource.PLAYERS, 1.15f, 1.05f);
             serverLevel.sendParticles(ParticleTypes.ENCHANT,
                     player.getX(), player.getY() + 1.2D, player.getZ(),
                     28, 0.5, 0.8, 0.5, 0.15,

@@ -3,9 +3,9 @@ package com.hamzazengin.shinobi;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
-import com.hamzazengin.shinobi.clans.NarutoClans;
-import com.hamzazengin.shinobi.commands.NarutoCommandHandlers;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
+import com.hamzazengin.shinobi.clans.ShinobiClans;
+import com.hamzazengin.shinobi.commands.ShinobiCommandHandlers;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.BoneShrapnelEntity;
 import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.DisplayName;
@@ -54,21 +54,21 @@ class P3InfrastructureAndMaintenanceTest {
     }
 
     @Test
-    @DisplayName("NarutoClans and NarutoAbilities expose all IDs for addon-aware commands")
+    @DisplayName("ShinobiClans and ShinobiAbilities expose all IDs for addon-aware commands")
     void registryHelpersExposeAllIds() {
-        assertTrue(NarutoClans.getAllClanIds().size() >= 7);
-        assertTrue(NarutoAbilities.getAllAbilityIds().size() >= 40);
-        assertTrue(NarutoClans.getAllClanIds().contains(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha")));
-        assertTrue(NarutoAbilities.getAllAbilityIds().contains(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "fireball")));
+        assertTrue(ShinobiClans.getAllClanIds().size() >= 7);
+        assertTrue(ShinobiAbilities.getAllAbilityIds().size() >= 40);
+        assertTrue(ShinobiClans.getAllClanIds().contains(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha")));
+        assertTrue(ShinobiAbilities.getAllAbilityIds().contains(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "fireball")));
     }
 
     @Test
-    @DisplayName("NarutoCommandHandlers EXP helpers never return negative values")
+    @DisplayName("ShinobiCommandHandlers EXP helpers never return negative values")
     void commandExpHelpersNeverNegative() {
-        assertTrue(NarutoCommandHandlers.computeChakraExpNeeded(10.0F) >= 1.0F);
-        assertTrue(NarutoCommandHandlers.computeStaminaExpNeeded(10.0F) >= 1.0F);
-        assertEquals(30.0F, NarutoCommandHandlers.computeChakraExpNeeded(100.0F));
-        assertEquals(50.0F, NarutoCommandHandlers.computeStaminaExpNeeded(100.0F));
+        assertTrue(ShinobiCommandHandlers.computeChakraExpNeeded(10.0F) >= 1.0F);
+        assertTrue(ShinobiCommandHandlers.computeStaminaExpNeeded(10.0F) >= 1.0F);
+        assertEquals(30.0F, ShinobiCommandHandlers.computeChakraExpNeeded(100.0F));
+        assertEquals(50.0F, ShinobiCommandHandlers.computeStaminaExpNeeded(100.0F));
     }
 
     @Test

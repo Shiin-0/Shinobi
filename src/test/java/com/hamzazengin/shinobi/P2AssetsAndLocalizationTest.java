@@ -276,14 +276,14 @@ public class P2AssetsAndLocalizationTest {
 
     @Test
     public void testAllJutsuTranslationKeysExistInAllLanguages() throws IOException {
-        Path abilitiesFile = Paths.get("src/main/java/com/hamzazengin/shinobi/abilities/NarutoAbilities.java");
+        Path abilitiesFile = Paths.get("src/main/java/com/hamzazengin/shinobi/abilities/ShinobiAbilities.java");
         String src = Files.readString(abilitiesFile, StandardCharsets.UTF_8);
         Matcher m = Pattern.compile("register\\(\"([a-z0-9_]+)\"").matcher(src);
         List<String> abilityPaths = new ArrayList<>();
         while (m.find()) {
             abilityPaths.add(m.group(1));
         }
-        Assertions.assertEquals(48, abilityPaths.size(), "Expected 48 registered abilities in NarutoAbilities");
+        Assertions.assertEquals(48, abilityPaths.size(), "Expected 48 registered abilities in ShinobiAbilities");
 
         List<String> allLangs = new ArrayList<>();
         allLangs.add("en_us");

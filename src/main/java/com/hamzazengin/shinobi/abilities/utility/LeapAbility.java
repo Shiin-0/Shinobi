@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.abilities.utility;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import com.hamzazengin.shinobi.util.PlayerUtil;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -92,6 +92,6 @@ public class LeapAbility extends Ability implements Ability.Cooldown {
 
         PlayerUtil.setVelocity(player, vx, vy, vz, true);
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                NarutoSounds.LEAP.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                ShinobiSounds.LEAP.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
     }
 }

@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.client.renderer.entity.layers;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.ShadowCloneRenderer;
 import com.hamzazengin.shinobi.util.ColorUtil;
 import com.hamzazengin.shinobi.client.util.RenderMathUtil;
@@ -59,7 +59,7 @@ public class ByakugoSealLayer<S extends HumanoidRenderState, M extends HumanoidM
         if (state == null || state.isInvisible) {
             return false;
         }
-        NarutoRenderEvents.NinjaRenderStateData data = state.getRenderData(NarutoRenderEvents.NINJA_RENDER_DATA_KEY);
+        ShinobiRenderEvents.NinjaRenderStateData data = state.getRenderData(ShinobiRenderEvents.NINJA_RENDER_DATA_KEY);
         return data != null && data.hasByakugoSeal();
     }
 

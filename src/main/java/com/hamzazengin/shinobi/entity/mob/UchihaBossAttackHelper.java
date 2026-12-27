@@ -1,9 +1,9 @@
 package com.hamzazengin.shinobi.entity.mob;
 
-import com.hamzazengin.shinobi.damagesource.NarutoDamageSource;
+import com.hamzazengin.shinobi.damagesource.ShinobiDamageSource;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -40,7 +40,7 @@ final class UchihaBossAttackHelper {
         Vec3 dir = dist > 1.0E-5D ? delta.scale(1.0D / dist)
                 : (lockedDir.lengthSqr() > 1.0E-5D ? lockedDir.normalize() : boss.getLookAngle());
 
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.AMATERASU_IGNITE.get(),
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.AMATERASU_IGNITE.get(),
                 SoundSource.HOSTILE, 1.25F, 0.90F);
         serverLevel.playSound(null, BlockPos.containing(lockedPos), SoundEvents.WITHER_SHOOT,
                 SoundSource.HOSTILE, 0.95F, 0.65F);
@@ -80,7 +80,7 @@ final class UchihaBossAttackHelper {
             double dx = victim.getX() - lockedPos.x;
             double dz = victim.getZ() - lockedPos.z;
             if (dx * dx + dz * dz <= hitRadiusSq) {
-                victim.hurtServer(serverLevel, NarutoDamageSource.amaterasu(serverLevel, boss, boss), dmg);
+                victim.hurtServer(serverLevel, ShinobiDamageSource.amaterasu(serverLevel, boss, boss), dmg);
                 victim.setRemainingFireTicks(120);
                 victim.addEffect(new MobEffectInstance(MobEffects.WITHER, 100, 1));
                 victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1));
@@ -106,7 +106,7 @@ final class UchihaBossAttackHelper {
         serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE, boss.getX(), boss.getY() + 0.8D, boss.getZ(),
                 8, 0.3D, 0.35D, 0.3D, 0.03D,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.LEAP.get(),
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.LEAP.get(),
                 SoundSource.HOSTILE, 1.1F, 1.05F);
     }
 
@@ -115,7 +115,7 @@ final class UchihaBossAttackHelper {
         Vec3 look = lockedDir.lengthSqr() > 1.0E-5D ? lockedDir.normalize() : boss.getLookAngle().normalize();
         float yaw = (float) (Mth.atan2(look.z, look.x) * (180.0D / Math.PI)) - 90.0F;
 
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.SUSANOO_ARMOR.get(),
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.SUSANOO_ARMOR.get(),
                 SoundSource.HOSTILE, 1.25F, 1.05F);
         serverLevel.playSound(null, boss.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP,
                 SoundSource.HOSTILE, 1.3F, 0.65F);

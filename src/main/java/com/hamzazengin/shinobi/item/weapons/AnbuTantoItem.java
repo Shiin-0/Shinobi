@@ -115,8 +115,8 @@ public class AnbuTantoItem extends Item {
                 float dmg = 5.5F;
                 if (isStealthBackstab(player, target)) {
                     dmg *= BACKSTAB_MULTIPLIER;
-                    if (com.hamzazengin.shinobi.item.armor.NarutoArmorItem.hasAnbuStealthSynergy(player)) {
-                        dmg *= (1.0F + com.hamzazengin.shinobi.item.armor.NarutoArmorItem.ANBU_BOOTS_BACKSTAB_SYNERGY_BONUS);
+                    if (com.hamzazengin.shinobi.item.armor.ShinobiArmorItem.hasAnbuStealthSynergy(player)) {
+                        dmg *= (1.0F + com.hamzazengin.shinobi.item.armor.ShinobiArmorItem.ANBU_BOOTS_BACKSTAB_SYNERGY_BONUS);
                     }
                 }
                 target.hurtServer(serverLevel, player.damageSources().playerAttack(player), dmg);

@@ -15,7 +15,7 @@ import javax.annotation.Nullable;
 /**
  * Registry keys and {@link DamageSource} factories for Shinobi custom damage types.
  */
-public class NarutoDamageSource {
+public class ShinobiDamageSource {
 
     public static final ResourceKey<DamageType> JUTSU_PROJECTILE =
             ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "jutsu_projectile"));

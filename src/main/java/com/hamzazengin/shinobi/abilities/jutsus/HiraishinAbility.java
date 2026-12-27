@@ -7,7 +7,7 @@ import com.hamzazengin.shinobi.capabilities.HiraishinMarkerTracker.MarkerStatus;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -201,7 +201,7 @@ public class HiraishinAbility extends Ability implements Ability.Cooldown {
         serverLevel.playSound(null, safePos.x, safePos.y, safePos.z,
                 SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.5F);
         serverLevel.playSound(null, safePos.x, safePos.y, safePos.z,
-                NarutoSounds.LEAP.get(), SoundSource.PLAYERS, 0.7F, 1.4F);
+                ShinobiSounds.LEAP.get(), SoundSource.PLAYERS, 0.7F, 1.4F);
 
         int mastery = getHiraishinMastery(effectiveData);
         double maxRange = HiraishinMarkerTracker.getMaxTeleportRange(mastery);

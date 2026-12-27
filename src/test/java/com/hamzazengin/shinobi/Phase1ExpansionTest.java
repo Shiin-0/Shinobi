@@ -9,8 +9,8 @@ import com.hamzazengin.shinobi.capabilities.JutsuUnlockRules;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.events.PlayerEvents;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorItem;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorMaterial;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorItem;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorMaterial;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Unit tests for Phase 1 Content Expansion Batch:
  * - Uzumaki Kongō Fūsa (Adamantine Sealing Chains) metadata & clan/rank rules
- * - Declarative NarutoArmorItem passive stats & PlayerEvents / ChakraStaminaLogic math helpers
+ * - Declarative ShinobiArmorItem passive stats & PlayerEvents / ChakraStaminaLogic math helpers
  * - Shinobi Training Dummy cooldown gating, melee damage, & projectile estimation helpers
  */
 public class Phase1ExpansionTest {
@@ -78,7 +78,7 @@ public class Phase1ExpansionTest {
     @Test
     @DisplayName("Verify declarative armor passives and PlayerEvents / ChakraStaminaLogic math helpers")
     void testDeclarativeArmorPassivesAndMath() {
-        assertEquals(0.15F, NarutoArmorItem.ANBU_BOOTS_BACKSTAB_SYNERGY_BONUS, 0.001F);
+        assertEquals(0.15F, ShinobiArmorItem.ANBU_BOOTS_BACKSTAB_SYNERGY_BONUS, 0.001F);
 
         // Accessory regen multiplier
         assertEquals(1.00F, ChakraStaminaLogic.getAccessoryRegenMultiplier(-0.2F), 0.001F);

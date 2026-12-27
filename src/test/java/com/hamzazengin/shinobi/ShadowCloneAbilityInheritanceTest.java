@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.SageModeHelper;
 import com.hamzazengin.shinobi.capabilities.toggleabilitydata.ToggleAbilityData;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.ShadowCloneRenderer;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import net.minecraft.SharedConstants;
@@ -85,7 +85,7 @@ public class ShadowCloneAbilityInheritanceTest {
     @Test
     @DisplayName("ShadowCloneRenderer.createNinjaRenderStateData accurately resolves Sage Mode stages, Sharingan stages, Byakugan, Susanoo, and Byakugo Seal")
     void testShadowCloneRendererCreateNinjaRenderStateData() {
-        NarutoRenderEvents.NinjaRenderStateData nullState = ShadowCloneRenderer.createNinjaRenderStateData(null);
+        ShinobiRenderEvents.NinjaRenderStateData nullState = ShadowCloneRenderer.createNinjaRenderStateData(null);
         assertFalse(nullState.hasSageMode());
         assertEquals(0, nullState.sageModeStage());
         assertFalse(nullState.hasSharingan());
@@ -98,17 +98,17 @@ public class ShadowCloneAbilityInheritanceTest {
 
         // Sage Mode stages 1..3 + fallback stage 0 -> 1 and >3 clamped -> 3
         for (int stage = 1; stage <= 3; stage++) {
-            NarutoRenderEvents.NinjaRenderStateData sageData = ShadowCloneRenderer.createNinjaRenderStateData(
+            ShinobiRenderEvents.NinjaRenderStateData sageData = ShadowCloneRenderer.createNinjaRenderStateData(
                     Set.of(ShinobiMod.MOD_ID + ":sage_mode"), 0, 0, stage, "");
             assertTrue(sageData.hasSageMode());
             assertEquals(stage, sageData.sageModeStage());
         }
-        NarutoRenderEvents.NinjaRenderStateData sageFallback = ShadowCloneRenderer.createNinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData sageFallback = ShadowCloneRenderer.createNinjaRenderStateData(
                 Set.of("sage_mode"), 0, 0, 0, "");
         assertTrue(sageFallback.hasSageMode());
         assertEquals(1, sageFallback.sageModeStage());
 
-        NarutoRenderEvents.NinjaRenderStateData sageClamped = ShadowCloneRenderer.createNinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData sageClamped = ShadowCloneRenderer.createNinjaRenderStateData(
                 Set.of("sage_mode"), 0, 0, 7, "");
         assertTrue(sageClamped.hasSageMode());
         assertEquals(3, sageClamped.sageModeStage());
@@ -116,7 +116,7 @@ public class ShadowCloneAbilityInheritanceTest {
         // Sharingan stages 1..4 eye textures
         SharinganAbility.SharinganStage[] sharinganStages = SharinganAbility.SharinganStage.values();
         for (int stage = 1; stage <= sharinganStages.length; stage++) {
-            NarutoRenderEvents.NinjaRenderStateData sharinganData = ShadowCloneRenderer.createNinjaRenderStateData(
+            ShinobiRenderEvents.NinjaRenderStateData sharinganData = ShadowCloneRenderer.createNinjaRenderStateData(
                     Set.of(ShinobiMod.MOD_ID + ":sharingan"), stage, 0, 0, "");
             assertTrue(sharinganData.hasSharingan());
             assertEquals(sharinganStages[stage - 1].getTexture(), sharinganData.eyeTexture());
@@ -125,7 +125,7 @@ public class ShadowCloneAbilityInheritanceTest {
         }
 
         // Byakugan, Susanoo Ribcage, Armored Susanoo, Byakugo Seal, Eight Gates, Water Walk, and Hand Jutsu
-        NarutoRenderEvents.NinjaRenderStateData fullData = ShadowCloneRenderer.createNinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData fullData = ShadowCloneRenderer.createNinjaRenderStateData(
                 Set.of(
                         ShinobiMod.MOD_ID + ":byakugan",
                         ShinobiMod.MOD_ID + ":susanoo_ribcage",
@@ -148,7 +148,7 @@ public class ShadowCloneAbilityInheritanceTest {
         assertEquals(3, fullData.sageModeStage());
         assertEquals("rasengan", fullData.activeHandJutsu());
 
-        NarutoRenderEvents.NinjaRenderStateData deathGateData = ShadowCloneRenderer.createNinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData deathGateData = ShadowCloneRenderer.createNinjaRenderStateData(
                 Set.of(ShinobiMod.MOD_ID + ":eight_gates_death"), 0, 8, 0, "chidori");
         assertTrue(deathGateData.hasEightGates());
         assertTrue(deathGateData.hasEightGatesDeath());
@@ -224,7 +224,7 @@ public class ShadowCloneAbilityInheritanceTest {
     @Test
     @DisplayName("ShadowCloneRenderer supports Sage Mode + Dojutsu combination and standingOnWater foot discs")
     void testSagePlusDojutsuAndWaterWalkRenderState() {
-        NarutoRenderEvents.NinjaRenderStateData sageSharingan = ShadowCloneRenderer.createNinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData sageSharingan = ShadowCloneRenderer.createNinjaRenderStateData(
                 Set.of(ShinobiMod.MOD_ID + ":sage_mode", ShinobiMod.MOD_ID + ":sharingan"),
                 4, 0, 3, "", false
         );
@@ -234,7 +234,7 @@ public class ShadowCloneAbilityInheritanceTest {
         assertEquals(SharinganAbility.SharinganStage.MANGEKYOU.getTexture(), sageSharingan.eyeTexture());
         assertFalse(sageSharingan.hasWaterWalk());
 
-        NarutoRenderEvents.NinjaRenderStateData waterStanding = ShadowCloneRenderer.createNinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData waterStanding = ShadowCloneRenderer.createNinjaRenderStateData(
                 Set.of(), 0, 0, 0, "", true
         );
         assertTrue(waterStanding.hasWaterWalk());
@@ -288,10 +288,10 @@ public class ShadowCloneAbilityInheritanceTest {
         assertTrue(goalsSrc.contains("576.0D"),
                 "CloneFollowOwnerGoal must yield to combat goals when clone has an active target within 24 blocks");
 
-        String renderEventsSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/client/renderer/NarutoRenderEvents.java"));
+        String renderEventsSrc = Files.readString(Paths.get("src/main/java/com/hamzazengin/shinobi/client/renderer/ShinobiRenderEvents.java"));
         assertTrue(renderEventsSrc.contains("registerEntityModifier(ShadowCloneRenderer.class"),
-                "NarutoRenderEvents must register ShadowCloneRenderer entity modifier after resetRenderData()");
+                "ShinobiRenderEvents must register ShadowCloneRenderer entity modifier after resetRenderData()");
         assertTrue(renderEventsSrc.contains("registerEntityModifier(UchihaGuardianBossRenderer.class"),
-                "NarutoRenderEvents must register UchihaGuardianBossRenderer entity modifier after resetRenderData()");
+                "ShinobiRenderEvents must register UchihaGuardianBossRenderer entity modifier after resetRenderData()");
     }
 }

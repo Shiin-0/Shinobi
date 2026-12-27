@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity.mob;
 
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -75,7 +75,7 @@ final class SageTrialBossAttackHelper {
                 14, 0.55D, 0.2D, 0.55D, 0.05D,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         serverLevel.playSound(null, boss.blockPosition(), SoundEvents.FROG_LONG_JUMP, SoundSource.HOSTILE, 1.3F, 0.55F);
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.LEAP.get(), SoundSource.HOSTILE, 1.0F, 0.95F);
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.LEAP.get(), SoundSource.HOSTILE, 1.0F, 0.95F);
     }
 
     static void performToadGroundSlam(SageTrialBossEntity boss, ServerLevel serverLevel) {

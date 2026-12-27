@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -83,8 +83,8 @@ public class ChidoriAbility extends Ability implements Ability.Cooldown {
                 net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
         // Sound effect: initial Chidori activation chirp and continuous lightning surge
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.CHIDORI.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.CHIDORI_LOOP.get(), SoundSource.PLAYERS, 0.9f, 1.1f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.CHIDORI.get(), SoundSource.PLAYERS, 1.2f, 1.0f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.CHIDORI_LOOP.get(), SoundSource.PLAYERS, 0.9f, 1.1f);
         player.sendOverlayMessage(Component.translatable("jutsu.chidori.ready").withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD));
         if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
             com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator.triggerSynchronizedCloneCombo(sp, "chidori", player.getLookAngle());
@@ -121,7 +121,7 @@ public class ChidoriAbility extends Ability implements Ability.Cooldown {
         }
         serverLevel.addFreshEntity(chidori3D);
 
-        float strikeDamage = com.hamzazengin.shinobi.abilities.NarutoAbilities.CHIDORI.get().getDamage(ninjaData);
+        float strikeDamage = com.hamzazengin.shinobi.abilities.ShinobiAbilities.CHIDORI.get().getDamage(ninjaData);
         net.minecraft.world.damagesource.DamageSource chidoriDamage =
                 com.hamzazengin.shinobi.abilities.JutsuCombatHelper.lightningDamage(serverLevel, chidori3D, player);
         for (LivingEntity enemy : hitEnemies) {
@@ -141,7 +141,7 @@ public class ChidoriAbility extends Ability implements Ability.Cooldown {
                     1, 0, 0, 0, 0.15,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.CHIDORI.get(), SoundSource.PLAYERS, 1.4f, 1.2f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.CHIDORI.get(), SoundSource.PLAYERS, 1.4f, 1.2f);
 
         player.removeEffect(MobEffects.SPEED);
         ninjaData.clearActiveHandJutsu();

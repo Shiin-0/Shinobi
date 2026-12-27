@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.worldgen;
 
-import com.hamzazengin.shinobi.block.NarutoBlocks;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.mob.SageTrialBossEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -152,7 +152,7 @@ public final class MyobokuzanSanctuaryPostProcessor {
             }
         }
 
-        // 4 corner stone pillars topped with NarutoBlocks.STONE_LANTERN (scaled to 18-radius arena)
+        // 4 corner stone pillars topped with ShinobiBlocks.STONE_LANTERN (scaled to 18-radius arena)
         int[][] corners = {{-12, -12}, {12, -12}, {-12, 12}, {12, 12}};
         for (int[] corner : corners) {
             int px = cx + corner[0];
@@ -169,7 +169,7 @@ public final class MyobokuzanSanctuaryPostProcessor {
             level.setBlock(pos.set(px, arenaFloorY + 1, pz), Blocks.MOSSY_COBBLESTONE.defaultBlockState(), 2);
             level.setBlock(pos.set(px, arenaFloorY + 2, pz), Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState(), 2);
             level.setBlock(pos.set(px, arenaFloorY + 3, pz), Blocks.MOSSY_STONE_BRICK_WALL.defaultBlockState(), 2);
-            level.setBlock(pos.set(px, arenaFloorY + 4, pz), NarutoBlocks.STONE_LANTERN.get().defaultBlockState(), 2);
+            level.setBlock(pos.set(px, arenaFloorY + 4, pz), ShinobiBlocks.STONE_LANTERN.get().defaultBlockState(), 2);
         }
 
         if (!chunkBox.isInside(cx, pieceBox.minY(), cz)) {
@@ -191,7 +191,7 @@ public final class MyobokuzanSanctuaryPostProcessor {
             return;
         }
 
-        SageTrialBossEntity boss = NarutoEntities.SAGE_TRIAL_BOSS.get()
+        SageTrialBossEntity boss = ShinobiEntities.SAGE_TRIAL_BOSS.get()
                 .create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (boss != null) {
             boss.snapTo(cx + 0.5D, spawnY, cz + 0.5D, 0.0F, 0.0F);

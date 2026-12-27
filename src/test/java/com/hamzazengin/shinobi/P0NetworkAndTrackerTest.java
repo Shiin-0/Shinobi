@@ -346,13 +346,13 @@ public class P0NetworkAndTrackerTest {
         assertFalse(source.contains("event.registerSyncTracker(java.util.HashMap.class"),
                 "Raw java.util.HashMap.class sync tracker must not be registered");
 
-        assertFalse(source.contains("NarutoKeyHandler::onRegisterKeyMappings"),
-                "ShinobiMod must not reference client-only NarutoKeyHandler");
+        assertFalse(source.contains("ShinobiKeyHandler::onRegisterKeyMappings"),
+                "ShinobiMod must not reference client-only ShinobiKeyHandler");
 
-        Path keyHandlerPath = Paths.get("src/main/java/com/hamzazengin/shinobi/client/keybinds/NarutoKeyHandler.java");
-        assertTrue(Files.exists(keyHandlerPath), "Expected NarutoKeyHandler.java at project path");
+        Path keyHandlerPath = Paths.get("src/main/java/com/hamzazengin/shinobi/client/keybinds/ShinobiKeyHandler.java");
+        assertTrue(Files.exists(keyHandlerPath), "Expected ShinobiKeyHandler.java at project path");
         String keyHandlerSource = Files.readString(keyHandlerPath);
         assertTrue(keyHandlerSource.contains("@EventBusSubscriber(modid = ShinobiMod.MOD_ID, value = Dist.CLIENT)"),
-                "NarutoKeyHandler must be annotated with @EventBusSubscriber(..., value = Dist.CLIENT)");
+                "ShinobiKeyHandler must be annotated with @EventBusSubscriber(..., value = Dist.CLIENT)");
     }
 }

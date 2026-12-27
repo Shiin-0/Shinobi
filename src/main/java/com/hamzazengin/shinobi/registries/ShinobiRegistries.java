@@ -5,7 +5,7 @@ import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.advancements.NinjaProgressTrigger;
 import com.hamzazengin.shinobi.clans.Clan;
-import com.hamzazengin.shinobi.loot.AddNarutoLootModifier;
+import com.hamzazengin.shinobi.loot.AddShinobiLootModifier;
 import net.minecraft.advancements.triggers.CriterionTrigger;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
@@ -24,7 +24,7 @@ import java.util.function.Supplier;
  * Defines custom Shinobi registries ({@code abilities}, {@code clans}) along with
  * global loot modifier codecs and advancement criterion triggers.
  */
-public class NarutoRegistries {
+public class ShinobiRegistries {
 
     public static final ResourceKey<Registry<Ability>> ABILITY_KEY =
             ResourceKey.createRegistryKey(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "abilities"));
@@ -41,8 +41,8 @@ public class NarutoRegistries {
     public static final DeferredRegister<MapCodec<? extends IGlobalLootModifier>> GLOBAL_LOOT_MODIFIER_SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, ShinobiMod.MOD_ID);
 
-    public static final Supplier<MapCodec<AddNarutoLootModifier>> ADD_NARUTO_LOOT =
-            GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("add_naruto_loot", () -> AddNarutoLootModifier.CODEC);
+    public static final Supplier<MapCodec<AddShinobiLootModifier>> ADD_NARUTO_LOOT =
+            GLOBAL_LOOT_MODIFIER_SERIALIZERS.register("add_naruto_loot", () -> AddShinobiLootModifier.CODEC);
 
     public static final DeferredRegister<CriterionTrigger<?>> TRIGGER_TYPES =
             DeferredRegister.create(Registries.TRIGGER_TYPE, ShinobiMod.MOD_ID);

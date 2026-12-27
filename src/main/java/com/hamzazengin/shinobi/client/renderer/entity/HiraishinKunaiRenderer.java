@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.hamzazengin.shinobi.entity.projectile.HiraishinKunaiEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -44,7 +44,7 @@ public class HiraishinKunaiRenderer extends EntityRenderer<HiraishinKunaiEntity,
         state.yRot = entity.getYRot(partialTicks);
         state.xRot = entity.getXRot(partialTicks);
         if (this.hiraishinKunaiStack == null) {
-            this.hiraishinKunaiStack = new ItemStack(NarutoItems.HIRAISHIN_KUNAI.get());
+            this.hiraishinKunaiStack = new ItemStack(ShinobiItems.HIRAISHIN_KUNAI.get());
         }
         this.itemModelResolver.updateForNonLiving(state.item, this.hiraishinKunaiStack, ItemDisplayContext.NONE, entity);
     }

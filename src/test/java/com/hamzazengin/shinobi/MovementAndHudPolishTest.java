@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi;
 import com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper;
 import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import com.hamzazengin.shinobi.client.gui.ShinobiTargetInfoFormatter;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.level.block.Blocks;
@@ -111,17 +111,17 @@ class MovementAndHudPolishTest {
     @Test
     @DisplayName("Client config defaults and compact Mob Health HUD layout/colors are valid")
     void testClientConfigDefaultsAndHudLayout() {
-        assertTrue(NarutoConfig.mobHealthHudEnabled);
-        assertEquals(NarutoConfig.MobHudPosition.TOP_LEFT, NarutoConfig.mobHealthHudPosition);
-        assertTrue(NarutoConfig.movementStatusIconsEnabled);
-        assertEquals(16.0D, NarutoConfig.targetInfoMaxDistance, 1.0E-6D);
-        assertTrue(NarutoConfig.doubleJumpEnabled);
-        assertEquals(16.0F, NarutoConfig.doubleJumpStaminaCost, 1.0E-4F);
+        assertTrue(ShinobiConfig.mobHealthHudEnabled);
+        assertEquals(ShinobiConfig.MobHudPosition.TOP_LEFT, ShinobiConfig.mobHealthHudPosition);
+        assertTrue(ShinobiConfig.movementStatusIconsEnabled);
+        assertEquals(16.0D, ShinobiConfig.targetInfoMaxDistance, 1.0E-6D);
+        assertTrue(ShinobiConfig.doubleJumpEnabled);
+        assertEquals(16.0F, ShinobiConfig.doubleJumpStaminaCost, 1.0E-4F);
 
-        assertEquals(8, ShinobiTargetInfoFormatter.computeHudX(NarutoConfig.MobHudPosition.TOP_LEFT, 480, 98));
-        assertEquals(8, ShinobiTargetInfoFormatter.computeHudY(NarutoConfig.MobHudPosition.TOP_LEFT, 2));
-        assertEquals(191, ShinobiTargetInfoFormatter.computeHudX(NarutoConfig.MobHudPosition.TOP_CENTER, 480, 98));
-        assertEquals(8 + 2 * 19, ShinobiTargetInfoFormatter.computeHudY(NarutoConfig.MobHudPosition.TOP_CENTER, 2));
+        assertEquals(8, ShinobiTargetInfoFormatter.computeHudX(ShinobiConfig.MobHudPosition.TOP_LEFT, 480, 98));
+        assertEquals(8, ShinobiTargetInfoFormatter.computeHudY(ShinobiConfig.MobHudPosition.TOP_LEFT, 2));
+        assertEquals(191, ShinobiTargetInfoFormatter.computeHudX(ShinobiConfig.MobHudPosition.TOP_CENTER, 480, 98));
+        assertEquals(8 + 2 * 19, ShinobiTargetInfoFormatter.computeHudY(ShinobiConfig.MobHudPosition.TOP_CENTER, 2));
         assertEquals(98, ShinobiTargetInfoFormatter.COMPACT_WIDTH);
         assertEquals(20, ShinobiTargetInfoFormatter.COMPACT_HEIGHT);
 

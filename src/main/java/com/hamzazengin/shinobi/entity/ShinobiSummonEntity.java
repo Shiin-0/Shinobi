@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.entity;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -433,7 +433,7 @@ public class ShinobiSummonEntity extends PathfinderMob {
             }
             serverLevel.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.5D, this.getZ(),
                     24, 0.5D, 0.4D, 0.5D, 0.06D, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-            serverLevel.playSound(null, this.blockPosition(), NarutoSounds.CLONE_POOF.get(),
+            serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.CLONE_POOF.get(),
                     SoundSource.PLAYERS, 1.0f, 0.9f);
         }
         this.discard();

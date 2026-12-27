@@ -88,7 +88,7 @@ public class SummoningContractScrollItem extends Item {
                 stack.shrink(1);
             }
 
-            serverLevel.playSound(null, player.blockPosition(), com.hamzazengin.shinobi.sounds.NarutoSounds.SUMMON_CONTRACT.get(),
+            serverLevel.playSound(null, player.blockPosition(), com.hamzazengin.shinobi.sounds.ShinobiSounds.SUMMON_CONTRACT.get(),
                     SoundSource.PLAYERS, 1.0F, 1.0F);
             player.sendOverlayMessage(Component.translatable(
                     "item.shinobi.summoning_contract_scroll.signed",

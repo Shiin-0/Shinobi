@@ -58,7 +58,7 @@ final class ServerCombatWorldConfigSection {
     final ModConfigSpec.DoubleValue kunaiExplosionRadius;
 
     ServerCombatWorldConfigSection(ModConfigSpec.Builder builder) {
-        builder.push(NarutoConfig.CATEGORY_AMBUSH);
+        builder.push(ShinobiConfig.CATEGORY_AMBUSH);
         ambushEnabled = builder.comment("Enable rank-scaled dynamic night/open-field ninja ambushes")
                 .define("ambushEnabled", true);
         ambushCheckIntervalTicks = builder.comment("Interval in ticks between ambush checks (6000 = 5 min)")
@@ -69,7 +69,7 @@ final class ServerCombatWorldConfigSection {
                 .defineInRange("ambushChanceMultiplier", 1.0D, 0.0D, 3.0D);
         builder.pop();
 
-        builder.push(NarutoConfig.CATEGORY_AI);
+        builder.push(ShinobiConfig.CATEGORY_AI);
         aiLeadAimEnabled = builder.comment("Enable predictive lead aiming for ninja mobs and clones")
                 .define("aiLeadAimEnabled", true);
         aiLeadFactorBasicMob = builder.comment("Predictive aim factor for Rogue/Village ninja mobs")
@@ -88,7 +88,7 @@ final class ServerCombatWorldConfigSection {
                 .defineInRange("aiAllyLineOfFireRange", 3.5D, 1.0D, 8.0D);
         builder.pop();
 
-        builder.push(NarutoConfig.CATEGORY_CLONES);
+        builder.push(ShinobiConfig.CATEGORY_CLONES);
         maxActiveClonesPerPlayer = builder.comment("Maximum number of simultaneous active Shadow Clones allowed per player (FIFO eviction on overflow)")
                 .translation("shinobi.configuration.maxActiveClonesPerPlayer")
                 .defineInRange("maxActiveClonesPerPlayer", 8, 1, 32);
@@ -115,7 +115,7 @@ final class ServerCombatWorldConfigSection {
                 .defineInRange("cloneSyncComboCooldownTicks", 40, 10, 200);
         builder.pop();
 
-        builder.push(NarutoConfig.CATEGORY_JUTSU);
+        builder.push(ShinobiConfig.CATEGORY_JUTSU);
         jutsuWorldDamage = builder.comment("Allow destructive jutsu terrain/fire effects")
                 .define("jutsuWorldDamage", true);
         jutsuDamageMultiplier = builder.comment("Global multiplier applied to jutsu damage")
@@ -151,7 +151,7 @@ final class ServerCombatWorldConfigSection {
                 .defineInRange("windFireRadiusMultiplier", 1.35D, 1.0D, 3.0D);
         builder.pop();
 
-        builder.push(NarutoConfig.CATEGORY_WEAPONS);
+        builder.push(ShinobiConfig.CATEGORY_WEAPONS);
         paperbombBlockDamage = builder.comment("Allow paper bombs to break blocks")
                 .define("paperbombBlockDamage", true);
         paperbombExplosionRadius = builder.comment("Explosion radius of paper bombs")
@@ -164,104 +164,104 @@ final class ServerCombatWorldConfigSection {
     }
 
     void loadIntoCache() {
-        NarutoConfig.ambushEnabled = ambushEnabled.get();
-        NarutoConfig.ambushCheckIntervalTicks = ambushCheckIntervalTicks.get();
-        NarutoConfig.ambushPlayerCooldownTicks = ambushPlayerCooldownTicks.get();
-        NarutoConfig.ambushChanceMultiplier = ambushChanceMultiplier.get();
+        ShinobiConfig.ambushEnabled = ambushEnabled.get();
+        ShinobiConfig.ambushCheckIntervalTicks = ambushCheckIntervalTicks.get();
+        ShinobiConfig.ambushPlayerCooldownTicks = ambushPlayerCooldownTicks.get();
+        ShinobiConfig.ambushChanceMultiplier = ambushChanceMultiplier.get();
 
-        NarutoConfig.aiLeadAimEnabled = aiLeadAimEnabled.get();
-        NarutoConfig.aiLeadFactorBasicMob = aiLeadFactorBasicMob.get().floatValue();
-        NarutoConfig.aiLeadFactorClone = aiLeadFactorClone.get().floatValue();
-        NarutoConfig.aiLeadFactorEliteBoss = aiLeadFactorEliteBoss.get().floatValue();
-        NarutoConfig.aiWindupStrafeEnabled = aiWindupStrafeEnabled.get();
-        NarutoConfig.aiWindupStrafeSpeed = aiWindupStrafeSpeed.get().floatValue();
-        NarutoConfig.aiAllyLineOfFireCheck = aiAllyLineOfFireCheck.get();
-        NarutoConfig.aiAllyLineOfFireRange = aiAllyLineOfFireRange.get();
+        ShinobiConfig.aiLeadAimEnabled = aiLeadAimEnabled.get();
+        ShinobiConfig.aiLeadFactorBasicMob = aiLeadFactorBasicMob.get().floatValue();
+        ShinobiConfig.aiLeadFactorClone = aiLeadFactorClone.get().floatValue();
+        ShinobiConfig.aiLeadFactorEliteBoss = aiLeadFactorEliteBoss.get().floatValue();
+        ShinobiConfig.aiWindupStrafeEnabled = aiWindupStrafeEnabled.get();
+        ShinobiConfig.aiWindupStrafeSpeed = aiWindupStrafeSpeed.get().floatValue();
+        ShinobiConfig.aiAllyLineOfFireCheck = aiAllyLineOfFireCheck.get();
+        ShinobiConfig.aiAllyLineOfFireRange = aiAllyLineOfFireRange.get();
 
-        NarutoConfig.maxActiveClonesPerPlayer = maxActiveClonesPerPlayer.get();
-        NarutoConfig.maxGlobalActiveClones = maxGlobalActiveClones.get();
-        NarutoConfig.cloneFormationRadius = cloneFormationRadius.get();
-        NarutoConfig.cloneHoldMaxDistance = cloneHoldMaxDistance.get();
-        NarutoConfig.clonePatrolMinRadius = clonePatrolMinRadius.get();
-        NarutoConfig.clonePatrolMaxRadius = clonePatrolMaxRadius.get();
-        NarutoConfig.cloneSyncComboEnabled = cloneSyncComboEnabled.get();
-        NarutoConfig.cloneSyncComboRadius = cloneSyncComboRadius.get();
-        NarutoConfig.cloneSyncComboMaxClones = cloneSyncComboMaxClones.get();
-        NarutoConfig.cloneSyncComboDamageMultiplier = cloneSyncComboDamageMult.get().floatValue();
-        NarutoConfig.cloneSyncComboCooldownTicks = cloneSyncComboCooldownTicks.get();
+        ShinobiConfig.maxActiveClonesPerPlayer = maxActiveClonesPerPlayer.get();
+        ShinobiConfig.maxGlobalActiveClones = maxGlobalActiveClones.get();
+        ShinobiConfig.cloneFormationRadius = cloneFormationRadius.get();
+        ShinobiConfig.cloneHoldMaxDistance = cloneHoldMaxDistance.get();
+        ShinobiConfig.clonePatrolMinRadius = clonePatrolMinRadius.get();
+        ShinobiConfig.clonePatrolMaxRadius = clonePatrolMaxRadius.get();
+        ShinobiConfig.cloneSyncComboEnabled = cloneSyncComboEnabled.get();
+        ShinobiConfig.cloneSyncComboRadius = cloneSyncComboRadius.get();
+        ShinobiConfig.cloneSyncComboMaxClones = cloneSyncComboMaxClones.get();
+        ShinobiConfig.cloneSyncComboDamageMultiplier = cloneSyncComboDamageMult.get().floatValue();
+        ShinobiConfig.cloneSyncComboCooldownTicks = cloneSyncComboCooldownTicks.get();
 
-        NarutoConfig.jutsuWorldDamage = jutsuWorldDamage.get();
-        NarutoConfig.jutsuDamageMultiplier = jutsuDamageMultiplier.get().floatValue();
-        NarutoConfig.amaterasuPlaceFire = amaterasuPlaceFire.get();
-        NarutoConfig.amaterasuDurationTicks = amaterasuDurationTicks.get();
+        ShinobiConfig.jutsuWorldDamage = jutsuWorldDamage.get();
+        ShinobiConfig.jutsuDamageMultiplier = jutsuDamageMultiplier.get().floatValue();
+        ShinobiConfig.amaterasuPlaceFire = amaterasuPlaceFire.get();
+        ShinobiConfig.amaterasuDurationTicks = amaterasuDurationTicks.get();
 
-        NarutoConfig.kawarimiMinDistance = kawarimiMinDistance.get();
-        NarutoConfig.kawarimiMaxDistance = kawarimiMaxDistance.get();
-        NarutoConfig.kawarimiMinCooldownTicks = kawarimiMinCooldownTicks.get();
-        NarutoConfig.kawarimiMaxCooldownTicks = kawarimiMaxCooldownTicks.get();
-        NarutoConfig.kawarimiMinCastTicks = kawarimiMinCastTicks.get();
-        NarutoConfig.kawarimiMaxCastTicks = kawarimiMaxCastTicks.get();
+        ShinobiConfig.kawarimiMinDistance = kawarimiMinDistance.get();
+        ShinobiConfig.kawarimiMaxDistance = kawarimiMaxDistance.get();
+        ShinobiConfig.kawarimiMinCooldownTicks = kawarimiMinCooldownTicks.get();
+        ShinobiConfig.kawarimiMaxCooldownTicks = kawarimiMaxCooldownTicks.get();
+        ShinobiConfig.kawarimiMinCastTicks = kawarimiMinCastTicks.get();
+        ShinobiConfig.kawarimiMaxCastTicks = kawarimiMaxCastTicks.get();
 
-        NarutoConfig.waterLightningDamageMultiplier = waterLightningDamageMult.get().floatValue();
-        NarutoConfig.waterLightningSlownessTicks = waterLightningSlownessTicks.get();
-        NarutoConfig.earthLightningDamageMultiplier = earthLightningDamageMult.get().floatValue();
-        NarutoConfig.windFireSpeedMultiplier = windFireSpeedMult.get().floatValue();
-        NarutoConfig.windFireRadiusMultiplier = windFireRadiusMult.get().floatValue();
+        ShinobiConfig.waterLightningDamageMultiplier = waterLightningDamageMult.get().floatValue();
+        ShinobiConfig.waterLightningSlownessTicks = waterLightningSlownessTicks.get();
+        ShinobiConfig.earthLightningDamageMultiplier = earthLightningDamageMult.get().floatValue();
+        ShinobiConfig.windFireSpeedMultiplier = windFireSpeedMult.get().floatValue();
+        ShinobiConfig.windFireRadiusMultiplier = windFireRadiusMult.get().floatValue();
 
-        NarutoConfig.paperbombBlockDamage = paperbombBlockDamage.get();
-        NarutoConfig.paperbombExplosionRadius = paperbombExplosionRadius.get().floatValue();
-        NarutoConfig.kunaiBlockDamage = kunaiBlockDamage.get();
-        NarutoConfig.kunaiExplosionRadius = kunaiExplosionRadius.get().floatValue();
+        ShinobiConfig.paperbombBlockDamage = paperbombBlockDamage.get();
+        ShinobiConfig.paperbombExplosionRadius = paperbombExplosionRadius.get().floatValue();
+        ShinobiConfig.kunaiBlockDamage = kunaiBlockDamage.get();
+        ShinobiConfig.kunaiExplosionRadius = kunaiExplosionRadius.get().floatValue();
     }
 
     static void resetDefaults() {
-        NarutoConfig.ambushEnabled = true;
-        NarutoConfig.ambushCheckIntervalTicks = 6000;
-        NarutoConfig.ambushPlayerCooldownTicks = 36000;
-        NarutoConfig.ambushChanceMultiplier = 1.0D;
+        ShinobiConfig.ambushEnabled = true;
+        ShinobiConfig.ambushCheckIntervalTicks = 6000;
+        ShinobiConfig.ambushPlayerCooldownTicks = 36000;
+        ShinobiConfig.ambushChanceMultiplier = 1.0D;
 
-        NarutoConfig.aiLeadAimEnabled = true;
-        NarutoConfig.aiLeadFactorBasicMob = 0.35F;
-        NarutoConfig.aiLeadFactorClone = 0.45F;
-        NarutoConfig.aiLeadFactorEliteBoss = 0.65F;
-        NarutoConfig.aiWindupStrafeEnabled = true;
-        NarutoConfig.aiWindupStrafeSpeed = 0.45F;
-        NarutoConfig.aiAllyLineOfFireCheck = true;
-        NarutoConfig.aiAllyLineOfFireRange = 3.5D;
+        ShinobiConfig.aiLeadAimEnabled = true;
+        ShinobiConfig.aiLeadFactorBasicMob = 0.35F;
+        ShinobiConfig.aiLeadFactorClone = 0.45F;
+        ShinobiConfig.aiLeadFactorEliteBoss = 0.65F;
+        ShinobiConfig.aiWindupStrafeEnabled = true;
+        ShinobiConfig.aiWindupStrafeSpeed = 0.45F;
+        ShinobiConfig.aiAllyLineOfFireCheck = true;
+        ShinobiConfig.aiAllyLineOfFireRange = 3.5D;
 
-        NarutoConfig.maxActiveClonesPerPlayer = 8;
-        NarutoConfig.maxGlobalActiveClones = 64;
-        NarutoConfig.cloneFormationRadius = 2.8D;
-        NarutoConfig.cloneHoldMaxDistance = 8.0D;
-        NarutoConfig.clonePatrolMinRadius = 5.0D;
-        NarutoConfig.clonePatrolMaxRadius = 12.0D;
-        NarutoConfig.cloneSyncComboEnabled = true;
-        NarutoConfig.cloneSyncComboRadius = 12.0D;
-        NarutoConfig.cloneSyncComboMaxClones = 2;
-        NarutoConfig.cloneSyncComboDamageMultiplier = 0.50F;
-        NarutoConfig.cloneSyncComboCooldownTicks = 40;
+        ShinobiConfig.maxActiveClonesPerPlayer = 8;
+        ShinobiConfig.maxGlobalActiveClones = 64;
+        ShinobiConfig.cloneFormationRadius = 2.8D;
+        ShinobiConfig.cloneHoldMaxDistance = 8.0D;
+        ShinobiConfig.clonePatrolMinRadius = 5.0D;
+        ShinobiConfig.clonePatrolMaxRadius = 12.0D;
+        ShinobiConfig.cloneSyncComboEnabled = true;
+        ShinobiConfig.cloneSyncComboRadius = 12.0D;
+        ShinobiConfig.cloneSyncComboMaxClones = 2;
+        ShinobiConfig.cloneSyncComboDamageMultiplier = 0.50F;
+        ShinobiConfig.cloneSyncComboCooldownTicks = 40;
 
-        NarutoConfig.jutsuWorldDamage = true;
-        NarutoConfig.jutsuDamageMultiplier = 1.0F;
-        NarutoConfig.amaterasuPlaceFire = true;
-        NarutoConfig.amaterasuDurationTicks = 200;
+        ShinobiConfig.jutsuWorldDamage = true;
+        ShinobiConfig.jutsuDamageMultiplier = 1.0F;
+        ShinobiConfig.amaterasuPlaceFire = true;
+        ShinobiConfig.amaterasuDurationTicks = 200;
 
-        NarutoConfig.kawarimiMinDistance = 4.0D;
-        NarutoConfig.kawarimiMaxDistance = 14.0D;
-        NarutoConfig.kawarimiMinCooldownTicks = 60;
-        NarutoConfig.kawarimiMaxCooldownTicks = 200;
-        NarutoConfig.kawarimiMinCastTicks = 0;
-        NarutoConfig.kawarimiMaxCastTicks = 6;
+        ShinobiConfig.kawarimiMinDistance = 4.0D;
+        ShinobiConfig.kawarimiMaxDistance = 14.0D;
+        ShinobiConfig.kawarimiMinCooldownTicks = 60;
+        ShinobiConfig.kawarimiMaxCooldownTicks = 200;
+        ShinobiConfig.kawarimiMinCastTicks = 0;
+        ShinobiConfig.kawarimiMaxCastTicks = 6;
 
-        NarutoConfig.waterLightningDamageMultiplier = 1.25F;
-        NarutoConfig.waterLightningSlownessTicks = 60;
-        NarutoConfig.earthLightningDamageMultiplier = 0.85F;
-        NarutoConfig.windFireSpeedMultiplier = 1.35F;
-        NarutoConfig.windFireRadiusMultiplier = 1.35F;
+        ShinobiConfig.waterLightningDamageMultiplier = 1.25F;
+        ShinobiConfig.waterLightningSlownessTicks = 60;
+        ShinobiConfig.earthLightningDamageMultiplier = 0.85F;
+        ShinobiConfig.windFireSpeedMultiplier = 1.35F;
+        ShinobiConfig.windFireRadiusMultiplier = 1.35F;
 
-        NarutoConfig.paperbombBlockDamage = true;
-        NarutoConfig.paperbombExplosionRadius = 3.0F;
-        NarutoConfig.kunaiBlockDamage = false;
-        NarutoConfig.kunaiExplosionRadius = 2.0F;
+        ShinobiConfig.paperbombBlockDamage = true;
+        ShinobiConfig.paperbombExplosionRadius = 3.0F;
+        ShinobiConfig.kunaiBlockDamage = false;
+        ShinobiConfig.kunaiExplosionRadius = 2.0F;
     }
 }

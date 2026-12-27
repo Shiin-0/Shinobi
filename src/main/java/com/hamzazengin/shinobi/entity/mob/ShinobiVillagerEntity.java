@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.entity.mob;
 
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -307,80 +307,80 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
 
         // Shared shinobi supply trades
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 6), Optional.empty(),
-                new ItemStack(NarutoItems.KUNAI.get(), 8), 16, 2, 0.05F));
+                new ItemStack(ShinobiItems.KUNAI.get(), 8), 16, 2, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 5), Optional.empty(),
-                new ItemStack(NarutoItems.SHURIKEN.get(), 8), 16, 2, 0.05F));
+                new ItemStack(ShinobiItems.SHURIKEN.get(), 8), 16, 2, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 12), Optional.empty(),
-                new ItemStack(NarutoItems.EXPLOSIVE_KUNAI.get(), 4), 10, 4, 0.05F));
+                new ItemStack(ShinobiItems.EXPLOSIVE_KUNAI.get(), 4), 10, 4, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 8), Optional.empty(),
-                new ItemStack(NarutoItems.SMOKE_BOMB.get(), 4), 12, 3, 0.05F));
+                new ItemStack(ShinobiItems.SMOKE_BOMB.get(), 4), 12, 3, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 10), Optional.empty(),
-                new ItemStack(NarutoItems.MILITARY_RATIONS_PILL.get(), 2), 12, 3, 0.05F));
+                new ItemStack(ShinobiItems.MILITARY_RATIONS_PILL.get(), 2), 12, 3, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 4), Optional.empty(),
-                new ItemStack(NarutoItems.CHAKRA_PAPER.get(), 1), 12, 3, 0.05F));
+                new ItemStack(ShinobiItems.CHAKRA_PAPER.get(), 1), 12, 3, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 16), Optional.empty(),
-                new ItemStack(NarutoItems.BINGO_BOOK.get(), 1), 6, 8, 0.05F));
+                new ItemStack(ShinobiItems.BINGO_BOOK.get(), 1), 6, 8, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 18),
-                Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 2)),
-                new ItemStack(NarutoItems.SEALED_AMMO_SCROLL.get(), 1), 6, 8, 0.05F));
+                Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 2)),
+                new ItemStack(ShinobiItems.SEALED_AMMO_SCROLL.get(), 1), 6, 8, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 24),
-                Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 3)),
-                new ItemStack(NarutoItems.BLANK_JUTSU_SCROLL.get(), 1), 6, 10, 0.05F));
+                Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 3)),
+                new ItemStack(ShinobiItems.BLANK_JUTSU_SCROLL.get(), 1), 6, 10, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 14),
                 Optional.of(new ItemCost(Items.COMPASS, 1)),
-                new ItemStack(NarutoItems.SHINOBI_TRACKER_SCROLL.get(), 1), 8, 6, 0.05F));
+                new ItemStack(ShinobiItems.SHINOBI_TRACKER_SCROLL.get(), 1), 8, 6, 0.05F));
         list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 28),
-                Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 4)),
-                new ItemStack(NarutoItems.SUMMONING_CONTRACT_SCROLL.get(), 1), 4, 12, 0.05F));
+                Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 4)),
+                new ItemStack(ShinobiItems.SUMMONING_CONTRACT_SCROLL.get(), 1), 4, 12, 0.05F));
 
         // Village-unique specialty offers
         switch (village) {
             case KONOHA -> {
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 3), Optional.empty(),
-                        new ItemStack(NarutoItems.ICHIRAKU_RAMEN.get(), 2), 16, 2, 0.05F));
+                        new ItemStack(ShinobiItems.ICHIRAKU_RAMEN.get(), 2), 16, 2, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 14), Optional.empty(),
-                        new ItemStack(NarutoItems.HEADBAND_LEAF.get(), 1), 8, 5, 0.05F));
+                        new ItemStack(ShinobiItems.HEADBAND_LEAF.get(), 1), 8, 5, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 34),
-                        Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 4)),
-                        new ItemStack(NarutoItems.SCROLL_SHADOW_CLONE.get(), 1), 3, 15, 0.05F));
+                        Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 4)),
+                        new ItemStack(ShinobiItems.SCROLL_SHADOW_CLONE.get(), 1), 3, 15, 0.05F));
             }
             case SUNA -> {
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 4), Optional.empty(),
-                        new ItemStack(NarutoItems.SENBON.get(), 12), 16, 2, 0.05F));
+                        new ItemStack(ShinobiItems.SENBON.get(), 12), 16, 2, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 14), Optional.empty(),
-                        new ItemStack(NarutoItems.HEADBAND_SAND.get(), 1), 8, 5, 0.05F));
+                        new ItemStack(ShinobiItems.HEADBAND_SAND.get(), 1), 8, 5, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 30),
-                        Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 4)),
-                        new ItemStack(NarutoItems.FUMA_SHURIKEN.get(), 1), 4, 12, 0.05F));
+                        Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 4)),
+                        new ItemStack(ShinobiItems.FUMA_SHURIKEN.get(), 1), 4, 12, 0.05F));
             }
             case KIRI -> {
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 14), Optional.empty(),
-                        new ItemStack(NarutoItems.HEADBAND_MIST.get(), 1), 8, 5, 0.05F));
+                        new ItemStack(ShinobiItems.HEADBAND_MIST.get(), 1), 8, 5, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 26),
-                        Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 2)),
-                        new ItemStack(NarutoItems.ANBU_TANTO.get(), 1), 4, 10, 0.05F));
+                        Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 2)),
+                        new ItemStack(ShinobiItems.ANBU_TANTO.get(), 1), 4, 10, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 42),
-                        Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 6)),
-                        new ItemStack(NarutoItems.SCROLL_WATER_DRAGON.get(), 1), 3, 18, 0.05F));
+                        Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 6)),
+                        new ItemStack(ShinobiItems.SCROLL_WATER_DRAGON.get(), 1), 3, 18, 0.05F));
             }
             case KUMO -> {
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 14), Optional.empty(),
-                        new ItemStack(NarutoItems.HEADBAND_CLOUD.get(), 1), 8, 5, 0.05F));
+                        new ItemStack(ShinobiItems.HEADBAND_CLOUD.get(), 1), 8, 5, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 28),
-                        Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 3)),
-                        new ItemStack(NarutoItems.ANBU_TANTO.get(), 1), 4, 12, 0.05F));
+                        Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 3)),
+                        new ItemStack(ShinobiItems.ANBU_TANTO.get(), 1), 4, 12, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 42),
-                        Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 6)),
-                        new ItemStack(NarutoItems.SCROLL_CHIDORI_STREAM.get(), 1), 3, 18, 0.05F));
+                        Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 6)),
+                        new ItemStack(ShinobiItems.SCROLL_CHIDORI_STREAM.get(), 1), 3, 18, 0.05F));
             }
             case IWA -> {
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 14), Optional.empty(),
-                        new ItemStack(NarutoItems.HEADBAND_ROCK.get(), 1), 8, 5, 0.05F));
+                        new ItemStack(ShinobiItems.HEADBAND_ROCK.get(), 1), 8, 5, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 10), Optional.empty(),
-                        new ItemStack(NarutoItems.CHAKRA_METAL.get(), 2), 12, 4, 0.05F));
+                        new ItemStack(ShinobiItems.CHAKRA_METAL.get(), 2), 12, 4, 0.05F));
                 list.add(new MerchantOffer(new ItemCost(Items.EMERALD, 42),
-                        Optional.of(new ItemCost(NarutoItems.CHAKRA_METAL.get(), 6)),
-                        new ItemStack(NarutoItems.SCROLL_STONE_SPIKES.get(), 1), 3, 18, 0.05F));
+                        Optional.of(new ItemCost(ShinobiItems.CHAKRA_METAL.get(), 6)),
+                        new ItemStack(ShinobiItems.SCROLL_STONE_SPIKES.get(), 1), 3, 18, 0.05F));
             }
         }
         return list;

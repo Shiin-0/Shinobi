@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity.mob;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -92,9 +92,9 @@ final class UchihaBossPhaseHelper {
     static void playDuelActivationEffects(UchihaGuardianBossEntity boss, @Nullable Player challenger,
                                           Set<ServerPlayer> trackingPlayers) {
         if (boss.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.UCHIHA_BOSS_CHALLENGE.get(),
+            serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.UCHIHA_BOSS_CHALLENGE.get(),
                     SoundSource.HOSTILE, 1.35F, 1.0F);
-            serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.SHARINGAN_ACTIVATE.get(),
+            serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.SHARINGAN_ACTIVATE.get(),
                     SoundSource.HOSTILE, 1.15F, 0.95F);
             serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE, boss.getX(), boss.getY() + 1.2D, boss.getZ(),
                     24, 0.55D, 0.65D, 0.55D, 0.04D,
@@ -117,9 +117,9 @@ final class UchihaBossPhaseHelper {
     static void triggerSusanooRibcage(UchihaGuardianBossEntity boss, ServerLevel serverLevel) {
         boss.setSusanooStage(UchihaGuardianBossEntity.SUSANOO_STAGE_RIBCAGE);
 
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.UCHIHA_BOSS_SUSANOO.get(),
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.UCHIHA_BOSS_SUSANOO.get(),
                 SoundSource.HOSTILE, 1.35F, 1.0F);
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.SUSANOO_ACTIVATE.get(),
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.SUSANOO_ACTIVATE.get(),
                 SoundSource.HOSTILE, 1.15F, 0.95F);
         serverLevel.sendParticles(ParticleTypes.FLAME, boss.getX(), boss.getY() + 1.0D, boss.getZ(),
                 24, 0.70D, 0.65D, 0.70D, 0.06D,
@@ -142,9 +142,9 @@ final class UchihaBossPhaseHelper {
         boss.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 0));
         boss.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 600, 0));
 
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.UCHIHA_BOSS_SUSANOO.get(),
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.UCHIHA_BOSS_SUSANOO.get(),
                 SoundSource.HOSTILE, 1.45F, 0.92F);
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.SUSANOO_ARMOR.get(),
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.SUSANOO_ARMOR.get(),
                 SoundSource.HOSTILE, 1.3F, 0.9F);
 
         serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, boss.getX(), boss.getY() + 1.1D, boss.getZ(),

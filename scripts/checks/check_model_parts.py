@@ -42,15 +42,15 @@ for root, dirs, files in os.walk(SRC_JAVA):
                 if re.search(r'root\.addOrReplaceChild\("head"', content) and 'addOrReplaceChild("hat"' not in content:
                     errors.append(f"{f} replaces 'head' on root without adding child 'hat' under 'head'!")
 
-# 2. Audit ModelLayerLocations in NarutoRenderEvents
-render_events_path = os.path.join(SRC_JAVA, "com/hamzazengin/shinobi/client/renderer/NarutoRenderEvents.java")
+# 2. Audit ModelLayerLocations in ShinobiRenderEvents
+render_events_path = os.path.join(SRC_JAVA, "com/hamzazengin/shinobi/client/renderer/ShinobiRenderEvents.java")
 if os.path.exists(render_events_path):
     with open(render_events_path, "r", encoding="utf-8") as fl:
         re_content = fl.read()
     layers = re.findall(r'public static final ModelLayerLocation ([A-Z0-9_]+_LAYER)\s*=', re_content)
     for layer in layers:
         if f"registerLayerDefinition({layer}" not in re_content:
-            errors.append(f"NarutoRenderEvents.java: ModelLayerLocation '{layer}' defined but not registered in layerDefinitions()!")
+            errors.append(f"ShinobiRenderEvents.java: ModelLayerLocation '{layer}' defined but not registered in layerDefinitions()!")
 
 # 3. Audit Item & Block Model JSON references
 models_dir = os.path.join(SRC_ASSETS, "models")

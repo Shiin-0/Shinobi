@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.commands;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.clans.Clan;
-import com.hamzazengin.shinobi.clans.NarutoClans;
+import com.hamzazengin.shinobi.clans.ShinobiClans;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -15,9 +15,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for input validation helpers in {@link NarutoCommandHandlers}.
+ * Unit tests for input validation helpers in {@link ShinobiCommandHandlers}.
  */
-public class NarutoCommandHandlersTest {
+public class ShinobiCommandHandlersTest {
 
     private static final Identifier TEMP_TEST_CLAN_ID =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "unit_test_clan");
@@ -30,56 +30,56 @@ public class NarutoCommandHandlersTest {
 
     @AfterEach
     void cleanupTestClan() {
-        NarutoClans.CLAN_MAP.remove(TEMP_TEST_CLAN_ID);
+        ShinobiClans.CLAN_MAP.remove(TEMP_TEST_CLAN_ID);
     }
 
     @Test
     @DisplayName("tryParseModId accepts valid lowercase identifiers and rejects invalid inputs")
     public void testTryParseModId() {
-        Identifier valid = NarutoCommandHandlers.tryParseModId("uchiha");
+        Identifier valid = ShinobiCommandHandlers.tryParseModId("uchiha");
         assertNotNull(valid);
         assertEquals(ShinobiMod.MOD_ID, valid.getNamespace());
         assertEquals("uchiha", valid.getPath());
 
-        assertNotNull(NarutoCommandHandlers.tryParseModId("eight_gates"));
-        assertNotNull(NarutoCommandHandlers.tryParseModId("shadow_clone"));
+        assertNotNull(ShinobiCommandHandlers.tryParseModId("eight_gates"));
+        assertNotNull(ShinobiCommandHandlers.tryParseModId("shadow_clone"));
 
         // Invalid identifiers must return null instead of throwing
-        assertNull(NarutoCommandHandlers.tryParseModId(null));
-        assertNull(NarutoCommandHandlers.tryParseModId(""));
-        assertNull(NarutoCommandHandlers.tryParseModId("   "));
-        assertNull(NarutoCommandHandlers.tryParseModId(".."));
-        assertNull(NarutoCommandHandlers.tryParseModId("../uchiha"));
-        assertNull(NarutoCommandHandlers.tryParseModId("foo..bar"));
-        assertNull(NarutoCommandHandlers.tryParseModId("Uchiha"));
-        assertNull(NarutoCommandHandlers.tryParseModId("FIREBALL"));
-        assertNull(NarutoCommandHandlers.tryParseModId("Shadow_Clone"));
-        assertNull(NarutoCommandHandlers.tryParseModId("uchiha clan"));
-        assertNull(NarutoCommandHandlers.tryParseModId(" fireball"));
-        assertNull(NarutoCommandHandlers.tryParseModId("fire:ball"));
+        assertNull(ShinobiCommandHandlers.tryParseModId(null));
+        assertNull(ShinobiCommandHandlers.tryParseModId(""));
+        assertNull(ShinobiCommandHandlers.tryParseModId("   "));
+        assertNull(ShinobiCommandHandlers.tryParseModId(".."));
+        assertNull(ShinobiCommandHandlers.tryParseModId("../uchiha"));
+        assertNull(ShinobiCommandHandlers.tryParseModId("foo..bar"));
+        assertNull(ShinobiCommandHandlers.tryParseModId("Uchiha"));
+        assertNull(ShinobiCommandHandlers.tryParseModId("FIREBALL"));
+        assertNull(ShinobiCommandHandlers.tryParseModId("Shadow_Clone"));
+        assertNull(ShinobiCommandHandlers.tryParseModId("uchiha clan"));
+        assertNull(ShinobiCommandHandlers.tryParseModId(" fireball"));
+        assertNull(ShinobiCommandHandlers.tryParseModId("fire:ball"));
     }
 
     @Test
     @DisplayName("setClan validation helper rejects null and unknown clans while accepting registered clans")
     public void testClanValidationHelper() {
-        assertFalse(NarutoCommandHandlers.isValidClan(null));
-        assertFalse(NarutoCommandHandlers.isValidClan(
-                NarutoCommandHandlers.tryParseModId("nonexistent_clan")));
-        assertFalse(NarutoCommandHandlers.isValidClan(
+        assertFalse(ShinobiCommandHandlers.isValidClan(null));
+        assertFalse(ShinobiCommandHandlers.isValidClan(
+                ShinobiCommandHandlers.tryParseModId("nonexistent_clan")));
+        assertFalse(ShinobiCommandHandlers.isValidClan(
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "unknown_clan_xyz")));
 
-        NarutoClans.CLAN_MAP.put(TEMP_TEST_CLAN_ID,
+        ShinobiClans.CLAN_MAP.put(TEMP_TEST_CLAN_ID,
                 new Clan(Component.literal("Test Clan"), Component.literal("Test Description")));
-        assertTrue(NarutoCommandHandlers.isValidClan(TEMP_TEST_CLAN_ID));
+        assertTrue(ShinobiCommandHandlers.isValidClan(TEMP_TEST_CLAN_ID));
     }
 
     @Test
     @DisplayName("lockJutsu validation helper rejects null and unregistered jutsus")
     public void testJutsuValidationHelper() {
-        assertFalse(NarutoCommandHandlers.isValidJutsu(null));
-        assertFalse(NarutoCommandHandlers.isValidJutsu(
-                NarutoCommandHandlers.tryParseModId("unregistered_jutsu_xyz")));
-        assertFalse(NarutoCommandHandlers.isValidJutsu(
+        assertFalse(ShinobiCommandHandlers.isValidJutsu(null));
+        assertFalse(ShinobiCommandHandlers.isValidJutsu(
+                ShinobiCommandHandlers.tryParseModId("unregistered_jutsu_xyz")));
+        assertFalse(ShinobiCommandHandlers.isValidJutsu(
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "does_not_exist")));
     }
 
@@ -87,16 +87,16 @@ public class NarutoCommandHandlersTest {
     @DisplayName("resolveJutsuId defaults omitted or minecraft namespace to shinobi and preserves explicit namespaces")
     public void testResolveJutsuIdDefaultsToShinobiNamespace() {
         Identifier expected = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "shinra_tensei");
-        assertEquals(expected, NarutoCommandHandlers.resolveJutsuId("shinra_tensei"));
-        assertEquals(expected, NarutoCommandHandlers.resolveJutsuId("shinobi:shinra_tensei"));
-        assertEquals(expected, NarutoCommandHandlers.resolveJutsuId(Identifier.withDefaultNamespace("shinra_tensei")));
-        assertEquals(expected, NarutoCommandHandlers.resolveJutsuId(expected));
+        assertEquals(expected, ShinobiCommandHandlers.resolveJutsuId("shinra_tensei"));
+        assertEquals(expected, ShinobiCommandHandlers.resolveJutsuId("shinobi:shinra_tensei"));
+        assertEquals(expected, ShinobiCommandHandlers.resolveJutsuId(Identifier.withDefaultNamespace("shinra_tensei")));
+        assertEquals(expected, ShinobiCommandHandlers.resolveJutsuId(expected));
 
-        assertNull(NarutoCommandHandlers.resolveJutsuId((String) null));
-        assertNull(NarutoCommandHandlers.resolveJutsuId((Identifier) null));
-        assertNull(NarutoCommandHandlers.resolveJutsuId("   "));
-        assertNull(NarutoCommandHandlers.resolveJutsuId("../shinra_tensei"));
-        assertNull(NarutoCommandHandlers.resolveJutsuId("INVALID_UPPER"));
+        assertNull(ShinobiCommandHandlers.resolveJutsuId((String) null));
+        assertNull(ShinobiCommandHandlers.resolveJutsuId((Identifier) null));
+        assertNull(ShinobiCommandHandlers.resolveJutsuId("   "));
+        assertNull(ShinobiCommandHandlers.resolveJutsuId("../shinra_tensei"));
+        assertNull(ShinobiCommandHandlers.resolveJutsuId("INVALID_UPPER"));
     }
 
     @Test

@@ -225,7 +225,7 @@ def main():
 
     # Verify NeoForge ConfigurationScreen keys for all categories and defines in config/*.java
     config_dir = Path("src/main/java/com/hamzazengin/shinobi/config")
-    config_path = config_dir / "NarutoConfig.java"
+    config_path = config_dir / "ShinobiConfig.java"
     if config_path.exists():
         cfg_src = config_path.read_text(encoding="utf-8")
         consts = dict(re.findall(r'public static final String (\w+)\s*=\s*"([^"]+)";', cfg_src))
@@ -241,7 +241,7 @@ def main():
         ]
         for m in re.finditer(r'(?:SERVER_BUILDER|CLIENT_BUILDER|builder)\.push\(([^)]+)\);', all_cfg_src):
             raw_cat = m.group(1).strip()
-            if raw_cat.startswith("NarutoConfig."):
+            if raw_cat.startswith("ShinobiConfig."):
                 raw_cat = raw_cat.split(".", 1)[1]
             cat = consts.get(raw_cat, raw_cat.strip('"'))
             for ck in (f"shinobi.configuration.{cat}", f"shinobi.configuration.{cat}.tooltip"):
@@ -265,7 +265,7 @@ def main():
                 has_errors = True
                 print(f"❌ {locale}.json: Missing {len(missing_cfg)} config keys: {missing_cfg[:8]}", file=sys.stderr)
         if not cfg_missing_any:
-            print(f"✅ Config i18n: All {len(required_cfg_keys)} NarutoConfig keys present in all {len(REQUIRED_LOCALES)} locales")
+            print(f"✅ Config i18n: All {len(required_cfg_keys)} ShinobiConfig keys present in all {len(REQUIRED_LOCALES)} locales")
 
     if has_errors:
         print("\nLanguage audit failed!", file=sys.stderr)

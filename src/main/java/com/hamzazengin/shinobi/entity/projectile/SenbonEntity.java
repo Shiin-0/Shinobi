@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.entity.projectile;
 
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,21 +20,21 @@ public class SenbonEntity extends AbstractArrow {
     }
 
     public SenbonEntity(Level worldIn, LivingEntity shooter) {
-        this(NarutoEntities.SENBON.get(), shooter, worldIn);
+        this(ShinobiEntities.SENBON.get(), shooter, worldIn);
     }
 
     public SenbonEntity(EntityType<? extends SenbonEntity> type, LivingEntity shooter, Level worldIn) {
-        super(type, shooter, worldIn, new ItemStack(NarutoItems.SENBON.get()), null);
+        super(type, shooter, worldIn, new ItemStack(ShinobiItems.SENBON.get()), null);
     }
 
     public SenbonEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
-        super(NarutoEntities.SENBON.get(), x, y, z, worldIn, pickupItem, null);
+        super(ShinobiEntities.SENBON.get(), x, y, z, worldIn, pickupItem, null);
         this.pickup = Pickup.ALLOWED;
     }
 
     @Override
     protected SoundEvent getDefaultHitGroundSoundEvent() {
-        return NarutoSounds.NEEDLE_HIT.get();
+        return ShinobiSounds.NEEDLE_HIT.get();
     }
 
     @Override
@@ -44,6 +44,6 @@ public class SenbonEntity extends AbstractArrow {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return new ItemStack(NarutoItems.SENBON.get());
+        return new ItemStack(ShinobiItems.SENBON.get());
     }
 }

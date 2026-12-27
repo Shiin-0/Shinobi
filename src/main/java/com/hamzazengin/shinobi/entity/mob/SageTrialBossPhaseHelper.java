@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.entity.mob;
 
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -33,9 +33,9 @@ final class SageTrialBossPhaseHelper {
     static void playDuelActivationEffects(SageTrialBossEntity boss, @Nullable Player challenger,
                                           Set<ServerPlayer> trackingPlayers) {
         if (boss.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.SAGE_BOSS_ROAR.get(),
+            serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.SAGE_BOSS_ROAR.get(),
                     SoundSource.HOSTILE, 1.35F, 0.98F);
-            serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.JUTSU_CAST.get(),
+            serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.JUTSU_CAST.get(),
                     SoundSource.HOSTILE, 1.1F, 0.90F);
             serverLevel.sendParticles(ParticleTypes.HAPPY_VILLAGER, boss.getX(), boss.getY() + 1.0D, boss.getZ(),
                     20, 0.55D, 0.6D, 0.55D, 0.05D,
@@ -62,7 +62,7 @@ final class SageTrialBossPhaseHelper {
         boss.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 600, 0));
 
         serverLevel.playSound(null, boss.blockPosition(), SoundEvents.TOTEM_USE, SoundSource.HOSTILE, 0.9F, 1.05F);
-        serverLevel.playSound(null, boss.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.2F, 0.9F);
+        serverLevel.playSound(null, boss.blockPosition(), ShinobiSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.2F, 0.9F);
         serverLevel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, boss.getX(), boss.getY() + 1.0D, boss.getZ(),
                 30, 0.8D, 0.7D, 0.8D, 0.18D,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);

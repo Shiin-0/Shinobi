@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.client.renderer.entity;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.ArmoredSusanooLayer;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.SharinganEyesLayer;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.SusanooRibcageLayer;
@@ -59,11 +59,11 @@ public class UchihaGuardianBossRenderer extends HumanoidMobRenderer<
             return;
         }
         super.extractRenderState(entity, state, partialTick);
-        // NINJA_RENDER_DATA_KEY is populated via NarutoRenderEvents.registerRenderStateModifiers after resetRenderData().
+        // NINJA_RENDER_DATA_KEY is populated via ShinobiRenderEvents.registerRenderStateModifiers after resetRenderData().
     }
 
-    public static NarutoRenderEvents.NinjaRenderStateData createBossRenderStateData(int susanooStage) {
-        return new NarutoRenderEvents.NinjaRenderStateData(
+    public static ShinobiRenderEvents.NinjaRenderStateData createBossRenderStateData(int susanooStage) {
+        return new ShinobiRenderEvents.NinjaRenderStateData(
                 susanooStage == UchihaGuardianBossEntity.SUSANOO_STAGE_RIBCAGE,
                 susanooStage >= UchihaGuardianBossEntity.SUSANOO_STAGE_ARMORED,
                 false,

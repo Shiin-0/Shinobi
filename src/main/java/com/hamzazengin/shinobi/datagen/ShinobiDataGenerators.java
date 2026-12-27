@@ -14,7 +14,7 @@ import java.util.Set;
  * Registers server and client data generation providers for NeoForge {@code runData}.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
-public class NarutoDataGenerators {
+public class ShinobiDataGenerators {
 
     @SubscribeEvent
     public static void gatherServerData(GatherDataEvent.Server event) {
@@ -26,12 +26,12 @@ public class NarutoDataGenerators {
                 new RegistrySetBuilder().add(RecipeProvider.asBootstrap(RecipeGen::new)),
                 Set.of(ShinobiMod.MOD_ID)
         ));
-        event.createProvider(NarutoGlobalLootModifierProvider::new);
+        event.createProvider(ShinobiGlobalLootModifierProvider::new);
     }
 
     @SubscribeEvent
     public static void gatherClientData(GatherDataEvent.Client event) {
-        event.createProvider(NarutoItemModelProvider::new);
-        event.createProvider(NarutoBlockStateProvider::new);
+        event.createProvider(ShinobiItemModelProvider::new);
+        event.createProvider(ShinobiBlockStateProvider::new);
     }
 }

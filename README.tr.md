@@ -72,6 +72,14 @@ python3 scripts/checks/check_model_parts.py
 python3 scripts/checks/check_unused_textures.py
 ```
 
+## Mimari ve Geliştirme Araçları
+
+- **Sunucu tarafı C2S doğrulama:** `ServerSecurityValidator`, paket işleyicileri sunucu durumunu değiştirmeden önce tick tabanlı hız sınırlaması (`20` paket / `20` tick), canlı/izleyici olmayan oyuncu kontrolleri ve yetenek kilidi/çakra/bekleme süresi/ilerleme doğrulaması uygular.
+- **Modüler config ve uyumluluk:** Yapılandırma `ShinobiConfig`, `ClientConfigSection`, `ServerPlayerConfigSection`, `ServerCombatWorldConfigSection` ve `ServerSocialConfigSection` sınıflarına ayrılmıştır. Opsiyonel mod entegrasyonları `compat/` altındadır (`ShinobiCompat`, `ShinobiEquipmentBridge`, `CuriosSlotBridge`, `AccessoriesSlotBridge`, `ShinobiJeiPlugin`).
+- **Veri üretimi ve oyun içi rehber:** `datagen/` sağlayıcıları (`ShinobiDataGenerators`, `ShinobiBlockStateProvider`, `ShinobiItemModelProvider`, `ShinobiGlobalLootModifierProvider`, `RecipeGen`) kaynakları üretir; `GuideRepository`, `assets/shinobi/guide/` altındaki Markdown bölümlerini yükler ve önbelleğe alır.
+- **Prosedürel ses araçları:** `scripts/generators/sound_dsp.py` mono 44.1 kHz OGG Vorbis ses efektlerini sentezler; `scripts/checks/check_sounds.py` ise `sounds.json` eşleşmesi ve altyazı tutarlılığını doğrular.
+- **Otomatik kalite hattı:** `scripts/checks/` altındaki 9 Python doğrulama scripti (`./gradlew checkAllAssets`), birim testleri (`./gradlew test`) ve oyun içi `ShinobiModGameTests` GitHub Actions CI üzerinde çalıştırılır.
+
 ## Katkıda Bulunma
 
 [CONTRIBUTING.md](CONTRIBUTING.md), [Davranış Kuralları](CODE_OF_CONDUCT.md) ve [Güvenlik Politikası](SECURITY.md) dosyalarına bakın. Hata ve önerileri [Issues](https://github.com/Shiin-0/Shinobi/issues/new/choose) üzerinden bildirebilirsiniz.

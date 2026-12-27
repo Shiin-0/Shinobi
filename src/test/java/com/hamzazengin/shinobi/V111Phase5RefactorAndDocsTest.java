@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi;
 
 import com.hamzazengin.shinobi.capabilities.data.TrackedMasteryMap;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.mob.AbstractShinobiBossEntity;
 import com.hamzazengin.shinobi.entity.mob.SageTrialBossEntity;
 import com.hamzazengin.shinobi.entity.mob.UchihaGuardianBossEntity;
@@ -28,16 +28,16 @@ class V111Phase5RefactorAndDocsTest {
 
     @Test
     void configDefaultsRemainBackwardCompatibleAfterModularization() {
-        NarutoConfig.resetServerVariablesToDefaults();
-        assertEquals(100.0F, NarutoConfig.startingChakra, 1e-4F);
-        assertEquals(100.0F, NarutoConfig.startingStamina, 1e-4F);
-        assertEquals(64, NarutoConfig.maxGlobalActiveClones);
-        assertEquals(8, NarutoConfig.maxActiveClonesPerPlayer);
-        assertEquals(4, NarutoConfig.squadMaxSize);
-        assertEquals(64.0D, NarutoConfig.squadMissionShareRange, 1e-4D);
-        assertEquals(32.0D, NarutoConfig.duelArenaRadius, 1e-4D);
-        assertFalse(NarutoConfig.autoHideHud);
-        assertEquals(100, NarutoConfig.hudFadeDelayTicks);
+        ShinobiConfig.resetServerVariablesToDefaults();
+        assertEquals(100.0F, ShinobiConfig.startingChakra, 1e-4F);
+        assertEquals(100.0F, ShinobiConfig.startingStamina, 1e-4F);
+        assertEquals(64, ShinobiConfig.maxGlobalActiveClones);
+        assertEquals(8, ShinobiConfig.maxActiveClonesPerPlayer);
+        assertEquals(4, ShinobiConfig.squadMaxSize);
+        assertEquals(64.0D, ShinobiConfig.squadMissionShareRange, 1e-4D);
+        assertEquals(32.0D, ShinobiConfig.duelArenaRadius, 1e-4D);
+        assertFalse(ShinobiConfig.autoHideHud);
+        assertEquals(100, ShinobiConfig.hudFadeDelayTicks);
     }
 
     @Test

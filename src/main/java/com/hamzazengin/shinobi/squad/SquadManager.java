@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.squad;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientSquadSyncPacket;
 import net.minecraft.ChatFormatting;
@@ -139,7 +139,7 @@ public final class SquadManager {
             return false;
         }
         String name = Squad.sanitizeName(rawName);
-        Squad squad = new Squad(UUID.randomUUID(), name, leader.getUUID(), NarutoConfig.squadDefaultFriendlyFire);
+        Squad squad = new Squad(UUID.randomUUID(), name, leader.getUUID(), ShinobiConfig.squadDefaultFriendlyFire);
         data.putSquad(squad);
         saveIfDirty();
         leader.sendSystemMessage(Component.translatable("shinobi.squad.created", squad.getName())
@@ -168,8 +168,8 @@ public final class SquadManager {
                     .withStyle(ChatFormatting.RED));
             return false;
         }
-        if (squad.size() >= NarutoConfig.squadMaxSize) {
-            leader.sendSystemMessage(Component.translatable("shinobi.squad.full", NarutoConfig.squadMaxSize)
+        if (squad.size() >= ShinobiConfig.squadMaxSize) {
+            leader.sendSystemMessage(Component.translatable("shinobi.squad.full", ShinobiConfig.squadMaxSize)
                     .withStyle(ChatFormatting.RED));
             return false;
         }
@@ -179,7 +179,7 @@ public final class SquadManager {
             return false;
         }
 
-        long expiresAt = System.currentTimeMillis() + (NarutoConfig.squadInviteTimeoutSeconds * 1000L);
+        long expiresAt = System.currentTimeMillis() + (ShinobiConfig.squadInviteTimeoutSeconds * 1000L);
         PENDING_INVITES.put(target.getUUID(), new PendingInvite(squad.getSquadId(), leader.getUUID(), squad.getName(), expiresAt));
         leader.sendSystemMessage(Component.translatable("shinobi.squad.invite_sent", target.getName())
                 .withStyle(ChatFormatting.GREEN));
@@ -209,8 +209,8 @@ public final class SquadManager {
                     .withStyle(ChatFormatting.RED));
             return false;
         }
-        if (!squad.addMember(player.getUUID(), NarutoConfig.squadMaxSize)) {
-            player.sendSystemMessage(Component.translatable("shinobi.squad.full", NarutoConfig.squadMaxSize)
+        if (!squad.addMember(player.getUUID(), ShinobiConfig.squadMaxSize)) {
+            player.sendSystemMessage(Component.translatable("shinobi.squad.full", ShinobiConfig.squadMaxSize)
                     .withStyle(ChatFormatting.RED));
             return false;
         }
@@ -385,7 +385,7 @@ public final class SquadManager {
         }
         String ffState = squad.isFriendlyFire() ? "ON" : "OFF";
         player.sendSystemMessage(Component.translatable("shinobi.squad.info",
-                squad.getName(), squad.size(), NarutoConfig.squadMaxSize, ffState)
+                squad.getName(), squad.size(), ShinobiConfig.squadMaxSize, ffState)
                 .withStyle(ChatFormatting.AQUA));
         return true;
     }

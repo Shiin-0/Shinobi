@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hamzazengin.shinobi.block.RotatableDecorativeBlock;
 import com.hamzazengin.shinobi.block.ZabutonCushionBlock;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import net.minecraft.world.level.block.SimpleWaterloggedBlock;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -26,11 +26,11 @@ class FinalQolAndAuditTest {
 
     @Test
     void serverConfigMultipliersDefaultToOne() {
-        NarutoConfig.resetServerVariablesToDefaults();
-        Assertions.assertEquals(1.0F, NarutoConfig.jutsuDamageMultiplier, 0.0001F);
-        Assertions.assertEquals(1.0F, NarutoConfig.chakraRegenMultiplier, 0.0001F);
-        Assertions.assertEquals(1.0F, NarutoConfig.staminaRegenMultiplier, 0.0001F);
-        Assertions.assertTrue(NarutoConfig.jutsuWorldDamage);
+        ShinobiConfig.resetServerVariablesToDefaults();
+        Assertions.assertEquals(1.0F, ShinobiConfig.jutsuDamageMultiplier, 0.0001F);
+        Assertions.assertEquals(1.0F, ShinobiConfig.chakraRegenMultiplier, 0.0001F);
+        Assertions.assertEquals(1.0F, ShinobiConfig.staminaRegenMultiplier, 0.0001F);
+        Assertions.assertTrue(ShinobiConfig.jutsuWorldDamage);
     }
 
     @Test

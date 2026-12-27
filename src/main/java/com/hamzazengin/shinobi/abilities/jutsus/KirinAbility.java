@@ -5,7 +5,7 @@ import com.hamzazengin.shinobi.abilities.JutsuCombatHelper;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -159,7 +159,7 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
         }
 
         // Thunderous boom and electric particles (majestic, fitting, crisp audio)
-        serverLevel.playSound(null, targetBlock, NarutoSounds.KIRIN_STRIKE.get(), SoundSource.WEATHER, 3.5f, 0.85f);
+        serverLevel.playSound(null, targetBlock, ShinobiSounds.KIRIN_STRIKE.get(), SoundSource.WEATHER, 3.5f, 0.85f);
         serverLevel.playSound(null, targetBlock, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 3.5f, 0.75f);
         serverLevel.playSound(null, targetBlock, SoundEvents.TRIDENT_RIPTIDE_3.value(), SoundSource.WEATHER, 1.8f, 0.6f);
         serverLevel.playSound(null, targetBlock, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.4f, 1.1f);

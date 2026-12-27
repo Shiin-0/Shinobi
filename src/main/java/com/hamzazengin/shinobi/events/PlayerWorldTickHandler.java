@@ -6,7 +6,7 @@ import com.hamzazengin.shinobi.capabilities.MissionDefinition;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMission;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
 import com.hamzazengin.shinobi.entity.mob.RogueNinjaEntity;
 import net.minecraft.ChatFormatting;
@@ -166,8 +166,8 @@ final class PlayerWorldTickHandler {
         NinjaRank rank = NinjaRank.fromString(data.getRank());
         boolean spawnAkatsuki = rank.isAtLeast(NinjaRank.CHUNIN) && random.nextFloat() < 0.18F;
         Entity spawned = spawnAkatsuki
-                ? NarutoEntities.AKATSUKI_NINJA.get().create(level, EntitySpawnReason.NATURAL)
-                : NarutoEntities.ROGUE_NINJA.get().create(level, EntitySpawnReason.NATURAL);
+                ? ShinobiEntities.AKATSUKI_NINJA.get().create(level, EntitySpawnReason.NATURAL)
+                : ShinobiEntities.ROGUE_NINJA.get().create(level, EntitySpawnReason.NATURAL);
         if (spawned != null) {
             spawned.snapTo(x + 0.5D, y, z + 0.5D, random.nextFloat() * 360.0F, 0.0F);
             level.addFreshEntity(spawned);

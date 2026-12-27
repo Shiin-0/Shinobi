@@ -8,7 +8,7 @@ import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
@@ -50,7 +50,7 @@ public class BindAndAuraVisualBehavior implements JutsuVisualBehavior {
     private static void tickChidoriBurst(JutsuVisualEffectEntity entity, ServerLevel serverLevel, @Nullable Entity tracked) {
         if (entity.tickCount % 8 == 0) {
             serverLevel.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                    NarutoSounds.CHIDORI_LOOP.get(), SoundSource.PLAYERS, 0.8f, 1.2f);
+                    ShinobiSounds.CHIDORI_LOOP.get(), SoundSource.PLAYERS, 0.8f, 1.2f);
         }
         if (entity.getTargetId() >= 0 && entity.getEffectDamage() > 0.0F) {
             if (!(tracked instanceof LivingEntity fieldOwner) || !fieldOwner.isAlive()) {
@@ -122,7 +122,7 @@ public class BindAndAuraVisualBehavior implements JutsuVisualBehavior {
     private static void tickRasenganSphere(JutsuVisualEffectEntity entity, ServerLevel serverLevel) {
         if (entity.tickCount % 8 == 0) {
             serverLevel.playSound(null, entity.getX(), entity.getY(), entity.getZ(),
-                    NarutoSounds.RASENGAN_LOOP.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
+                    ShinobiSounds.RASENGAN_LOOP.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
         }
     }
 

@@ -5,7 +5,7 @@ import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -84,7 +84,7 @@ public class ShadowStrangleAbility extends Ability implements Ability.Cooldown {
         float baseDamage = this.getDamage(ninjaData);
         int effectDuration = Ability.getScaledDurationTicks(80, mastery, 0.50D);
 
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.SHADOW_STRANGLE.get(), SoundSource.PLAYERS, 1.35f, 0.95f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.SHADOW_STRANGLE.get(), SoundSource.PLAYERS, 1.35f, 0.95f);
 
         AABB searchBox = player.getBoundingBox().inflate(range);
         List<LivingEntity> targets = serverLevel.getEntitiesOfClass(LivingEntity.class, searchBox,

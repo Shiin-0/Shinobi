@@ -9,7 +9,7 @@ import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -132,7 +132,7 @@ public class ArmoredSusanooAbility extends Ability implements Ability.Toggled, A
         }
         Ability conflictAbility = null;
         try {
-            conflictAbility = com.hamzazengin.shinobi.abilities.NarutoAbilities.getAbility(SUSANOO_RIBCAGE_ID);
+            conflictAbility = com.hamzazengin.shinobi.abilities.ShinobiAbilities.getAbility(SUSANOO_RIBCAGE_ID);
         } catch (Throwable ignored) {
             // Non-bootstrapped unit test environment
         }
@@ -193,7 +193,7 @@ public class ArmoredSusanooAbility extends Ability implements Ability.Toggled, A
                     ninjaData.incrementJutsuMastery(reg, false);
                 }
             }
-            serverLevel.playSound(null, player.blockPosition(), NarutoSounds.SUSANOO_ARMOR.get(),
+            serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.SUSANOO_ARMOR.get(),
                     SoundSource.PLAYERS, 1.6f, 0.85f);
             PacketHandler.sendToTrackingAndSelf(new ClientCameraShakePacket(0.95f, 16), player);
             JutsuLightManager.updateLight(serverLevel, player, player.blockPosition().above(),

@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.abilities.jutsus.AmaterasuAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.ByakuganAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.FireballJutsuAbility;
@@ -15,9 +15,9 @@ import com.hamzazengin.shinobi.capabilities.ChakraNatureLogic;
 import com.hamzazengin.shinobi.capabilities.JutsuUnlockRules;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.client.gui.NarutoInGameGUI;
+import com.hamzazengin.shinobi.client.gui.ShinobiInGameGUI;
 import com.hamzazengin.shinobi.client.gui.tabs.JutsuTab;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.ShadowCloneRenderer;
 import com.hamzazengin.shinobi.events.PlayerEvents;
 import net.minecraft.SharedConstants;
@@ -112,7 +112,7 @@ class P2DojutsuAndRinneganTest {
         RinneganAbility rinnegan = new RinneganAbility();
         rinnegan.setRegistryName(RinneganAbility.RINNEGAN_ID);
 
-        assertEquals(RinneganAbility.RINNEGAN_ID, NarutoAbilities.RINNEGAN.getId());
+        assertEquals(RinneganAbility.RINNEGAN_ID, ShinobiAbilities.RINNEGAN.getId());
         assertEquals(Ability.ActivationType.TOGGLE, rinnegan.activationType());
         assertTrue(rinnegan.isDojutsu());
         assertFalse(rinnegan.isWheelEquippable());
@@ -281,29 +281,29 @@ class P2DojutsuAndRinneganTest {
 
         NinjaData data = createAwakenedUchihaKageData();
         // Both rinnegan and sharingan unlocked; cycle: none -> rinnegan -> sharingan -> sharingan (off)
-        assertEquals(RinneganAbility.RINNEGAN_ID, NarutoAbilities.resolveNextDojutsuForCycle(candidates, data));
+        assertEquals(RinneganAbility.RINNEGAN_ID, ShinobiAbilities.resolveNextDojutsuForCycle(candidates, data));
 
         data.getToggleAbilityData().addAbility(RinneganAbility.RINNEGAN_ID);
-        assertEquals(RinneganAbility.RINNEGAN_ID, NarutoAbilities.resolveDojutsuForPlayer(candidates, data));
-        assertEquals(RinneganAbility.SHARINGAN_ID, NarutoAbilities.resolveNextDojutsuForCycle(candidates, data));
+        assertEquals(RinneganAbility.RINNEGAN_ID, ShinobiAbilities.resolveDojutsuForPlayer(candidates, data));
+        assertEquals(RinneganAbility.SHARINGAN_ID, ShinobiAbilities.resolveNextDojutsuForCycle(candidates, data));
 
         data.getToggleAbilityData().clear();
         data.getToggleAbilityData().addAbility(RinneganAbility.SHARINGAN_ID);
-        assertEquals(RinneganAbility.SHARINGAN_ID, NarutoAbilities.resolveNextDojutsuForCycle(candidates, data));
+        assertEquals(RinneganAbility.SHARINGAN_ID, ShinobiAbilities.resolveNextDojutsuForCycle(candidates, data));
 
         // 12-arg constructor preserves false default for hasRinnegan
-        NarutoRenderEvents.NinjaRenderStateData legacyState = new NarutoRenderEvents.NinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData legacyState = new ShinobiRenderEvents.NinjaRenderStateData(
                 false, false, false, true, SharinganAbility.SharinganStage.MANGEKYOU.getTexture(),
                 false, "", false, false, false, false, 0);
         assertFalse(legacyState.hasRinnegan());
 
-        NarutoRenderEvents.NinjaRenderStateData rinneganState = new NarutoRenderEvents.NinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData rinneganState = new ShinobiRenderEvents.NinjaRenderStateData(
                 false, false, false, false, RinneganAbility.RINNEGAN_EYES_TEXTURE,
                 false, "", false, false, false, false, 0, true);
         assertTrue(rinneganState.hasRinnegan());
 
         // ShadowCloneRenderer resolves Rinnegan and suppresses Sharingan/Byakugan
-        NarutoRenderEvents.NinjaRenderStateData cloneRinnegan = ShadowCloneRenderer.createNinjaRenderStateData(
+        ShinobiRenderEvents.NinjaRenderStateData cloneRinnegan = ShadowCloneRenderer.createNinjaRenderStateData(
                 Set.of(ShinobiMod.MOD_ID + ":rinnegan", ShinobiMod.MOD_ID + ":sharingan", ShinobiMod.MOD_ID + ":byakugan"),
                 4, 0, 0, "");
         assertTrue(cloneRinnegan.hasRinnegan());
@@ -318,7 +318,7 @@ class P2DojutsuAndRinneganTest {
         vignetteData.getToggleAbilityData().addAbility(RinneganAbility.SHARINGAN_ID);
         vignetteData.setByakuganActive(true);
         vignetteData.setSharinganActive(true);
-        int[] colors = NarutoInGameGUI.resolveFirstPersonVignetteColors(vignetteData, false, 10.0F);
+        int[] colors = ShinobiInGameGUI.resolveFirstPersonVignetteColors(vignetteData, false, 10.0F);
         assertEquals(1, colors.length);
         float alpha = ((colors[0] >>> 24) & 0xFF) / 255.0F;
         assertTrue(alpha >= 0.08F && alpha <= 0.20F, "Rinnegan vignette alpha should stay gentle, got " + alpha);

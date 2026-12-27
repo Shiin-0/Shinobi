@@ -1,9 +1,9 @@
 package com.hamzazengin.shinobi.entity.projectile;
 
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
@@ -28,12 +28,12 @@ public class ExplosiveKunaiEntity extends KunaiEntity {
     }
 
     public ExplosiveKunaiEntity(Level worldIn, LivingEntity shooter) {
-        super(NarutoEntities.EXPLOSIVE_KUNAI.get(), shooter, worldIn, new ItemStack(NarutoItems.EXPLOSIVE_KUNAI.get()));
+        super(ShinobiEntities.EXPLOSIVE_KUNAI.get(), shooter, worldIn, new ItemStack(ShinobiItems.EXPLOSIVE_KUNAI.get()));
         this.pickup = Pickup.DISALLOWED;
     }
 
     public ExplosiveKunaiEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
-        super(NarutoEntities.EXPLOSIVE_KUNAI.get(), x, y, z, worldIn, pickupItem);
+        super(ShinobiEntities.EXPLOSIVE_KUNAI.get(), x, y, z, worldIn, pickupItem);
         this.pickup = Pickup.DISALLOWED;
     }
 
@@ -61,14 +61,14 @@ public class ExplosiveKunaiEntity extends KunaiEntity {
                 level,
                 blockPos,
                 protectionSource,
-                NarutoConfig.kunaiBlockDamage
+                ShinobiConfig.kunaiBlockDamage
         );
         level.explode(
                 directSource,
                 pos.x,
                 pos.y,
                 pos.z,
-                NarutoConfig.kunaiExplosionRadius,
+                ShinobiConfig.kunaiExplosionRadius,
                 interaction
         );
     }
@@ -93,7 +93,7 @@ public class ExplosiveKunaiEntity extends KunaiEntity {
 
     @Override
     protected SoundEvent getDefaultHitGroundSoundEvent() {
-        return NarutoSounds.KUNAI_THUD.get();
+        return ShinobiSounds.KUNAI_THUD.get();
     }
 
     @Override
@@ -103,6 +103,6 @@ public class ExplosiveKunaiEntity extends KunaiEntity {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return new ItemStack(NarutoItems.EXPLOSIVE_KUNAI.get());
+        return new ItemStack(ShinobiItems.EXPLOSIVE_KUNAI.get());
     }
 }

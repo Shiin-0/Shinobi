@@ -7,9 +7,9 @@ import com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuUser;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -228,9 +228,9 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
     }
 
     private void equipDefaultGear() {
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(NarutoItems.ANBU_TANTO.get()));
-        this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(NarutoItems.HEADBAND_LEAF.get()));
-        this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(NarutoItems.CHUNIN_VEST.get()));
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.ANBU_TANTO.get()));
+        this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ShinobiItems.HEADBAND_LEAF.get()));
+        this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ShinobiItems.CHUNIN_VEST.get()));
         this.setDropChance(EquipmentSlot.MAINHAND, 0.08F);
         this.setDropChance(EquipmentSlot.HEAD, 0.05F);
         this.setDropChance(EquipmentSlot.CHEST, 0.0F);
@@ -277,8 +277,8 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
         }
 
         if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.playSound(null, this.blockPosition(), NarutoSounds.CHUNIN_BOSS_AMBIENT.get(), SoundSource.HOSTILE, 1.3F, 1.05F);
-            serverLevel.playSound(null, this.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.2F, 1.0F);
+            serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.CHUNIN_BOSS_AMBIENT.get(), SoundSource.HOSTILE, 1.3F, 1.05F);
+            serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.2F, 1.0F);
             serverLevel.sendParticles(ParticleTypes.FLAME, this.getX(), this.getY() + 1.0D, this.getZ(),
                     20, 0.45D, 0.5D, 0.45D, 0.06D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
@@ -296,17 +296,17 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return NarutoSounds.CHUNIN_BOSS_AMBIENT.get();
+        return ShinobiSounds.CHUNIN_BOSS_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return NarutoSounds.CHUNIN_BOSS_HURT.get();
+        return ShinobiSounds.CHUNIN_BOSS_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return NarutoSounds.CHUNIN_BOSS_DEATH.get();
+        return ShinobiSounds.CHUNIN_BOSS_DEATH.get();
     }
 
     @Override
@@ -471,7 +471,7 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
         this.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 1));
         this.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 600, 0));
 
-        serverLevel.playSound(null, this.blockPosition(), NarutoSounds.CHUNIN_BOSS_AMBIENT.get(), SoundSource.HOSTILE, 1.35F, 0.92F);
+        serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.CHUNIN_BOSS_AMBIENT.get(), SoundSource.HOSTILE, 1.35F, 0.92F);
 
         Component msg = Component.translatable("naruto.boss.chunin_champion.phase2")
                 .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
@@ -482,7 +482,7 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
 
     private void performChuninShockwave(ServerLevel serverLevel) {
         serverLevel.playSound(null, this.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 1.2F, 1.1F);
-        serverLevel.playSound(null, this.blockPosition(), NarutoSounds.CHIDORI.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+        serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.CHIDORI.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
         serverLevel.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY() + 1.0D, this.getZ(),
                 4, 0.6D, 0.4D, 0.6D, 0.02D,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
@@ -516,7 +516,7 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
         serverLevel.sendParticles(ParticleTypes.CLOUD, this.getX(), this.getY() + 0.2D, this.getZ(),
                 10, 0.25D, 0.1D, 0.25D, 0.04D,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.playSound(null, this.blockPosition(), NarutoSounds.LEAP.get(), SoundSource.HOSTILE, 1.0F, 1.15F);
+        serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.LEAP.get(), SoundSource.HOSTILE, 1.0F, 1.15F);
     }
 
     @Override
@@ -567,7 +567,7 @@ public class ChuninChampionEntity extends PathfinderMob implements NinjaJutsuUse
                 for (int i = 0; i < 5; i++) {
                     data.addRogueNinjaDefeated();
                 }
-                NarutoRegistries.NINJA_PROGRESS_TRIGGER.get().trigger(
+                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get().trigger(
                         killer, NinjaProgressTrigger.Action.DEFEAT_BOSS, "chunin_champion");
             }
         }

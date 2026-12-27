@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.entity.ai;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
 import com.hamzazengin.shinobi.entity.mob.UchihaGuardianBossEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.EarthBulletEntity;
@@ -12,7 +12,7 @@ import com.hamzazengin.shinobi.entity.jutsuprojectile.VacuumSphereEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.WaterBulletEntity;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -210,14 +210,14 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
         // Ranged jutsu: lock global cooldown immediately to prevent same-tick or overlapping casts
         this.state = State.HAND_SEAL_WINDUP;
         this.windupTicksRemaining = Math.max(1, profile.getHandSealWindupTicks());
-        this.strafeDirection = NarutoConfig.aiWindupStrafeEnabled
+        this.strafeDirection = ShinobiConfig.aiWindupStrafeEnabled
                 ? (this.mob.getRandom().nextBoolean() ? 1.0F : -1.0F)
                 : 0.0F;
         this.mob.getJutsuCooldowns().setGlobalJutsuCooldown(
                 profile.getGlobalCooldownTicks() + this.windupTicksRemaining);
 
         this.sendHandSealEffect(serverLevel, target, this.pendingAction);
-        serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.SEAL_A.get(), SoundSource.HOSTILE, 0.9F, 1.05F);
+        serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.SEAL_A.get(), SoundSource.HOSTILE, 0.9F, 1.05F);
     }
 
     @Override
@@ -238,8 +238,8 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
             return;
         }
 
-        if (NarutoConfig.aiWindupStrafeEnabled && this.strafeDirection != 0.0F) {
-            this.mob.getMoveControl().strafe(0.0F, this.strafeDirection * NarutoConfig.aiWindupStrafeSpeed);
+        if (ShinobiConfig.aiWindupStrafeEnabled && this.strafeDirection != 0.0F) {
+            this.mob.getMoveControl().strafe(0.0F, this.strafeDirection * ShinobiConfig.aiWindupStrafeSpeed);
         } else {
             this.mob.getNavigation().stop();
         }
@@ -282,8 +282,8 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
             default -> 1.5D;
         };
         float leadFactor = (this.mob instanceof AkatsukiNinjaEntity || this.mob instanceof UchihaGuardianBossEntity)
-                ? NarutoConfig.aiLeadFactorEliteBoss
-                : NarutoConfig.aiLeadFactorBasicMob;
+                ? ShinobiConfig.aiLeadFactorEliteBoss
+                : ShinobiConfig.aiLeadFactorBasicMob;
         Vec3 dir = NinjaTacticalAIHelper.computeLeadAimDirection(
                 this.mob.getEyePosition(),
                 target.getEyePosition(),
@@ -304,8 +304,8 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
         this.sendHandSealEffect(serverLevel, target, type);
 
         if (type == NinjaJutsuType.FIREBALL) {
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.1F, 0.95F);
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.FIREBALL_CAST.get(), SoundSource.HOSTILE, 1.2F, 0.95F);
+            serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.1F, 0.95F);
+            serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.FIREBALL_CAST.get(), SoundSource.HOSTILE, 1.2F, 0.95F);
             FireballJutsuEntity fireball = new FireballJutsuEntity(this.mob, dir.x, dir.y, dir.z);
             Vec3 spawnPos = this.mob.getEyePosition().add(dir.scale(1.1D));
             fireball.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
@@ -315,8 +315,8 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
                     + (profile.getFireballCooldownJitter() > 0 ? this.mob.getRandom().nextInt(profile.getFireballCooldownJitter()) : 0);
             this.mob.getJutsuCooldowns().trigger(NinjaJutsuType.FIREBALL, cd, profile.getGlobalCooldownTicks());
         } else if (type == NinjaJutsuType.WATER_BULLET) {
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 0.9F, 1.05F);
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.WATER_BULLET_CAST.get(), SoundSource.HOSTILE, 1.25F, 1.0F);
+            serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 0.9F, 1.05F);
+            serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.WATER_BULLET_CAST.get(), SoundSource.HOSTILE, 1.25F, 1.0F);
             WaterBulletEntity bullet = new WaterBulletEntity(serverLevel, this.mob);
             Vec3 spawnPos = this.mob.getEyePosition().add(dir.scale(1.25D));
             bullet.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
@@ -334,8 +334,8 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
                     + (profile.getWaterBulletCooldownJitter() > 0 ? this.mob.getRandom().nextInt(profile.getWaterBulletCooldownJitter()) : 0);
             this.mob.getJutsuCooldowns().trigger(NinjaJutsuType.WATER_BULLET, cd, profile.getGlobalCooldownTicks());
         } else if (type == NinjaJutsuType.EARTH_BULLET) {
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.0F, 0.9F);
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.MUD_WALL_RISE.get(), SoundSource.HOSTILE, 1.1F, 1.0F);
+            serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.0F, 0.9F);
+            serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.MUD_WALL_RISE.get(), SoundSource.HOSTILE, 1.1F, 1.0F);
             EarthBulletEntity bullet = new EarthBulletEntity(serverLevel, this.mob);
             Vec3 spawnPos = this.mob.getEyePosition().add(dir.scale(1.25D));
             bullet.setPos(spawnPos.x, spawnPos.y, spawnPos.z);
@@ -354,7 +354,7 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
                     + (profile.getEarthBulletCooldownJitter() > 0 ? this.mob.getRandom().nextInt(profile.getEarthBulletCooldownJitter()) : 0);
             this.mob.getJutsuCooldowns().trigger(NinjaJutsuType.EARTH_BULLET, cd, profile.getGlobalCooldownTicks());
         } else if (type == NinjaJutsuType.VACUUM_SPHERES) {
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.0F, 1.2F);
+            serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.JUTSU_CAST.get(), SoundSource.HOSTILE, 1.0F, 1.2F);
             serverLevel.playSound(null, this.mob.blockPosition(), SoundEvents.PHANTOM_FLAP, SoundSource.HOSTILE, 1.1F, 1.35F);
             Vec3 spawnPos = this.mob.getEyePosition().add(dir.scale(1.1D));
             Vec3 right = new Vec3(-dir.z, 0.0D, dir.x);
@@ -381,7 +381,7 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
                     + (profile.getVacuumSpheresCooldownJitter() > 0 ? this.mob.getRandom().nextInt(profile.getVacuumSpheresCooldownJitter()) : 0);
             this.mob.getJutsuCooldowns().trigger(NinjaJutsuType.VACUUM_SPHERES, cd, profile.getGlobalCooldownTicks());
         } else if (type == NinjaJutsuType.CHIDORI_SPARK) {
-            serverLevel.playSound(null, this.mob.blockPosition(), NarutoSounds.CHIDORI.get(), SoundSource.HOSTILE, 0.9F, 1.15F);
+            serverLevel.playSound(null, this.mob.blockPosition(), ShinobiSounds.CHIDORI.get(), SoundSource.HOSTILE, 0.9F, 1.15F);
             var effect = com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity.create(
                     serverLevel,
                     this.mob.getX(), this.mob.getY() + 0.9D, this.mob.getZ(),
@@ -457,7 +457,7 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
                 oldPos.x, oldPos.y + 0.9D, oldPos.z,
                 20, 0.3D, 0.5D, 0.3D, 0.04D,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.playSound(null, BlockPos.containing(oldPos), NarutoSounds.CLONE_POOF.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
+        serverLevel.playSound(null, BlockPos.containing(oldPos), ShinobiSounds.CLONE_POOF.get(), SoundSource.HOSTILE, 1.0F, 1.0F);
         this.sendHandSealEffect(serverLevel, target, NinjaJutsuType.KAWARIMI);
 
         this.mob.teleportTo(safePos.x, safePos.y, safePos.z);
@@ -496,7 +496,7 @@ public class NinjaJutsuAttackGoal<T extends PathfinderMob & NinjaJutsuUser> exte
         this.mob.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         this.sendHandSealEffect(serverLevel, target, NinjaJutsuType.MUD_WALL);
 
-        serverLevel.playSound(null, basePos, NarutoSounds.MUD_WALL_RISE.get(), SoundSource.HOSTILE, 1.3F, 0.9F);
+        serverLevel.playSound(null, basePos, ShinobiSounds.MUD_WALL_RISE.get(), SoundSource.HOSTILE, 1.3F, 0.9F);
         serverLevel.playSound(null, basePos, SoundEvents.STONE_PLACE, SoundSource.HOSTILE, 1.5F, 0.75F);
 
         serverLevel.sendParticles(Particles.STONE,

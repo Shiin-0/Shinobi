@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.JutsuCombatHelper;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -111,7 +111,7 @@ public class SharinganAbility extends Ability implements Ability.Toggled, Abilit
         }
         Ability conflictAbility = null;
         try {
-            conflictAbility = com.hamzazengin.shinobi.abilities.NarutoAbilities.getAbility(dojutsuId);
+            conflictAbility = com.hamzazengin.shinobi.abilities.ShinobiAbilities.getAbility(dojutsuId);
         } catch (Throwable ignored) {
             // Non-bootstrapped unit test environment
         }
@@ -288,7 +288,7 @@ public class SharinganAbility extends Ability implements Ability.Toggled, Abilit
             // On initial activation: play crisp, mystical ocular awakening sound
             if (ticksActive == 1) {
                 serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        NarutoSounds.SHARINGAN_ACTIVATE.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.2f, 1.0f);
+                        ShinobiSounds.SHARINGAN_ACTIVATE.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.2f, 1.0f);
                 serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
                         net.minecraft.sounds.SoundEvents.ENCHANTMENT_TABLE_USE, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.7f);
                 serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),

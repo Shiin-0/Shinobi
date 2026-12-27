@@ -6,7 +6,7 @@ Bu bölümde modun temel kaynak yönetimi olan Çakra ve Kondisyon (Stamina) mat
 
 ## Çakra ve Kondisyon (Stamina) Mekaniği
 
-Moddaki tüm jutsular ve ninja hareketleri iki ana kaynaktan beslenir (`NarutoConfig.java` varsayılan değerleri):
+Moddaki tüm jutsular ve ninja hareketleri iki ana kaynaktan beslenir (`ShinobiConfig.java` varsayılan değerleri):
 
 | Özellik | Çakra (Chakra) | Kondisyon (Stamina) |
 | --- | --- | --- |

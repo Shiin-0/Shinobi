@@ -11,7 +11,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Central NeoForge sound event registry for all retained Shinobi gameplay, jutsu, and boss audio.
  */
-public class NarutoSounds {
+public class ShinobiSounds {
 
     public static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, ShinobiMod.MOD_ID);

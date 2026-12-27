@@ -54,7 +54,7 @@ public final class CloneComboCoordinator {
     public static int triggerSynchronizedCloneCombo(@Nullable ServerPlayer owner,
                                                    @Nullable String jutsuPath,
                                                    @Nullable Vec3 aimDirection) {
-        if (!com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboEnabled
+        if (!com.hamzazengin.shinobi.config.ShinobiConfig.cloneSyncComboEnabled
                 || owner == null || !isEligibleJutsu(jutsuPath)
                 || !(owner.level() instanceof ServerLevel serverLevel)) {
             return 0;
@@ -63,9 +63,9 @@ public final class CloneComboCoordinator {
                 ? aimDirection.normalize()
                 : owner.getLookAngle().normalize();
 
-        double radius = com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboRadius;
-        int maxClones = com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboMaxClones;
-        int cooldownTicks = com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboCooldownTicks;
+        double radius = com.hamzazengin.shinobi.config.ShinobiConfig.cloneSyncComboRadius;
+        int maxClones = com.hamzazengin.shinobi.config.ShinobiConfig.cloneSyncComboMaxClones;
+        int cooldownTicks = com.hamzazengin.shinobi.config.ShinobiConfig.cloneSyncComboCooldownTicks;
 
         AABB searchBox = owner.getBoundingBox().inflate(radius);
         List<ShadowCloneEntity> candidates = serverLevel.getEntitiesOfClass(
@@ -100,7 +100,7 @@ public final class CloneComboCoordinator {
                                                   String jutsuPath, Vec3 ownerDir) {
         Vec3 launchDir = resolveCloneAim(clone, ownerDir);
         clone.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, true);
-        float dmgMult = com.hamzazengin.shinobi.config.NarutoConfig.cloneSyncComboDamageMultiplier;
+        float dmgMult = com.hamzazengin.shinobi.config.ShinobiConfig.cloneSyncComboDamageMultiplier;
 
         switch (jutsuPath) {
             case "fireball" -> {
@@ -122,7 +122,7 @@ public final class CloneComboCoordinator {
                 water.alignRotationToMovement();
                 level.addFreshEntity(water);
                 level.playSound(null, clone.getX(), clone.getY(), clone.getZ(),
-                        com.hamzazengin.shinobi.sounds.NarutoSounds.WATER_BULLET_CAST.get(), SoundSource.PLAYERS, 0.8F, 1.12F);
+                        com.hamzazengin.shinobi.sounds.ShinobiSounds.WATER_BULLET_CAST.get(), SoundSource.PLAYERS, 0.8F, 1.12F);
             }
             case "wind_breaker" -> {
                 AABB hitBox = clone.getBoundingBox().inflate(5.0D);

@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.capabilities;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -130,7 +130,7 @@ public final class SageModeHelper {
         if (player == null) {
             return false;
         }
-        return player.getItemBySlot(EquipmentSlot.CHEST).getItem() == NarutoItems.SAGE_CLOAK.get();
+        return player.getItemBySlot(EquipmentSlot.CHEST).getItem() == ShinobiItems.SAGE_CLOAK.get();
     }
 
     public static float getBaseNatureEnergyGainPerTick(int stage) {

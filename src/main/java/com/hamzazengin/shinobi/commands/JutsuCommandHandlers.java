@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.commands;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper;
@@ -29,7 +29,7 @@ final class JutsuCommandHandlers {
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
-        Ability ability = NarutoAbilities.getAbility(loc);
+        Ability ability = ShinobiAbilities.getAbility(loc);
         if (ability == null) {
             source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", loc.toString()));
             return 0;
@@ -63,8 +63,8 @@ final class JutsuCommandHandlers {
     static int listJutsus(CommandSourceStack source) {
         source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.list.header")
                 .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD), false);
-        for (Identifier abilityId : NarutoAbilities.getAllAbilityIds()) {
-            Ability a = NarutoAbilities.getAbility(abilityId);
+        for (Identifier abilityId : ShinobiAbilities.getAllAbilityIds()) {
+            Ability a = ShinobiAbilities.getAbility(abilityId);
             if (a == null) {
                 continue;
             }
@@ -92,7 +92,7 @@ final class JutsuCommandHandlers {
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
-        Ability ability = NarutoAbilities.getAbility(loc);
+        Ability ability = ShinobiAbilities.getAbility(loc);
         if (ability == null) {
             source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", loc.toString()));
             return 0;
@@ -110,7 +110,7 @@ final class JutsuCommandHandlers {
     static int unlockAllJutsus(CommandSourceStack source, Collection<ServerPlayer> players) {
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-            for (Identifier abilityId : NarutoAbilities.getAllAbilityIds()) {
+            for (Identifier abilityId : ShinobiAbilities.getAllAbilityIds()) {
                 data.unlockAbility(abilityId);
             }
             source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.unlock.all",
@@ -126,7 +126,7 @@ final class JutsuCommandHandlers {
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
-        if (!NarutoCommandHandlers.isValidJutsu(loc)) {
+        if (!ShinobiCommandHandlers.isValidJutsu(loc)) {
             source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", loc.toString()));
             return 0;
         }
@@ -157,7 +157,7 @@ final class JutsuCommandHandlers {
             return;
         }
         for (Identifier activeId : toggleData.getAbilitiesSnapshot()) {
-            Ability activeAbility = NarutoAbilities.getAbility(activeId);
+            Ability activeAbility = ShinobiAbilities.getAbility(activeId);
             if (activeAbility != null && !data.isAbilityUnlocked(activeAbility)) {
                 toggleData.removeAbilityEnded(player, data, activeAbility);
             }
@@ -165,8 +165,8 @@ final class JutsuCommandHandlers {
     }
 
     static int setJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId, int amount) {
-        Identifier jutsuId = NarutoCommandHandlers.resolveJutsuId(rawJutsuId);
-        if (!NarutoCommandHandlers.isValidJutsu(jutsuId)) {
+        Identifier jutsuId = ShinobiCommandHandlers.resolveJutsuId(rawJutsuId);
+        if (!ShinobiCommandHandlers.isValidJutsu(jutsuId)) {
             source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu",
                             jutsuId != null ? jutsuId.toString() : String.valueOf(rawJutsuId))
                     .withStyle(ChatFormatting.RED));
@@ -183,8 +183,8 @@ final class JutsuCommandHandlers {
     }
 
     static int addJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId, int amount) {
-        Identifier jutsuId = NarutoCommandHandlers.resolveJutsuId(rawJutsuId);
-        if (!NarutoCommandHandlers.isValidJutsu(jutsuId)) {
+        Identifier jutsuId = ShinobiCommandHandlers.resolveJutsuId(rawJutsuId);
+        if (!ShinobiCommandHandlers.isValidJutsu(jutsuId)) {
             source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu",
                             jutsuId != null ? jutsuId.toString() : String.valueOf(rawJutsuId))
                     .withStyle(ChatFormatting.RED));
@@ -201,8 +201,8 @@ final class JutsuCommandHandlers {
     }
 
     static int getJutsuMastery(CommandSourceStack source, Collection<ServerPlayer> players, Identifier rawJutsuId) {
-        Identifier jutsuId = NarutoCommandHandlers.resolveJutsuId(rawJutsuId);
-        if (!NarutoCommandHandlers.isValidJutsu(jutsuId)) {
+        Identifier jutsuId = ShinobiCommandHandlers.resolveJutsuId(rawJutsuId);
+        if (!ShinobiCommandHandlers.isValidJutsu(jutsuId)) {
             source.sendFailure(Component.translatable("shinobi.command.mastery.invalid_jutsu",
                             jutsuId != null ? jutsuId.toString() : String.valueOf(rawJutsuId))
                     .withStyle(ChatFormatting.RED));

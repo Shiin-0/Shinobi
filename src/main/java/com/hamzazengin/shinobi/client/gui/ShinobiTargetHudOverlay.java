@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.client.gui;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.compat.ShinobiCompat;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.mob.ChuninChampionEntity;
 import com.hamzazengin.shinobi.entity.mob.SageTrialBossEntity;
 import com.hamzazengin.shinobi.entity.mob.UchihaGuardianBossEntity;
@@ -89,18 +89,18 @@ public final class ShinobiTargetHudOverlay {
     /**
      * Computes the vertical HUD offset for {@code pos} given the number of visible boss bars.
      */
-    public static int computeBossBarYOffset(NarutoConfig.MobHudPosition pos, int visibleBossBars) {
+    public static int computeBossBarYOffset(ShinobiConfig.MobHudPosition pos, int visibleBossBars) {
         return ShinobiTargetInfoFormatter.computeHudY(
-                pos != null ? pos : NarutoConfig.MobHudPosition.TOP_LEFT,
+                pos != null ? pos : ShinobiConfig.MobHudPosition.TOP_LEFT,
                 Math.max(0, visibleBossBars)
         );
     }
 
     public static void render(GuiGraphicsExtractor guiGraphics) {
-        boolean enabled = NarutoConfig.mobHealthHudEnabled && NarutoConfig.showTargetInfoHud;
+        boolean enabled = ShinobiConfig.mobHealthHudEnabled && ShinobiConfig.showTargetInfoHud;
         if (!ShinobiCompat.shouldShowBuiltInTargetHud(
                 enabled,
-                NarutoConfig.hideTargetHudIfExternalLoaded,
+                ShinobiConfig.hideTargetHudIfExternalLoaded,
                 ShinobiCompat.hasExternalTargetHud())) {
             clear();
             return;
@@ -112,7 +112,7 @@ public final class ShinobiTargetHudOverlay {
         }
 
         long nowMs = System.nanoTime() / 1_000_000L;
-        LivingEntity target = findTarget(mc, NarutoConfig.targetInfoMaxDistance);
+        LivingEntity target = findTarget(mc, ShinobiConfig.targetInfoMaxDistance);
 
         float alpha = 1.0F;
         if (target != null) {
@@ -128,13 +128,13 @@ public final class ShinobiTargetHudOverlay {
             return;
         }
 
-        NarutoConfig.MobHudPosition pos = NarutoConfig.mobHealthHudPosition != null
-                ? NarutoConfig.mobHealthHudPosition
-                : NarutoConfig.MobHudPosition.TOP_LEFT;
+        ShinobiConfig.MobHudPosition pos = ShinobiConfig.mobHealthHudPosition != null
+                ? ShinobiConfig.mobHealthHudPosition
+                : ShinobiConfig.MobHudPosition.TOP_LEFT;
         int activeBossBars = getTrackedBossBarCount();
 
         // In TOP_CENTER mode, hide duplicate bar if the target already displays a Boss Bar.
-        if (pos == NarutoConfig.MobHudPosition.TOP_CENTER && activeBossBars > 0 && isBossBarEntity(lastTarget)) {
+        if (pos == ShinobiConfig.MobHudPosition.TOP_CENTER && activeBossBars > 0 && isBossBarEntity(lastTarget)) {
             return;
         }
 

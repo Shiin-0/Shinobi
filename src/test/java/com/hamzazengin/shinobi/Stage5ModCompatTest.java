@@ -6,7 +6,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hamzazengin.shinobi.compat.ShinobiCompat;
 import com.hamzazengin.shinobi.compat.ShinobiEquipmentBridge;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.DisplayName;
@@ -79,8 +79,8 @@ class Stage5ModCompatTest {
     @Test
     @DisplayName("Anti-stacking enforces single Kage hat, max head bonus, and extra-slot nameplate hiding")
     void antiStackingAndNameplateRules() {
-        Item vanillaKage = NarutoItems.KAGE_HAT.get();
-        Item extraRaikage = NarutoItems.RAIKAGE_HAT.get();
+        Item vanillaKage = ShinobiItems.KAGE_HAT.get();
+        Item extraRaikage = ShinobiItems.RAIKAGE_HAT.get();
         Item plainHead = Items.IRON_HELMET;
 
         assertEquals(vanillaKage,
@@ -98,17 +98,17 @@ class Stage5ModCompatTest {
         assertEquals(0.09F,
                 ShinobiEquipmentBridge.computeCappedHeadBonus(0.0F, List.of(0.09F)), 1.0E-5F);
 
-        Item mask = NarutoItems.RED_ANBU_MASK.get();
+        Item mask = ShinobiItems.RED_ANBU_MASK.get();
         assertTrue(ShinobiEquipmentBridge.anyHidesNameplate(mask, List.of(), item -> item == mask));
         assertTrue(ShinobiEquipmentBridge.anyHidesNameplate(plainHead, List.of(mask), item -> item == mask));
         assertFalse(ShinobiEquipmentBridge.anyHidesNameplate(plainHead, List.of(Items.STICK), item -> item == mask));
     }
 
     @Test
-    @DisplayName("Curios and Accessories tags reference valid NarutoItems and cover Kage hats, masks, headbands, and belts")
+    @DisplayName("Curios and Accessories tags reference valid ShinobiItems and cover Kage hats, masks, headbands, and belts")
     void curiosAndAccessoriesTagsAreCompleteAndValid() throws IOException {
         String itemsSource = Files.readString(
-                Path.of("src/main/java/com/hamzazengin/shinobi/item/NarutoItems.java"), StandardCharsets.UTF_8);
+                Path.of("src/main/java/com/hamzazengin/shinobi/item/ShinobiItems.java"), StandardCharsets.UTF_8);
 
         Set<String> curiosHead = readTagValues(Path.of("src/main/resources/data/curios/tags/item/head.json"));
         Set<String> accessoriesHat = readTagValues(Path.of("src/main/resources/data/accessories/tags/item/hat.json"));
@@ -125,12 +125,12 @@ class Stage5ModCompatTest {
         for (String id : curiosHead) {
             String path = id.substring(id.indexOf(':') + 1);
             assertTrue(itemsSource.contains("\"" + path + "\""),
-                    "Tag entry missing from NarutoItems: " + id);
+                    "Tag entry missing from ShinobiItems: " + id);
         }
         for (String id : curiosBelt) {
             String path = id.substring(id.indexOf(':') + 1);
             assertTrue(itemsSource.contains("\"" + path + "\""),
-                    "Tag entry missing from NarutoItems: " + id);
+                    "Tag entry missing from ShinobiItems: " + id);
         }
     }
 

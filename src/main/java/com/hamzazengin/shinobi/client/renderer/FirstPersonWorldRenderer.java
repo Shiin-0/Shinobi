@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.renderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.toggleabilitydata.ToggleAbilityData;
@@ -76,15 +76,15 @@ public class FirstPersonWorldRenderer {
         }
         ToggleAbilityData toggleData = ninjaData.getToggleAbilityData();
         boolean hasSusanoo = toggleData != null
-                && toggleData.hasToggleAbility(NarutoAbilities.SUSANOO_RIBCAGE.getId());
+                && toggleData.hasToggleAbility(ShinobiAbilities.SUSANOO_RIBCAGE.getId());
         boolean hasArmoredSusanoo = toggleData != null
-                && toggleData.hasToggleAbility(NarutoAbilities.ARMORED_SUSANOO.getId());
+                && toggleData.hasToggleAbility(ShinobiAbilities.ARMORED_SUSANOO.getId());
         boolean hasEightGatesDeath = ninjaData.isEighthGateActive()
-                || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.EIGHT_GATES_DEATH.getId()));
+                || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.EIGHT_GATES_DEATH.getId()));
         boolean hasEightGates = ninjaData.isEightGatesActive() || hasEightGatesDeath
-                || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.EIGHT_GATES.getId()));
+                || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.EIGHT_GATES.getId()));
         boolean hasWaterWalk = ninjaData.isWaterWalkActive()
-                || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.WATER_WALK.getId()));
+                || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.WATER_WALK.getId()));
         return new FirstPersonAuraState(hasSusanoo, hasArmoredSusanoo, hasEightGates, hasEightGatesDeath, hasWaterWalk);
     }
 
@@ -108,13 +108,13 @@ public class FirstPersonWorldRenderer {
             EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
             if (modelSet != null) {
                 if (susanooModel == null) {
-                    susanooModel = new SusanooRibcageModel(modelSet.bakeLayer(NarutoRenderEvents.SUSANOO_RIBCAGE_LAYER));
+                    susanooModel = new SusanooRibcageModel(modelSet.bakeLayer(ShinobiRenderEvents.SUSANOO_RIBCAGE_LAYER));
                 }
                 if (armoredSusanooModel == null) {
                     armoredSusanooModel = new ArmoredSusanooModel(modelSet.bakeLayer(ArmoredSusanooModel.LAYER_LOCATION));
                 }
                 if (gatesAuraModel == null) {
-                    gatesAuraModel = new EightGatesAuraModel(modelSet.bakeLayer(NarutoRenderEvents.EIGHT_GATES_AURA_LAYER));
+                    gatesAuraModel = new EightGatesAuraModel(modelSet.bakeLayer(ShinobiRenderEvents.EIGHT_GATES_AURA_LAYER));
                 }
             }
         }
@@ -122,7 +122,7 @@ public class FirstPersonWorldRenderer {
 
     @SubscribeEvent
     public static void onSubmitCustomGeometry(SubmitCustomGeometryEvent event) {
-        if (!com.hamzazengin.shinobi.config.NarutoConfig.enableFirstPersonJutsu) {
+        if (!com.hamzazengin.shinobi.config.ShinobiConfig.enableFirstPersonJutsu) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();

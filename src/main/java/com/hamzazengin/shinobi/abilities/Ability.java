@@ -5,9 +5,9 @@ import com.hamzazengin.shinobi.capabilities.ChakraNatureLogic;
 import com.hamzazengin.shinobi.capabilities.CooldownTickEvent;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.events.PlayerEvents;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -210,7 +210,7 @@ public abstract class Ability {
             return this.registryName;
         }
         try {
-            for (var entry : NarutoAbilities.ABILITY.getEntries()) {
+            for (var entry : ShinobiAbilities.ABILITY.getEntries()) {
                 if (entry.isBound() && entry.get() == this) {
                     this.registryName = entry.getId();
                     return this.registryName;
@@ -401,7 +401,7 @@ public abstract class Ability {
     }
 
     public float getDamage(int mastery) {
-        return getDamage() * getPowerMultiplier(mastery) * Math.max(0.0F, NarutoConfig.jutsuDamageMultiplier);
+        return getDamage() * getPowerMultiplier(mastery) * Math.max(0.0F, ShinobiConfig.jutsuDamageMultiplier);
     }
 
     /**
@@ -414,7 +414,7 @@ public abstract class Ability {
 
     public float getDamage(@Nullable INinjaData ninjaData) {
         if (ninjaData == null) {
-            return getDamage() * Math.max(0.0F, NarutoConfig.jutsuDamageMultiplier);
+            return getDamage() * Math.max(0.0F, ShinobiConfig.jutsuDamageMultiplier);
         }
         float damage = getDamage(ninjaData.getAbilityMastery(this));
         if (matchesNatureAffinity(ninjaData)) {
@@ -587,7 +587,7 @@ public abstract class Ability {
 
     @Nullable
     public SoundEvent castingSound() {
-        return NarutoSounds.JUTSU_CAST.get();
+        return ShinobiSounds.JUTSU_CAST.get();
     }
 
     public String getTranslationKey() {

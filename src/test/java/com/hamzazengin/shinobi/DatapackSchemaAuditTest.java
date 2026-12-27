@@ -8,7 +8,7 @@ import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.hamzazengin.shinobi.abilities.JutsuDataManager;
 import com.hamzazengin.shinobi.advancements.NinjaProgressTrigger;
-import com.hamzazengin.shinobi.loot.AddNarutoLootModifier;
+import com.hamzazengin.shinobi.loot.AddShinobiLootModifier;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.triggers.Criterion;
@@ -300,9 +300,9 @@ public class DatapackSchemaAuditTest {
                     modifierFile.getFileName() + " must use shinobi:add_naruto_loot");
             Assertions.assertFalse(modObj.has("conditions"),
                     modifierFile.getFileName() + " should not use legacy 'conditions' array in NeoForge 26.3");
-            DataResult<AddNarutoLootModifier> result = AddNarutoLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, modObj);
+            DataResult<AddShinobiLootModifier> result = AddShinobiLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, modObj);
             Assertions.assertTrue(result.result().isPresent(),
-                    "Failed to decode AddNarutoLootModifier " + modifierFile.getFileName() + ": "
+                    "Failed to decode AddShinobiLootModifier " + modifierFile.getFileName() + ": "
                             + result.error().map(DataResult.Error::message).orElse(""));
         }
     }

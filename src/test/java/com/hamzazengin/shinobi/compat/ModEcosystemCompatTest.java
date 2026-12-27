@@ -27,7 +27,7 @@ class ModEcosystemCompatTest {
     );
 
     private Set<String> extractRegisteredItemIds() throws IOException {
-        String source = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/item/NarutoItems.java"));
+        String source = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/item/ShinobiItems.java"));
         Set<String> ids = new HashSet<>();
         Matcher direct = Pattern.compile("registerItem\\(\\s*\"([^\"]+)\"").matcher(source);
         while (direct.find()) {

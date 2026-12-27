@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import net.minecraft.ChatFormatting;
@@ -217,7 +217,7 @@ public class RinneganAbility extends Ability implements Ability.Toggled, Ability
         }
         Ability conflictAbility = null;
         try {
-            conflictAbility = NarutoAbilities.getAbility(dojutsuId);
+            conflictAbility = ShinobiAbilities.getAbility(dojutsuId);
         } catch (Throwable ignored) {
             // Non-bootstrapped unit test environment
         }

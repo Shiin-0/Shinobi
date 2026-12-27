@@ -1,12 +1,12 @@
 package com.hamzazengin.shinobi.entity.projectile;
 
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.mob.ShinobiVillagerEntity;
 import com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import com.hamzazengin.shinobi.network.s2c.ClientFlashEffectPacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import com.hamzazengin.shinobi.util.TemporaryLightManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -57,20 +57,20 @@ public class FlashBombEntity extends ThrowableItemProjectile {
     }
 
     public FlashBombEntity(Level level, LivingEntity shooter) {
-        super(NarutoEntities.FLASH_BOMB.get(), shooter, level, new ItemStack(NarutoItems.FLASH_BOMB.get()));
+        super(ShinobiEntities.FLASH_BOMB.get(), shooter, level, new ItemStack(ShinobiItems.FLASH_BOMB.get()));
     }
 
     public FlashBombEntity(Level level, LivingEntity shooter, ItemStack stack) {
-        super(NarutoEntities.FLASH_BOMB.get(), shooter, level, stack);
+        super(ShinobiEntities.FLASH_BOMB.get(), shooter, level, stack);
     }
 
     public FlashBombEntity(Level level, double x, double y, double z) {
-        super(NarutoEntities.FLASH_BOMB.get(), x, y, z, level, new ItemStack(NarutoItems.FLASH_BOMB.get()));
+        super(ShinobiEntities.FLASH_BOMB.get(), x, y, z, level, new ItemStack(ShinobiItems.FLASH_BOMB.get()));
     }
 
     @Override
     protected Item getDefaultItem() {
-        return NarutoItems.FLASH_BOMB.get();
+        return ShinobiItems.FLASH_BOMB.get();
     }
 
     public static Vec3 computeFlashOrigin(Vec3 fallbackPos, HitResult result) {
@@ -164,7 +164,7 @@ public class FlashBombEntity extends ThrowableItemProjectile {
             }
 
             // Ear-safe Hikaridama flash burst
-            serverLevel.playSound(null, impactPos, NarutoSounds.FLASH_BOMB_DETONATE.get(), SoundSource.PLAYERS, 1.85F, 1.0F);
+            serverLevel.playSound(null, impactPos, ShinobiSounds.FLASH_BOMB_DETONATE.get(), SoundSource.PLAYERS, 1.85F, 1.0F);
 
             // Radiant flash + spark burst particles
             serverLevel.sendParticles(ColorParticleOption.create(ParticleTypes.FLASH, 0xFFFFFFFF),

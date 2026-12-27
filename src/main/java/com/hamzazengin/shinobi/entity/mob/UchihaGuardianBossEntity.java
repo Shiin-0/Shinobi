@@ -12,9 +12,9 @@ import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuUser;
 import com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper;
 import com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
@@ -291,7 +291,7 @@ public class UchihaGuardianBossEntity extends AbstractShinobiBossEntity {
     }
 
     private void equipDefaultGear() {
-        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(NarutoItems.GUNBAI_UCHIWA.get()));
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.GUNBAI_UCHIWA.get()));
         this.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
     }
 
@@ -327,17 +327,17 @@ public class UchihaGuardianBossEntity extends AbstractShinobiBossEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return NarutoSounds.UCHIHA_BOSS_AMBIENT.get();
+        return ShinobiSounds.UCHIHA_BOSS_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return NarutoSounds.UCHIHA_BOSS_HURT.get();
+        return ShinobiSounds.UCHIHA_BOSS_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return NarutoSounds.UCHIHA_BOSS_DEATH.get();
+        return ShinobiSounds.UCHIHA_BOSS_DEATH.get();
     }
 
     @Override
@@ -639,7 +639,7 @@ public class UchihaGuardianBossEntity extends AbstractShinobiBossEntity {
                 }
                 winner.sendSystemMessage(victoryMsg);
                 winner.sendOverlayMessage(victoryMsg);
-                NarutoRegistries.NINJA_PROGRESS_TRIGGER.get().trigger(
+                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get().trigger(
                         winner, NinjaProgressTrigger.Action.DEFEAT_BOSS, "uchiha_boss");
                 SageTrialBossEntity.notifyBossDefeatMissionProgress(winner, data);
             }

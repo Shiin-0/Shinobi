@@ -7,7 +7,7 @@ import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.client.gui.ChakraAndStaminaGUI;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.network.c2s.ServerDodgePacket;
 import com.hamzazengin.shinobi.network.c2s.ServerDoubleJumpPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerWallJumpPacket;
@@ -78,7 +78,7 @@ public class DodgeInputHandler {
             releasedJumpInAir = true;
         }
 
-        long windowMs = NarutoConfig.dodgeDoubleTapWindowMs;
+        long windowMs = ShinobiConfig.dodgeDoubleTapWindowMs;
         long now = System.currentTimeMillis();
 
         if (leftDown && !wasLeftDown) {
@@ -132,7 +132,7 @@ public class DodgeInputHandler {
         boolean inFluid = player.isInWater() || player.isInLava();
         boolean creativeFlying = player.getAbilities().mayfly && player.getAbilities().flying;
         if (!DoubleJumpHelper.isEligibleIgnoringStamina(
-                NarutoConfig.doubleJumpEnabled,
+                ShinobiConfig.doubleJumpEnabled,
                 onGround,
                 onWaterSurface,
                 onWall,
@@ -147,7 +147,7 @@ public class DodgeInputHandler {
         }
 
         INinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-        float requiredStamina = player.isCreative() ? 0.0F : Math.max(0.0F, NarutoConfig.doubleJumpStaminaCost);
+        float requiredStamina = player.isCreative() ? 0.0F : Math.max(0.0F, ShinobiConfig.doubleJumpStaminaCost);
         if (!player.isCreative() && (data == null || data.getStamina() < requiredStamina)) {
             com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.show(
                     net.minecraft.network.chat.Component.translatable(
@@ -170,7 +170,7 @@ public class DodgeInputHandler {
         if (!onSurface) {
             return;
         }
-        if (NarutoConfig.dodgeFovPulseEnabled) {
+        if (ShinobiConfig.dodgeFovPulseEnabled) {
             triggerFovPulse();
         }
         ClientPacketDistributor.sendToServer(new ServerDodgePacket(direction.ordinal()));
@@ -178,10 +178,10 @@ public class DodgeInputHandler {
 
     @SubscribeEvent
     public static void onComputeFov(ViewportEvent.ComputeFov event) {
-        if (fovPulseTicks <= 0 || !NarutoConfig.dodgeFovPulseEnabled) {
+        if (fovPulseTicks <= 0 || !ShinobiConfig.dodgeFovPulseEnabled) {
             return;
         }
         float progress = (float) fovPulseTicks / (float) FOV_PULSE_TOTAL_TICKS;
-        event.setFOV(event.getFOV() * (1.0F + NarutoConfig.dodgeFovPulseStrength * progress));
+        event.setFOV(event.getFOV() * (1.0F + ShinobiConfig.dodgeFovPulseStrength * progress));
     }
 }

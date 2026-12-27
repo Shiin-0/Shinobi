@@ -5,7 +5,7 @@ import com.hamzazengin.shinobi.advancements.NinjaProgressTrigger;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.network.ServerSecurityValidator;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -67,7 +67,7 @@ public class ServerSelectClanPacket implements CustomPacketPayload {
 
             ninjaData.setClan(msg.clanId);
             ninjaData.setClanLocked(true);
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(player, NinjaProgressTrigger.Action.SELECT_CLAN, msg.clanId.getPath());
 
             player.sendSystemMessage(Component.translatable("clan.shinobi.chosen",

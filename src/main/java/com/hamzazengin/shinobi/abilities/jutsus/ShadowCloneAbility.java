@@ -2,11 +2,11 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.ShadowCloneTracker;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -18,7 +18,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Shadow Clone Jutsu (Kage Bunshin no Jutsu).
  * Spawns physical clones that attack enemies and vanish when defeated,
- * bounded by {@link NarutoConfig#maxActiveClonesPerPlayer} via FIFO eviction.
+ * bounded by {@link ShinobiConfig#maxActiveClonesPerPlayer} via FIFO eviction.
  */
 public class ShadowCloneAbility extends Ability implements Ability.Cooldown {
 
@@ -66,13 +66,13 @@ public class ShadowCloneAbility extends Ability implements Ability.Cooldown {
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        int maxActiveClones = Math.max(1, NarutoConfig.maxActiveClonesPerPlayer);
+        int maxActiveClones = Math.max(1, ShinobiConfig.maxActiveClonesPerPlayer);
         int count = Math.min(getCloneCount(mastery), maxActiveClones);
         int lifespan = getCloneLifespan(mastery);
 
         // FIFO eviction: clear oldest active clones so total active clones for this player and server never exceed limits.
         ShadowCloneTracker.enforceLimitForNewSpawn(player.getUUID(), count, maxActiveClones);
-        ShadowCloneTracker.enforceGlobalLimitForNewSpawn(count, Math.max(1, NarutoConfig.maxGlobalActiveClones));
+        ShadowCloneTracker.enforceGlobalLimitForNewSpawn(count, Math.max(1, ShinobiConfig.maxGlobalActiveClones));
 
         float yaw = player.getYRot();
         double radius = count > 1 ? 3.2D : 2.2D;
@@ -95,7 +95,7 @@ public class ShadowCloneAbility extends Ability implements Ability.Cooldown {
             double spawnY = player.getY();
             double spawnZ = player.getZ() + Math.cos(angle) * radius;
 
-            ShadowCloneEntity clone = new ShadowCloneEntity(NarutoEntities.SHADOW_CLONE.get(), serverLevel);
+            ShadowCloneEntity clone = new ShadowCloneEntity(ShinobiEntities.SHADOW_CLONE.get(), serverLevel);
             clone.snapTo(spawnX, spawnY, spawnZ, yaw, player.getXRot());
             clone.setOwner(player);
             clone.setMaxLifespan(lifespan);
@@ -117,6 +117,6 @@ public class ShadowCloneAbility extends Ability implements Ability.Cooldown {
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
 
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.CLONE_POOF.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.CLONE_POOF.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
     }
 }

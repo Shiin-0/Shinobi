@@ -1,10 +1,10 @@
 package com.hamzazengin.shinobi.client.renderer;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.abilities.jutsus.RinneganAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
-import com.hamzazengin.shinobi.block.NarutoBlockEntities;
+import com.hamzazengin.shinobi.block.ShinobiBlockEntities;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.toggleabilitydata.ToggleAbilityData;
@@ -76,9 +76,9 @@ import com.hamzazengin.shinobi.client.renderer.entity.layers.ByakugoSealLayer;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.JutsuHandAuraLayer;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.SharinganEyesLayer;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.SusanooRibcageLayer;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorItem;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorItem;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.Model;
@@ -115,7 +115,7 @@ import java.util.List;
  * resource reload listener, and custom 3D armor {@link IClientItemExtensions}.
  */
 @EventBusSubscriber(value = Dist.CLIENT, modid = ShinobiMod.MOD_ID)
-public class NarutoRenderEvents {
+public class ShinobiRenderEvents {
 
     public static final ContextKey<NinjaRenderStateData> NINJA_RENDER_DATA_KEY =
             new ContextKey<>(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "ninja_render_data"));
@@ -171,18 +171,18 @@ public class NarutoRenderEvents {
 
             ToggleAbilityData toggleData = data.getToggleAbilityData();
             boolean hasSusanoo = toggleData != null
-                    && toggleData.hasToggleAbility(NarutoAbilities.SUSANOO_RIBCAGE.getId());
+                    && toggleData.hasToggleAbility(ShinobiAbilities.SUSANOO_RIBCAGE.getId());
             boolean hasArmoredSusanoo = toggleData != null
-                    && toggleData.hasToggleAbility(NarutoAbilities.ARMORED_SUSANOO.getId());
+                    && toggleData.hasToggleAbility(ShinobiAbilities.ARMORED_SUSANOO.getId());
             boolean hasByakugo = toggleData != null
-                    && toggleData.hasToggleAbility(NarutoAbilities.BYAKUGO_SEAL.getId());
+                    && toggleData.hasToggleAbility(ShinobiAbilities.BYAKUGO_SEAL.getId());
 
             boolean hasRinnegan = toggleData != null
-                    && toggleData.hasToggleAbility(NarutoAbilities.RINNEGAN.getId());
+                    && toggleData.hasToggleAbility(ShinobiAbilities.RINNEGAN.getId());
             boolean hasSharingan = !hasRinnegan && (data.isSharinganActive()
-                    || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.SHARINGAN.getId())));
+                    || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.SHARINGAN.getId())));
             boolean hasByakugan = !hasRinnegan && !hasSharingan && (data.isByakuganActive()
-                    || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.BYAKUGAN.getId())));
+                    || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.BYAKUGAN.getId())));
 
             Identifier eyeTexture = null;
             if (hasRinnegan) {
@@ -194,15 +194,15 @@ public class NarutoRenderEvents {
 
             String handJutsu = data.getActiveHandJutsuTicks() > 0 ? data.getActiveHandJutsu() : "";
             boolean hasEightGatesDeath = data.isEighthGateActive()
-                    || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.EIGHT_GATES_DEATH.getId()));
+                    || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.EIGHT_GATES_DEATH.getId()));
             boolean hasEightGates = data.isEightGatesActive() || hasEightGatesDeath
-                    || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.EIGHT_GATES.getId()));
+                    || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.EIGHT_GATES.getId()));
             boolean hasWaterWalk = data.isWaterWalkActive()
-                    || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.WATER_WALK.getId()));
+                    || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.WATER_WALK.getId()));
 
             int syncedSageStage = data.getSyncedSageStage();
             boolean hasSageMode = data.isSageModeActive()
-                    || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.SAGE_MODE.getId()));
+                    || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.SAGE_MODE.getId()));
             int resolvedSageStage = hasSageMode ? Math.max(1, Math.min(3, syncedSageStage)) : 0;
 
             return new NinjaRenderStateData(
@@ -270,60 +270,60 @@ public class NarutoRenderEvents {
     @SubscribeEvent
     public static void entityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         // Weapon & Trap Projectiles (9)
-        event.registerEntityRenderer(NarutoEntities.KUNAI.get(), KunaiRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.SENBON.get(), SenbonRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.EXPLOSIVE_KUNAI.get(), ExplosiveKunaiRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.HIRAISHIN_KUNAI.get(), HiraishinKunaiRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.SHURIKEN.get(), ShurikenRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.FUMA_SHURIKEN.get(), FumaShurikenRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.PAPER_BOMB.get(), PaperBombRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.SMOKE_BOMB.get(), SmokeBombRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.FLASH_BOMB.get(), FlashBombRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.KUNAI.get(), KunaiRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.SENBON.get(), SenbonRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.EXPLOSIVE_KUNAI.get(), ExplosiveKunaiRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.HIRAISHIN_KUNAI.get(), HiraishinKunaiRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.SHURIKEN.get(), ShurikenRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.FUMA_SHURIKEN.get(), FumaShurikenRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.PAPER_BOMB.get(), PaperBombRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.SMOKE_BOMB.get(), SmokeBombRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.FLASH_BOMB.get(), FlashBombRenderer::new);
 
         // Jutsu Projectiles & Area Constructs (9)
-        event.registerEntityRenderer(NarutoEntities.FIREBALL_JUTSU.get(), FireballJutsuRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.RASENSHURIKEN.get(), RasenshurikenRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.WATER_BULLET.get(), WaterBulletRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.EARTH_BULLET.get(), EarthBulletRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.VACUUM_SPHERE.get(), VacuumSphereRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.BONE_SHRAPNEL.get(), BoneShrapnelRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.MUD_WALL.get(), MudWallRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.WOOD_PRISON.get(), WoodPrisonRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.JUTSU_VISUAL_EFFECT.get(), JutsuVisualEffectRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.FIREBALL_JUTSU.get(), FireballJutsuRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.RASENSHURIKEN.get(), RasenshurikenRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.WATER_BULLET.get(), WaterBulletRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.EARTH_BULLET.get(), EarthBulletRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.VACUUM_SPHERE.get(), VacuumSphereRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.BONE_SHRAPNEL.get(), BoneShrapnelRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.MUD_WALL.get(), MudWallRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.WOOD_PRISON.get(), WoodPrisonRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.JUTSU_VISUAL_EFFECT.get(), JutsuVisualEffectRenderer::new);
 
         // Clones, Summons, Hostiles & Bosses (8)
-        event.registerEntityRenderer(NarutoEntities.SHADOW_CLONE.get(), ShadowCloneRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.SHINOBI_SUMMON.get(), ShinobiSummonRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.ROGUE_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "rogue_ninja"));
-        event.registerEntityRenderer(NarutoEntities.AKATSUKI_NINJA.get(), AkatsukiMobRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.CHUNIN_CHAMPION.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_ninja"));
-        event.registerEntityRenderer(NarutoEntities.SAGE_TRIAL_BOSS.get(), ToadSageBossRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.UCHIHA_BOSS.get(), UchihaGuardianBossRenderer::new);
-        event.registerEntityRenderer(NarutoEntities.CHAKRA_WOLF.get(), ChakraWolfRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.SHADOW_CLONE.get(), ShadowCloneRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.SHINOBI_SUMMON.get(), ShinobiSummonRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.ROGUE_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "rogue_ninja"));
+        event.registerEntityRenderer(ShinobiEntities.AKATSUKI_NINJA.get(), AkatsukiMobRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.CHUNIN_CHAMPION.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_ninja"));
+        event.registerEntityRenderer(ShinobiEntities.SAGE_TRIAL_BOSS.get(), ToadSageBossRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.UCHIHA_BOSS.get(), UchihaGuardianBossRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.CHAKRA_WOLF.get(), ChakraWolfRenderer::new);
 
         // Village Defenders & Villagers (11)
-        event.registerEntityRenderer(NarutoEntities.VILLAGE_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "village_ninja"));
-        event.registerEntityRenderer(NarutoEntities.KONOHA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_ninja"));
-        event.registerEntityRenderer(NarutoEntities.SUNA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "suna_ninja"));
-        event.registerEntityRenderer(NarutoEntities.KIRI_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kiri_ninja"));
-        event.registerEntityRenderer(NarutoEntities.KUMO_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kumo_ninja"));
-        event.registerEntityRenderer(NarutoEntities.IWA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "iwa_ninja"));
-        event.registerEntityRenderer(NarutoEntities.KONOHA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_villager"));
-        event.registerEntityRenderer(NarutoEntities.SUNA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "suna_villager"));
-        event.registerEntityRenderer(NarutoEntities.KIRI_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kiri_villager"));
-        event.registerEntityRenderer(NarutoEntities.KUMO_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kumo_villager"));
-        event.registerEntityRenderer(NarutoEntities.IWA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "iwa_villager"));
+        event.registerEntityRenderer(ShinobiEntities.VILLAGE_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "village_ninja"));
+        event.registerEntityRenderer(ShinobiEntities.KONOHA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_ninja"));
+        event.registerEntityRenderer(ShinobiEntities.SUNA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "suna_ninja"));
+        event.registerEntityRenderer(ShinobiEntities.KIRI_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kiri_ninja"));
+        event.registerEntityRenderer(ShinobiEntities.KUMO_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kumo_ninja"));
+        event.registerEntityRenderer(ShinobiEntities.IWA_NINJA.get(), ctx -> new ShinobiMobRenderer<>(ctx, "iwa_ninja"));
+        event.registerEntityRenderer(ShinobiEntities.KONOHA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_villager"));
+        event.registerEntityRenderer(ShinobiEntities.SUNA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "suna_villager"));
+        event.registerEntityRenderer(ShinobiEntities.KIRI_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kiri_villager"));
+        event.registerEntityRenderer(ShinobiEntities.KUMO_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "kumo_villager"));
+        event.registerEntityRenderer(ShinobiEntities.IWA_VILLAGER.get(), ctx -> new ShinobiMobRenderer<>(ctx, "iwa_villager"));
 
         // Utility Entities
-        event.registerEntityRenderer(NarutoEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);
 
         // Block Entities
-        event.registerBlockEntityRenderer(NarutoBlockEntities.WEAPON_RACK.get(), WeaponRackRenderer::new);
+        event.registerBlockEntityRenderer(ShinobiBlockEntities.WEAPON_RACK.get(), WeaponRackRenderer::new);
     }
 
     @SubscribeEvent
     public static void reloadListener(AddClientReloadListenersEvent event) {
-        event.addListener(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "naruto_renderer"), new NarutoRenderer());
+        event.addListener(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "naruto_renderer"), new ShinobiRenderer());
     }
 
     @SubscribeEvent
@@ -429,9 +429,9 @@ public class NarutoRenderEvents {
     @SubscribeEvent
     public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
         List<Item> armorItems = new ArrayList<>();
-        for (DeferredHolder<Item, ? extends Item> entry : NarutoItems.ITEMS.getEntries()) {
+        for (DeferredHolder<Item, ? extends Item> entry : ShinobiItems.ITEMS.getEntries()) {
             Item item = entry.get();
-            if (item instanceof NarutoArmorItem) {
+            if (item instanceof ShinobiArmorItem) {
                 armorItems.add(item);
             }
         }
@@ -444,7 +444,7 @@ public class NarutoRenderEvents {
             @Override
             @SuppressWarnings("rawtypes")
             public Model getHumanoidArmorModel(ItemStack itemStack, EquipmentClientInfo.LayerType layerType, Model original) {
-                if (itemStack.getItem() instanceof NarutoArmorItem armorItem
+                if (itemStack.getItem() instanceof ShinobiArmorItem armorItem
                         && armorItem.getArmorModel() instanceof HumanoidModel<?> customModel) {
                     return customModel;
                 }
@@ -454,7 +454,7 @@ public class NarutoRenderEvents {
             @Override
             public Identifier getArmorTexture(ItemStack stack, EquipmentClientInfo.LayerType type,
                                               EquipmentClientInfo.Layer layer, Identifier defaultTexture) {
-                if (stack.getItem() instanceof NarutoArmorItem armorItem) {
+                if (stack.getItem() instanceof ShinobiArmorItem armorItem) {
                     String texture = armorItem.getArmorTexture();
                     if (texture != null && !texture.isBlank()) {
                         return ARMOR_TEXTURE_CACHE.computeIfAbsent(texture,

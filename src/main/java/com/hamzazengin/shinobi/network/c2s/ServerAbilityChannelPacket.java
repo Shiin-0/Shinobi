@@ -2,13 +2,13 @@ package com.hamzazengin.shinobi.network.c2s;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.advancements.NinjaProgressTrigger;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.network.ServerSecurityValidator;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -86,7 +86,7 @@ public class ServerAbilityChannelPacket implements CustomPacketPayload {
             if (!ServerSecurityValidator.validateBasePacket(player, "ServerAbilityChannelPacket")) {
                 return;
             }
-            Ability ability = NarutoAbilities.getAbility(msg.abilityId);
+            Ability ability = ShinobiAbilities.getAbility(msg.abilityId);
             if (ability == null || ability.activationType() != Ability.ActivationType.CHANNELED) {
                 return;
             }
@@ -123,7 +123,7 @@ public class ServerAbilityChannelPacket implements CustomPacketPayload {
         if (player != null) {
             Identifier id = ability.getRegistryName();
             if (id != null) {
-                NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                         .trigger(player, NinjaProgressTrigger.Action.USE_JUTSU, id.getPath());
             }
             if (ability.playsHandSealSounds()) {

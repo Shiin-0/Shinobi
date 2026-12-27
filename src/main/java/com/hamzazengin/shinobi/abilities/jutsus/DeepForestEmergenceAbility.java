@@ -3,13 +3,13 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -111,7 +111,7 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
             forward = forward.normalize();
         }
 
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.WOOD_EMERGE.get(), SoundSource.PLAYERS, 1.5f, 0.9f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.WOOD_EMERGE.get(), SoundSource.PLAYERS, 1.5f, 0.9f);
         PacketHandler.sendToTrackingAndSelf(new ClientCameraShakePacket(0.75f, 14, player.position(), 22.0f), player);
 
         double[] forestOffsets = {4.0D, 8.0D, 12.0D, 16.0D};
@@ -141,7 +141,7 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
 
             // Temporary oak log pillars if world damage is enabled and block is unprotected
-            if (NarutoConfig.jutsuWorldDamage) {
+            if (ShinobiConfig.jutsuWorldDamage) {
                 List<BlockPos> placedLogs = new java.util.ArrayList<>(3);
                 for (int y = 0; y < 3; y++) {
                     BlockPos pillarPos = basePos.above(y);

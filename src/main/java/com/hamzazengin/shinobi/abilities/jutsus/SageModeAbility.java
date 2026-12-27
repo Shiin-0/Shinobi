@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.capabilities.SageModeHelper;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -180,7 +180,7 @@ public class SageModeAbility extends Ability implements Ability.Channeled, Abili
 
                 serverLevel.playSound(null, player.blockPosition(), SoundEvents.TOTEM_USE,
                         SoundSource.PLAYERS, 0.75F, 1.15F);
-                serverLevel.playSound(null, player.blockPosition(), NarutoSounds.JUTSU_CAST.get(),
+                serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.JUTSU_CAST.get(),
                         SoundSource.PLAYERS, 1.0F, 1.0F);
                 serverLevel.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
                         player.getX(), player.getY() + 1.0D, player.getZ(),

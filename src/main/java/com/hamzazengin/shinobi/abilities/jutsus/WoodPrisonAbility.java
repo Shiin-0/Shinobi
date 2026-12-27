@@ -86,7 +86,7 @@ public class WoodPrisonAbility extends Ability implements Ability.Cooldown {
 
         Vec3 center = JutsuTargetingHelper.resolveTargetOrGroundOrigin(serverLevel, player, getScaledRange(mastery), 2.8D);
 
-        serverLevel.playSound(null, BlockPos.containing(center), com.hamzazengin.shinobi.sounds.NarutoSounds.WOOD_PRISON_ERUPT.get(), SoundSource.PLAYERS, 1.6f, 0.9f);
+        serverLevel.playSound(null, BlockPos.containing(center), com.hamzazengin.shinobi.sounds.ShinobiSounds.WOOD_PRISON_ERUPT.get(), SoundSource.PLAYERS, 1.6f, 0.9f);
         serverLevel.playSound(null, BlockPos.containing(center), SoundEvents.CHERRY_WOOD_PLACE, SoundSource.PLAYERS, 1.8f, 0.7f);
 
         // Erupt 3D Intertwined Wood Prison Root Dome & Pillars (WoodPrisonEntity handles periodic constriction damage & healing)

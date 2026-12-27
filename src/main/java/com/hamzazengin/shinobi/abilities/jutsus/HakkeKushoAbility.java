@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import net.minecraft.ChatFormatting;
@@ -84,7 +84,7 @@ public class HakkeKushoAbility extends Ability implements Ability.Cooldown {
             damage = com.hamzazengin.shinobi.events.PlayerEvents.applyHyugaGentleFistJutsuBonus(damage, ninjaData.getClan());
         }
         boolean byakuganOn = ninjaData != null && ninjaData.getToggleAbilityData() != null
-                && ninjaData.getToggleAbilityData().hasToggleAbility(NarutoAbilities.BYAKUGAN.getId());
+                && ninjaData.getToggleAbilityData().hasToggleAbility(ShinobiAbilities.BYAKUGAN.getId());
         if (byakuganOn) {
             damage *= 1.25f;
         }

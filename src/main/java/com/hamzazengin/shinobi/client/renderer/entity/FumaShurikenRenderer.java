@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.hamzazengin.shinobi.entity.projectile.FumaShurikenEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -47,7 +47,7 @@ public class FumaShurikenRenderer extends EntityRenderer<FumaShurikenEntity, Fum
         state.xRot = entity.getXRot(partialTicks);
         state.spin = Mth.lerp(partialTicks, entity.getPrevRotateTicks(), entity.getRotateTicks()) * 42.0F;
         if (this.fumaStack == null) {
-            this.fumaStack = new ItemStack(NarutoItems.FUMA_SHURIKEN.get());
+            this.fumaStack = new ItemStack(ShinobiItems.FUMA_SHURIKEN.get());
         }
         this.itemModelResolver.updateForNonLiving(state.item, this.fumaStack, ItemDisplayContext.NONE, entity);
     }

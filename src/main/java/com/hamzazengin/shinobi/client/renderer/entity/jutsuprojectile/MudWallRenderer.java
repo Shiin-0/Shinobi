@@ -4,7 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.EarthWallModel;
 import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.VisualState;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.MudWallEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -28,7 +28,7 @@ public class MudWallRenderer extends EntityRenderer<MudWallEntity, MudWallRender
 
     public MudWallRenderer(EntityRendererProvider.Context ctx) {
         super(ctx);
-        this.earthModel = new EarthWallModel(ctx.bakeLayer(NarutoRenderEvents.EARTH_WALL_LAYER));
+        this.earthModel = new EarthWallModel(ctx.bakeLayer(ShinobiRenderEvents.EARTH_WALL_LAYER));
     }
 
     @Override

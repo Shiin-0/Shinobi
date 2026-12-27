@@ -6,7 +6,7 @@ import net.minecraft.resources.Identifier;
 /**
  * Server-safe catalog of selectable HUD chakra/stamina bar themes.
  * Intentionally avoids any {@code net.minecraft.client.*} imports because
- * {@code NarutoConfig} reads {@link BarInfo#values()} during common config setup.
+ * {@code ShinobiConfig} reads {@link BarInfo#values()} during common config setup.
  */
 public class BarDesigns {
 

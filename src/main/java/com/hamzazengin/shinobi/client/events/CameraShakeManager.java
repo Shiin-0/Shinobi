@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.client.events;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
@@ -21,7 +21,7 @@ public class CameraShakeManager {
     private static int totalTicks = 0;
 
     public static void triggerShake(float newIntensity, int durationTicks) {
-        float scaledIntensity = newIntensity * (float) NarutoConfig.cameraShakeMultiplier;
+        float scaledIntensity = newIntensity * (float) ShinobiConfig.cameraShakeMultiplier;
         if (durationTicks <= 0 || scaledIntensity <= 0.0f) {
             return;
         }

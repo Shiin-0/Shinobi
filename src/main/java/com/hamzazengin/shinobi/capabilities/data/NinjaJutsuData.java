@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.capabilities.data;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.ChakraNatureLogic;
 import com.hamzazengin.shinobi.capabilities.CooldownTickEvent;
 import com.hamzazengin.shinobi.capabilities.MissionDataManager;
@@ -100,12 +100,12 @@ public class NinjaJutsuData {
         boolean affinity = false;
         if (jutsuId != null) {
             try {
-                Ability ability = NarutoAbilities.getAbility(jutsuId);
+                Ability ability = ShinobiAbilities.getAbility(jutsuId);
                 if (ability != null) {
                     affinity = ChakraNatureLogic.hasNatureBonus(data, ability);
                 }
             } catch (Throwable ignored) {
-                // NarutoAbilities or registry may not be initialized in standalone unit tests
+                // ShinobiAbilities or registry may not be initialized in standalone unit tests
             }
         }
         NinjaMasteryHelper.incrementJutsuMastery(data.getJutsuMasteryMap(), jutsuId, isToggle, data.getClan(), affinity);

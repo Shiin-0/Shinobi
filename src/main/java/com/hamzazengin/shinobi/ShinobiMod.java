@@ -1,27 +1,27 @@
 package com.hamzazengin.shinobi;
 
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
-import com.hamzazengin.shinobi.block.NarutoBlockEntities;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
+import com.hamzazengin.shinobi.block.ShinobiBlockEntities;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import com.hamzazengin.shinobi.capabilities.HiraishinMarkerTracker;
 import com.hamzazengin.shinobi.capabilities.MissionDataManager;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
-import com.hamzazengin.shinobi.clans.NarutoClans;
-import com.hamzazengin.shinobi.commands.NarutoCommands;
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.entity.NarutoDataSerialisers;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.clans.ShinobiClans;
+import com.hamzazengin.shinobi.commands.ShinobiCommands;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.entity.ShinobiDataSerialisers;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.events.PlayerEvents;
-import com.hamzazengin.shinobi.gamerules.NarutoGameRules;
-import com.hamzazengin.shinobi.item.NarutoDataComponents;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.gamerules.ShinobiGameRules;
+import com.hamzazengin.shinobi.item.ShinobiDataComponents;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.ServerSecurityValidator;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import com.hamzazengin.shinobi.util.TemporaryLightManager;
-import com.hamzazengin.shinobi.worldgen.NarutoStructures;
+import com.hamzazengin.shinobi.worldgen.ShinobiStructures;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.bus.api.IEventBus;
@@ -49,34 +49,34 @@ public class ShinobiMod {
     public static final Logger LOGGER = LogManager.getLogger("ShinobiMod");
 
     public ShinobiMod(IEventBus modEventBus, ModContainer modContainer) {
-        modContainer.registerConfig(ModConfig.Type.SYNCED, NarutoConfig.SERVER_CONFIG);
-        modContainer.registerConfig(ModConfig.Type.CLIENT, NarutoConfig.CLIENT_CONFIG);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, ShinobiConfig.SERVER_CONFIG);
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ShinobiConfig.CLIENT_CONFIG);
 
         modEventBus.addListener(PacketHandler::registerPayloads);
-        modEventBus.addListener(NarutoRegistries::init);
-        modEventBus.addListener(NarutoConfig::onLoad);
-        modEventBus.addListener(NarutoConfig::onReload);
-        modEventBus.addListener(NarutoConfig::onUnload);
-        modEventBus.addListener(NarutoEntities::entityAttributes);
-        modEventBus.addListener(NarutoEntities::registerSpawnPlacements);
-        modEventBus.addListener(NarutoItems::addCreativeTabContents);
+        modEventBus.addListener(ShinobiRegistries::init);
+        modEventBus.addListener(ShinobiConfig::onLoad);
+        modEventBus.addListener(ShinobiConfig::onReload);
+        modEventBus.addListener(ShinobiConfig::onUnload);
+        modEventBus.addListener(ShinobiEntities::entityAttributes);
+        modEventBus.addListener(ShinobiEntities::registerSpawnPlacements);
+        modEventBus.addListener(ShinobiItems::addCreativeTabContents);
         modEventBus.addListener(ShinobiMod::onCommonSetup);
 
-        NarutoRegistries.register(modEventBus);
-        NarutoDataSerialisers.register(modEventBus);
-        NarutoSounds.register(modEventBus);
-        NarutoDataComponents.register(modEventBus);
-        NarutoEntities.register(modEventBus);
-        NarutoAbilities.register(modEventBus);
-        NarutoClans.register(modEventBus);
-        NarutoBlocks.register(modEventBus);
-        NarutoBlockEntities.register(modEventBus);
-        NarutoItems.register(modEventBus);
-        NarutoGameRules.register(modEventBus);
-        NarutoStructures.register(modEventBus);
+        ShinobiRegistries.register(modEventBus);
+        ShinobiDataSerialisers.register(modEventBus);
+        ShinobiSounds.register(modEventBus);
+        ShinobiDataComponents.register(modEventBus);
+        ShinobiEntities.register(modEventBus);
+        ShinobiAbilities.register(modEventBus);
+        ShinobiClans.register(modEventBus);
+        ShinobiBlocks.register(modEventBus);
+        ShinobiBlockEntities.register(modEventBus);
+        ShinobiItems.register(modEventBus);
+        ShinobiGameRules.register(modEventBus);
+        ShinobiStructures.register(modEventBus);
         NinjaCapabilityHandler.register(modEventBus);
 
-        NeoForge.EVENT_BUS.addListener(NarutoCommands::register);
+        NeoForge.EVENT_BUS.addListener(ShinobiCommands::register);
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStarting);
@@ -88,14 +88,14 @@ public class ShinobiMod {
     }
 
     public static void registerDispenserBehaviors() {
-        DispenserBlock.registerProjectileBehavior(NarutoItems.KUNAI.get());
-        DispenserBlock.registerProjectileBehavior(NarutoItems.EXPLOSIVE_KUNAI.get());
-        DispenserBlock.registerProjectileBehavior(NarutoItems.HIRAISHIN_KUNAI.get());
-        DispenserBlock.registerProjectileBehavior(NarutoItems.SHURIKEN.get());
-        DispenserBlock.registerProjectileBehavior(NarutoItems.FUMA_SHURIKEN.get());
-        DispenserBlock.registerProjectileBehavior(NarutoItems.SENBON.get());
-        DispenserBlock.registerProjectileBehavior(NarutoItems.SMOKE_BOMB.get());
-        DispenserBlock.registerProjectileBehavior(NarutoItems.FLASH_BOMB.get());
+        DispenserBlock.registerProjectileBehavior(ShinobiItems.KUNAI.get());
+        DispenserBlock.registerProjectileBehavior(ShinobiItems.EXPLOSIVE_KUNAI.get());
+        DispenserBlock.registerProjectileBehavior(ShinobiItems.HIRAISHIN_KUNAI.get());
+        DispenserBlock.registerProjectileBehavior(ShinobiItems.SHURIKEN.get());
+        DispenserBlock.registerProjectileBehavior(ShinobiItems.FUMA_SHURIKEN.get());
+        DispenserBlock.registerProjectileBehavior(ShinobiItems.SENBON.get());
+        DispenserBlock.registerProjectileBehavior(ShinobiItems.SMOKE_BOMB.get());
+        DispenserBlock.registerProjectileBehavior(ShinobiItems.FLASH_BOMB.get());
     }
 
     public static void onServerStarting(@Nullable ServerStartingEvent event) {

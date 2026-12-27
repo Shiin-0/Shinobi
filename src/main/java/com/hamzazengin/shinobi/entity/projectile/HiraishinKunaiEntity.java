@@ -1,10 +1,10 @@
 package com.hamzazengin.shinobi.entity.projectile;
 
 import com.hamzazengin.shinobi.capabilities.HiraishinMarkerTracker;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import com.hamzazengin.shinobi.item.weapons.HiraishinKunaiItem;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -34,11 +34,11 @@ public class HiraishinKunaiEntity extends KunaiEntity {
     }
 
     public HiraishinKunaiEntity(Level worldIn, LivingEntity shooter) {
-        super(NarutoEntities.HIRAISHIN_KUNAI.get(), shooter, worldIn, new ItemStack(NarutoItems.HIRAISHIN_KUNAI.get()));
+        super(ShinobiEntities.HIRAISHIN_KUNAI.get(), shooter, worldIn, new ItemStack(ShinobiItems.HIRAISHIN_KUNAI.get()));
     }
 
     public HiraishinKunaiEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
-        super(NarutoEntities.HIRAISHIN_KUNAI.get(), x, y, z, worldIn, pickupItem);
+        super(ShinobiEntities.HIRAISHIN_KUNAI.get(), x, y, z, worldIn, pickupItem);
         this.pickup = Pickup.ALLOWED;
     }
 
@@ -116,7 +116,7 @@ public class HiraishinKunaiEntity extends KunaiEntity {
 
     @Override
     protected SoundEvent getDefaultHitGroundSoundEvent() {
-        return NarutoSounds.KUNAI_THUD.get();
+        return ShinobiSounds.KUNAI_THUD.get();
     }
 
     @Override
@@ -126,6 +126,6 @@ public class HiraishinKunaiEntity extends KunaiEntity {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return new ItemStack(NarutoItems.HIRAISHIN_KUNAI.get());
+        return new ItemStack(ShinobiItems.HIRAISHIN_KUNAI.get());
     }
 }
