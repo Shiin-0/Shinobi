@@ -27,6 +27,7 @@ public class NarutoRenderer implements ResourceManagerReloadListener {
     @Override
     public void onResourceManagerReload(ResourceManager resourceManager) {
         JutsuObjMesh.clearCache();
+        com.hamzazengin.shinobi.client.guide.GuideRepository.clearCache();
         EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
         if (modelSet == null) {
             ShinobiMod.LOGGER.warn("Skipping 3D armor model baking during resource reload: EntityModelSet is null");

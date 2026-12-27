@@ -1,5 +1,6 @@
 package com.hamzazengin.shinobi.client.gui;
 
+import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.compat.ShinobiCompat;
 import com.hamzazengin.shinobi.config.NarutoConfig;
 import com.hamzazengin.shinobi.entity.mob.ChuninChampionEntity;
@@ -23,13 +24,20 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.CustomizeGuiOverlayEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 
 import javax.annotation.Nullable;
 
 /**
  * Compact Mob Health HUD supporting all {@link LivingEntity} targets within configurable range
  * (default 16 blocks, block-occluded raycast), defaulting to {@code TOP_LEFT} to avoid Boss Bar conflicts.
+ * Tracks active vanilla boss bars strictly via official NeoForge GUI events with zero reflection.
  */
+@EventBusSubscriber(modid = ShinobiMod.MOD_ID, value = Dist.CLIENT)
 public final class ShinobiTargetHudOverlay {
 
     private static final long FADE_OUT_MS = 300L;
@@ -40,7 +48,52 @@ public final class ShinobiTargetHudOverlay {
     private static float lastMaxHealth = 20.0F;
     private static long lastSeenMs = 0L;
 
+    private static int currentFrameBossBars = 0;
+    private static int lastCompletedFrameBossBars = 0;
+
     private ShinobiTargetHudOverlay() {
+    }
+
+    @SubscribeEvent
+    public static void onRenderGuiPre(RenderGuiEvent.Pre event) {
+        beginGuiFrame();
+    }
+
+    @SubscribeEvent
+    public static void onBossBarProgress(CustomizeGuiOverlayEvent.BossEventProgress event) {
+        recordBossBarRendered();
+    }
+
+    /**
+     * Finalizes the previous frame's boss bar count and starts counting the new frame.
+     */
+    public static void beginGuiFrame() {
+        lastCompletedFrameBossBars = currentFrameBossBars;
+        currentFrameBossBars = 0;
+    }
+
+    /**
+     * Records a visible boss bar rendered during the current frame.
+     */
+    public static void recordBossBarRendered() {
+        currentFrameBossBars++;
+    }
+
+    /**
+     * Returns the visible boss bar count observed during the current/previous GUI frame.
+     */
+    public static int getTrackedBossBarCount() {
+        return Math.max(currentFrameBossBars, lastCompletedFrameBossBars);
+    }
+
+    /**
+     * Computes the vertical HUD offset for {@code pos} given the number of visible boss bars.
+     */
+    public static int computeBossBarYOffset(NarutoConfig.MobHudPosition pos, int visibleBossBars) {
+        return ShinobiTargetInfoFormatter.computeHudY(
+                pos != null ? pos : NarutoConfig.MobHudPosition.TOP_LEFT,
+                Math.max(0, visibleBossBars)
+        );
     }
 
     public static void render(GuiGraphicsExtractor guiGraphics) {
@@ -78,7 +131,7 @@ public final class ShinobiTargetHudOverlay {
         NarutoConfig.MobHudPosition pos = NarutoConfig.mobHealthHudPosition != null
                 ? NarutoConfig.mobHealthHudPosition
                 : NarutoConfig.MobHudPosition.TOP_LEFT;
-        int activeBossBars = getActiveBossBarCount(mc);
+        int activeBossBars = getTrackedBossBarCount();
 
         // In TOP_CENTER mode, hide duplicate bar if the target already displays a Boss Bar.
         if (pos == NarutoConfig.MobHudPosition.TOP_CENTER && activeBossBars > 0 && isBossBarEntity(lastTarget)) {
@@ -89,7 +142,7 @@ public final class ShinobiTargetHudOverlay {
         int boxW = ShinobiTargetInfoFormatter.COMPACT_WIDTH;
         int boxH = ShinobiTargetInfoFormatter.COMPACT_HEIGHT;
         int x = ShinobiTargetInfoFormatter.computeHudX(pos, screenW, boxW);
-        int y = ShinobiTargetInfoFormatter.computeHudY(pos, activeBossBars);
+        int y = computeBossBarYOffset(pos, activeBossBars);
 
         int alphaByte = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
         int bgAlpha = Mth.clamp(Math.round(alpha * 0xCC), 0, 255);
@@ -198,51 +251,6 @@ public final class ShinobiTargetHudOverlay {
                 || entity instanceof ChuninChampionEntity;
     }
 
-    private static int getActiveBossBarCount(Minecraft mc) {
-        try {
-            Object overlay = findBossOverlay(mc);
-            if (overlay == null) {
-                return 0;
-            }
-            var eventsField = overlay.getClass().getDeclaredField("events");
-            eventsField.setAccessible(true);
-            Object map = eventsField.get(overlay);
-            if (map instanceof java.util.Map<?, ?> m) {
-                return m.size();
-            }
-        } catch (ReflectiveOperationException ignored) {
-            // Safe fallback if field name changes in a future mapping
-        }
-        return 0;
-    }
-
-    @Nullable
-    private static Object findBossOverlay(Minecraft mc) throws ReflectiveOperationException {
-        if (mc.gui == null) {
-            return null;
-        }
-        Object[] candidates = mc.gui.hud != null ? new Object[]{mc.gui.hud, mc.gui} : new Object[]{mc.gui};
-        for (Object holder : candidates) {
-            try {
-                var method = holder.getClass().getMethod("getBossOverlay");
-                return method.invoke(holder);
-            } catch (NoSuchMethodException ignored) {
-                // try field lookup
-            }
-            for (var field : holder.getClass().getDeclaredFields()) {
-                if (field.getType().getSimpleName().contains("BossHealthOverlay")
-                        || field.getName().toLowerCase(java.util.Locale.ROOT).contains("boss")) {
-                    field.setAccessible(true);
-                    Object val = field.get(holder);
-                    if (val != null) {
-                        return val;
-                    }
-                }
-            }
-        }
-        return null;
-    }
-
     private static int applyAlpha(int rgb, int alphaByte) {
         return (alphaByte << 24) | (rgb & 0x00FFFFFF);
     }
@@ -253,5 +261,7 @@ public final class ShinobiTargetHudOverlay {
         lastHealth = 0.0F;
         lastMaxHealth = 20.0F;
         lastSeenMs = 0L;
+        currentFrameBossBars = 0;
+        lastCompletedFrameBossBars = 0;
     }
 }
