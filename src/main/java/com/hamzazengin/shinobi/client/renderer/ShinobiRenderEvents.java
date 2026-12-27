@@ -335,6 +335,9 @@ public class ShinobiRenderEvents {
         event.registerEntityRenderer(ShinobiEntities.IWA_VILLAGER.get(),
                 ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
                         ctx, com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer::resolveVillagerTexture));
+        event.registerEntityRenderer(ShinobiEntities.VILLAGE_SENSEI.get(),
+                ctx -> new com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer<>(
+                        ctx, com.hamzazengin.shinobi.client.renderer.entity.VariantShinobiMobRenderer::resolveSenseiTexture));
 
         // Utility Entities
         event.registerEntityRenderer(ShinobiEntities.SEAT.get(), net.minecraft.client.renderer.entity.NoopRenderer::new);

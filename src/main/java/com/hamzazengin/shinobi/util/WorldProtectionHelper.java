@@ -73,7 +73,8 @@ public final class WorldProtectionHelper {
             return false;
         }
 
-        if (controller instanceof com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity) {
+        if (controller instanceof com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity
+                || controller instanceof com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity) {
             return false;
         }
 
@@ -131,7 +132,8 @@ public final class WorldProtectionHelper {
             return false;
         }
 
-        if (controller instanceof com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity) {
+        if (controller instanceof com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity
+                || controller instanceof com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity) {
             return false;
         }
 

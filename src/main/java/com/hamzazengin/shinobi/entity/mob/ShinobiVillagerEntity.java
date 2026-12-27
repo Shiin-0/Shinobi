@@ -239,6 +239,16 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
                 guard.setTarget(attacker);
             }
         }
+        com.hamzazengin.shinobi.village.ShinobiVillage myVillage =
+                com.hamzazengin.shinobi.village.ShinobiVillage.fromVillageType(this.getVillageType());
+        for (VillageSenseiEntity sensei : level.getEntitiesOfClass(VillageSenseiEntity.class, searchBox)) {
+            if (!sensei.isAlive()) {
+                continue;
+            }
+            if (sensei.getVillage() == myVillage || sensei.getTarget() == null) {
+                sensei.setTarget(attacker);
+            }
+        }
     }
 
     @Override

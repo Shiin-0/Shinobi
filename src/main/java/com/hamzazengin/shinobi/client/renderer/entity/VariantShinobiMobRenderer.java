@@ -50,6 +50,12 @@ public class VariantShinobiMobRenderer<T extends Mob>
     public static final Identifier IWA_NINJA = mobTex("iwa_ninja");
     public static final Identifier IWA_NINJA_JONIN = mobTex("iwa_ninja_jonin");
 
+    public static final Identifier KONOHA_SENSEI = mobTex("konoha_sensei");
+    public static final Identifier SUNA_SENSEI = mobTex("suna_sensei");
+    public static final Identifier KIRI_SENSEI = mobTex("kiri_sensei");
+    public static final Identifier KUMO_SENSEI = mobTex("kumo_sensei");
+    public static final Identifier IWA_SENSEI = mobTex("iwa_sensei");
+
     private final Function<T, Identifier> textureResolver;
 
     public VariantShinobiMobRenderer(EntityRendererProvider.Context context, Function<T, Identifier> textureResolver) {
@@ -84,6 +90,16 @@ public class VariantShinobiMobRenderer<T extends Mob>
             case KUMO -> jonin ? KUMO_NINJA_JONIN : KUMO_NINJA;
             case IWA -> jonin ? IWA_NINJA_JONIN : IWA_NINJA;
             case KONOHA -> jonin ? KONOHA_NINJA_JONIN : KONOHA_NINJA;
+        };
+    }
+
+    public static Identifier resolveSenseiTexture(com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity entity) {
+        return switch (entity.getVillage()) {
+            case SUNA -> SUNA_SENSEI;
+            case KIRI -> KIRI_SENSEI;
+            case KUMO -> KUMO_SENSEI;
+            case IWA -> IWA_SENSEI;
+            case KONOHA -> KONOHA_SENSEI;
         };
     }
 

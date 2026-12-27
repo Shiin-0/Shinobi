@@ -1161,5 +1161,14 @@
   "shinobi.ninja.rank.chunin": "Garde Chunin",
   "shinobi.ninja.rank.jonin": "Garde Jonin",
   "shinobi.villager.trade_refused": "%s refuse de commercer avec vous tant que vous êtes Hostile.",
-  "shinobi.villager.civilian_tip": "%s (%s) — Consultez le tableau des missions sur la place pour améliorer votre réputation."
+  "shinobi.villager.civilian_tip": "%s (%s) — Consultez le tableau des missions sur la place pour améliorer votre réputation.",
+  "entity.shinobi.village_sensei": "Sensei du Village",
+  "entity.shinobi.village_sensei.konoha": "Sensei de la Feuille",
+  "entity.shinobi.village_sensei.suna": "Sensei du Sable",
+  "entity.shinobi.village_sensei.kiri": "Sensei de la Brume",
+  "entity.shinobi.village_sensei.kumo": "Sensei des Nuages",
+  "entity.shinobi.village_sensei.iwa": "Sensei de la Roche",
+  "item.shinobi.village_sensei_spawn_egg": "Œuf d'apparition de Sensei du Village",
+  "shinobi.sensei.hostile_refusal": "Vous êtes Hostile envers %s. Le Sensei refuse de vous parler.",
+  "shinobi.sensei.greeting": "%s — Réputation : %s · Spécialité : %s"
 }

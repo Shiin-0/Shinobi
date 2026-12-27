@@ -129,6 +129,7 @@ public class ShinobiItems {
     public static final DeferredItem<Item> KIRI_VILLAGER_SPAWN_EGG = registerSpawnEgg("kiri_villager_spawn_egg", ShinobiEntities.KIRI_VILLAGER);
     public static final DeferredItem<Item> KUMO_VILLAGER_SPAWN_EGG = registerSpawnEgg("kumo_villager_spawn_egg", ShinobiEntities.KUMO_VILLAGER);
     public static final DeferredItem<Item> IWA_VILLAGER_SPAWN_EGG = registerSpawnEgg("iwa_villager_spawn_egg", ShinobiEntities.IWA_VILLAGER);
+    public static final DeferredItem<Item> VILLAGE_SENSEI_SPAWN_EGG = registerSpawnEgg("village_sensei_spawn_egg", ShinobiEntities.VILLAGE_SENSEI);
 
     // --- ANBU Masks, Chest Armor, Leggings, Boots & Kage Hats (26) ---
     public static final DeferredItem<Item> RED_ANBU_MASK = createAnbuMask("red_anbu_mask");
@@ -451,6 +452,7 @@ public class ShinobiItems {
             event.accept(KIRI_VILLAGER_SPAWN_EGG.get());
             event.accept(KUMO_VILLAGER_SPAWN_EGG.get());
             event.accept(IWA_VILLAGER_SPAWN_EGG.get());
+            event.accept(VILLAGE_SENSEI_SPAWN_EGG.get());
         }
     }
 

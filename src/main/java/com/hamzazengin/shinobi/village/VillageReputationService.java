@@ -31,6 +31,8 @@ public final class VillageReputationService {
     public static final int DEFENSE_KILL_AKATSUKI = 25;
     public static final int NPC_ATTACK_PENALTY = -15;
     public static final int NPC_KILL_PENALTY = -60;
+    public static final int SENSEI_ATTACK_PENALTY = -25;
+    public static final int SENSEI_KILL_PENALTY = -80;
 
     private static final VillageReputationTracker TRACKER = new VillageReputationTracker();
 
@@ -149,7 +151,10 @@ public final class VillageReputationService {
         if (!TRACKER.tryConsumeAttackPenaltyDebounce(attacker.getUUID(), target.getId(), gameTime)) {
             return;
         }
-        modifyReputation(attacker, village, NPC_ATTACK_PENALTY, true);
+        int penalty = (target instanceof com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity)
+                ? SENSEI_ATTACK_PENALTY
+                : NPC_ATTACK_PENALTY;
+        modifyReputation(attacker, village, penalty, true);
     }
 
     public static void onEntityKilled(ServerPlayer killer, LivingEntity victim) {
@@ -158,7 +163,10 @@ public final class VillageReputationService {
         }
         ShinobiVillage npcVillage = resolveVillageForNpc(victim);
         if (npcVillage != null) {
-            modifyReputation(killer, npcVillage, NPC_KILL_PENALTY, true);
+            int penalty = (victim instanceof com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity)
+                    ? SENSEI_KILL_PENALTY
+                    : NPC_KILL_PENALTY;
+            modifyReputation(killer, npcVillage, penalty, true);
             return;
         }
 
@@ -196,6 +204,9 @@ public final class VillageReputationService {
 
     @Nullable
     public static ShinobiVillage resolveVillageForNpc(LivingEntity entity) {
+        if (entity instanceof com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity sensei) {
+            return sensei.getVillage();
+        }
         if (entity instanceof VillageNinjaEntity guard) {
             return ShinobiVillage.fromVillageType(guard.getVillageType());
         }
