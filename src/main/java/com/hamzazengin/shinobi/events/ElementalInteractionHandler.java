@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.events;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.advancements.NinjaProgressTrigger;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.EarthBulletEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
@@ -12,7 +12,7 @@ import com.hamzazengin.shinobi.entity.jutsuprojectile.MudWallEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.WaterBulletEntity;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -73,13 +73,13 @@ public class ElementalInteractionHandler {
 
         // 1. WATER + LIGHTNING (Conductivity)
         if (isWetOrNearWaterBullet(serverLevel, target)) {
-            amount *= NarutoConfig.waterLightningDamageMultiplier;
-            if (NarutoConfig.waterLightningSlownessTicks > 0) {
-                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, NarutoConfig.waterLightningSlownessTicks, 1));
+            amount *= ShinobiConfig.waterLightningDamageMultiplier;
+            if (ShinobiConfig.waterLightningSlownessTicks > 0) {
+                target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ShinobiConfig.waterLightningSlownessTicks, 1));
             }
             ServerPlayer attacker = event.getSource().getEntity() instanceof ServerPlayer sp ? sp : null;
             if (attacker != null) {
-                NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                         .trigger(attacker, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "water_lightning");
                 advanceElementalComboMission(attacker);
             }
@@ -90,10 +90,10 @@ public class ElementalInteractionHandler {
         // 2. EARTH + LIGHTNING (Grounding via MudWallEntity)
         Vec3 sourcePos = event.getSource().getSourcePosition();
         if (sourcePos != null && isShieldedByMudWall(serverLevel, sourcePos, target)) {
-            amount *= NarutoConfig.earthLightningDamageMultiplier;
+            amount *= ShinobiConfig.earthLightningDamageMultiplier;
             ServerPlayer defender = target instanceof ServerPlayer sp ? sp : null;
             if (defender != null) {
-                NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                         .trigger(defender, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "earth_lightning");
                 advanceElementalComboMission(defender);
             }
@@ -162,12 +162,12 @@ public class ElementalInteractionHandler {
             return;
         }
         fireball.markWindBoosted();
-        fireball.setDeltaMovement(fireball.getDeltaMovement().scale(NarutoConfig.windFireSpeedMultiplier));
-        fireball.explosionPower *= NarutoConfig.windFireRadiusMultiplier;
+        fireball.setDeltaMovement(fireball.getDeltaMovement().scale(ShinobiConfig.windFireSpeedMultiplier));
+        fireball.explosionPower *= ShinobiConfig.windFireRadiusMultiplier;
         fireball.needsSync = true;
         ServerPlayer owner = fireball.getOwner() instanceof ServerPlayer sp ? sp : null;
         if (owner != null) {
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(owner, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "wind_fire");
             advanceElementalComboMission(owner);
         }
@@ -189,7 +189,7 @@ public class ElementalInteractionHandler {
         earthBullet.setDamage(earthBullet.getDamage() * 1.35F);
         ServerPlayer owner = earthBullet.getOwner() instanceof ServerPlayer sp ? sp : null;
         if (owner != null) {
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(owner, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "fire_earth");
             advanceElementalComboMission(owner);
         }
@@ -232,14 +232,14 @@ public class ElementalInteractionHandler {
         }
 
         if (fireOwner != null) {
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(fireOwner, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "fire_water_clash");
             advanceElementalComboMission(fireOwner);
             fireOwner.sendOverlayMessage(Component.translatable("shinobi.combo.fire_water_clash")
                     .withStyle(ChatFormatting.WHITE, ChatFormatting.BOLD));
         }
         if (waterOwner != null && waterOwner != fireOwner) {
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(waterOwner, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "fire_water_clash");
             advanceElementalComboMission(waterOwner);
             waterOwner.sendOverlayMessage(Component.translatable("shinobi.combo.fire_water_clash")
@@ -268,7 +268,7 @@ public class ElementalInteractionHandler {
         }
         ServerPlayer sp = owner instanceof ServerPlayer player ? player : null;
         if (sp != null) {
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(sp, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "wind_water");
             advanceElementalComboMission(sp);
         }
@@ -308,7 +308,7 @@ public class ElementalInteractionHandler {
                 net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         ServerPlayer sp = owner instanceof ServerPlayer player ? player : null;
         if (sp != null) {
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(sp, NinjaProgressTrigger.Action.ELEMENTAL_COMBO, "earth_water");
             advanceElementalComboMission(sp);
         }

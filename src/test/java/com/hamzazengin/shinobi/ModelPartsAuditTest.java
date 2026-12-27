@@ -17,7 +17,7 @@ import com.hamzazengin.shinobi.client.model.jutsu.ShadowStrangleModel;
 import com.hamzazengin.shinobi.client.model.jutsu.ShinraTenseiModel;
 import com.hamzazengin.shinobi.client.model.jutsu.SusanooSlashModel;
 import com.hamzazengin.shinobi.client.renderer.entity.jutsuprojectile.BoneShrapnelRenderer;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.model.HumanoidModel;
@@ -292,7 +292,7 @@ public class ModelPartsAuditTest {
         Assertions.assertEquals(18, JutsuVisualEffectEntity.TYPE_HIRAISHIN_SLASH);
         Assertions.assertEquals(19, JutsuVisualEffectEntity.TYPE_SHINRA_TENSEI);
         Assertions.assertEquals(20, JutsuVisualEffectEntity.TYPE_SUSANOO_SLASH);
-        Assertions.assertEquals("bone_shrapnel", NarutoEntities.BONE_SHRAPNEL.getId().getPath());
+        Assertions.assertEquals("bone_shrapnel", ShinobiEntities.BONE_SHRAPNEL.getId().getPath());
     }
 
     @Test

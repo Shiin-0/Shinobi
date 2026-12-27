@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.datagen;
 
 import com.mojang.math.Quadrant;
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import com.hamzazengin.shinobi.block.RotatableDecorativeBlock;
 import com.hamzazengin.shinobi.block.TrainingDummyBlock;
 import com.hamzazengin.shinobi.block.weapons.MakibishiBlock;
@@ -25,22 +25,22 @@ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 import java.util.stream.Stream;
 
-public class NarutoBlockStateProvider extends ModelProvider {
+public class ShinobiBlockStateProvider extends ModelProvider {
 
-    public NarutoBlockStateProvider(PackOutput output) {
+    public ShinobiBlockStateProvider(PackOutput output) {
         super(output, ShinobiMod.MOD_ID);
     }
 
     @Override
     protected Stream<? extends Holder<Block>> getKnownBlocks() {
         return Stream.of(
-                NarutoBlocks.BONSAI_TREE,
-                NarutoBlocks.TRAINING_DUMMY,
-                NarutoBlocks.PAPER_BOMB,
-                NarutoBlocks.WIRE_TRAP,
-                NarutoBlocks.WEAPON_RACK,
-                NarutoBlocks.MAKIBISHI,
-                NarutoBlocks.SHIKKUI_TIMBER_WALL
+                ShinobiBlocks.BONSAI_TREE,
+                ShinobiBlocks.TRAINING_DUMMY,
+                ShinobiBlocks.PAPER_BOMB,
+                ShinobiBlocks.WIRE_TRAP,
+                ShinobiBlocks.WEAPON_RACK,
+                ShinobiBlocks.MAKIBISHI,
+                ShinobiBlocks.SHIKKUI_TIMBER_WALL
         );
     }
 
@@ -59,7 +59,7 @@ public class NarutoBlockStateProvider extends ModelProvider {
         // Bonsai Tree
         Identifier bonsaiModel = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/bonsai_tree");
         blockModels.blockStateOutput.accept(
-                MultiVariantGenerator.dispatch(NarutoBlocks.BONSAI_TREE.get())
+                MultiVariantGenerator.dispatch(ShinobiBlocks.BONSAI_TREE.get())
                         .with(PropertyDispatch.initial(RotatableDecorativeBlock.FACING)
                                 .select(Direction.NORTH, BlockModelGenerators.plainVariant(bonsaiModel))
                                 .select(Direction.SOUTH, BlockModelGenerators.variant(
@@ -74,7 +74,7 @@ public class NarutoBlockStateProvider extends ModelProvider {
         Identifier trainingDummyLower = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/training_dummy_lower");
         Identifier trainingDummyUpper = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/training_dummy_upper");
         blockModels.blockStateOutput.accept(
-                MultiVariantGenerator.dispatch(NarutoBlocks.TRAINING_DUMMY.get())
+                MultiVariantGenerator.dispatch(ShinobiBlocks.TRAINING_DUMMY.get())
                         .with(PropertyDispatch.initial(RotatableDecorativeBlock.FACING, TrainingDummyBlock.HALF)
                                 .generate((facing, half) -> {
                                     Identifier model = half == DoubleBlockHalf.UPPER ? trainingDummyUpper : trainingDummyLower;
@@ -95,7 +95,7 @@ public class NarutoBlockStateProvider extends ModelProvider {
         // Wire Trap
         Identifier wireTrapModel = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/wire_trap");
         blockModels.blockStateOutput.accept(
-                MultiVariantGenerator.dispatch(NarutoBlocks.WIRE_TRAP.get())
+                MultiVariantGenerator.dispatch(ShinobiBlocks.WIRE_TRAP.get())
                         .with(PropertyDispatch.initial(RotatableDecorativeBlock.FACING)
                                 .select(Direction.NORTH, BlockModelGenerators.plainVariant(wireTrapModel))
                                 .select(Direction.SOUTH, BlockModelGenerators.variant(
@@ -109,7 +109,7 @@ public class NarutoBlockStateProvider extends ModelProvider {
         // Weapon Rack
         Identifier weaponRackModel = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/weapon_rack");
         blockModels.blockStateOutput.accept(
-                MultiVariantGenerator.dispatch(NarutoBlocks.WEAPON_RACK.get())
+                MultiVariantGenerator.dispatch(ShinobiBlocks.WEAPON_RACK.get())
                         .with(PropertyDispatch.initial(RotatableDecorativeBlock.FACING)
                                 .select(Direction.NORTH, BlockModelGenerators.plainVariant(weaponRackModel))
                                 .select(Direction.SOUTH, BlockModelGenerators.variant(
@@ -122,7 +122,7 @@ public class NarutoBlockStateProvider extends ModelProvider {
 
         // Makibishi (1..4 charges)
         blockModels.blockStateOutput.accept(
-                MultiVariantGenerator.dispatch(NarutoBlocks.MAKIBISHI.get())
+                MultiVariantGenerator.dispatch(ShinobiBlocks.MAKIBISHI.get())
                         .with(PropertyDispatch.initial(MakibishiBlock.CHARGES)
                                 .select(1, BlockModelGenerators.plainVariant(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/makibishi_1")))
                                 .select(2, BlockModelGenerators.plainVariant(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/makibishi_2")))
@@ -135,7 +135,7 @@ public class NarutoBlockStateProvider extends ModelProvider {
         Identifier paperBombHidden = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/paper_bomb_hidden");
 
         blockModels.blockStateOutput.accept(
-                MultiVariantGenerator.dispatch(NarutoBlocks.PAPER_BOMB.get())
+                MultiVariantGenerator.dispatch(ShinobiBlocks.PAPER_BOMB.get())
                         .with(PropertyDispatch.initial(PaperBombBlock.FACE, PaperBombBlock.FACING, PaperBombBlock.HIDDEN)
                                 .generate((face, facing, hidden) -> {
                                     Identifier model = hidden ? paperBombHidden : paperBombVisible;
@@ -187,7 +187,7 @@ public class NarutoBlockStateProvider extends ModelProvider {
         Identifier timberVertical = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/shikkui_timber_wall");
         Identifier timberHorizontal = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "block/shikkui_timber_wall_horizontal");
         blockModels.blockStateOutput.accept(
-                MultiVariantGenerator.dispatch(NarutoBlocks.SHIKKUI_TIMBER_WALL.get())
+                MultiVariantGenerator.dispatch(ShinobiBlocks.SHIKKUI_TIMBER_WALL.get())
                         .with(PropertyDispatch.initial(RotatedPillarBlock.AXIS)
                                 .select(Direction.Axis.Y, BlockModelGenerators.plainVariant(timberVertical))
                                 .select(Direction.Axis.Z, BlockModelGenerators.variant(

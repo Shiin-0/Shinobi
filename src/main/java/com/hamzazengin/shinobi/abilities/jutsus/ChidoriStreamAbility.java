@@ -10,7 +10,7 @@ import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
@@ -168,7 +168,7 @@ public class ChidoriStreamAbility extends Ability implements Ability.Cooldown {
                     new ClientCameraShakePacket(0.45f, 8, effectPos, 12.0f), serverPlayer);
         }
 
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.CHIDORI.get(), SoundSource.PLAYERS, 1.35f, 0.9f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.CHIDORI.get(), SoundSource.PLAYERS, 1.35f, 0.9f);
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.7f, 1.25f);
     }
 }

@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.mixin.common;
 
-import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import com.hamzazengin.shinobi.block.weapons.PaperBombBlock;
 import com.hamzazengin.shinobi.block.weapons.PaperBombOwnerSavedData;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
@@ -35,7 +35,7 @@ public abstract class TripWireBlockMixin {
     @Inject(method = "shouldConnectTo", at = @At("HEAD"), cancellable = true)
     private void shinobi$connectToPaperBomb(BlockState state, Direction direction,
                                               CallbackInfoReturnable<Boolean> cir) {
-        if (state != null && state.is(NarutoBlocks.PAPER_BOMB.get())) {
+        if (state != null && state.is(ShinobiBlocks.PAPER_BOMB.get())) {
             cir.setReturnValue(true);
         }
     }
@@ -73,7 +73,7 @@ public abstract class TripWireBlockMixin {
                 return null;
             }
             BlockState cursorState = level.getBlockState(cursor);
-            if (cursorState.is(NarutoBlocks.PAPER_BOMB.get())) {
+            if (cursorState.is(ShinobiBlocks.PAPER_BOMB.get())) {
                 return cursor;
             }
             if (!cursorState.is(Blocks.TRIPWIRE)) {

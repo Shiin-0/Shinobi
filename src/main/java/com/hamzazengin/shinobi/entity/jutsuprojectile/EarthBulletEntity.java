@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.events.ElementalInteractionHandler;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -61,12 +61,12 @@ public class EarthBulletEntity extends ThrowableItemProjectile implements JutsuP
     }
 
     public EarthBulletEntity(Level level, LivingEntity shooter) {
-        super(NarutoEntities.EARTH_BULLET.get(), shooter, level, new ItemStack(Items.COBBLESTONE));
+        super(ShinobiEntities.EARTH_BULLET.get(), shooter, level, new ItemStack(Items.COBBLESTONE));
         this.setNoGravity(true);
     }
 
     public EarthBulletEntity(Level level, double x, double y, double z) {
-        super(NarutoEntities.EARTH_BULLET.get(), x, y, z, level, new ItemStack(Items.COBBLESTONE));
+        super(ShinobiEntities.EARTH_BULLET.get(), x, y, z, level, new ItemStack(Items.COBBLESTONE));
         this.setNoGravity(true);
     }
 

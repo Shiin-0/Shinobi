@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.client.events;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -31,15 +31,15 @@ public final class ShinobiTooltipHandler {
             return cached;
         }
         cached = Map.of(
-                NarutoBlocks.ITEM_ZABUTON_CUSHION.get(), "tooltip.shinobi.zabuton_cushion",
-                NarutoBlocks.ITEM_SHIKKUI_TIMBER_WALL.get(), "tooltip.shinobi.shikkui_timber_wall",
-                NarutoBlocks.ITEM_NOREN_CURTAIN.get(), "tooltip.shinobi.noren_curtain",
-                NarutoBlocks.ITEM_PAPER_LANTERN.get(), "tooltip.shinobi.paper_lantern",
-                NarutoBlocks.ITEM_MISSION_BOARD.get(), "tooltip.shinobi.mission_board",
-                NarutoBlocks.ITEM_TRAINING_DUMMY.get(), "tooltip.shinobi.training_dummy",
-                NarutoBlocks.ITEM_WEAPON_RACK.get(), "tooltip.shinobi.weapon_rack",
-                NarutoItems.FLASH_BOMB.get(), "tooltip.shinobi.flash_bomb",
-                NarutoItems.CHAKRA_PAPER.get(), "tooltip.shinobi.chakra_paper"
+                ShinobiBlocks.ITEM_ZABUTON_CUSHION.get(), "tooltip.shinobi.zabuton_cushion",
+                ShinobiBlocks.ITEM_SHIKKUI_TIMBER_WALL.get(), "tooltip.shinobi.shikkui_timber_wall",
+                ShinobiBlocks.ITEM_NOREN_CURTAIN.get(), "tooltip.shinobi.noren_curtain",
+                ShinobiBlocks.ITEM_PAPER_LANTERN.get(), "tooltip.shinobi.paper_lantern",
+                ShinobiBlocks.ITEM_MISSION_BOARD.get(), "tooltip.shinobi.mission_board",
+                ShinobiBlocks.ITEM_TRAINING_DUMMY.get(), "tooltip.shinobi.training_dummy",
+                ShinobiBlocks.ITEM_WEAPON_RACK.get(), "tooltip.shinobi.weapon_rack",
+                ShinobiItems.FLASH_BOMB.get(), "tooltip.shinobi.flash_bomb",
+                ShinobiItems.CHAKRA_PAPER.get(), "tooltip.shinobi.chakra_paper"
         );
         tooltipKeys = cached;
         return cached;

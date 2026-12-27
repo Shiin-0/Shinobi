@@ -1,10 +1,10 @@
 package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -145,7 +145,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
     public void explodeAndDiscard() {
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
             extinguishNearbyNormalFires(serverLevel, this.blockPosition(), EXTINGUISH_RADIUS);
-            serverLevel.playSound(null, this.blockPosition(), NarutoSounds.WATER_BULLET_IMPACT.get(), SoundSource.PLAYERS, 1.45F, 1.0F);
+            serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.WATER_BULLET_IMPACT.get(), SoundSource.PLAYERS, 1.45F, 1.0F);
             serverLevel.sendParticles(ParticleTypes.SPLASH,
                     this.getX(), this.getY() + 0.6D, this.getZ(),
                     28, 0.7D, 0.6D, 0.7D, 0.16D,
@@ -172,7 +172,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
                         continue;
                     }
                     BlockState state = serverLevel.getBlockState(cursor);
-                    if (state.is(NarutoBlocks.AMATERASU_FIRE.get())) {
+                    if (state.is(ShinobiBlocks.AMATERASU_FIRE.get())) {
                         continue;
                     }
                     if (state.is(Blocks.FIRE) || state.is(Blocks.SOUL_FIRE)) {
@@ -190,12 +190,12 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
     }
 
     public WaterBulletEntity(Level level, LivingEntity shooter) {
-        super(NarutoEntities.WATER_BULLET.get(), shooter, level, new ItemStack(Items.WATER_BUCKET));
+        super(ShinobiEntities.WATER_BULLET.get(), shooter, level, new ItemStack(Items.WATER_BUCKET));
         this.setNoGravity(true);
     }
 
     public WaterBulletEntity(Level level, double x, double y, double z) {
-        super(NarutoEntities.WATER_BULLET.get(), x, y, z, level, new ItemStack(Items.WATER_BUCKET));
+        super(ShinobiEntities.WATER_BULLET.get(), x, y, z, level, new ItemStack(Items.WATER_BUCKET));
         this.setNoGravity(true);
     }
 
@@ -473,7 +473,7 @@ public class WaterBulletEntity extends ThrowableItemProjectile implements JutsuP
                 splashTarget.needsSync = true;
             }
 
-            serverLevel.playSound(null, impactBlock, NarutoSounds.WATER_BULLET_IMPACT.get(), SoundSource.PLAYERS, 1.55F, this.isDragon() ? 0.85F : 0.96F);
+            serverLevel.playSound(null, impactBlock, ShinobiSounds.WATER_BULLET_IMPACT.get(), SoundSource.PLAYERS, 1.55F, this.isDragon() ? 0.85F : 0.96F);
             serverLevel.sendParticles(ParticleTypes.SPLASH,
                     impactPos.x, impactPos.y + 0.45D, impactPos.z,
                     this.isDragon() ? 45 : 32, 0.9D, 0.6D, 0.9D, 0.18D,

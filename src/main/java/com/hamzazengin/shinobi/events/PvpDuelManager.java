@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.network.c2s.ServerRankUpPacket;
 import com.hamzazengin.shinobi.squad.SquadFriendlyFireHandler;
 import net.minecraft.ChatFormatting;
@@ -210,8 +210,8 @@ public final class PvpDuelManager {
         }
 
         long now = target.level().getGameTime();
-        long fightStart = now + (NarutoConfig.duelCountdownSeconds * 20L);
-        long expires = fightStart + (NarutoConfig.duelMaxDurationSeconds * 20L);
+        long fightStart = now + (ShinobiConfig.duelCountdownSeconds * 20L);
+        long expires = fightStart + (ShinobiConfig.duelMaxDurationSeconds * 20L);
         Vec3 center = new Vec3(
                 (challenger.getX() + target.getX()) * 0.5D,
                 (challenger.getY() + target.getY()) * 0.5D,
@@ -224,7 +224,7 @@ public final class PvpDuelManager {
         PLAYER_TO_DUEL.put(challenger.getUUID(), duelId);
         PLAYER_TO_DUEL.put(target.getUUID(), duelId);
 
-        Component startMsg = Component.translatable("shinobi.duel.accepted", NarutoConfig.duelCountdownSeconds)
+        Component startMsg = Component.translatable("shinobi.duel.accepted", ShinobiConfig.duelCountdownSeconds)
                 .withStyle(ChatFormatting.GOLD);
         challenger.sendSystemMessage(startMsg);
         target.sendSystemMessage(startMsg);
@@ -326,8 +326,8 @@ public final class PvpDuelManager {
 
         PENDING_BY_TARGET.entrySet().removeIf(e -> e.getValue().isExpired(gameTime));
 
-        double arenaRadius = NarutoConfig.duelArenaRadius;
-        int graceLimitTicks = NarutoConfig.duelOutOfBoundsGraceSeconds * 20;
+        double arenaRadius = ShinobiConfig.duelArenaRadius;
+        int graceLimitTicks = ShinobiConfig.duelOutOfBoundsGraceSeconds * 20;
 
         Iterator<ActiveDuel> it = ACTIVE_BY_ID.values().iterator();
         while (it.hasNext()) {

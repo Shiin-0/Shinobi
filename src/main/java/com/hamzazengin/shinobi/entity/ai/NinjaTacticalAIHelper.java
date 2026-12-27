@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.entity.ai;
 
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
 import com.hamzazengin.shinobi.entity.mob.RogueNinjaEntity;
@@ -35,7 +35,7 @@ public final class NinjaTacticalAIHelper {
         if (dist < 1.0E-5D) {
             return new Vec3(0.0D, 0.0D, 1.0D);
         }
-        if (!NarutoConfig.aiLeadAimEnabled || leadFactor <= 0.0F || targetVelocity == null) {
+        if (!ShinobiConfig.aiLeadAimEnabled || leadFactor <= 0.0F || targetVelocity == null) {
             return direct.scale(1.0D / dist);
         }
         double travelTicks = Math.min(25.0D, dist / Math.max(0.4D, projectileSpeed));
@@ -59,10 +59,10 @@ public final class NinjaTacticalAIHelper {
     }
 
     public static boolean isAllyInLineOfFire(@Nullable ServerLevel level, @Nullable LivingEntity shooter, @Nullable Vec3 aimDir) {
-        if (level == null || shooter == null || aimDir == null || !NarutoConfig.aiAllyLineOfFireCheck) {
+        if (level == null || shooter == null || aimDir == null || !ShinobiConfig.aiAllyLineOfFireCheck) {
             return false;
         }
-        double range = Math.max(1.0D, NarutoConfig.aiAllyLineOfFireRange);
+        double range = Math.max(1.0D, ShinobiConfig.aiAllyLineOfFireRange);
         Vec3 normAim = aimDir.lengthSqr() > 1.0E-5D ? aimDir.normalize() : shooter.getLookAngle().normalize();
         Vec3 start = shooter.getEyePosition();
         Vec3 end = start.add(normAim.scale(range));

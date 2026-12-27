@@ -3,11 +3,11 @@ package com.hamzazengin.shinobi.entity.jutsuprojectile;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.damagesource.NarutoDamageSource;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.damagesource.ShinobiDamageSource;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.events.ElementalInteractionHandler;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
@@ -91,7 +91,7 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
     }
 
     public FireballJutsuEntity(LivingEntity shooter, double xVel, double yVel, double zVel) {
-        this(NarutoEntities.FIREBALL_JUTSU.get(),
+        this(ShinobiEntities.FIREBALL_JUTSU.get(),
                 shooter.getX(), shooter.getEyeY() - 0.15D, shooter.getZ(),
                 xVel, yVel, zVel, shooter.level());
         Vec3 look = shooter.getLookAngle();
@@ -428,15 +428,15 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
             int tier = 1;
             if (owner instanceof Player player) {
                 var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-                baseDamage = NarutoAbilities.FIREBALL.get().getDamage(data);
-                tier = Ability.getMasteryTier(data.getMastery(NarutoAbilities.FIREBALL.getId()));
+                baseDamage = ShinobiAbilities.FIREBALL.get().getDamage(data);
+                tier = Ability.getMasteryTier(data.getMastery(ShinobiAbilities.FIREBALL.getId()));
             } else if (owner instanceof ShadowCloneEntity clone) {
                 int sageStage = clone.hasActiveAbility("sage_mode") ? Math.max(1, clone.getSageModeStage()) : 0;
                 boolean hasRinnegan = clone.hasActiveAbility("rinnegan");
-                baseDamage = NarutoAbilities.FIREBALL.get().getDamage()
+                baseDamage = ShinobiAbilities.FIREBALL.get().getDamage()
                         * ShadowCloneEntity.computeCloneJutsuDamageMultiplier(sageStage, hasRinnegan);
             } else {
-                baseDamage = NarutoAbilities.FIREBALL.get().getDamage();
+                baseDamage = ShinobiAbilities.FIREBALL.get().getDamage();
             }
             radius = tier >= 5 ? 10.0D : (tier >= 3 ? 9.0D : 8.0D);
             radius *= Math.max(0.5F, this.explosionPower);
@@ -446,7 +446,7 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
         List<LivingEntity> victims = serverLevel.getEntitiesOfClass(LivingEntity.class, aoeBox,
                 e -> e.isAlive() && e != owner && (owner == null || !ShadowCloneEntity.areAllies(owner, e)));
 
-        DamageSource damageSource = NarutoDamageSource.fireball(this, owner);
+        DamageSource damageSource = ShinobiDamageSource.fireball(this, owner);
         for (LivingEntity victim : victims) {
             double dist = victim.position().distanceTo(impactPos);
             if (dist > radius) {
@@ -460,7 +460,7 @@ public class FireballJutsuEntity extends AbstractHurtingProjectile implements Ju
             victim.igniteForSeconds(isPhoenixMini() ? 3.0F : 5.0F);
         }
 
-        if (NarutoConfig.jutsuWorldDamage) {
+        if (ShinobiConfig.jutsuWorldDamage) {
             placeSurroundingFires(serverLevel, BlockPos.containing(impactPos), isPhoenixMini() ? 1 : 3);
         }
 

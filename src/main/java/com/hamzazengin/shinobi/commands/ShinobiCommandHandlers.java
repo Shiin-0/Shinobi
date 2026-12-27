@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.commands;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
-import com.hamzazengin.shinobi.clans.NarutoClans;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
+import com.hamzazengin.shinobi.clans.ShinobiClans;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,9 +14,9 @@ import java.util.Collection;
  * package-private handlers ({@link ResourceProgressCommandHandlers},
  * {@link JutsuCommandHandlers}, and {@link MissionCommandHandlers}).
  */
-public final class NarutoCommandHandlers {
+public final class ShinobiCommandHandlers {
 
-    private NarutoCommandHandlers() {}
+    private ShinobiCommandHandlers() {}
 
     // === ID HELPERS ===
     public static Identifier tryParseModId(String raw) {
@@ -58,11 +58,11 @@ public final class NarutoCommandHandlers {
     }
 
     public static boolean isValidClan(Identifier clanLoc) {
-        return clanLoc != null && NarutoClans.getClan(clanLoc) != null;
+        return clanLoc != null && ShinobiClans.getClan(clanLoc) != null;
     }
 
     public static boolean isValidJutsu(Identifier jutsuLoc) {
-        return jutsuLoc != null && NarutoAbilities.getAbility(jutsuLoc) != null;
+        return jutsuLoc != null && ShinobiAbilities.getAbility(jutsuLoc) != null;
     }
 
     // === CHAKRA & STAMINA ===

@@ -1,11 +1,11 @@
 package com.hamzazengin.shinobi.entity.item;
 
-import com.hamzazengin.shinobi.block.NarutoBlockStates;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.block.ShinobiBlockStates;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import com.hamzazengin.shinobi.block.weapons.PaperBombBlock;
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.entity.NarutoDataSerialisers;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.entity.ShinobiDataSerialisers;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -45,9 +45,9 @@ public class PaperBombEntity extends Entity implements TraceableEntity {
     private static final EntityDataAccessor<Integer> DATA_FUSE_ID =
             SynchedEntityData.defineId(PaperBombEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Direction> ROTATION =
-            SynchedEntityData.defineId(PaperBombEntity.class, NarutoDataSerialisers.BLOCK_DIRECTION);
+            SynchedEntityData.defineId(PaperBombEntity.class, ShinobiDataSerialisers.BLOCK_DIRECTION);
     private static final EntityDataAccessor<AttachFace> VERT_ROT =
-            SynchedEntityData.defineId(PaperBombEntity.class, NarutoDataSerialisers.ATTACH_FACE);
+            SynchedEntityData.defineId(PaperBombEntity.class, ShinobiDataSerialisers.ATTACH_FACE);
     private static final EntityDataAccessor<BlockPos> ORIGIN =
             SynchedEntityData.defineId(PaperBombEntity.class, EntityDataSerializers.BLOCK_POS);
 
@@ -79,7 +79,7 @@ public class PaperBombEntity extends Entity implements TraceableEntity {
             AttachFace face,
             @Nullable BlockPos anchorTo
     ) {
-        this(NarutoEntities.PAPER_BOMB.get(), worldIn);
+        this(ShinobiEntities.PAPER_BOMB.get(), worldIn);
         this.setPos(x, y, z);
         this.xo = x;
         this.yo = y;
@@ -253,14 +253,14 @@ public class PaperBombEntity extends Entity implements TraceableEntity {
                 this.level(),
                 this.blockPosition(),
                 protectionSource,
-                NarutoConfig.paperbombBlockDamage
+                ShinobiConfig.paperbombBlockDamage
         );
         this.level().explode(
                 this,
                 this.getX(),
                 this.getY(0.0625D),
                 this.getZ(),
-                NarutoConfig.paperbombExplosionRadius,
+                ShinobiConfig.paperbombExplosionRadius,
                 interaction
         );
     }
@@ -342,9 +342,9 @@ public class PaperBombEntity extends Entity implements TraceableEntity {
     }
 
     private static BlockState buildRenderState(Direction direction, AttachFace face) {
-        return NarutoBlocks.PAPER_BOMB.get().defaultBlockState()
+        return ShinobiBlocks.PAPER_BOMB.get().defaultBlockState()
                 .setValue(PaperBombBlock.FACING, direction)
                 .setValue(PaperBombBlock.FACE, face)
-                .setValue(NarutoBlockStates.HIDDEN, false);
+                .setValue(ShinobiBlockStates.HIDDEN, false);
     }
 }

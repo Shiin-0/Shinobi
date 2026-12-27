@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.network.c2s;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
@@ -87,7 +87,7 @@ public class ServerUpdateJutsuLoadoutPacket implements CustomPacketPayload {
                 if (abilityId == null) {
                     return;
                 }
-                Ability ability = NarutoAbilities.getAbility(abilityId);
+                Ability ability = ShinobiAbilities.getAbility(abilityId);
                 if (ability == null || !ability.isWheelEquippable()) {
                     return;
                 }

@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi;
 
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ai.NinjaTacticalAIHelper;
 import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.DisplayName;
@@ -16,26 +16,26 @@ import static org.junit.jupiter.api.Assertions.*;
 public class CloneAndMobAIUpgradeTest {
 
     @Test
-    @DisplayName("Phase 1: NarutoConfig exposes AI and Clone config defaults")
+    @DisplayName("Phase 1: ShinobiConfig exposes AI and Clone config defaults")
     void testAiAndCloneConfigDefaults() {
-        assertTrue(NarutoConfig.aiLeadAimEnabled);
-        assertEquals(0.35F, NarutoConfig.aiLeadFactorBasicMob, 1.0E-4F);
-        assertEquals(0.45F, NarutoConfig.aiLeadFactorClone, 1.0E-4F);
-        assertEquals(0.65F, NarutoConfig.aiLeadFactorEliteBoss, 1.0E-4F);
-        assertTrue(NarutoConfig.aiWindupStrafeEnabled);
-        assertEquals(0.45F, NarutoConfig.aiWindupStrafeSpeed, 1.0E-4F);
-        assertTrue(NarutoConfig.aiAllyLineOfFireCheck);
-        assertEquals(3.5D, NarutoConfig.aiAllyLineOfFireRange, 1.0E-4D);
+        assertTrue(ShinobiConfig.aiLeadAimEnabled);
+        assertEquals(0.35F, ShinobiConfig.aiLeadFactorBasicMob, 1.0E-4F);
+        assertEquals(0.45F, ShinobiConfig.aiLeadFactorClone, 1.0E-4F);
+        assertEquals(0.65F, ShinobiConfig.aiLeadFactorEliteBoss, 1.0E-4F);
+        assertTrue(ShinobiConfig.aiWindupStrafeEnabled);
+        assertEquals(0.45F, ShinobiConfig.aiWindupStrafeSpeed, 1.0E-4F);
+        assertTrue(ShinobiConfig.aiAllyLineOfFireCheck);
+        assertEquals(3.5D, ShinobiConfig.aiAllyLineOfFireRange, 1.0E-4D);
 
-        assertEquals(2.8D, NarutoConfig.cloneFormationRadius, 1.0E-4D);
-        assertEquals(8.0D, NarutoConfig.cloneHoldMaxDistance, 1.0E-4D);
-        assertEquals(5.0D, NarutoConfig.clonePatrolMinRadius, 1.0E-4D);
-        assertEquals(12.0D, NarutoConfig.clonePatrolMaxRadius, 1.0E-4D);
-        assertTrue(NarutoConfig.cloneSyncComboEnabled);
-        assertEquals(12.0D, NarutoConfig.cloneSyncComboRadius, 1.0E-4D);
-        assertEquals(2, NarutoConfig.cloneSyncComboMaxClones);
-        assertEquals(0.50F, NarutoConfig.cloneSyncComboDamageMultiplier, 1.0E-4F);
-        assertEquals(40, NarutoConfig.cloneSyncComboCooldownTicks);
+        assertEquals(2.8D, ShinobiConfig.cloneFormationRadius, 1.0E-4D);
+        assertEquals(8.0D, ShinobiConfig.cloneHoldMaxDistance, 1.0E-4D);
+        assertEquals(5.0D, ShinobiConfig.clonePatrolMinRadius, 1.0E-4D);
+        assertEquals(12.0D, ShinobiConfig.clonePatrolMaxRadius, 1.0E-4D);
+        assertTrue(ShinobiConfig.cloneSyncComboEnabled);
+        assertEquals(12.0D, ShinobiConfig.cloneSyncComboRadius, 1.0E-4D);
+        assertEquals(2, ShinobiConfig.cloneSyncComboMaxClones);
+        assertEquals(0.50F, ShinobiConfig.cloneSyncComboDamageMultiplier, 1.0E-4F);
+        assertEquals(40, ShinobiConfig.cloneSyncComboCooldownTicks);
     }
 
     @Test
@@ -54,14 +54,14 @@ public class CloneAndMobAIUpgradeTest {
         assertTrue(led.x > 0.05D, "Lead aim should shift toward positive X velocity");
         assertEquals(1.0D, led.length(), 1.0E-4D);
 
-        boolean prev = NarutoConfig.aiLeadAimEnabled;
+        boolean prev = ShinobiConfig.aiLeadAimEnabled;
         try {
-            NarutoConfig.aiLeadAimEnabled = false;
+            ShinobiConfig.aiLeadAimEnabled = false;
             Vec3 disabled = NinjaTacticalAIHelper.computeLeadAimDirection(shooter, target, lateralVel, 1.5D, 0.65F);
             assertEquals(0.0D, disabled.x, 1.0E-4D);
             assertEquals(1.0D, disabled.z, 1.0E-4D);
         } finally {
-            NarutoConfig.aiLeadAimEnabled = prev;
+            ShinobiConfig.aiLeadAimEnabled = prev;
         }
     }
 

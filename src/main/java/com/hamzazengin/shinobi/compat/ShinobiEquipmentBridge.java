@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.compat;
 
 import com.hamzazengin.shinobi.events.PlayerEvents;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorItem;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorItem;
 import com.hamzazengin.shinobi.item.interfaces.IShouldHideNameplate;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -201,14 +201,14 @@ public final class ShinobiEquipmentBridge {
     }
 
     private static float extractStaminaBonus(ItemStack stack) {
-        if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
+        if (!stack.isEmpty() && stack.getItem() instanceof ShinobiArmorItem armor) {
             return Math.max(0.0F, armor.getStaminaRegenBonus());
         }
         return 0.0F;
     }
 
     private static float extractChakraBonus(ItemStack stack) {
-        if (!stack.isEmpty() && stack.getItem() instanceof NarutoArmorItem armor) {
+        if (!stack.isEmpty() && stack.getItem() instanceof ShinobiArmorItem armor) {
             return Math.max(0.0F, armor.getChakraRegenBonus());
         }
         return 0.0F;

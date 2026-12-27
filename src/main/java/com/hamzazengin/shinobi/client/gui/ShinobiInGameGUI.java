@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.client.gui;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.CooldownTickEvent;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
@@ -28,7 +28,7 @@ import java.util.Locale;
  * the bottom-right selected jutsu badge, radial jutsu wheel, first-person aura vignettes,
  * and flash overlay rendering.
  */
-public class NarutoInGameGUI {
+public class ShinobiInGameGUI {
 
     private static final int MIN_BADGE_WIDTH = 64;
     private static final int MAX_BADGE_WIDTH = 180;
@@ -38,7 +38,7 @@ public class NarutoInGameGUI {
 
     private final ChakraAndStaminaGUI chakraAndStaminaGUI;
 
-    public NarutoInGameGUI() {
+    public ShinobiInGameGUI() {
         this.chakraAndStaminaGUI = new ChakraAndStaminaGUI();
     }
 
@@ -91,21 +91,21 @@ public class NarutoInGameGUI {
 
         ToggleAbilityData toggleData = ninjaData.getToggleAbilityData();
         boolean hasArmoredSusanoo = toggleData != null
-                && toggleData.hasToggleAbility(NarutoAbilities.ARMORED_SUSANOO.getId());
+                && toggleData.hasToggleAbility(ShinobiAbilities.ARMORED_SUSANOO.getId());
         boolean hasRibcageSusanoo = !hasArmoredSusanoo && toggleData != null
-                && toggleData.hasToggleAbility(NarutoAbilities.SUSANOO_RIBCAGE.getId());
+                && toggleData.hasToggleAbility(ShinobiAbilities.SUSANOO_RIBCAGE.getId());
 
         boolean hasRinnegan = toggleData != null
-                && toggleData.hasToggleAbility(NarutoAbilities.RINNEGAN.getId());
+                && toggleData.hasToggleAbility(ShinobiAbilities.RINNEGAN.getId());
         boolean hasSharingan = !hasRinnegan && (ninjaData.isSharinganActive()
-                || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.SHARINGAN.getId())));
+                || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.SHARINGAN.getId())));
         boolean hasByakugan = !hasRinnegan && (ninjaData.isByakuganActive()
-                || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.BYAKUGAN.getId())));
+                || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.BYAKUGAN.getId())));
 
         boolean hasEighthGate = ninjaData.isEighthGateActive()
-                || (toggleData != null && toggleData.hasToggleAbility(NarutoAbilities.EIGHT_GATES_DEATH.getId()));
+                || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.EIGHT_GATES_DEATH.getId()));
         boolean hasByakugo = toggleData != null
-                && toggleData.hasToggleAbility(NarutoAbilities.BYAKUGO_SEAL.getId());
+                && toggleData.hasToggleAbility(ShinobiAbilities.BYAKUGO_SEAL.getId());
         boolean hasSageMode = ninjaData.isSageModeActive() || sageModeHelperActive;
 
         int[] buffer = new int[6];
@@ -155,7 +155,7 @@ public class NarutoInGameGUI {
     }
 
     private void renderFirstPersonVignettes(GuiGraphicsExtractor guiGraphics, float partialTick) {
-        if (!com.hamzazengin.shinobi.config.NarutoConfig.enableFirstPersonJutsu) {
+        if (!com.hamzazengin.shinobi.config.ShinobiConfig.enableFirstPersonJutsu) {
             return;
         }
         Minecraft mc = Minecraft.getInstance();
@@ -202,7 +202,7 @@ public class NarutoInGameGUI {
 
         int selectedSlot = ninjaData.getSelectedJutsuSlot();
         Identifier abilityId = ninjaData.getEquippedJutsu(selectedSlot);
-        Ability ability = NarutoAbilities.getAbility(abilityId);
+        Ability ability = ShinobiAbilities.getAbility(abilityId);
         if (ability != null && !ability.isWheelEquippable()) {
             ability = null;
         }

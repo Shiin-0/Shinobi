@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi;
 import com.hamzazengin.shinobi.abilities.utility.DodgeHelper;
 import com.hamzazengin.shinobi.block.MissionBoardBlock;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator;
 import com.hamzazengin.shinobi.events.DynamicAmbushHandler;
 import com.hamzazengin.shinobi.events.RankExamDuelManager;
@@ -21,20 +21,20 @@ import static org.junit.jupiter.api.Assertions.*;
 public class WorldProgressionAndPolishTest {
 
     @Test
-    @DisplayName("Phase 1: Dodge default window is 160ms and NarutoConfig exposes dodge/ambush settings")
+    @DisplayName("Phase 1: Dodge default window is 160ms and ShinobiConfig exposes dodge/ambush settings")
     void testDodgeConfigAndWindow() {
         assertEquals(160L, DodgeHelper.DOUBLE_TAP_WINDOW_MS);
-        assertEquals(160, NarutoConfig.dodgeDoubleTapWindowMs);
-        assertTrue(NarutoConfig.dodgeEnabled);
-        assertEquals(20.0F, NarutoConfig.dodgeStaminaCost, 1.0E-4F);
-        assertEquals(30, NarutoConfig.dodgeCooldownTicks);
-        assertEquals(2, NarutoConfig.dodgeIframeTicks);
-        assertEquals(0.95D, NarutoConfig.dodgeHorizontalSpeed, 1.0E-4D);
-        assertEquals(0.14D, NarutoConfig.dodgeVerticalBoost, 1.0E-4D);
-        assertTrue(NarutoConfig.dodgeFovPulseEnabled);
-        assertTrue(NarutoConfig.ambushEnabled);
-        assertEquals(6000, NarutoConfig.ambushCheckIntervalTicks);
-        assertEquals(36000, NarutoConfig.ambushPlayerCooldownTicks);
+        assertEquals(160, ShinobiConfig.dodgeDoubleTapWindowMs);
+        assertTrue(ShinobiConfig.dodgeEnabled);
+        assertEquals(20.0F, ShinobiConfig.dodgeStaminaCost, 1.0E-4F);
+        assertEquals(30, ShinobiConfig.dodgeCooldownTicks);
+        assertEquals(2, ShinobiConfig.dodgeIframeTicks);
+        assertEquals(0.95D, ShinobiConfig.dodgeHorizontalSpeed, 1.0E-4D);
+        assertEquals(0.14D, ShinobiConfig.dodgeVerticalBoost, 1.0E-4D);
+        assertTrue(ShinobiConfig.dodgeFovPulseEnabled);
+        assertTrue(ShinobiConfig.ambushEnabled);
+        assertEquals(6000, ShinobiConfig.ambushCheckIntervalTicks);
+        assertEquals(36000, ShinobiConfig.ambushPlayerCooldownTicks);
     }
 
     @Test

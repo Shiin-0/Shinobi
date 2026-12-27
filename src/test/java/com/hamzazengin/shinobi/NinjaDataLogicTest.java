@@ -1365,7 +1365,7 @@ public class NinjaDataLogicTest {
     }
 
     @Test
-    @DisplayName("Verify NarutoAbilities.resolveDojutsuForPlayer resolves clan Dōjutsu and prioritizes active toggles")
+    @DisplayName("Verify ShinobiAbilities.resolveDojutsuForPlayer resolves clan Dōjutsu and prioritizes active toggles")
     public void testResolveDojutsuForPlayer() {
         Identifier sharinganId = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "sharingan");
         Identifier byakuganId = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "byakugan");
@@ -1381,27 +1381,27 @@ public class NinjaDataLogicTest {
         List<Ability> candidates = List.of(fireball, sharingan, byakugan);
 
         // 1. Returns null when no Dōjutsu is unlocked (Academy Student / Shinobi clan)
-        assertNull(com.hamzazengin.shinobi.abilities.NarutoAbilities.resolveDojutsuForPlayer(candidates, ninjaData),
+        assertNull(com.hamzazengin.shinobi.abilities.ShinobiAbilities.resolveDojutsuForPlayer(candidates, ninjaData),
                 "Academy Student in Shinobi clan should not resolve a Dōjutsu");
 
         ninjaData.setRank("GENIN");
-        assertNull(com.hamzazengin.shinobi.abilities.NarutoAbilities.resolveDojutsuForPlayer(candidates, ninjaData),
+        assertNull(com.hamzazengin.shinobi.abilities.ShinobiAbilities.resolveDojutsuForPlayer(candidates, ninjaData),
                 "Shinobi clan Genin should not resolve a Dōjutsu");
 
         ninjaData.forceSetClan(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha"));
         ninjaData.setRank("ACADEMY_STUDENT");
-        assertNull(com.hamzazengin.shinobi.abilities.NarutoAbilities.resolveDojutsuForPlayer(candidates, ninjaData),
+        assertNull(com.hamzazengin.shinobi.abilities.ShinobiAbilities.resolveDojutsuForPlayer(candidates, ninjaData),
                 "Uchiha Academy Student has not unlocked Sharingan yet");
 
         // 2. Uchiha Genin resolves shinobi:sharingan
         ninjaData.setRank("GENIN");
         assertEquals(sharinganId,
-                com.hamzazengin.shinobi.abilities.NarutoAbilities.resolveDojutsuForPlayer(candidates, ninjaData));
+                com.hamzazengin.shinobi.abilities.ShinobiAbilities.resolveDojutsuForPlayer(candidates, ninjaData));
 
         // 3. Hyūga Genin resolves shinobi:byakugan
         ninjaData.forceSetClan(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "hyuga"));
         assertEquals(byakuganId,
-                com.hamzazengin.shinobi.abilities.NarutoAbilities.resolveDojutsuForPlayer(candidates, ninjaData));
+                com.hamzazengin.shinobi.abilities.ShinobiAbilities.resolveDojutsuForPlayer(candidates, ninjaData));
 
         // 4. Active Dōjutsu in ToggleAbilityData takes precedence so pressing G toggles it off cleanly
         ninjaData.forceSetClan(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "uchiha"));
@@ -1429,19 +1429,19 @@ public class NinjaDataLogicTest {
 
         // With neither active, Uchiha Genin prefers clan-matched Sharingan
         assertEquals(sharinganId,
-                com.hamzazengin.shinobi.abilities.NarutoAbilities.resolveDojutsuForPlayer(multiDojutsuCandidates, ninjaData));
+                com.hamzazengin.shinobi.abilities.ShinobiAbilities.resolveDojutsuForPlayer(multiDojutsuCandidates, ninjaData));
 
         // When customDojutsu is active in ToggleAbilityData, it takes precedence over Sharingan
         ninjaData.getToggleAbilityData().addAbility(customDojutsuId);
         assertEquals(customDojutsuId,
-                com.hamzazengin.shinobi.abilities.NarutoAbilities.resolveDojutsuForPlayer(multiDojutsuCandidates, ninjaData),
+                com.hamzazengin.shinobi.abilities.ShinobiAbilities.resolveDojutsuForPlayer(multiDojutsuCandidates, ninjaData),
                 "Active Dōjutsu in ToggleAbilityData must take precedence so pressing G toggles it off");
 
         // When Sharingan itself is active in ToggleAbilityData, it also resolves Sharingan cleanly
         ninjaData.getToggleAbilityData().clear();
         ninjaData.getToggleAbilityData().addAbility(sharinganId);
         assertEquals(sharinganId,
-                com.hamzazengin.shinobi.abilities.NarutoAbilities.resolveDojutsuForPlayer(candidates, ninjaData));
+                com.hamzazengin.shinobi.abilities.ShinobiAbilities.resolveDojutsuForPlayer(candidates, ninjaData));
     }
 
     @Test

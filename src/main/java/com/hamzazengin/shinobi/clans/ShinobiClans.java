@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.clans;
 
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
@@ -12,9 +12,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import static com.hamzazengin.shinobi.ShinobiMod.MOD_ID;
 
-public class NarutoClans {
+public class ShinobiClans {
 
-    public static final DeferredRegister<Clan> CLANS = DeferredRegister.create(NarutoRegistries.CLANS_KEY, MOD_ID);
+    public static final DeferredRegister<Clan> CLANS = DeferredRegister.create(ShinobiRegistries.CLANS_KEY, MOD_ID);
     public static final Map<Identifier, Clan> CLAN_MAP = new ConcurrentHashMap<>();
     private static volatile boolean clansCached = false;
 
@@ -48,7 +48,7 @@ public class NarutoClans {
     }
 
     public static java.util.Collection<Identifier> getAllClanIds() {
-        java.util.Set<Identifier> registryKeys = NarutoRegistries.CLANS.keySet();
+        java.util.Set<Identifier> registryKeys = ShinobiRegistries.CLANS.keySet();
         if (!registryKeys.isEmpty()) {
             return registryKeys;
         }
@@ -61,7 +61,7 @@ public class NarutoClans {
 
     public static Clan getClan(Identifier location) {
         if (location == null) return null;
-        Clan registryClan = NarutoRegistries.CLANS.getValue(location);
+        Clan registryClan = ShinobiRegistries.CLANS.getValue(location);
         if (registryClan != null) {
             if (registryClan.getRegistryName() == null) {
                 registryClan.setRegistryName(location);

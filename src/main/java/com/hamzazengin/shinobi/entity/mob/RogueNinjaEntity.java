@@ -6,7 +6,7 @@ import com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuUser;
 import com.hamzazengin.shinobi.entity.projectile.KunaiEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -206,10 +206,10 @@ public class RogueNinjaEntity extends Monster implements NinjaJutsuUser, com.ham
         }
 
         if (profile.rankTier() == BingoBookProfile.RankTier.S) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(NarutoItems.ANBU_TANTO.get()));
+            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.ANBU_TANTO.get()));
             this.setDropChance(EquipmentSlot.MAINHAND, 0.05F);
         } else {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(NarutoItems.ANBU_TANTO.get()));
+            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.ANBU_TANTO.get()));
             this.setDropChance(EquipmentSlot.MAINHAND, 0.05F);
         }
 
@@ -226,11 +226,11 @@ public class RogueNinjaEntity extends Monster implements NinjaJutsuUser, com.ham
 
     public void ensureDefaultEquipment(RandomSource random) {
         if (random.nextBoolean()) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(NarutoItems.KUNAI.get()));
+            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.KUNAI.get()));
         } else {
             this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
         }
-        this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(NarutoItems.HEADBAND_LEAF_SCRATCHED.get()));
+        this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ShinobiItems.HEADBAND_LEAF_SCRATCHED.get()));
         this.setDropChance(EquipmentSlot.HEAD, 0.06F);
     }
 
@@ -311,23 +311,23 @@ public class RogueNinjaEntity extends Monster implements NinjaJutsuUser, com.ham
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(serverLevel, source, recentlyHit);
 
-        this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.KUNAI.get(), 2 + this.random.nextInt(4)));
+        this.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.KUNAI.get(), 2 + this.random.nextInt(4)));
         if (this.random.nextFloat() < 0.45f) {
-            this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.CHAKRA_METAL.get(), 1 + this.random.nextInt(2)));
+            this.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.CHAKRA_METAL.get(), 1 + this.random.nextInt(2)));
         }
         if (this.random.nextFloat() < 0.25f) {
-            this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.MILITARY_RATIONS_PILL.get(), 1));
+            this.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.MILITARY_RATIONS_PILL.get(), 1));
         }
         if (this.random.nextFloat() < 0.08f) {
-            this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.BLANK_JUTSU_SCROLL.get(), 1));
+            this.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.BLANK_JUTSU_SCROLL.get(), 1));
         }
         if (this.random.nextFloat() < 0.06f) {
-            this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.ANBU_TANTO.get(), 1));
+            this.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.ANBU_TANTO.get(), 1));
         }
         if (this.random.nextFloat() < 0.05f) {
             var scroll = this.random.nextBoolean()
-                    ? NarutoItems.SCROLL_STONE_SPIKES.get()
-                    : NarutoItems.SCROLL_WATER_DRAGON.get();
+                    ? ShinobiItems.SCROLL_STONE_SPIKES.get()
+                    : ShinobiItems.SCROLL_WATER_DRAGON.get();
             this.spawnAtLocation(serverLevel, new ItemStack(scroll, 1));
         }
 

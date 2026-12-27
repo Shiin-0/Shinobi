@@ -72,6 +72,14 @@ python3 scripts/checks/check_model_parts.py
 python3 scripts/checks/check_unused_textures.py
 ```
 
+## Architecture & Tooling
+
+- **Server-side C2S validation:** `ServerSecurityValidator` enforces tick-based rate limiting (`20` packets / `20` ticks), live/non-spectator state checks, and ability unlock/chakra/cooldown/progression checks before packet handlers mutate server state.
+- **Modular config & compatibility:** Configuration is split across `ShinobiConfig`, `ClientConfigSection`, `ServerPlayerConfigSection`, `ServerCombatWorldConfigSection`, and `ServerSocialConfigSection`. Optional mod integrations live under `compat/` (`ShinobiCompat`, `ShinobiEquipmentBridge`, `CuriosSlotBridge`, `AccessoriesSlotBridge`, `ShinobiJeiPlugin`).
+- **Data generation & in-game guide:** `datagen/` providers (`ShinobiDataGenerators`, `ShinobiBlockStateProvider`, `ShinobiItemModelProvider`, `ShinobiGlobalLootModifierProvider`, `RecipeGen`) generate structured resources, while `GuideRepository` loads and caches the bundled Markdown chapters under `assets/shinobi/guide/`.
+- **Procedural audio tooling:** `scripts/generators/sound_dsp.py` synthesizes mono 44.1 kHz OGG Vorbis sound effects, verified for `sounds.json` parity and subtitles by `scripts/checks/check_sounds.py`.
+- **Automated quality gate:** 9 Python scripts under `scripts/checks/` (invoked by `./gradlew checkAllAssets`), unit tests (`./gradlew test`), and in-game `ShinobiModGameTests` run in GitHub Actions CI.
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), [Code of Conduct](CODE_OF_CONDUCT.md), and [Security Policy](SECURITY.md). Report bugs or feature requests via [Issues](https://github.com/Shiin-0/Shinobi/issues/new/choose).

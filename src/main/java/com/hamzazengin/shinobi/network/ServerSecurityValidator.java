@@ -5,7 +5,7 @@ import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.CooldownTickEvent;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.clans.NarutoClans;
+import com.hamzazengin.shinobi.clans.ShinobiClans;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -253,7 +253,7 @@ public final class ServerSecurityValidator {
                     .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
             return false;
         }
-        boolean clanExists = clanId != null && NarutoClans.getClan(clanId) != null;
+        boolean clanExists = clanId != null && ShinobiClans.getClan(clanId) != null;
         if (!canSelectClan(ninjaData, clanId, clanExists)) {
             ShinobiMod.LOGGER.warn("Player {} attempted to select invalid clan {}",
                     player.getScoreboardName(), clanId);

@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.events.ElementalInteractionHandler;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,12 +49,12 @@ public class VacuumSphereEntity extends ThrowableItemProjectile implements Jutsu
     }
 
     public VacuumSphereEntity(Level level, LivingEntity shooter) {
-        super(NarutoEntities.VACUUM_SPHERE.get(), shooter, level, new ItemStack(Items.WIND_CHARGE));
+        super(ShinobiEntities.VACUUM_SPHERE.get(), shooter, level, new ItemStack(Items.WIND_CHARGE));
         this.setNoGravity(true);
     }
 
     public VacuumSphereEntity(Level level, double x, double y, double z) {
-        super(NarutoEntities.VACUUM_SPHERE.get(), x, y, z, level, new ItemStack(Items.WIND_CHARGE));
+        super(ShinobiEntities.VACUUM_SPHERE.get(), x, y, z, level, new ItemStack(Items.WIND_CHARGE));
         this.setNoGravity(true);
     }
 

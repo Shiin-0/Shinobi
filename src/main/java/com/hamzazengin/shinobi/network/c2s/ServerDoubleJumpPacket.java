@@ -5,11 +5,11 @@ import com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper;
 import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.ServerSecurityValidator;
 import com.hamzazengin.shinobi.network.s2c.ClientPlayerVelocityPacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -75,7 +75,7 @@ public class ServerDoubleJumpPacket implements CustomPacketPayload {
             }
 
             NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-            float requiredStamina = player.isCreative() ? 0.0F : Math.max(0.0F, NarutoConfig.doubleJumpStaminaCost);
+            float requiredStamina = player.isCreative() ? 0.0F : Math.max(0.0F, ShinobiConfig.doubleJumpStaminaCost);
             boolean onWater = WaterWalkAbility.isStandingOnWaterSurface(player);
             boolean onWall = WaterWalkAbility.canWallWalk(player);
             boolean inFluid = player.isInWater() || player.isInLava();
@@ -83,7 +83,7 @@ public class ServerDoubleJumpPacket implements CustomPacketPayload {
             boolean alreadyUsed = DoubleJumpHelper.hasUsedAirJump(player.getUUID());
 
             if (!DoubleJumpHelper.canDoubleJump(
-                    NarutoConfig.doubleJumpEnabled,
+                    ShinobiConfig.doubleJumpEnabled,
                     player.onGround(),
                     onWater,
                     onWall,
@@ -121,7 +121,7 @@ public class ServerDoubleJumpPacket implements CustomPacketPayload {
                     10, 0.34D, 0.04D, 0.34D, 0.04D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    NarutoSounds.LEAP.get(), SoundSource.PLAYERS, 0.42F, 1.28F);
+                    ShinobiSounds.LEAP.get(), SoundSource.PLAYERS, 0.42F, 1.28F);
         });
     }
 }

@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.client.gui;
 
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.CooldownTickEvent;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
@@ -109,7 +109,7 @@ public final class JutsuWheelOverlay {
         INinjaData ninjaData = mc.player.getData(NinjaCapabilityHandler.NINJA_DATA);
         int activeSlot = hoveredSlot >= 0 ? hoveredSlot : ninjaData.getSelectedJutsuSlot();
         Identifier activeAbilityId = ninjaData.getEquippedJutsu(activeSlot);
-        Ability activeAbility = NarutoAbilities.getAbility(activeAbilityId);
+        Ability activeAbility = ShinobiAbilities.getAbility(activeAbilityId);
         if (activeAbility != null && !activeAbility.isWheelEquippable()) {
             activeAbility = null;
         }
@@ -134,7 +134,7 @@ public final class JutsuWheelOverlay {
             int sy = centerY + (int) Math.round(Math.sin(sliceAngle) * LABEL_RADIUS);
 
             Identifier slotAbilityId = ninjaData.getEquippedJutsu(slot);
-            Ability slotAbility = NarutoAbilities.getAbility(slotAbilityId);
+            Ability slotAbility = ShinobiAbilities.getAbility(slotAbilityId);
             if (slotAbility != null && !slotAbility.isWheelEquippable()) {
                 slotAbility = null;
             }

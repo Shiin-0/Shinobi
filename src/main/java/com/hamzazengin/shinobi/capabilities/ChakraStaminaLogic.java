@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.capabilities;
 
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorItem;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorItem;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -81,7 +81,7 @@ public final class ChakraStaminaLogic {
         if (amount <= 0f) {
             return;
         }
-        float cap = NarutoConfig.maxChakra > 0 ? NarutoConfig.maxChakra : 1000f;
+        float cap = ShinobiConfig.maxChakra > 0 ? ShinobiConfig.maxChakra : 1000f;
         float baseMax = data.getRawMaxChakra();
         if (baseMax >= cap) {
             data.setRawChakraExp(0f);
@@ -110,7 +110,7 @@ public final class ChakraStaminaLogic {
         if (amount <= 0f) {
             return;
         }
-        float cap = NarutoConfig.maxStamina > 0 ? NarutoConfig.maxStamina : 800f;
+        float cap = ShinobiConfig.maxStamina > 0 ? ShinobiConfig.maxStamina : 800f;
         float baseMax = data.getRawMaxStamina();
         if (baseMax >= cap) {
             data.setRawStaminaExp(0f);
@@ -186,8 +186,8 @@ public final class ChakraStaminaLogic {
     }
 
     /**
-     * Converts a summed regen bonus from {@link NarutoArmorItem#getAccessoryStaminaRegenBonus}
-     * or {@link NarutoArmorItem#getAccessoryChakraRegenBonus} (vanilla {@code HEAD}/{@code LEGS}/{@code FEET}
+     * Converts a summed regen bonus from {@link ShinobiArmorItem#getAccessoryStaminaRegenBonus}
+     * or {@link ShinobiArmorItem#getAccessoryChakraRegenBonus} (vanilla {@code HEAD}/{@code LEGS}/{@code FEET}
      * armor slots) into a multiplicative regen factor.
      */
     public static float getAccessoryRegenMultiplier(float bonus) {
@@ -197,33 +197,33 @@ public final class ChakraStaminaLogic {
     public static void tickRegen(NinjaData data, Player player, RegenInfo staminaRegenInfo, RegenInfo chakraRegenInfo) {
         Item chestItem = player.getItemBySlot(EquipmentSlot.CHEST).getItem();
         boolean isJoninVest = com.hamzazengin.shinobi.events.PlayerEvents.isJoninVest(chestItem);
-        boolean isChuninVest = chestItem == NarutoItems.CHUNIN_VEST.get();
-        boolean isAnbuArmor = chestItem == NarutoItems.ANBU_ARMOR.get();
-        boolean isAkatsukiCloak = chestItem == NarutoItems.AKATSUKI_CLOAK.get();
-        boolean isSageCloak = chestItem == NarutoItems.SAGE_CLOAK.get();
+        boolean isChuninVest = chestItem == ShinobiItems.CHUNIN_VEST.get();
+        boolean isAnbuArmor = chestItem == ShinobiItems.ANBU_ARMOR.get();
+        boolean isAkatsukiCloak = chestItem == ShinobiItems.AKATSUKI_CLOAK.get();
+        boolean isSageCloak = chestItem == ShinobiItems.SAGE_CLOAK.get();
         Identifier clan = data.getClan();
 
         if (staminaRegenInfo.canRegen()) {
-            float staminaRegen = NarutoConfig.staminaRegenRate > 0 ? NarutoConfig.staminaRegenRate : staminaRegenInfo.regenRate;
+            float staminaRegen = ShinobiConfig.staminaRegenRate > 0 ? ShinobiConfig.staminaRegenRate : staminaRegenInfo.regenRate;
             if (clan != null && "nara".equals(clan.getPath())) {
                 staminaRegen *= 1.3f;
             }
             staminaRegen *= getChestplateStaminaRegenMultiplier(isChuninVest || isJoninVest, isAnbuArmor);
-            staminaRegen *= getAccessoryRegenMultiplier(NarutoArmorItem.getAccessoryStaminaRegenBonus(player));
-            staminaRegen *= Math.max(0.0f, NarutoConfig.staminaRegenMultiplier);
+            staminaRegen *= getAccessoryRegenMultiplier(ShinobiArmorItem.getAccessoryStaminaRegenBonus(player));
+            staminaRegen *= Math.max(0.0f, ShinobiConfig.staminaRegenMultiplier);
             data.setRawStamina(data.getStamina() + staminaRegen);
         }
 
         if (chakraRegenInfo.canRegen()) {
-            float chakraRegen = NarutoConfig.chakraRegenRate > 0 ? NarutoConfig.chakraRegenRate : chakraRegenInfo.regenRate;
+            float chakraRegen = ShinobiConfig.chakraRegenRate > 0 ? ShinobiConfig.chakraRegenRate : chakraRegenInfo.regenRate;
             if (clan != null && "uzumaki".equals(clan.getPath())) {
                 chakraRegen *= 2.0f;
             } else if (clan != null && "senju".equals(clan.getPath())) {
                 chakraRegen *= 1.4f;
             }
             chakraRegen *= getChestplateChakraRegenMultiplier(isSageCloak, isAkatsukiCloak, isJoninVest, isAnbuArmor);
-            chakraRegen *= getAccessoryRegenMultiplier(NarutoArmorItem.getAccessoryChakraRegenBonus(player));
-            chakraRegen *= Math.max(0.0f, NarutoConfig.chakraRegenMultiplier);
+            chakraRegen *= getAccessoryRegenMultiplier(ShinobiArmorItem.getAccessoryChakraRegenBonus(player));
+            chakraRegen *= Math.max(0.0f, ShinobiConfig.chakraRegenMultiplier);
             data.setRawChakra(data.getChakra() + chakraRegen);
         }
 

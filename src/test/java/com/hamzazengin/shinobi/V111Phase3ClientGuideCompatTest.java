@@ -6,7 +6,7 @@ import com.hamzazengin.shinobi.client.gui.ShinobiTargetHudOverlay;
 import com.hamzazengin.shinobi.client.guide.GuideChapter;
 import com.hamzazengin.shinobi.client.guide.GuideRepository;
 import com.hamzazengin.shinobi.compat.ShinobiCompat;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -50,9 +50,9 @@ class V111Phase3ClientGuideCompatTest {
         assertEquals(-1, GuideRepository.resolveChapterIndexByLink(chapters, null));
 
         String rendererSrc = Files.readString(
-                Path.of("src/main/java/com/hamzazengin/shinobi/client/renderer/NarutoRenderer.java"));
+                Path.of("src/main/java/com/hamzazengin/shinobi/client/renderer/ShinobiRenderer.java"));
         assertTrue(rendererSrc.contains("GuideRepository.clearCache()"),
-                "NarutoRenderer#onResourceManagerReload must clear GuideRepository cache");
+                "ShinobiRenderer#onResourceManagerReload must clear GuideRepository cache");
     }
 
     @Test
@@ -97,15 +97,15 @@ class V111Phase3ClientGuideCompatTest {
         assertEquals(0, ShinobiTargetHudOverlay.getTrackedBossBarCount(),
                 "Count resets once a frame completes with 0 boss bars");
 
-        int y0 = ShinobiTargetHudOverlay.computeBossBarYOffset(NarutoConfig.MobHudPosition.TOP_CENTER, 0);
-        int y1 = ShinobiTargetHudOverlay.computeBossBarYOffset(NarutoConfig.MobHudPosition.TOP_CENTER, 1);
-        int y2 = ShinobiTargetHudOverlay.computeBossBarYOffset(NarutoConfig.MobHudPosition.TOP_CENTER, 2);
-        int y3 = ShinobiTargetHudOverlay.computeBossBarYOffset(NarutoConfig.MobHudPosition.TOP_CENTER, 3);
+        int y0 = ShinobiTargetHudOverlay.computeBossBarYOffset(ShinobiConfig.MobHudPosition.TOP_CENTER, 0);
+        int y1 = ShinobiTargetHudOverlay.computeBossBarYOffset(ShinobiConfig.MobHudPosition.TOP_CENTER, 1);
+        int y2 = ShinobiTargetHudOverlay.computeBossBarYOffset(ShinobiConfig.MobHudPosition.TOP_CENTER, 2);
+        int y3 = ShinobiTargetHudOverlay.computeBossBarYOffset(ShinobiConfig.MobHudPosition.TOP_CENTER, 3);
         assertTrue(y1 > y0 && y2 > y1 && y3 >= y2,
                 "TOP_CENTER HUD Y-offset must increase when boss bars are active");
 
-        int left0 = ShinobiTargetHudOverlay.computeBossBarYOffset(NarutoConfig.MobHudPosition.TOP_LEFT, 0);
-        int left2 = ShinobiTargetHudOverlay.computeBossBarYOffset(NarutoConfig.MobHudPosition.TOP_LEFT, 2);
+        int left0 = ShinobiTargetHudOverlay.computeBossBarYOffset(ShinobiConfig.MobHudPosition.TOP_LEFT, 0);
+        int left2 = ShinobiTargetHudOverlay.computeBossBarYOffset(ShinobiConfig.MobHudPosition.TOP_LEFT, 2);
         assertEquals(left0, left2, "TOP_LEFT HUD Y-offset does not collide with centered boss bars");
     }
 

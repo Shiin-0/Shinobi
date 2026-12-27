@@ -14,8 +14,8 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lightweight server-side per-owner and global tracker for active {@link ShadowCloneEntity} instances.
- * Enforces {@link com.hamzazengin.shinobi.config.NarutoConfig#maxActiveClonesPerPlayer} and
- * {@link com.hamzazengin.shinobi.config.NarutoConfig#maxGlobalActiveClones} using
+ * Enforces {@link com.hamzazengin.shinobi.config.ShinobiConfig#maxActiveClonesPerPlayer} and
+ * {@link com.hamzazengin.shinobi.config.ShinobiConfig#maxGlobalActiveClones} using
  * FIFO eviction so players cannot accumulate unbounded AI clones across repeated casts or
  * chunk reloads. Short-lived Kawarimi decoy clones ({@link ShadowCloneEntity#isDecoyMode()})
  * are excluded from combat clone caps.

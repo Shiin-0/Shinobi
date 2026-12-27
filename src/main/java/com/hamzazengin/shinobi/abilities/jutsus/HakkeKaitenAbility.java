@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.abilities.jutsus;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
@@ -9,7 +9,7 @@ import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -89,7 +89,7 @@ public class HakkeKaitenAbility extends Ability implements Ability.Cooldown {
             damage = com.hamzazengin.shinobi.events.PlayerEvents.applyHyugaGentleFistJutsuBonus(damage, ninjaData.getClan());
         }
         boolean byakuganOn = ninjaData != null && ninjaData.getToggleAbilityData() != null
-                && ninjaData.getToggleAbilityData().hasToggleAbility(NarutoAbilities.BYAKUGAN.getId());
+                && ninjaData.getToggleAbilityData().hasToggleAbility(ShinobiAbilities.BYAKUGAN.getId());
         if (byakuganOn) {
             damage *= 1.25f;
         }
@@ -97,7 +97,7 @@ public class HakkeKaitenAbility extends Ability implements Ability.Cooldown {
         double radius = 5.0D + 2.0D * Ability.getMasteryProgress(mastery);
         Vec3 center = player.position().add(0.0D, 1.0D, 0.0D);
 
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.KAITEN_SPIN.get(), SoundSource.PLAYERS, 1.3f, 1.05f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.KAITEN_SPIN.get(), SoundSource.PLAYERS, 1.3f, 1.05f);
         PacketHandler.sendToTrackingAndSelf(new ClientCameraShakePacket(0.65f, 12, center, 16.0f), player);
 
         JutsuVisualEffectEntity kaitenVis = JutsuVisualEffectEntity.create(

@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.abilities.JutsuCombatHelper;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.visual.AshCloudVisualBehavior;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.visual.JutsuVisualBehavior;
@@ -82,7 +82,7 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
 
     public static JutsuVisualEffectEntity create(Level level, double x, double y, double z,
                                                  int visualType, int maxLife, float yaw) {
-        JutsuVisualEffectEntity entity = new JutsuVisualEffectEntity(NarutoEntities.JUTSU_VISUAL_EFFECT.get(), level);
+        JutsuVisualEffectEntity entity = new JutsuVisualEffectEntity(ShinobiEntities.JUTSU_VISUAL_EFFECT.get(), level);
         entity.setPos(x, y, z);
         entity.setVisualType(visualType);
         entity.setMaxLife(maxLife);

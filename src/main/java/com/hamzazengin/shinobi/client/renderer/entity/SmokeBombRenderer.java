@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.renderer.entity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.hamzazengin.shinobi.entity.projectile.SmokeBombEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -40,7 +40,7 @@ public class SmokeBombRenderer extends EntityRenderer<SmokeBombEntity, SmokeBomb
         super.extractRenderState(entity, state, partialTicks);
         state.spin = (entity.tickCount + partialTicks) * 28.0F;
         if (this.smokeBombStack == null) {
-            this.smokeBombStack = new ItemStack(NarutoItems.SMOKE_BOMB.get());
+            this.smokeBombStack = new ItemStack(ShinobiItems.SMOKE_BOMB.get());
         }
         this.itemModelResolver.updateForNonLiving(state.item, this.smokeBombStack, ItemDisplayContext.NONE, entity);
     }

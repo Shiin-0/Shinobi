@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
 import com.hamzazengin.shinobi.entity.mob.ChuninChampionEntity;
 import com.hamzazengin.shinobi.entity.mob.RogueNinjaEntity;
@@ -132,15 +132,15 @@ public class RankExamDuelManager {
         int idx = 0;
         for (int i = 0; i < wave.chuninChampions(); i++, idx++) {
             spawnExamOpponent(serverLevel, player, duel,
-                    new ChuninChampionEntity(NarutoEntities.CHUNIN_CHAMPION.get(), serverLevel), idx, total);
+                    new ChuninChampionEntity(ShinobiEntities.CHUNIN_CHAMPION.get(), serverLevel), idx, total);
         }
         for (int i = 0; i < wave.rogueNinjas(); i++, idx++) {
             spawnExamOpponent(serverLevel, player, duel,
-                    new RogueNinjaEntity(NarutoEntities.ROGUE_NINJA.get(), serverLevel), idx, total);
+                    new RogueNinjaEntity(ShinobiEntities.ROGUE_NINJA.get(), serverLevel), idx, total);
         }
         for (int i = 0; i < wave.akatsukiNinjas(); i++, idx++) {
             spawnExamOpponent(serverLevel, player, duel,
-                    new AkatsukiNinjaEntity(NarutoEntities.AKATSUKI_NINJA.get(), serverLevel), idx, total);
+                    new AkatsukiNinjaEntity(ShinobiEntities.AKATSUKI_NINJA.get(), serverLevel), idx, total);
         }
 
         if (duel.remainingOpponents.isEmpty()) {

@@ -2,10 +2,10 @@ package com.hamzazengin.shinobi.capabilities;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.toggleabilitydata.ToggleAbilityData;
 import com.hamzazengin.shinobi.events.PlayerEvents;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -56,7 +56,7 @@ public final class NinjaChannelAndEquipmentHelper {
         } else {
             Identifier currentId = data.getCurrentlyChanneledAbility();
             if (currentId != null) {
-                Ability currentAbility = NarutoAbilities.getAbility(currentId);
+                Ability currentAbility = ShinobiAbilities.getAbility(currentId);
                 if (currentAbility != null) {
                     if (currentAbility instanceof Ability.Channeled channeled && channeled.useChargedMessages()) {
                         player.sendSystemMessage(Component.translatable("jutsu.cast",
@@ -101,10 +101,10 @@ public final class NinjaChannelAndEquipmentHelper {
             if (handJutsuTicks % 20 == 0) {
                 if ("chidori".equals(handJutsu)) {
                     player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                            NarutoSounds.CHIDORI_LOOP.get(), SoundSource.PLAYERS, 0.8f, 1.1f);
+                            ShinobiSounds.CHIDORI_LOOP.get(), SoundSource.PLAYERS, 0.8f, 1.1f);
                 } else if ("rasengan".equals(handJutsu)) {
                     player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                            NarutoSounds.RASENGAN_LOOP.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
+                            ShinobiSounds.RASENGAN_LOOP.get(), SoundSource.PLAYERS, 0.8f, 1.0f);
                 }
             }
             if (handJutsuTicks == 0) {
@@ -143,7 +143,7 @@ public final class NinjaChannelAndEquipmentHelper {
         if (currentlyChanneled == null) {
             return;
         }
-        Ability ability = NarutoAbilities.getAbility(currentlyChanneled);
+        Ability ability = ShinobiAbilities.getAbility(currentlyChanneled);
         tickChanneledAbility(data, player, currentlyChanneled, ability);
     }
 

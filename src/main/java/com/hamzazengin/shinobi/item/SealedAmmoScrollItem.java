@@ -50,13 +50,13 @@ public class SealedAmmoScrollItem extends Item {
         if (stack == null || stack.isEmpty()) {
             return SealedAmmoContents.EMPTY;
         }
-        SealedAmmoContents contents = stack.get(NarutoDataComponents.SEALED_AMMO_CONTENTS.get());
+        SealedAmmoContents contents = stack.get(ShinobiDataComponents.SEALED_AMMO_CONTENTS.get());
         return contents != null ? contents : SealedAmmoContents.EMPTY;
     }
 
     public static void setContents(ItemStack stack, SealedAmmoContents contents) {
         if (stack != null && !stack.isEmpty()) {
-            stack.set(NarutoDataComponents.SEALED_AMMO_CONTENTS.get(), contents);
+            stack.set(ShinobiDataComponents.SEALED_AMMO_CONTENTS.get(), contents);
         }
     }
 
@@ -66,11 +66,11 @@ public class SealedAmmoScrollItem extends Item {
             return null;
         }
         Item item = stack.getItem();
-        if (item == NarutoItems.KUNAI.get()) return AmmoType.KUNAI;
-        if (item == NarutoItems.SHURIKEN.get()) return AmmoType.SHURIKEN;
-        if (item == NarutoItems.SENBON.get()) return AmmoType.SENBON;
-        if (item == NarutoItems.EXPLOSIVE_KUNAI.get()) return AmmoType.EXPLOSIVE_KUNAI;
-        if (item == NarutoItems.SMOKE_BOMB.get()) return AmmoType.SMOKE_BOMB;
+        if (item == ShinobiItems.KUNAI.get()) return AmmoType.KUNAI;
+        if (item == ShinobiItems.SHURIKEN.get()) return AmmoType.SHURIKEN;
+        if (item == ShinobiItems.SENBON.get()) return AmmoType.SENBON;
+        if (item == ShinobiItems.EXPLOSIVE_KUNAI.get()) return AmmoType.EXPLOSIVE_KUNAI;
+        if (item == ShinobiItems.SMOKE_BOMB.get()) return AmmoType.SMOKE_BOMB;
         return null;
     }
 
@@ -244,7 +244,7 @@ public class SealedAmmoScrollItem extends Item {
             case SMOKE_BOMB -> {
                 level.playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL,
                         0.5F, 0.4F / (level.getRandom().nextFloat() * 0.4F + 0.8F));
-                SmokeBombEntity bomb = new SmokeBombEntity(level, player, new ItemStack(NarutoItems.SMOKE_BOMB.get()));
+                SmokeBombEntity bomb = new SmokeBombEntity(level, player, new ItemStack(ShinobiItems.SMOKE_BOMB.get()));
                 bomb.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, 1.4F, 1.0F);
                 level.addFreshEntity(bomb);
             }

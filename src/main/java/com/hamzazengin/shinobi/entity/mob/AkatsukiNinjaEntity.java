@@ -8,9 +8,9 @@ import com.hamzazengin.shinobi.entity.ai.NinjaJutsuAttackGoal;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuUser;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -290,13 +290,13 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser, com.
 
     public void ensureDefaultEquipment() {
         ItemStack mainWeapon = switch (this.getArchetype()) {
-            case TIDE_SHARK -> new ItemStack(NarutoItems.SAMEHADA.get());
-            case FLAME_ILLUSION -> new ItemStack(NarutoItems.KUSANAGI_SWORD.get());
-            case CLAY_TEMPEST -> new ItemStack(NarutoItems.EXPLOSIVE_KUNAI.get());
+            case TIDE_SHARK -> new ItemStack(ShinobiItems.SAMEHADA.get());
+            case FLAME_ILLUSION -> new ItemStack(ShinobiItems.KUSANAGI_SWORD.get());
+            case CLAY_TEMPEST -> new ItemStack(ShinobiItems.EXPLOSIVE_KUNAI.get());
         };
         this.setItemSlot(EquipmentSlot.MAINHAND, mainWeapon);
-        this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(NarutoItems.HEADBAND_LEAF_SCRATCHED.get()));
-        this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(NarutoItems.AKATSUKI_CLOAK.get()));
+        this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(ShinobiItems.HEADBAND_LEAF_SCRATCHED.get()));
+        this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(ShinobiItems.AKATSUKI_CLOAK.get()));
         this.setDropChance(EquipmentSlot.HEAD, 0.08F);
         this.setDropChance(EquipmentSlot.MAINHAND, 0.12F);
         this.setDropChance(EquipmentSlot.CHEST, 0.18F);
@@ -325,17 +325,17 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser, com.
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return NarutoSounds.AKATSUKI_BOSS_AMBIENT.get();
+        return ShinobiSounds.AKATSUKI_BOSS_AMBIENT.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return NarutoSounds.AKATSUKI_BOSS_HURT.get();
+        return ShinobiSounds.AKATSUKI_BOSS_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return NarutoSounds.AKATSUKI_BOSS_DEATH.get();
+        return ShinobiSounds.AKATSUKI_BOSS_DEATH.get();
     }
 
     @Override
@@ -453,7 +453,7 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser, com.
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         serverLevel.sendParticles(ParticleTypes.CRIMSON_SPORE, this.getX(), this.getY() + 0.7D, this.getZ(), 6, 0.25, 0.2, 0.25, 0.03,
                 ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-        serverLevel.playSound(null, this.blockPosition(), NarutoSounds.LEAP.get(), SoundSource.HOSTILE, 1.0f, 1.1f);
+        serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.LEAP.get(), SoundSource.HOSTILE, 1.0f, 1.1f);
     }
 
     @Override
@@ -479,7 +479,7 @@ public class AkatsukiNinjaEntity extends Monster implements NinjaJutsuUser, com.
                 data.addEnemyDefeated();
             }
             if (killer instanceof ServerPlayer serverPlayer) {
-                NarutoRegistries.NINJA_PROGRESS_TRIGGER.get().trigger(
+                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get().trigger(
                         serverPlayer, NinjaProgressTrigger.Action.DEFEAT_BOSS, "akatsuki_ninja");
             }
         }

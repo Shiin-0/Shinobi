@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -63,7 +63,7 @@ public class WoodPrisonEntity extends Entity {
     }
 
     public static WoodPrisonEntity create(Level level, double x, double y, double z, int maxLife, float yaw, UUID casterUUID) {
-        WoodPrisonEntity entity = new WoodPrisonEntity(NarutoEntities.WOOD_PRISON.get(), level);
+        WoodPrisonEntity entity = new WoodPrisonEntity(ShinobiEntities.WOOD_PRISON.get(), level);
         entity.setPos(x, y, z);
         entity.setMaxLife(maxLife);
         entity.setCageYaw(yaw);

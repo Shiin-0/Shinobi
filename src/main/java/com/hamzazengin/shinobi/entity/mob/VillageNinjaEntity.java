@@ -6,7 +6,7 @@ import com.hamzazengin.shinobi.entity.ai.NinjaJutsuCooldowns;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuUser;
 import com.hamzazengin.shinobi.entity.projectile.KunaiEntity;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -227,18 +227,18 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
 
     public void equipForVillage(VillageType type, RandomSource random) {
         Item headband = switch (type) {
-            case SUNA -> NarutoItems.HEADBAND_SAND.get();
-            case KIRI -> NarutoItems.HEADBAND_MIST.get();
-            case KUMO -> NarutoItems.HEADBAND_CLOUD.get();
-            case IWA -> NarutoItems.HEADBAND_ROCK.get();
-            case KONOHA -> NarutoItems.HEADBAND_LEAF.get();
+            case SUNA -> ShinobiItems.HEADBAND_SAND.get();
+            case KIRI -> ShinobiItems.HEADBAND_MIST.get();
+            case KUMO -> ShinobiItems.HEADBAND_CLOUD.get();
+            case IWA -> ShinobiItems.HEADBAND_ROCK.get();
+            case KONOHA -> ShinobiItems.HEADBAND_LEAF.get();
         };
         Item vest = switch (type) {
-            case SUNA -> NarutoItems.SAND_JONIN_VEST.get();
-            case KIRI -> NarutoItems.MIST_JONIN_VEST.get();
-            case KUMO -> NarutoItems.CLOUD_JONIN_VEST.get();
-            case IWA -> NarutoItems.ROCK_JONIN_VEST.get();
-            case KONOHA -> NarutoItems.JONIN_VEST.get();
+            case SUNA -> ShinobiItems.SAND_JONIN_VEST.get();
+            case KIRI -> ShinobiItems.MIST_JONIN_VEST.get();
+            case KUMO -> ShinobiItems.CLOUD_JONIN_VEST.get();
+            case IWA -> ShinobiItems.ROCK_JONIN_VEST.get();
+            case KONOHA -> ShinobiItems.JONIN_VEST.get();
         };
         this.setItemSlot(EquipmentSlot.HEAD, new ItemStack(headband));
         this.setItemSlot(EquipmentSlot.CHEST, new ItemStack(vest));
@@ -247,9 +247,9 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
 
         int roll = random.nextInt(3);
         if (roll == 0) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(NarutoItems.KUNAI.get()));
+            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.KUNAI.get()));
         } else if (roll == 1) {
-            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(NarutoItems.ANBU_TANTO.get()));
+            this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.ANBU_TANTO.get()));
             this.setDropChance(EquipmentSlot.MAINHAND, 0.03F);
         } else {
             this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
@@ -319,12 +319,12 @@ public class VillageNinjaEntity extends PathfinderMob implements NinjaJutsuUser,
     @Override
     protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHit) {
         super.dropCustomDeathLoot(serverLevel, source, recentlyHit);
-        this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.KUNAI.get(), 1 + this.random.nextInt(3)));
+        this.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.KUNAI.get(), 1 + this.random.nextInt(3)));
         if (this.random.nextFloat() < 0.35F) {
-            this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.CHAKRA_METAL.get(), 1));
+            this.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.CHAKRA_METAL.get(), 1));
         }
         if (this.random.nextFloat() < 0.20F) {
-            this.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.MILITARY_RATIONS_PILL.get(), 1));
+            this.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.MILITARY_RATIONS_PILL.get(), 1));
         }
     }
 }

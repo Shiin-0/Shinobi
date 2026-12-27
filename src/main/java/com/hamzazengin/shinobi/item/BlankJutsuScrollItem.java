@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.item;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import net.minecraft.ChatFormatting;
@@ -45,7 +45,7 @@ public class BlankJutsuScrollItem extends JutsuScrollItem {
     }
 
     public static boolean isInscribed(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && stack.get(NarutoDataComponents.JUTSU_SCROLL_ABILITY.get()) != null;
+        return stack != null && !stack.isEmpty() && stack.get(ShinobiDataComponents.JUTSU_SCROLL_ABILITY.get()) != null;
     }
 
     public static boolean isTranscribableJutsu(Identifier id, @Nullable Ability ability, @Nullable INinjaData ninjaData) {
@@ -74,7 +74,7 @@ public class BlankJutsuScrollItem extends JutsuScrollItem {
             return result;
         }
         for (Identifier id : unlocked) {
-            Ability ability = NarutoAbilities.getAbility(id);
+            Ability ability = ShinobiAbilities.getAbility(id);
             if (isTranscribableJutsu(id, ability, ninjaData)) {
                 result.add(id);
             }
@@ -90,9 +90,9 @@ public class BlankJutsuScrollItem extends JutsuScrollItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        Identifier inscribed = stack.get(NarutoDataComponents.JUTSU_SCROLL_ABILITY.get());
+        Identifier inscribed = stack.get(ShinobiDataComponents.JUTSU_SCROLL_ABILITY.get());
         if (inscribed != null) {
-            Ability ability = NarutoAbilities.getAbility(inscribed);
+            Ability ability = ShinobiAbilities.getAbility(inscribed);
             Component jutsuName = ability != null
                     ? Component.translatable(ability.getTranslationKey())
                     : Component.literal(inscribed.getPath());
@@ -121,15 +121,15 @@ public class BlankJutsuScrollItem extends JutsuScrollItem {
                 return InteractionResult.PASS;
             }
 
-            Identifier currentSelected = stack.get(NarutoDataComponents.BLANK_SCROLL_SELECTED_JUTSU.get());
+            Identifier currentSelected = stack.get(ShinobiDataComponents.BLANK_SCROLL_SELECTED_JUTSU.get());
 
             // Crouch + Right-Click cycles eligible Tier 4+ jutsus
             if (player.isCrouching()) {
                 int idx = currentSelected != null ? eligible.indexOf(currentSelected) : -1;
                 Identifier nextId = eligible.get((idx + 1) % eligible.size());
-                stack.set(NarutoDataComponents.BLANK_SCROLL_SELECTED_JUTSU.get(), nextId);
+                stack.set(ShinobiDataComponents.BLANK_SCROLL_SELECTED_JUTSU.get(), nextId);
 
-                Ability nextAbility = NarutoAbilities.getAbility(nextId);
+                Ability nextAbility = ShinobiAbilities.getAbility(nextId);
                 Component jutsuName = nextAbility != null
                         ? Component.translatable(nextAbility.getTranslationKey())
                         : Component.literal(nextId.getPath());
@@ -164,16 +164,16 @@ public class BlankJutsuScrollItem extends JutsuScrollItem {
             if (stack.getCount() > 1) {
                 stack.shrink(1);
                 ItemStack inscribedStack = new ItemStack(this, 1);
-                inscribedStack.set(NarutoDataComponents.JUTSU_SCROLL_ABILITY.get(), targetId);
+                inscribedStack.set(ShinobiDataComponents.JUTSU_SCROLL_ABILITY.get(), targetId);
                 if (!player.getInventory().add(inscribedStack)) {
                     player.spawnAtLocation(serverLevel, inscribedStack);
                 }
             } else {
-                stack.remove(NarutoDataComponents.BLANK_SCROLL_SELECTED_JUTSU.get());
-                stack.set(NarutoDataComponents.JUTSU_SCROLL_ABILITY.get(), targetId);
+                stack.remove(ShinobiDataComponents.BLANK_SCROLL_SELECTED_JUTSU.get());
+                stack.set(ShinobiDataComponents.JUTSU_SCROLL_ABILITY.get(), targetId);
             }
 
-            Ability inscribedAbility = NarutoAbilities.getAbility(targetId);
+            Ability inscribedAbility = ShinobiAbilities.getAbility(targetId);
             Component jutsuName = inscribedAbility != null
                     ? Component.translatable(inscribedAbility.getTranslationKey())
                     : Component.literal(targetId.getPath());
@@ -199,9 +199,9 @@ public class BlankJutsuScrollItem extends JutsuScrollItem {
             return;
         }
         tooltip.accept(Component.translatable("item.shinobi.blank_jutsu_scroll.desc").withStyle(ChatFormatting.GRAY));
-        Identifier selected = stack.get(NarutoDataComponents.BLANK_SCROLL_SELECTED_JUTSU.get());
+        Identifier selected = stack.get(ShinobiDataComponents.BLANK_SCROLL_SELECTED_JUTSU.get());
         if (selected != null) {
-            Ability ability = NarutoAbilities.getAbility(selected);
+            Ability ability = ShinobiAbilities.getAbility(selected);
             Component jutsuName = ability != null
                     ? Component.translatable(ability.getTranslationKey())
                     : Component.literal(selected.getPath());

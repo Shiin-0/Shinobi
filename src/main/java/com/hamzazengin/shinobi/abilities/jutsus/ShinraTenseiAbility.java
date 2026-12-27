@@ -9,7 +9,7 @@ import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -114,7 +114,7 @@ public class ShinraTenseiAbility extends Ability implements Ability.Cooldown {
         double radius = pushRadius;
 
         Vec3 center = player.position().add(0.0D, 1.0D, 0.0D);
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.SHINRA_TENSEI.get(), SoundSource.PLAYERS, 2.0f, 0.9f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.SHINRA_TENSEI.get(), SoundSource.PLAYERS, 2.0f, 0.9f);
         float shakeIntensity = (float) (1.35f + 0.85f * Ability.getMasteryProgress(mastery));
         PacketHandler.sendToTrackingAndSelf(new ClientCameraShakePacket(shakeIntensity, 28, center, (float) (pushRadius * 2.5D)), player);
 

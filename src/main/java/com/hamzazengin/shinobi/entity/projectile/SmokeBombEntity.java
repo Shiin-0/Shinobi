@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity.projectile;
 
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -30,20 +30,20 @@ public class SmokeBombEntity extends ThrowableItemProjectile {
     }
 
     public SmokeBombEntity(Level level, LivingEntity shooter) {
-        super(NarutoEntities.SMOKE_BOMB.get(), shooter, level, new ItemStack(NarutoItems.SMOKE_BOMB.get()));
+        super(ShinobiEntities.SMOKE_BOMB.get(), shooter, level, new ItemStack(ShinobiItems.SMOKE_BOMB.get()));
     }
 
     public SmokeBombEntity(Level level, LivingEntity shooter, ItemStack stack) {
-        super(NarutoEntities.SMOKE_BOMB.get(), shooter, level, stack);
+        super(ShinobiEntities.SMOKE_BOMB.get(), shooter, level, stack);
     }
 
     public SmokeBombEntity(Level level, double x, double y, double z) {
-        super(NarutoEntities.SMOKE_BOMB.get(), x, y, z, level, new ItemStack(NarutoItems.SMOKE_BOMB.get()));
+        super(ShinobiEntities.SMOKE_BOMB.get(), x, y, z, level, new ItemStack(ShinobiItems.SMOKE_BOMB.get()));
     }
 
     @Override
     protected Item getDefaultItem() {
-        return NarutoItems.SMOKE_BOMB.get();
+        return ShinobiItems.SMOKE_BOMB.get();
     }
 
     @Override

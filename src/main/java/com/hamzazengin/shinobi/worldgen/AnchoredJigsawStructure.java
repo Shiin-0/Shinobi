@@ -808,6 +808,6 @@ public class AnchoredJigsawStructure extends Structure {
 
     @Override
     public StructureType<?> type() {
-        return NarutoStructures.ANCHORED_JIGSAW.get();
+        return ShinobiStructures.ANCHORED_JIGSAW.get();
     }
 }

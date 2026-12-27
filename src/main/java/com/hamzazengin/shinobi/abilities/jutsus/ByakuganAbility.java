@@ -95,7 +95,7 @@ public class ByakuganAbility extends Ability implements Ability.Toggled, Ability
         }
         Ability conflictAbility = null;
         try {
-            conflictAbility = com.hamzazengin.shinobi.abilities.NarutoAbilities.getAbility(dojutsuId);
+            conflictAbility = com.hamzazengin.shinobi.abilities.ShinobiAbilities.getAbility(dojutsuId);
         } catch (Throwable ignored) {
             // Non-bootstrapped unit test environment
         }

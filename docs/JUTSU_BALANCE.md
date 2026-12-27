@@ -4,8 +4,8 @@
 
 ## Configuration Reference
 
-- **Starting Chakra (`STARTING_CHAKRA`):** `100.0` (`NarutoConfig.java` default)
-- **Max Chakra Config (`MAX_CHAKRA_CONFIG`):** `1000.0` (`NarutoConfig.java` default)
+- **Starting Chakra (`STARTING_CHAKRA`):** `100.0` (`ShinobiConfig.java` default)
+- **Max Chakra Config (`MAX_CHAKRA_CONFIG`):** `1000.0` (`ShinobiConfig.java` default)
 - **Tick Rate:** `20` ticks/second
 
 ## Summary Statistics

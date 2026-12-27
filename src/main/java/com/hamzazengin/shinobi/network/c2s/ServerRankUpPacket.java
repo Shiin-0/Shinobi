@@ -78,17 +78,17 @@ public class ServerRankUpPacket implements CustomPacketPayload {
             NinjaRank newRank = NinjaRank.fromString(ninjaData.getRank());
             if (newRank == NinjaRank.KAGE) {
                 net.minecraft.world.item.ItemStack kageHat = new net.minecraft.world.item.ItemStack(
-                        com.hamzazengin.shinobi.item.NarutoItems.KAGE_HAT.get());
+                        com.hamzazengin.shinobi.item.ShinobiItems.KAGE_HAT.get());
                 if (!player.getInventory().add(kageHat)
                         && player.level() instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                     player.spawnAtLocation(serverLevel, kageHat);
                 }
             }
             if (shouldGrantWanderingClanAdvancement(newRank, ninjaData.getClan())) {
-                com.hamzazengin.shinobi.registries.NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+                com.hamzazengin.shinobi.registries.ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                         .trigger(player, com.hamzazengin.shinobi.advancements.NinjaProgressTrigger.Action.SELECT_CLAN, "shinobi");
             }
-            com.hamzazengin.shinobi.registries.NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            com.hamzazengin.shinobi.registries.ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(player, com.hamzazengin.shinobi.advancements.NinjaProgressTrigger.Action.RANK_UP, newRank.name());
             player.sendSystemMessage(Component.translatable("naruto.rank.promoted",
                     Component.translatable(newRank.getTranslationKey())

@@ -1,13 +1,13 @@
 package com.hamzazengin.shinobi.util;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.ShinobiSummonEntity;
 import com.hamzazengin.shinobi.entity.item.PaperBombEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuProjectile;
 import com.hamzazengin.shinobi.entity.projectile.ExplosiveKunaiEntity;
-import com.hamzazengin.shinobi.gamerules.NarutoGameRules;
+import com.hamzazengin.shinobi.gamerules.ShinobiGameRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -44,7 +44,7 @@ public final class WorldProtectionHelper {
      *
      * <ol>
      *     <li>Ensures server-side execution and valid, loaded world bounds.</li>
-     *     <li>Checks the {@code shinobi:naruto_jutsu_griefing} GameRule and {@link NarutoConfig#jutsuWorldDamage}.</li>
+     *     <li>Checks the {@code shinobi:naruto_jutsu_griefing} GameRule and {@link ShinobiConfig#jutsuWorldDamage}.</li>
      *     <li>Resolves indirect player/mob ownership for projectiles, clones, summons, and paper bombs.</li>
      *     <li>Checks {@link EventHooks#canEntityGrief} for non-player controllers, and tests
      *     {@link ServerLevel#mayInteract} plus {@link BreakBlockEvent} when controlled by a player.</li>
@@ -63,7 +63,7 @@ public final class WorldProtectionHelper {
             return false;
         }
 
-        if (!isJutsuGriefingRuleEnabled(serverLevel) || !NarutoConfig.jutsuWorldDamage) {
+        if (!isJutsuGriefingRuleEnabled(serverLevel) || !ShinobiConfig.jutsuWorldDamage) {
             return false;
         }
 
@@ -97,7 +97,7 @@ public final class WorldProtectionHelper {
      *
      * <ol>
      *     <li>Ensures server-side execution, non-null arguments, and valid loaded world bounds.</li>
-     *     <li>Checks the {@code shinobi:naruto_jutsu_griefing} GameRule and {@link NarutoConfig#jutsuWorldDamage}.</li>
+     *     <li>Checks the {@code shinobi:naruto_jutsu_griefing} GameRule and {@link ShinobiConfig#jutsuWorldDamage}.</li>
      *     <li>Resolves indirect player/mob ownership and checks {@link EventHooks#canEntityGrief} for non-player entities.</li>
      *     <li>Tests {@link ServerLevel#mayInteract} and posts {@link BlockEvent.EntityPlaceEvent} exposing {@code placedState}
      *     via {@link BlockEvent.EntityPlaceEvent#getPlacedBlock()} and {@link BlockEvent#getState()} for player-owned actions.</li>
@@ -118,7 +118,7 @@ public final class WorldProtectionHelper {
             return false;
         }
 
-        if (!isJutsuGriefingRuleEnabled(serverLevel) || !NarutoConfig.jutsuWorldDamage) {
+        if (!isJutsuGriefingRuleEnabled(serverLevel) || !ShinobiConfig.jutsuWorldDamage) {
             return false;
         }
 
@@ -246,6 +246,6 @@ public final class WorldProtectionHelper {
     }
 
     private static boolean isJutsuGriefingRuleEnabled(ServerLevel serverLevel) {
-        return serverLevel.getGameRules().get(NarutoGameRules.NARUTO_JUTSU_GRIEFING.get());
+        return serverLevel.getGameRules().get(ShinobiGameRules.NARUTO_JUTSU_GRIEFING.get());
     }
 }

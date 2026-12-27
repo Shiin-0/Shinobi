@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility;
 import com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper;
 import com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility;
 import com.hamzazengin.shinobi.block.weapons.PaperBombOwnerSavedData;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ShadowCloneTracker;
 import com.hamzazengin.shinobi.events.DynamicAmbushHandler;
 import com.hamzazengin.shinobi.events.PvpDuelManager;
@@ -50,7 +50,7 @@ class V111Phase1SecurityHardeningTest {
 
     @Test
     void shadowCloneTrackerGlobalLimitDefaultsAndFifoEviction() {
-        assertEquals(64, NarutoConfig.maxGlobalActiveClones);
+        assertEquals(64, ShinobiConfig.maxGlobalActiveClones);
         assertEquals(0, ShadowCloneTracker.getGlobalActiveCount());
 
         List<String> existing = List.of("p1:a", "p1:b", "p2:c", "p3:d");

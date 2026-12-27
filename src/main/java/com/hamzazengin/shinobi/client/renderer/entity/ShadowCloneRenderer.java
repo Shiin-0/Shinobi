@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.ArmoredSusanooLayer;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.ByakugoSealLayer;
 import com.hamzazengin.shinobi.client.renderer.entity.layers.JutsuHandAuraLayer;
@@ -80,12 +80,12 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<
         super.extractRenderState(entity, state, partialTick);
         state.skin = resolveSkin(entity);
         state.isSlim = (state.skin != null && state.skin.model() == PlayerModelType.SLIM) || entity.isSlim();
-        // NINJA_RENDER_DATA_KEY is populated via NarutoRenderEvents.registerRenderStateModifiers after resetRenderData().
+        // NINJA_RENDER_DATA_KEY is populated via ShinobiRenderEvents.registerRenderStateModifiers after resetRenderData().
     }
 
-    public static NarutoRenderEvents.NinjaRenderStateData createNinjaRenderStateData(ShadowCloneEntity entity) {
+    public static ShinobiRenderEvents.NinjaRenderStateData createNinjaRenderStateData(ShadowCloneEntity entity) {
         if (entity == null) {
-            return new NarutoRenderEvents.NinjaRenderStateData(false, false, false, false, null, false, "", false, false, false, false, 0, false);
+            return new ShinobiRenderEvents.NinjaRenderStateData(false, false, false, false, null, false, "", false, false, false, false, 0, false);
         }
         return createNinjaRenderStateData(
                 entity.getActiveAbilitiesSnapshot(),
@@ -97,7 +97,7 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<
         );
     }
 
-    public static NarutoRenderEvents.NinjaRenderStateData createNinjaRenderStateData(
+    public static ShinobiRenderEvents.NinjaRenderStateData createNinjaRenderStateData(
             java.util.Set<String> activeAbilities,
             int sharinganStage,
             int hachimonGate,
@@ -106,7 +106,7 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<
         return createNinjaRenderStateData(activeAbilities, sharinganStage, hachimonGate, sageModeStage, activeHandJutsu, false);
     }
 
-    public static NarutoRenderEvents.NinjaRenderStateData createNinjaRenderStateData(
+    public static ShinobiRenderEvents.NinjaRenderStateData createNinjaRenderStateData(
             java.util.Set<String> activeAbilities,
             int sharinganStage,
             int hachimonGate,
@@ -132,7 +132,7 @@ public class ShadowCloneRenderer extends HumanoidMobRenderer<
         boolean hasSageMode = hasAbility(activeAbilities, "sage_mode") || sageModeStage > 0;
         int resolvedSageStage = hasSageMode ? Math.max(1, Math.min(3, sageModeStage)) : 0;
 
-        return new NarutoRenderEvents.NinjaRenderStateData(
+        return new ShinobiRenderEvents.NinjaRenderStateData(
                 susanoo,
                 armoredSusanoo,
                 byakugoSeal,

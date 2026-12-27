@@ -16,8 +16,8 @@ import com.hamzazengin.shinobi.abilities.jutsus.WaterBulletAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.WindBreakerAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.WoodPrisonAbility;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuProjectile;
@@ -82,20 +82,20 @@ public class JutsuEntitiesPhysicsTest {
     }
 
     @Test
-    @DisplayName("Verify NarutoEntities registers WATER_BULLET, MUD_WALL, and WOOD_PRISON")
+    @DisplayName("Verify ShinobiEntities registers WATER_BULLET, MUD_WALL, and WOOD_PRISON")
     public void testEntityRegistrations() {
-        assertEquals("water_bullet", NarutoEntities.WATER_BULLET.getId().getPath());
-        assertEquals("mud_wall", NarutoEntities.MUD_WALL.getId().getPath());
-        assertEquals("wood_prison", NarutoEntities.WOOD_PRISON.getId().getPath());
+        assertEquals("water_bullet", ShinobiEntities.WATER_BULLET.getId().getPath());
+        assertEquals("mud_wall", ShinobiEntities.MUD_WALL.getId().getPath());
+        assertEquals("wood_prison", ShinobiEntities.WOOD_PRISON.getId().getPath());
     }
 
     @Test
-    @DisplayName("Verify modular jutsu abilities and NarutoRenderEvents entityRenderers contract")
+    @DisplayName("Verify modular jutsu abilities and ShinobiRenderEvents entityRenderers contract")
     public void testAbilityAndRendererContracts() throws NoSuchMethodException {
         assertTrue(Ability.class.isAssignableFrom(WaterBulletAbility.class));
         assertTrue(Ability.class.isAssignableFrom(MudWallAbility.class));
         assertTrue(Ability.class.isAssignableFrom(WoodPrisonAbility.class));
-        assertNotNull(NarutoRenderEvents.class.getDeclaredMethod(
+        assertNotNull(ShinobiRenderEvents.class.getDeclaredMethod(
                 "entityRenderers", EntityRenderersEvent.RegisterRenderers.class));
     }
 

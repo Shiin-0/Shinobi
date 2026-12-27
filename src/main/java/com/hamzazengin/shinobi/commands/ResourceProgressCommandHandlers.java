@@ -2,14 +2,14 @@ package com.hamzazengin.shinobi.commands;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.advancements.NinjaProgressTrigger;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.clans.NarutoClans;
+import com.hamzazengin.shinobi.clans.ShinobiClans;
 import com.hamzazengin.shinobi.network.c2s.ServerMissionActionPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerRankUpPacket;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -149,7 +149,7 @@ final class ResourceProgressCommandHandlers {
                     .withStyle(ChatFormatting.RED));
             return 0;
         }
-        if (!NarutoCommandHandlers.isValidClan(clanLoc)) {
+        if (!ShinobiCommandHandlers.isValidClan(clanLoc)) {
             source.sendFailure(Component.translatable("shinobi.command.clan.invalid", rawLabel)
                     .withStyle(ChatFormatting.RED));
             return 0;
@@ -158,7 +158,7 @@ final class ResourceProgressCommandHandlers {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.forceSetClan(clanLoc);
             JutsuCommandHandlers.deactivateLockedToggles(player, data);
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(player, NinjaProgressTrigger.Action.SELECT_CLAN, clanLoc.getPath());
             source.sendSuccess(() -> Component.translatable("shinobi.command.clan.set",
                     player.getScoreboardName(), rawLabel).withStyle(ChatFormatting.GREEN), true);
@@ -179,7 +179,7 @@ final class ResourceProgressCommandHandlers {
     static int listClans(CommandSourceStack source) {
         source.sendSuccess(() -> Component.translatable("shinobi.command.clan.list.header")
                 .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
-        for (Identifier clanId : NarutoClans.getAllClanIds()) {
+        for (Identifier clanId : ShinobiClans.getAllClanIds()) {
             String label = ShinobiMod.MOD_ID.equals(clanId.getNamespace()) ? clanId.getPath() : clanId.toString();
             source.sendSuccess(() -> Component.literal(" - " + label).withStyle(ChatFormatting.YELLOW), false);
         }
@@ -212,10 +212,10 @@ final class ResourceProgressCommandHandlers {
             data.setChakra(data.getMaxChakra());
             data.setStamina(data.getMaxStamina());
             if (ServerRankUpPacket.shouldGrantWanderingClanAdvancement(parsed, data.getClan())) {
-                NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+                ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                         .trigger(player, NinjaProgressTrigger.Action.SELECT_CLAN, "shinobi");
             }
-            NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(player, NinjaProgressTrigger.Action.RANK_UP, parsed.name());
             source.sendSuccess(() -> Component.translatable("shinobi.command.rank.set",
                     player.getScoreboardName(), Component.translatable(parsed.getTranslationKey()))
@@ -312,7 +312,7 @@ final class ResourceProgressCommandHandlers {
             var toggleData = data.getToggleAbilityData();
             if (toggleData != null) {
                 for (Identifier activeId : toggleData.getAbilitiesSnapshot()) {
-                    Ability activeAbility = NarutoAbilities.getAbility(activeId);
+                    Ability activeAbility = ShinobiAbilities.getAbility(activeId);
                     if (activeAbility != null) {
                         toggleData.removeAbilityEnded(player, data, activeAbility);
                     }

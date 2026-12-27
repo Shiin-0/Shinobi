@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.capabilities.data;
 
 import com.hamzazengin.shinobi.capabilities.ChakraStaminaLogic;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 
 /**
  * Manages chakra, stamina, experience, regeneration cooldowns, and creative-mode resource state
@@ -13,13 +13,13 @@ public class NinjaResourceData {
     private boolean creativeMode = false;
 
     private final ChakraStaminaLogic.RegenInfo chakraRegenInfo =
-            new ChakraStaminaLogic.RegenInfo(NarutoConfig.chakraRegenRate > 0 ? NarutoConfig.chakraRegenRate : 0.05f);
+            new ChakraStaminaLogic.RegenInfo(ShinobiConfig.chakraRegenRate > 0 ? ShinobiConfig.chakraRegenRate : 0.05f);
     private final ChakraStaminaLogic.RegenInfo staminaRegenInfo =
-            new ChakraStaminaLogic.RegenInfo(NarutoConfig.staminaRegenRate > 0 ? NarutoConfig.staminaRegenRate : 0.4f);
+            new ChakraStaminaLogic.RegenInfo(ShinobiConfig.staminaRegenRate > 0 ? ShinobiConfig.staminaRegenRate : 0.4f);
 
     public void initServerDefaults(NinjaData data) {
-        data.setRawMaxChakra(NarutoConfig.startingChakra > 0 ? NarutoConfig.startingChakra : 100.0f);
-        data.setRawMaxStamina(NarutoConfig.startingStamina > 0 ? NarutoConfig.startingStamina : 100.0f);
+        data.setRawMaxChakra(ShinobiConfig.startingChakra > 0 ? ShinobiConfig.startingChakra : 100.0f);
+        data.setRawMaxStamina(ShinobiConfig.startingStamina > 0 ? ShinobiConfig.startingStamina : 100.0f);
         data.setRawChakra(data.getMaxChakra());
         data.setRawStamina(data.getMaxStamina());
         data.setRawChakraExp(0);
@@ -28,8 +28,8 @@ public class NinjaResourceData {
     }
 
     public void reset(NinjaData data) {
-        data.setRawMaxChakra(NarutoConfig.startingChakra > 0 ? NarutoConfig.startingChakra : 100.0f);
-        data.setRawMaxStamina(NarutoConfig.startingStamina > 0 ? NarutoConfig.startingStamina : 100.0f);
+        data.setRawMaxChakra(ShinobiConfig.startingChakra > 0 ? ShinobiConfig.startingChakra : 100.0f);
+        data.setRawMaxStamina(ShinobiConfig.startingStamina > 0 ? ShinobiConfig.startingStamina : 100.0f);
         data.setRawChakraExp(0);
         data.setRawStaminaExp(0);
         data.setRawChakra(data.getMaxChakra());
@@ -84,8 +84,8 @@ public class NinjaResourceData {
     }
 
     public void setBaseMaxChakra(NinjaData data, float amount) {
-        float minChakra = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingChakra);
-        float maxChakra = Math.max(minChakra, com.hamzazengin.shinobi.config.NarutoConfig.maxChakra);
+        float minChakra = Math.max(10.0F, com.hamzazengin.shinobi.config.ShinobiConfig.startingChakra);
+        float maxChakra = Math.max(minChakra, com.hamzazengin.shinobi.config.ShinobiConfig.maxChakra);
         data.setRawMaxChakra(Math.min(Math.max(minChakra, amount), maxChakra));
         float max = data.getMaxChakra();
         if (data.getChakra() > max) {
@@ -94,8 +94,8 @@ public class NinjaResourceData {
     }
 
     public void setBaseMaxStamina(NinjaData data, float amount) {
-        float minStamina = Math.max(10.0F, com.hamzazengin.shinobi.config.NarutoConfig.startingStamina);
-        float maxStamina = Math.max(minStamina, com.hamzazengin.shinobi.config.NarutoConfig.maxStamina);
+        float minStamina = Math.max(10.0F, com.hamzazengin.shinobi.config.ShinobiConfig.startingStamina);
+        float maxStamina = Math.max(minStamina, com.hamzazengin.shinobi.config.ShinobiConfig.maxStamina);
         data.setRawMaxStamina(Math.min(Math.max(minStamina, amount), maxStamina));
         float max = data.getMaxStamina();
         if (data.getStamina() > max) {

@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
  * Registers custom {@link EntityDataSerializer} entries for syncing block attachment faces
  * and horizontal directions on entities such as paper bombs.
  */
-public class NarutoDataSerialisers {
+public class ShinobiDataSerialisers {
 
     private static final DeferredRegister<EntityDataSerializer<?>> ENTITY_DATA_SERIALIZERS =
             DeferredRegister.create(NeoForgeRegistries.Keys.ENTITY_DATA_SERIALIZERS, ShinobiMod.MOD_ID);

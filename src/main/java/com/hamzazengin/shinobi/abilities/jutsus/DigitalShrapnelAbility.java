@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.BoneShrapnelEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -76,7 +76,7 @@ public class DigitalShrapnelAbility extends Ability implements Ability.Cooldown 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float damagePerBolt = this.getDamage(ninjaData);
 
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.BONE_SHRAPNEL.get(), SoundSource.PLAYERS, 1.25f, 1.05f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.BONE_SHRAPNEL.get(), SoundSource.PLAYERS, 1.25f, 1.05f);
 
         Vec3 eyePos = player.getEyePosition();
         Vec3 look = player.getLookAngle().normalize();

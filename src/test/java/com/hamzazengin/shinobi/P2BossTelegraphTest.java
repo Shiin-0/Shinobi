@@ -9,7 +9,7 @@ import com.hamzazengin.shinobi.entity.mob.BossTelegraphHelper.TelegraphType;
 import com.hamzazengin.shinobi.entity.mob.ChuninChampionEntity;
 import com.hamzazengin.shinobi.entity.mob.SageTrialBossEntity;
 import com.hamzazengin.shinobi.entity.mob.UchihaGuardianBossEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.level.ServerLevel;
@@ -149,12 +149,12 @@ public class P2BossTelegraphTest {
 
         // Audio cue mapping
         assertNull(BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.NONE));
-        assertEquals(NarutoSounds.SHARINGAN_ACTIVATE, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.AMATERASU_BURST));
-        assertEquals(NarutoSounds.SUSANOO_ARMOR, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.SUSANOO_SLASH));
-        assertEquals(NarutoSounds.SUSANOO_ARMOR, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.SUSANOO_SHOCKWAVE));
-        assertEquals(NarutoSounds.SAGE_BOSS_ROAR, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.NATURE_SHOCKWAVE));
-        assertEquals(NarutoSounds.SEAL_A, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.CHAKRA_DASH));
-        assertEquals(NarutoSounds.SEAL_A, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.CHUNIN_SHOCKWAVE));
+        assertEquals(ShinobiSounds.SHARINGAN_ACTIVATE, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.AMATERASU_BURST));
+        assertEquals(ShinobiSounds.SUSANOO_ARMOR, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.SUSANOO_SLASH));
+        assertEquals(ShinobiSounds.SUSANOO_ARMOR, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.SUSANOO_SHOCKWAVE));
+        assertEquals(ShinobiSounds.SAGE_BOSS_ROAR, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.NATURE_SHOCKWAVE));
+        assertEquals(ShinobiSounds.SEAL_A, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.CHAKRA_DASH));
+        assertEquals(ShinobiSounds.SEAL_A, BossTelegraphHelper.getTelegraphSoundHolder(TelegraphType.CHUNIN_SHOCKWAVE));
         assertTrue(BossTelegraphHelper.getTelegraphSoundPitch(TelegraphType.NATURE_SHOCKWAVE) < 0.85F,
                 "Sage Nature Shockwave warning roar must be low-pitched");
 

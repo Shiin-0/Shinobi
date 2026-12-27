@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.capabilities;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.abilities.jutsus.ChakraScalpelAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.ChidoriAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.RasenganAbility;
@@ -101,7 +101,7 @@ public class NinjaCapabilityHandler {
         ToggleAbilityData toggleData = data.getToggleAbilityData();
         List<Identifier> snapshot = toggleData.getAbilitiesSnapshot();
         for (Identifier abilityId : snapshot) {
-            Ability ability = NarutoAbilities.getAbility(abilityId);
+            Ability ability = ShinobiAbilities.getAbility(abilityId);
             if (ability == null) {
                 continue;
             }

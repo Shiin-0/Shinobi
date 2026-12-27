@@ -1,10 +1,10 @@
 package com.hamzazengin.shinobi.abilities.utility;
 
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -95,7 +95,7 @@ final class WaterSurfacePhysicsHelper {
             }
             double powerMult = Ability.getPowerMultiplier(ninjaData.getAbilityMastery(ability));
             double masterySpeedBonus = 1.0D + (powerMult - 1.0D) * 0.25D;
-            double speedScale = Math.max(0.25D, NarutoConfig.waterWalkSpeed) * masterySpeedBonus;
+            double speedScale = Math.max(0.25D, ShinobiConfig.waterWalkSpeed) * masterySpeedBonus;
             if (isClientSide && speedScale > 1.0D) {
                 double horizSqr = vx * vx + vz * vz;
                 if (horizSqr > 1.0E-6D && horizSqr < 0.25D) {
@@ -138,7 +138,7 @@ final class WaterSurfacePhysicsHelper {
         }
         var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         return data.isWaterWalkActive()
-                || data.getToggleAbilityData().hasToggleAbility(NarutoAbilities.WATER_WALK.getId());
+                || data.getToggleAbilityData().hasToggleAbility(ShinobiAbilities.WATER_WALK.getId());
     }
 
     @Nullable

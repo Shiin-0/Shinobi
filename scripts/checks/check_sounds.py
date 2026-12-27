@@ -3,7 +3,7 @@
 Hardened sound registration & asset integrity audit script for Shinobi.
 
 Checks:
-  1. Bidirectional parity between NarutoSounds.java and sounds.json.
+  1. Bidirectional parity between ShinobiSounds.java and sounds.json.
   2. Bidirectional parity between sounds.json references and .ogg files on disk
      (no missing files, no orphaned/unreferenced .ogg files).
   3. Every .ogg file is non-empty, valid Ogg Vorbis, and MONO (1 channel)
@@ -21,7 +21,7 @@ import struct
 import sys
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SOUNDS_JAVA = os.path.join(REPO_ROOT, "src/main/java/com/hamzazengin/shinobi/sounds/NarutoSounds.java")
+SOUNDS_JAVA = os.path.join(REPO_ROOT, "src/main/java/com/hamzazengin/shinobi/sounds/ShinobiSounds.java")
 SOUNDS_JSON = os.path.join(REPO_ROOT, "src/main/resources/assets/shinobi/sounds.json")
 SOUNDS_DIR = os.path.join(REPO_ROOT, "src/main/resources/assets/shinobi/sounds")
 LANG_DIR = os.path.join(REPO_ROOT, "src/main/resources/assets/shinobi/lang")
@@ -77,7 +77,7 @@ def main() -> int:
         java_content = f.read()
 
     java_sounds = set(re.findall(r'register\("([^"]+)"\)', java_content))
-    print(f"Found {len(java_sounds)} SoundEvents registered in NarutoSounds.java.")
+    print(f"Found {len(java_sounds)} SoundEvents registered in ShinobiSounds.java.")
 
     # 2. Parse sounds.json
     if not os.path.exists(SOUNDS_JSON):
@@ -95,9 +95,9 @@ def main() -> int:
     missing_in_json = java_sounds - json_keys
     extra_in_json = json_keys - java_sounds
     if missing_in_json:
-        errors.append(f"SoundEvents in NarutoSounds.java MISSING in sounds.json: {sorted(missing_in_json)}")
+        errors.append(f"SoundEvents in ShinobiSounds.java MISSING in sounds.json: {sorted(missing_in_json)}")
     if extra_in_json:
-        errors.append(f"Events in sounds.json NOT registered in NarutoSounds.java: {sorted(extra_in_json)}")
+        errors.append(f"Events in sounds.json NOT registered in ShinobiSounds.java: {sorted(extra_in_json)}")
 
     # 3. Load ALL language files
     lang_maps: dict[str, dict] = {}

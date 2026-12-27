@@ -7,7 +7,7 @@ import com.hamzazengin.shinobi.abilities.JutsuTargetingHelper;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
@@ -82,7 +82,7 @@ public class StoneSpikesAbility extends Ability implements Ability.Cooldown {
         Vec3 targetPos = JutsuTargetingHelper.resolveTargetOrGroundOrigin(serverLevel, player, getScaledRange(mastery), 2.8D);
         float damage = this.getDamage(ninjaData);
 
-        serverLevel.playSound(null, BlockPos.containing(targetPos), NarutoSounds.MUD_WALL_RISE.get(), SoundSource.PLAYERS, 1.5F, 0.85F);
+        serverLevel.playSound(null, BlockPos.containing(targetPos), ShinobiSounds.MUD_WALL_RISE.get(), SoundSource.PLAYERS, 1.5F, 0.85F);
         serverLevel.playSound(null, BlockPos.containing(targetPos), SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 1.6F, 0.7F);
 
         JutsuVisualEffectEntity spikes = JutsuVisualEffectEntity.create(

@@ -29,8 +29,8 @@ final class ServerPlayerConfigSection {
     final ModConfigSpec.DoubleValue doubleJumpStaminaCost;
 
     ServerPlayerConfigSection(ModConfigSpec.Builder builder) {
-        builder.push(NarutoConfig.CATEGORY_PLAYER);
-        builder.push(NarutoConfig.CATEGORY_ENERGY_BARS);
+        builder.push(ShinobiConfig.CATEGORY_PLAYER);
+        builder.push(ShinobiConfig.CATEGORY_ENERGY_BARS);
         startingChakra = builder.comment("Initial base maximum chakra for a new shinobi")
                 .defineInRange("startingChakra", 100.0D, 10.0D, 10000.0D);
         startingStamina = builder.comment("Initial base maximum stamina for a new shinobi")
@@ -54,7 +54,7 @@ final class ServerPlayerConfigSection {
         waterWalkSpeed = builder.comment("Horizontal speed multiplier while walking on water")
                 .defineInRange("waterWalkSpeed", 1.0D, 0.25D, 3.0D);
 
-        builder.push(NarutoConfig.CATEGORY_DODGE);
+        builder.push(ShinobiConfig.CATEGORY_DODGE);
         dodgeEnabled = builder.comment("Enable stamina-based double-tap dodge/sidestep")
                 .define("dodgeEnabled", true);
         dodgeStaminaCost = builder.comment("Stamina consumed per dodge")
@@ -69,7 +69,7 @@ final class ServerPlayerConfigSection {
                 .defineInRange("dodgeVerticalBoost", 0.14D, 0.0D, 0.6D);
         builder.pop();
 
-        builder.push(NarutoConfig.CATEGORY_DOUBLE_JUMP);
+        builder.push(ShinobiConfig.CATEGORY_DOUBLE_JUMP);
         doubleJumpEnabled = builder.comment("Enable stamina-based mid-air double jump")
                 .define("doubleJumpEnabled", true);
         doubleJumpStaminaCost = builder.comment("Stamina consumed per mid-air double jump")
@@ -79,46 +79,46 @@ final class ServerPlayerConfigSection {
     }
 
     void loadIntoCache() {
-        NarutoConfig.startingChakra = startingChakra.get().floatValue();
-        NarutoConfig.startingStamina = startingStamina.get().floatValue();
-        NarutoConfig.maxChakra = maxChakra.get().floatValue();
-        NarutoConfig.maxStamina = maxStamina.get().floatValue();
-        NarutoConfig.chakraRegenRate = chakraRegenRate.get().floatValue();
-        NarutoConfig.staminaRegenRate = staminaRegenRate.get().floatValue();
-        NarutoConfig.chakraRegenMultiplier = chakraRegenMultiplier.get().floatValue();
-        NarutoConfig.staminaRegenMultiplier = staminaRegenMultiplier.get().floatValue();
-        NarutoConfig.waterWalkSpeed = waterWalkSpeed.get();
+        ShinobiConfig.startingChakra = startingChakra.get().floatValue();
+        ShinobiConfig.startingStamina = startingStamina.get().floatValue();
+        ShinobiConfig.maxChakra = maxChakra.get().floatValue();
+        ShinobiConfig.maxStamina = maxStamina.get().floatValue();
+        ShinobiConfig.chakraRegenRate = chakraRegenRate.get().floatValue();
+        ShinobiConfig.staminaRegenRate = staminaRegenRate.get().floatValue();
+        ShinobiConfig.chakraRegenMultiplier = chakraRegenMultiplier.get().floatValue();
+        ShinobiConfig.staminaRegenMultiplier = staminaRegenMultiplier.get().floatValue();
+        ShinobiConfig.waterWalkSpeed = waterWalkSpeed.get();
 
-        NarutoConfig.dodgeEnabled = dodgeEnabled.get();
-        NarutoConfig.dodgeStaminaCost = dodgeStaminaCost.get().floatValue();
-        NarutoConfig.dodgeCooldownTicks = dodgeCooldownTicks.get();
-        NarutoConfig.dodgeIframeTicks = dodgeIframeTicks.get();
-        NarutoConfig.dodgeHorizontalSpeed = dodgeHorizontalSpeed.get();
-        NarutoConfig.dodgeVerticalBoost = dodgeVerticalBoost.get();
+        ShinobiConfig.dodgeEnabled = dodgeEnabled.get();
+        ShinobiConfig.dodgeStaminaCost = dodgeStaminaCost.get().floatValue();
+        ShinobiConfig.dodgeCooldownTicks = dodgeCooldownTicks.get();
+        ShinobiConfig.dodgeIframeTicks = dodgeIframeTicks.get();
+        ShinobiConfig.dodgeHorizontalSpeed = dodgeHorizontalSpeed.get();
+        ShinobiConfig.dodgeVerticalBoost = dodgeVerticalBoost.get();
 
-        NarutoConfig.doubleJumpEnabled = doubleJumpEnabled.get();
-        NarutoConfig.doubleJumpStaminaCost = doubleJumpStaminaCost.get().floatValue();
+        ShinobiConfig.doubleJumpEnabled = doubleJumpEnabled.get();
+        ShinobiConfig.doubleJumpStaminaCost = doubleJumpStaminaCost.get().floatValue();
     }
 
     static void resetDefaults() {
-        NarutoConfig.startingChakra = 100.0F;
-        NarutoConfig.startingStamina = 100.0F;
-        NarutoConfig.maxChakra = 1000.0F;
-        NarutoConfig.maxStamina = 800.0F;
-        NarutoConfig.chakraRegenRate = 0.05F;
-        NarutoConfig.staminaRegenRate = 0.4F;
-        NarutoConfig.chakraRegenMultiplier = 1.0F;
-        NarutoConfig.staminaRegenMultiplier = 1.0F;
-        NarutoConfig.waterWalkSpeed = 1.0D;
+        ShinobiConfig.startingChakra = 100.0F;
+        ShinobiConfig.startingStamina = 100.0F;
+        ShinobiConfig.maxChakra = 1000.0F;
+        ShinobiConfig.maxStamina = 800.0F;
+        ShinobiConfig.chakraRegenRate = 0.05F;
+        ShinobiConfig.staminaRegenRate = 0.4F;
+        ShinobiConfig.chakraRegenMultiplier = 1.0F;
+        ShinobiConfig.staminaRegenMultiplier = 1.0F;
+        ShinobiConfig.waterWalkSpeed = 1.0D;
 
-        NarutoConfig.dodgeEnabled = true;
-        NarutoConfig.dodgeStaminaCost = 20.0F;
-        NarutoConfig.dodgeCooldownTicks = 30;
-        NarutoConfig.dodgeIframeTicks = 2;
-        NarutoConfig.dodgeHorizontalSpeed = 0.95D;
-        NarutoConfig.dodgeVerticalBoost = 0.14D;
+        ShinobiConfig.dodgeEnabled = true;
+        ShinobiConfig.dodgeStaminaCost = 20.0F;
+        ShinobiConfig.dodgeCooldownTicks = 30;
+        ShinobiConfig.dodgeIframeTicks = 2;
+        ShinobiConfig.dodgeHorizontalSpeed = 0.95D;
+        ShinobiConfig.dodgeVerticalBoost = 0.14D;
 
-        NarutoConfig.doubleJumpEnabled = true;
-        NarutoConfig.doubleJumpStaminaCost = 16.0F;
+        ShinobiConfig.doubleJumpEnabled = true;
+        ShinobiConfig.doubleJumpStaminaCost = 16.0F;
     }
 }

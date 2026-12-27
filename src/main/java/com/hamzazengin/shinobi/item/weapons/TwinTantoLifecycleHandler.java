@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.item.weapons;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.compat.ShinobiCompat;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -61,8 +61,8 @@ public final class TwinTantoLifecycleHandler {
         ItemStack offHand = player.getOffhandItem();
 
         // Handle F-key swap gracefully: offhand twin blade moved into mainhand while main moved to offhand
-        if (mainHand.is(NarutoItems.TWIN_TANTO_OFFHAND.get())
-                && offHand.is(NarutoItems.TWIN_TANTO.get())
+        if (mainHand.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())
+                && offHand.is(ShinobiItems.TWIN_TANTO.get())
                 && TwinTantoItem.isDrawn(offHand)) {
             ItemStack mainCopy = offHand.copy();
             TwinTantoItem.markSheathed(mainCopy);
@@ -88,12 +88,12 @@ public final class TwinTantoLifecycleHandler {
             if (slotStack.isEmpty()) {
                 continue;
             }
-            if (slotStack.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+            if (slotStack.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
                 boolean isActiveOffhandSlot = validActivePair && (i == 40 || slotStack == offHand);
                 if (!isActiveOffhandSlot || !java.util.Objects.equals(activePairId, TwinTantoItem.getPairId(slotStack))) {
                     inv.setItem(i, ItemStack.EMPTY);
                 }
-            } else if (slotStack.is(NarutoItems.TWIN_TANTO.get()) && TwinTantoItem.isDrawn(slotStack)) {
+            } else if (slotStack.is(ShinobiItems.TWIN_TANTO.get()) && TwinTantoItem.isDrawn(slotStack)) {
                 boolean isActiveMainSlot = validActivePair && (i == selectedSlot || slotStack == mainHand);
                 if (!isActiveMainSlot || !java.util.Objects.equals(activePairId, TwinTantoItem.getPairId(slotStack))) {
                     TwinTantoItem.markSheathed(slotStack);
@@ -130,29 +130,29 @@ public final class TwinTantoLifecycleHandler {
         Player player = event.getPlayer();
         ItemEntity itemEntity = event.getEntity();
         ItemStack tossed = itemEntity.getItem();
-        if (tossed.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+        if (tossed.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
             // Cancel tossing the linked offhand blade, remove it, and sheathe its main blade
             event.setCanceled(true);
             itemEntity.discard();
             Inventory inv = player.getInventory();
             for (int i = 0; i < inv.getContainerSize(); i++) {
                 ItemStack s = inv.getItem(i);
-                if (s.is(NarutoItems.TWIN_TANTO.get()) && TwinTantoItem.isDrawn(s)) {
+                if (s.is(ShinobiItems.TWIN_TANTO.get()) && TwinTantoItem.isDrawn(s)) {
                     TwinTantoItem.markSheathed(s);
-                } else if (s.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+                } else if (s.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
                     inv.setItem(i, ItemStack.EMPTY);
                 }
             }
-            if (player.getOffhandItem().is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+            if (player.getOffhandItem().is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
                 player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             }
             return;
         }
-        if (tossed.is(NarutoItems.TWIN_TANTO.get())) {
+        if (tossed.is(ShinobiItems.TWIN_TANTO.get())) {
             TwinTantoItem.markSheathed(tossed);
             Inventory inv = player.getInventory();
             for (int i = 0; i < inv.getContainerSize(); i++) {
-                if (inv.getItem(i).is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+                if (inv.getItem(i).is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
                     inv.setItem(i, ItemStack.EMPTY);
                 }
             }
@@ -165,9 +165,9 @@ public final class TwinTantoLifecycleHandler {
         while (it.hasNext()) {
             ItemEntity drop = it.next();
             ItemStack stack = drop.getItem();
-            if (stack.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+            if (stack.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
                 it.remove();
-            } else if (stack.is(NarutoItems.TWIN_TANTO.get())) {
+            } else if (stack.is(ShinobiItems.TWIN_TANTO.get())) {
                 TwinTantoItem.markSheathed(stack);
             }
         }
@@ -180,9 +180,9 @@ public final class TwinTantoLifecycleHandler {
         Inventory inv = player.getInventory();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack s = inv.getItem(i);
-            if (s.is(NarutoItems.TWIN_TANTO_OFFHAND.get())) {
+            if (s.is(ShinobiItems.TWIN_TANTO_OFFHAND.get())) {
                 inv.setItem(i, ItemStack.EMPTY);
-            } else if (s.is(NarutoItems.TWIN_TANTO.get()) && TwinTantoItem.isDrawn(s)) {
+            } else if (s.is(ShinobiItems.TWIN_TANTO.get()) && TwinTantoItem.isDrawn(s)) {
                 TwinTantoItem.markSheathed(s);
             }
         }

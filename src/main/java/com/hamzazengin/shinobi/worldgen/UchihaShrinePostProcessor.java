@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.worldgen;
 
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.mob.UchihaGuardianBossEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
@@ -83,7 +83,7 @@ public final class UchihaShrinePostProcessor {
             return;
         }
 
-        UchihaGuardianBossEntity boss = NarutoEntities.UCHIHA_BOSS.get()
+        UchihaGuardianBossEntity boss = ShinobiEntities.UCHIHA_BOSS.get()
                 .create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (boss != null) {
             boss.snapTo(cx + 0.5D, spawnY, cz + 0.5D, 180.0F, 0.0F);

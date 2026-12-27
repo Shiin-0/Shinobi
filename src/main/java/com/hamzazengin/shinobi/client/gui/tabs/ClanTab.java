@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.client.gui.tabs;
 
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.clans.Clan;
-import com.hamzazengin.shinobi.clans.NarutoClans;
+import com.hamzazengin.shinobi.clans.ShinobiClans;
 import com.hamzazengin.shinobi.network.c2s.ServerSelectClanPacket;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
@@ -42,7 +42,7 @@ public class ClanTab implements NinjaMenuTab {
 
     public static List<DeferredHolder<Clan, ? extends Clan>> getSelectableClans() {
         List<DeferredHolder<Clan, ? extends Clan>> list = new ArrayList<>();
-        for (DeferredHolder<Clan, ? extends Clan> entry : NarutoClans.CLANS.getEntries()) {
+        for (DeferredHolder<Clan, ? extends Clan> entry : ShinobiClans.CLANS.getEntries()) {
             if (!entry.getId().getPath().equalsIgnoreCase("shinobi")) {
                 list.add(entry);
             }

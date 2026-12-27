@@ -8,7 +8,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import static com.hamzazengin.shinobi.ShinobiMod.MOD_ID;
 
-public class NarutoBlockEntities {
+public class ShinobiBlockEntities {
 
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
             DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
@@ -17,7 +17,7 @@ public class NarutoBlockEntities {
             BLOCK_ENTITIES.register("weapon_rack", () -> new BlockEntityType<>(
                     WeaponRackBlockEntity::new,
                     false,
-                    NarutoBlocks.WEAPON_RACK.get()
+                    ShinobiBlocks.WEAPON_RACK.get()
             ));
 
     public static void register(IEventBus eventBus) {

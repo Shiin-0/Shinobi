@@ -5,7 +5,7 @@ import com.hamzazengin.shinobi.capabilities.ChakraNatureLogic;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.clans.Clan;
-import com.hamzazengin.shinobi.clans.NarutoClans;
+import com.hamzazengin.shinobi.clans.ShinobiClans;
 import com.hamzazengin.shinobi.client.gui.NinjaMenuRenderUtils;
 import com.hamzazengin.shinobi.network.c2s.ServerRankUpPacket;
 import net.minecraft.ChatFormatting;
@@ -105,7 +105,7 @@ public class ProfileTab implements NinjaMenuTab {
             clanStatusStr = Component.translatable("naruto.gui.ninja_menu.profile.clan_label",
                     Component.translatable("naruto.gui.ninja_menu.clan.unselected").getString()).getString();
         } else {
-            Clan clan = NarutoClans.getClan(clanLoc);
+            Clan clan = ShinobiClans.getClan(clanLoc);
             String clanDisplay = clan != null ? clan.getName().getString()
                     : (clanLoc.getPath().substring(0, 1).toUpperCase(Locale.ROOT) + clanLoc.getPath().substring(1));
             String lockBadge = Component.translatable(ninjaData.isClanLocked()
@@ -169,8 +169,8 @@ public class ProfileTab implements NinjaMenuTab {
         int halfW = (contentW - 10) / 2;
         int rightColX = x + halfW + 10;
 
-        float maxChakraCap = Math.max(100.0F, com.hamzazengin.shinobi.config.NarutoConfig.maxChakra);
-        float maxStaminaCap = Math.max(100.0F, com.hamzazengin.shinobi.config.NarutoConfig.maxStamina);
+        float maxChakraCap = Math.max(100.0F, com.hamzazengin.shinobi.config.ShinobiConfig.maxChakra);
+        float maxStaminaCap = Math.max(100.0F, com.hamzazengin.shinobi.config.ShinobiConfig.maxStamina);
 
         float chakraExp = ninjaData.getChakraExp();
         float cNeededExp = com.hamzazengin.shinobi.capabilities.ChakraStaminaLogic.getRequiredChakraExp(baseChakra);

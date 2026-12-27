@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.entity.projectile;
 
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,11 +20,11 @@ public class KunaiEntity extends AbstractArrow {
     }
 
     public KunaiEntity(Level worldIn, LivingEntity shooter) {
-        this(NarutoEntities.KUNAI.get(), shooter, worldIn);
+        this(ShinobiEntities.KUNAI.get(), shooter, worldIn);
     }
 
     public KunaiEntity(EntityType<? extends KunaiEntity> type, LivingEntity shooter, Level worldIn) {
-        this(type, shooter, worldIn, new ItemStack(NarutoItems.KUNAI.get()));
+        this(type, shooter, worldIn, new ItemStack(ShinobiItems.KUNAI.get()));
     }
 
     protected KunaiEntity(EntityType<? extends KunaiEntity> type, LivingEntity shooter, Level worldIn, ItemStack pickupItem) {
@@ -32,7 +32,7 @@ public class KunaiEntity extends AbstractArrow {
     }
 
     public KunaiEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
-        this(NarutoEntities.KUNAI.get(), x, y, z, worldIn, pickupItem);
+        this(ShinobiEntities.KUNAI.get(), x, y, z, worldIn, pickupItem);
     }
 
     protected KunaiEntity(EntityType<? extends KunaiEntity> type, double x, double y, double z, Level worldIn, ItemStack pickupItem) {
@@ -42,7 +42,7 @@ public class KunaiEntity extends AbstractArrow {
 
     @Override
     protected SoundEvent getDefaultHitGroundSoundEvent() {
-        return NarutoSounds.KUNAI_THUD.get();
+        return ShinobiSounds.KUNAI_THUD.get();
     }
 
     @Override
@@ -52,6 +52,6 @@ public class KunaiEntity extends AbstractArrow {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return new ItemStack(NarutoItems.KUNAI.get());
+        return new ItemStack(ShinobiItems.KUNAI.get());
     }
 }

@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi;
 
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.item.ShinobiTrackerScrollItem;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Regression tests for Phase 1 P0 fixes:
  * - SERVER_CONFIG / CLIENT_CONFIG split
- * - Dynamic NarutoConfig-driven chakra/stamina clamps and death penalty floors
+ * - Dynamic ShinobiConfig-driven chakra/stamina clamps and death penalty floors
  * - ShinobiTrackerScrollItem cooldown constant
  * - Presence of Minecraft enchantable and NeoForge conventional c: tags
  */
@@ -34,37 +34,37 @@ public class P0ConfigAndResourceClampTest {
     }
 
     @Test
-    @DisplayName("NarutoConfig separates SERVER_CONFIG and CLIENT_CONFIG cleanly")
+    @DisplayName("ShinobiConfig separates SERVER_CONFIG and CLIENT_CONFIG cleanly")
     void testServerAndClientConfigSplit() {
-        assertNotNull(NarutoConfig.SERVER_CONFIG);
-        assertNotNull(NarutoConfig.CLIENT_CONFIG);
-        assertNotSame(NarutoConfig.SERVER_CONFIG, NarutoConfig.CLIENT_CONFIG);
+        assertNotNull(ShinobiConfig.SERVER_CONFIG);
+        assertNotNull(ShinobiConfig.CLIENT_CONFIG);
+        assertNotSame(ShinobiConfig.SERVER_CONFIG, ShinobiConfig.CLIENT_CONFIG);
 
-        Object maxChakraSpec = NarutoConfig.SERVER_CONFIG.getSpec().get(
-                List.of(NarutoConfig.SERVER, NarutoConfig.CATEGORY_PLAYER, NarutoConfig.CATEGORY_ENERGY_BARS, "maxChakra"));
+        Object maxChakraSpec = ShinobiConfig.SERVER_CONFIG.getSpec().get(
+                List.of(ShinobiConfig.SERVER, ShinobiConfig.CATEGORY_PLAYER, ShinobiConfig.CATEGORY_ENERGY_BARS, "maxChakra"));
         assertInstanceOf(ModConfigSpec.ValueSpec.class, maxChakraSpec);
 
-        Object clientUiInServer = NarutoConfig.SERVER_CONFIG.getSpec().get(
-                List.of(NarutoConfig.CLIENT, NarutoConfig.CATEGORY_UI, "chakraBarDesign"));
+        Object clientUiInServer = ShinobiConfig.SERVER_CONFIG.getSpec().get(
+                List.of(ShinobiConfig.CLIENT, ShinobiConfig.CATEGORY_UI, "chakraBarDesign"));
         assertNull(clientUiInServer, "Client UI spec must not be inside SERVER_CONFIG");
 
-        Object serverInClient = NarutoConfig.CLIENT_CONFIG.getSpec().get(
-                List.of(NarutoConfig.SERVER, NarutoConfig.CATEGORY_PLAYER, NarutoConfig.CATEGORY_ENERGY_BARS, "maxChakra"));
+        Object serverInClient = ShinobiConfig.CLIENT_CONFIG.getSpec().get(
+                List.of(ShinobiConfig.SERVER, ShinobiConfig.CATEGORY_PLAYER, ShinobiConfig.CATEGORY_ENERGY_BARS, "maxChakra"));
         assertNull(serverInClient, "Server gameplay spec must not be inside CLIENT_CONFIG");
     }
 
     @Test
-    @DisplayName("NinjaResourceData and death penalty honor custom NarutoConfig chakra/stamina caps")
+    @DisplayName("NinjaResourceData and death penalty honor custom ShinobiConfig chakra/stamina caps")
     void testDynamicResourceClampsAndDeathPenalty() {
-        float origStartChakra = NarutoConfig.startingChakra;
-        float origMaxChakra = NarutoConfig.maxChakra;
-        float origStartStamina = NarutoConfig.startingStamina;
-        float origMaxStamina = NarutoConfig.maxStamina;
+        float origStartChakra = ShinobiConfig.startingChakra;
+        float origMaxChakra = ShinobiConfig.maxChakra;
+        float origStartStamina = ShinobiConfig.startingStamina;
+        float origMaxStamina = ShinobiConfig.maxStamina;
         try {
-            NarutoConfig.startingChakra = 50.0F;
-            NarutoConfig.maxChakra = 5000.0F;
-            NarutoConfig.startingStamina = 40.0F;
-            NarutoConfig.maxStamina = 3000.0F;
+            ShinobiConfig.startingChakra = 50.0F;
+            ShinobiConfig.maxChakra = 5000.0F;
+            ShinobiConfig.startingStamina = 40.0F;
+            ShinobiConfig.maxStamina = 3000.0F;
 
             NinjaData data = new NinjaData(true);
             data.setBaseMaxChakra(2500.0F);
@@ -86,10 +86,10 @@ public class P0ConfigAndResourceClampTest {
             assertEquals(2375.0F, future.getBaseMaxChakra(), 1.0E-4F);
             assertEquals(2090.0F, future.getBaseMaxStamina(), 1.0E-4F);
         } finally {
-            NarutoConfig.startingChakra = origStartChakra;
-            NarutoConfig.maxChakra = origMaxChakra;
-            NarutoConfig.startingStamina = origStartStamina;
-            NarutoConfig.maxStamina = origMaxStamina;
+            ShinobiConfig.startingChakra = origStartChakra;
+            ShinobiConfig.maxChakra = origMaxChakra;
+            ShinobiConfig.startingStamina = origStartStamina;
+            ShinobiConfig.maxStamina = origMaxStamina;
         }
     }
 

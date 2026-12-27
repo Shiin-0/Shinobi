@@ -23,16 +23,16 @@ import java.util.Set;
  * Data-driven Global Loot Modifier for injecting Naruto Mod items and jutsu scrolls
  * into target loot tables with configurable drop chance and stack count range.
  */
-public class AddNarutoLootModifier extends LootModifier {
+public class AddShinobiLootModifier extends LootModifier {
 
-    public static final MapCodec<AddNarutoLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst ->
+    public static final MapCodec<AddShinobiLootModifier> CODEC = RecordCodecBuilder.mapCodec(inst ->
             LootModifier.codecStart(inst).and(inst.group(
                     Identifier.CODEC.listOf().optionalFieldOf("target_loot_tables", List.of()).forGetter(e -> e.targetLootTables),
                     BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(e -> e.item),
                     Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(e -> e.chance),
                     Codec.intRange(1, 64).optionalFieldOf("min_count", 1).forGetter(e -> e.minCount),
                     Codec.intRange(1, 64).optionalFieldOf("max_count", 1).forGetter(e -> e.maxCount)
-            )).apply(inst, AddNarutoLootModifier::new)
+            )).apply(inst, AddShinobiLootModifier::new)
     );
 
     private final List<Identifier> targetLootTables;
@@ -42,7 +42,7 @@ public class AddNarutoLootModifier extends LootModifier {
     private final int minCount;
     private final int maxCount;
 
-    public AddNarutoLootModifier(Optional<Holder<LootItemCondition>> conditions, int priority,
+    public AddShinobiLootModifier(Optional<Holder<LootItemCondition>> conditions, int priority,
                                  List<Identifier> targetLootTables, Item item, float chance,
                                  int minCount, int maxCount) {
         super(conditions, priority);

@@ -10,7 +10,7 @@ import com.hamzazengin.shinobi.capabilities.MissionDefinition;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMission;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.events.PlayerEvents;
 import com.hamzazengin.shinobi.util.TemporaryLightManager;
 import net.minecraft.SharedConstants;
@@ -69,8 +69,8 @@ public class P0ProgressionAndStabilityTest {
 
         data.resetData();
 
-        float expectedStartingChakra = NarutoConfig.startingChakra > 0 ? NarutoConfig.startingChakra : 100.0f;
-        float expectedStartingStamina = NarutoConfig.startingStamina > 0 ? NarutoConfig.startingStamina : 100.0f;
+        float expectedStartingChakra = ShinobiConfig.startingChakra > 0 ? ShinobiConfig.startingChakra : 100.0f;
+        float expectedStartingStamina = ShinobiConfig.startingStamina > 0 ? ShinobiConfig.startingStamina : 100.0f;
 
         assertEquals(expectedStartingChakra, data.getBaseMaxChakra(), 0.001f);
         assertEquals(expectedStartingStamina, data.getBaseMaxStamina(), 0.001f);
@@ -101,8 +101,8 @@ public class P0ProgressionAndStabilityTest {
         // Huge XP reward stops cleanly at configured caps with 0 leftover XP
         ChakraStaminaLogic.addChakraExp(chakraData, 1_000_000.0f);
         ChakraStaminaLogic.addStaminaExp(staminaData, 1_000_000.0f);
-        float chakraCap = NarutoConfig.maxChakra > 0 ? NarutoConfig.maxChakra : 1000.0f;
-        float staminaCap = NarutoConfig.maxStamina > 0 ? NarutoConfig.maxStamina : 800.0f;
+        float chakraCap = ShinobiConfig.maxChakra > 0 ? ShinobiConfig.maxChakra : 1000.0f;
+        float staminaCap = ShinobiConfig.maxStamina > 0 ? ShinobiConfig.maxStamina : 800.0f;
         assertEquals(chakraCap, chakraData.getBaseMaxChakra(), 0.001f);
         assertEquals(0.0f, chakraData.getChakraExp(), 0.001f);
         assertEquals(staminaCap, staminaData.getBaseMaxStamina(), 0.001f);

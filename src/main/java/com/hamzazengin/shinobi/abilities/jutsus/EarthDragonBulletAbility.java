@@ -5,7 +5,7 @@ import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.EarthBulletEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -61,7 +61,7 @@ public class EarthDragonBulletAbility extends Ability implements Ability.Cooldow
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
 
         Vec3 look = player.getLookAngle();
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.MUD_WALL_RISE.get(), SoundSource.PLAYERS, 1.3F, 1.0F);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.MUD_WALL_RISE.get(), SoundSource.PLAYERS, 1.3F, 1.0F);
         serverLevel.playSound(null, player.blockPosition(), SoundEvents.STONE_PLACE, SoundSource.PLAYERS, 1.4F, 0.8F);
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;

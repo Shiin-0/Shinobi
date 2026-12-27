@@ -47,7 +47,7 @@ import java.util.function.UnaryOperator;
  * Central registration of all 37 Shinobi {@link EntityType} definitions,
  * 19 living entity attribute sets, and natural spawn placement rules.
  */
-public class NarutoEntities {
+public class ShinobiEntities {
 
     public static final float FUMA_SHURIKEN_WIDTH = 2.35F;
     public static final float FUMA_SHURIKEN_HEIGHT = 0.35F;

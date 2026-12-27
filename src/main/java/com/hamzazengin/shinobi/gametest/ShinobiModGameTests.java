@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.gametest;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMission;
@@ -162,7 +162,7 @@ public class ShinobiModGameTests {
     private static void testJutsuChakraAndCooldown(GameTestHelper helper) {
         ServerPlayer player = helper.makeMockServerPlayerInLevel();
         NinjaData ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-        Ability fireball = NarutoAbilities.FIREBALL.get();
+        Ability fireball = ShinobiAbilities.FIREBALL.get();
 
         helper.assertFalse(ServerSecurityValidator.validateAbilityActivation(player, ninjaData, fireball, true),
                 "Locked fireball ability must fail activation check");
@@ -204,7 +204,7 @@ public class ShinobiModGameTests {
         helper.assertValueEqual(ninjaData.getRank(), NinjaRank.ACADEMY_STUDENT.name(), "initial rank");
 
         // Packet codec round-trips
-        Identifier expectedAbilityId = NarutoAbilities.FIREBALL.getId();
+        Identifier expectedAbilityId = ShinobiAbilities.FIREBALL.getId();
         FriendlyByteBuf abilityBuf = new FriendlyByteBuf(Unpooled.buffer());
         try {
             ServerAbilityActivatePacket.encode(new ServerAbilityActivatePacket(expectedAbilityId), abilityBuf);
@@ -253,20 +253,20 @@ public class ShinobiModGameTests {
 
     private static void testExpansionStructuresAndEntities(GameTestHelper helper) {
         // Phase 1 abilities registered
-        helper.assertTrue(NarutoAbilities.PHOENIX_FLOWER.get() != null, "Phoenix Flower ability must be registered");
-        helper.assertTrue(NarutoAbilities.CHIDORI_STREAM.get() != null, "Chidori Stream ability must be registered");
-        helper.assertTrue(NarutoAbilities.MYSTICAL_PALM.get() != null, "Mystical Palm ability must be registered");
+        helper.assertTrue(ShinobiAbilities.PHOENIX_FLOWER.get() != null, "Phoenix Flower ability must be registered");
+        helper.assertTrue(ShinobiAbilities.CHIDORI_STREAM.get() != null, "Chidori Stream ability must be registered");
+        helper.assertTrue(ShinobiAbilities.MYSTICAL_PALM.get() != null, "Mystical Palm ability must be registered");
 
         // Phase 2 Kubikiribocho live ItemStack blood-repair check
         net.minecraft.world.item.ItemStack blade = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.KUBIKIRIBOCHO.get());
+                com.hamzazengin.shinobi.item.ShinobiItems.KUBIKIRIBOCHO.get());
         blade.setDamageValue(50);
         com.hamzazengin.shinobi.item.weapons.KubikiribochoItem.applyBloodRepair(blade, true);
         helper.assertValueEqual(blade.getDamageValue(), 35, "Kubikiribocho kill repair");
 
         // Phase 3 & 2nd Revision VillageNinja & ShinobiVillager spawns and merchant offers
         com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity guard =
-                com.hamzazengin.shinobi.entity.NarutoEntities.VILLAGE_NINJA.get().create(
+                com.hamzazengin.shinobi.entity.ShinobiEntities.VILLAGE_NINJA.get().create(
                         helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         helper.assertTrue(guard != null, "VillageNinjaEntity must instantiate cleanly");
         if (guard != null) {
@@ -274,20 +274,20 @@ public class ShinobiModGameTests {
             guard.equipForVillage(com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity.VillageType.KUMO, helper.getLevel().getRandom());
             helper.assertTrue(
                     guard.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD).is(
-                            com.hamzazengin.shinobi.item.NarutoItems.HEADBAND_CLOUD.get()),
+                            com.hamzazengin.shinobi.item.ShinobiItems.HEADBAND_CLOUD.get()),
                     "Kumo Village Ninja must equip Cloud Headband");
             helper.assertTrue(
                     guard.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.CHEST).is(
-                            com.hamzazengin.shinobi.item.NarutoItems.CLOUD_JONIN_VEST.get()),
+                            com.hamzazengin.shinobi.item.ShinobiItems.CLOUD_JONIN_VEST.get()),
                     "Kumo Village Ninja must equip Cloud Jonin Vest");
         }
 
         for (var entry : java.util.Map.of(
-                com.hamzazengin.shinobi.entity.NarutoEntities.KONOHA_NINJA.get(), com.hamzazengin.shinobi.item.NarutoItems.HEADBAND_LEAF.get(),
-                com.hamzazengin.shinobi.entity.NarutoEntities.SUNA_NINJA.get(), com.hamzazengin.shinobi.item.NarutoItems.HEADBAND_SAND.get(),
-                com.hamzazengin.shinobi.entity.NarutoEntities.KIRI_NINJA.get(), com.hamzazengin.shinobi.item.NarutoItems.HEADBAND_MIST.get(),
-                com.hamzazengin.shinobi.entity.NarutoEntities.KUMO_NINJA.get(), com.hamzazengin.shinobi.item.NarutoItems.HEADBAND_CLOUD.get(),
-                com.hamzazengin.shinobi.entity.NarutoEntities.IWA_NINJA.get(), com.hamzazengin.shinobi.item.NarutoItems.HEADBAND_ROCK.get()).entrySet()) {
+                com.hamzazengin.shinobi.entity.ShinobiEntities.KONOHA_NINJA.get(), com.hamzazengin.shinobi.item.ShinobiItems.HEADBAND_LEAF.get(),
+                com.hamzazengin.shinobi.entity.ShinobiEntities.SUNA_NINJA.get(), com.hamzazengin.shinobi.item.ShinobiItems.HEADBAND_SAND.get(),
+                com.hamzazengin.shinobi.entity.ShinobiEntities.KIRI_NINJA.get(), com.hamzazengin.shinobi.item.ShinobiItems.HEADBAND_MIST.get(),
+                com.hamzazengin.shinobi.entity.ShinobiEntities.KUMO_NINJA.get(), com.hamzazengin.shinobi.item.ShinobiItems.HEADBAND_CLOUD.get(),
+                com.hamzazengin.shinobi.entity.ShinobiEntities.IWA_NINJA.get(), com.hamzazengin.shinobi.item.ShinobiItems.HEADBAND_ROCK.get()).entrySet()) {
             var ninja = entry.getKey().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             helper.assertTrue(ninja != null, "Per-village ninja must instantiate");
             if (ninja != null) {
@@ -298,11 +298,11 @@ public class ShinobiModGameTests {
         }
 
         for (var villagerType : java.util.List.of(
-                com.hamzazengin.shinobi.entity.NarutoEntities.KONOHA_VILLAGER.get(),
-                com.hamzazengin.shinobi.entity.NarutoEntities.SUNA_VILLAGER.get(),
-                com.hamzazengin.shinobi.entity.NarutoEntities.KIRI_VILLAGER.get(),
-                com.hamzazengin.shinobi.entity.NarutoEntities.KUMO_VILLAGER.get(),
-                com.hamzazengin.shinobi.entity.NarutoEntities.IWA_VILLAGER.get())) {
+                com.hamzazengin.shinobi.entity.ShinobiEntities.KONOHA_VILLAGER.get(),
+                com.hamzazengin.shinobi.entity.ShinobiEntities.SUNA_VILLAGER.get(),
+                com.hamzazengin.shinobi.entity.ShinobiEntities.KIRI_VILLAGER.get(),
+                com.hamzazengin.shinobi.entity.ShinobiEntities.KUMO_VILLAGER.get(),
+                com.hamzazengin.shinobi.entity.ShinobiEntities.IWA_VILLAGER.get())) {
             var villager = villagerType.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
             helper.assertTrue(villager != null, "ShinobiVillagerEntity must instantiate");
             if (villager != null) {
@@ -359,7 +359,7 @@ public class ShinobiModGameTests {
         net.minecraft.core.BlockPos testOrigin = helper.absolutePos(new net.minecraft.core.BlockPos(1, 2, 1));
         caster.setPos(testOrigin.getX() + 0.5D, testOrigin.getY(), testOrigin.getZ() + 0.5D);
         NinjaData casterData = caster.getData(NinjaCapabilityHandler.NINJA_DATA);
-        NarutoAbilities.PHOENIX_FLOWER.get().performServer(caster, casterData, 0);
+        ShinobiAbilities.PHOENIX_FLOWER.get().performServer(caster, casterData, 0);
         var fireballs = helper.getLevel().getEntitiesOfClass(
                 com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity.class,
                 caster.getBoundingBox().inflate(8.0D),
@@ -370,7 +370,7 @@ public class ShinobiModGameTests {
             helper.assertTrue(fb.isAlive(), "Phoenix Flower mini fireball must not self-clash with sibling fireballs");
         }
 
-        NarutoAbilities.CHIDORI_STREAM.get().performServer(caster, casterData, 0);
+        ShinobiAbilities.CHIDORI_STREAM.get().performServer(caster, casterData, 0);
         var fields = helper.getLevel().getEntitiesOfClass(
                 com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity.class,
                 caster.getBoundingBox().inflate(6.0D),
@@ -393,14 +393,14 @@ public class ShinobiModGameTests {
         }
 
         // Phase 2 registry checks
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.CHAKRA_METAL_ORE.get() != null, "Chakra Metal Ore must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.DEEPSLATE_CHAKRA_METAL_ORE.get() != null, "Deepslate Chakra Metal Ore must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.CHAKRA_METAL_BLOCK.get() != null, "Chakra Metal Block must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.MAKIBISHI.get() != null, "Makibishi must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.WIRE_TRAP.get() != null, "Wire Trap must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.WEAPON_RACK.get() != null, "Weapon Rack must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.item.NarutoItems.RAW_CHAKRA_METAL.get() != null, "Raw Chakra Metal must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlockEntities.WEAPON_RACK.get() != null, "Weapon Rack BlockEntity must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlocks.CHAKRA_METAL_ORE.get() != null, "Chakra Metal Ore must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlocks.DEEPSLATE_CHAKRA_METAL_ORE.get() != null, "Deepslate Chakra Metal Ore must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlocks.CHAKRA_METAL_BLOCK.get() != null, "Chakra Metal Block must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlocks.MAKIBISHI.get() != null, "Makibishi must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlocks.WIRE_TRAP.get() != null, "Wire Trap must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlocks.WEAPON_RACK.get() != null, "Weapon Rack must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.item.ShinobiItems.RAW_CHAKRA_METAL.get() != null, "Raw Chakra Metal must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlockEntities.WEAPON_RACK.get() != null, "Weapon Rack BlockEntity must be registered");
         helper.assertTrue(
                 helper.getLevel().registryAccess()
                         .lookupOrThrow(ResourceKey.createRegistryKey(Identifier.withDefaultNamespace("worldgen/feature")))
@@ -413,53 +413,53 @@ public class ShinobiModGameTests {
 
         // Phase 2 live WeaponRackBlock + WeaponRackBlockEntity comparator & slot workflow
         net.minecraft.core.BlockPos rackPos = new net.minecraft.core.BlockPos(2, 1, 2);
-        helper.setBlock(rackPos, com.hamzazengin.shinobi.block.NarutoBlocks.WEAPON_RACK.get().defaultBlockState());
+        helper.setBlock(rackPos, com.hamzazengin.shinobi.block.ShinobiBlocks.WEAPON_RACK.get().defaultBlockState());
         com.hamzazengin.shinobi.block.WeaponRackBlockEntity rackEntity =
                 helper.getBlockEntity(rackPos, com.hamzazengin.shinobi.block.WeaponRackBlockEntity.class);
         helper.assertValueEqual(rackEntity.getAnalogOutputSignal(), 0, "Empty weapon rack analog signal");
 
         net.minecraft.world.item.ItemStack kunaiStack = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.KUNAI.get(), 2);
+                com.hamzazengin.shinobi.item.ShinobiItems.KUNAI.get(), 2);
         int slot1 = rackEntity.placeItem(com.hamzazengin.shinobi.block.WeaponRackBlockEntity.SLOT_UPPER, kunaiStack);
         helper.assertValueEqual(slot1, com.hamzazengin.shinobi.block.WeaponRackBlockEntity.SLOT_UPPER, "Weapon rack upper slot placement");
         helper.assertValueEqual(rackEntity.getAnalogOutputSignal(), 7, "1-slot weapon rack analog signal");
 
         net.minecraft.world.item.ItemStack shurikenStack = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.SHURIKEN.get(), 1);
+                com.hamzazengin.shinobi.item.ShinobiItems.SHURIKEN.get(), 1);
         int slot2 = rackEntity.placeItem(com.hamzazengin.shinobi.block.WeaponRackBlockEntity.SLOT_LOWER, shurikenStack);
         helper.assertValueEqual(slot2, com.hamzazengin.shinobi.block.WeaponRackBlockEntity.SLOT_LOWER, "Weapon rack lower slot placement");
         helper.assertValueEqual(rackEntity.getAnalogOutputSignal(), 15, "Full weapon rack analog signal");
 
         net.minecraft.world.item.ItemStack extracted = rackEntity.takeItem(com.hamzazengin.shinobi.block.WeaponRackBlockEntity.SLOT_UPPER);
-        helper.assertTrue(extracted.is(com.hamzazengin.shinobi.item.NarutoItems.KUNAI.get()), "Weapon rack should return Kunai");
+        helper.assertTrue(extracted.is(com.hamzazengin.shinobi.item.ShinobiItems.KUNAI.get()), "Weapon rack should return Kunai");
         helper.assertValueEqual(rackEntity.getAnalogOutputSignal(), 7, "Weapon rack analog signal after 1 extract");
         rackEntity.takeItem(com.hamzazengin.shinobi.block.WeaponRackBlockEntity.SLOT_LOWER);
         helper.assertValueEqual(rackEntity.getAnalogOutputSignal(), 0, "Weapon rack analog signal when emptied");
 
         // Phase 2 live MakibishiBlock state & WireTrapBlock + PaperBombBlock synergy check
         net.minecraft.core.BlockPos trapPos = new net.minecraft.core.BlockPos(3, 1, 2);
-        helper.setBlock(trapPos, com.hamzazengin.shinobi.block.NarutoBlocks.MAKIBISHI.get().defaultBlockState());
+        helper.setBlock(trapPos, com.hamzazengin.shinobi.block.ShinobiBlocks.MAKIBISHI.get().defaultBlockState());
         helper.assertValueEqual(
                 helper.getBlockState(trapPos).getValue(com.hamzazengin.shinobi.block.weapons.MakibishiBlock.CHARGES),
                 com.hamzazengin.shinobi.block.weapons.MakibishiBlock.MAX_CHARGES,
                 "Default Makibishi charge count");
         helper.assertTrue(
                 com.hamzazengin.shinobi.block.weapons.WireTrapBlock.isPaperBombState(
-                        com.hamzazengin.shinobi.block.NarutoBlocks.PAPER_BOMB.get().defaultBlockState()),
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.PAPER_BOMB.get().defaultBlockState()),
                 "WireTrap must recognize PaperBombBlock state");
 
         // Phase 2 live declarative JutsuUnlockRules check on registered abilities
-        helper.assertTrue(NarutoAbilities.RASENGAN.get().requiresScroll(), "Registered Rasengan must require scroll");
-        helper.assertTrue("uchiha".equals(NarutoAbilities.SHARINGAN.get().getRequiredClanPath()), "Registered Sharingan must require uchiha clan");
+        helper.assertTrue(ShinobiAbilities.RASENGAN.get().requiresScroll(), "Registered Rasengan must require scroll");
+        helper.assertTrue("uchiha".equals(ShinobiAbilities.SHARINGAN.get().getRequiredClanPath()), "Registered Sharingan must require uchiha clan");
 
         // Phase 3 live registry, jutsu & item integration checks
-        helper.assertTrue(NarutoAbilities.ASH_PILE_BURNING.get() != null, "Ash Pile Burning ability must be registered");
-        helper.assertTrue(NarutoAbilities.WATER_ENCAMPMENT_WALL.get() != null, "Water Encampment Wall ability must be registered");
-        helper.assertTrue(NarutoAbilities.CHAKRA_SCALPEL.get() != null, "Chakra Scalpel ability must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.item.NarutoItems.GUNBAI_UCHIWA.get() != null, "Gunbai Uchiwa must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.item.NarutoItems.MEDICAL_POUCH.get() != null, "Medical Pouch must be registered");
+        helper.assertTrue(ShinobiAbilities.ASH_PILE_BURNING.get() != null, "Ash Pile Burning ability must be registered");
+        helper.assertTrue(ShinobiAbilities.WATER_ENCAMPMENT_WALL.get() != null, "Water Encampment Wall ability must be registered");
+        helper.assertTrue(ShinobiAbilities.CHAKRA_SCALPEL.get() != null, "Chakra Scalpel ability must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.item.ShinobiItems.GUNBAI_UCHIWA.get() != null, "Gunbai Uchiwa must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.item.ShinobiItems.MEDICAL_POUCH.get() != null, "Medical Pouch must be registered");
 
-        NarutoAbilities.ASH_PILE_BURNING.get().performServer(caster, casterData, 0);
+        ShinobiAbilities.ASH_PILE_BURNING.get().performServer(caster, casterData, 0);
         var ashClouds = helper.getLevel().getEntitiesOfClass(
                 com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity.class,
                 caster.getBoundingBox().inflate(14.0D),
@@ -468,14 +468,14 @@ public class ShinobiModGameTests {
         ashClouds.get(0).detonateAshCloud(helper.getLevel());
         helper.assertFalse(ashClouds.get(0).isAlive(), "Detonated Ash Cloud must discard cleanly");
 
-        NarutoAbilities.WATER_ENCAMPMENT_WALL.get().performServer(caster, casterData, 0);
+        ShinobiAbilities.WATER_ENCAMPMENT_WALL.get().performServer(caster, casterData, 0);
         var waterWalls = helper.getLevel().getEntitiesOfClass(
                 com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity.class,
                 caster.getBoundingBox().inflate(8.0D),
                 fx -> fx.getVisualType() == com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity.TYPE_WATER_WALL);
         helper.assertValueEqual(waterWalls.size(), 1, "Water Encampment Wall barrier entity count");
 
-        NarutoAbilities.CHAKRA_SCALPEL.get().performServer(caster, casterData, 0);
+        ShinobiAbilities.CHAKRA_SCALPEL.get().performServer(caster, casterData, 0);
         helper.assertTrue("chakra_scalpel".equals(casterData.getActiveHandJutsu()), "Chakra Scalpel must set activeHandJutsu");
         helper.assertTrue(casterData.getActiveHandJutsuTicks() >= 200, "Chakra Scalpel duration must be >= 200 ticks");
         com.hamzazengin.shinobi.abilities.jutsus.ChakraScalpelAbility.executeStrike(caster, casterData, null);
@@ -488,11 +488,11 @@ public class ShinobiModGameTests {
         helper.assertFalse(caster.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "Poison must be cleansed");
 
         net.minecraft.world.item.ItemStack pouchStack = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.MEDICAL_POUCH.get());
+                com.hamzazengin.shinobi.item.ShinobiItems.MEDICAL_POUCH.get());
         helper.assertValueEqual(pouchStack.getMaxDamage(), com.hamzazengin.shinobi.item.MedicalPouchItem.MAX_DURABILITY,
                 "Medical Pouch max durability");
         net.minecraft.world.item.ItemStack gunbaiStack = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.GUNBAI_UCHIWA.get());
+                com.hamzazengin.shinobi.item.ShinobiItems.GUNBAI_UCHIWA.get());
         helper.assertFalse(gunbaiStack.isEmpty(), "Gunbai Uchiwa ItemStack must instantiate");
 
         helper.assertTrue(
@@ -501,11 +501,11 @@ public class ShinobiModGameTests {
                 "Custom shinobi:anchored_jigsaw StructureType must be registered");
 
         // v0.2.0 live registry, Mission Board, Mission v2, Hiraishin & Sage Mode checks
-        helper.assertTrue(com.hamzazengin.shinobi.item.NarutoItems.FLASH_BOMB.get() != null, "Flash Bomb item must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.item.NarutoItems.HIRAISHIN_KUNAI.get() != null, "Hiraishin Kunai item must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.item.NarutoItems.SAGE_TRIAL_BOSS_SPAWN_EGG.get() != null, "Sage Trial Boss spawn egg must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.MISSION_BOARD.get() != null, "Mission Board block must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.FLASH_BOMB.get() != null, "Flash Bomb entity must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.item.ShinobiItems.FLASH_BOMB.get() != null, "Flash Bomb item must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.item.ShinobiItems.HIRAISHIN_KUNAI.get() != null, "Hiraishin Kunai item must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.item.ShinobiItems.SAGE_TRIAL_BOSS_SPAWN_EGG.get() != null, "Sage Trial Boss spawn egg must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlocks.MISSION_BOARD.get() != null, "Mission Board block must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.entity.ShinobiEntities.FLASH_BOMB.get() != null, "Flash Bomb entity must be registered");
         var directFlash = com.hamzazengin.shinobi.entity.projectile.FlashBombEntity.computePlayerFlash(
                 new net.minecraft.world.phys.Vec3(0.0D, 64.0D, 0.0D),
                 new net.minecraft.world.phys.Vec3(1.0D, 0.0D, 0.0D),
@@ -520,21 +520,21 @@ public class ShinobiModGameTests {
         helper.assertTrue(directFlash.strongFlash() && directFlash.intensity() >= 0.90F, "Close direct flash must be high intensity");
         helper.assertTrue(!awayFlash.strongFlash() && awayFlash.durationTicks() < directFlash.durationTicks(),
                 "Facing-away far flash must be weaker and shorter than close direct flash");
-        helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.HIRAISHIN_KUNAI.get() != null, "Hiraishin Kunai entity must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.SAGE_TRIAL_BOSS.get() != null, "Sage Trial Boss entity must be registered");
-        helper.assertTrue(NarutoAbilities.HIRAISHIN.get() != null, "Hiraishin ability must be registered");
-        helper.assertTrue(NarutoAbilities.SAGE_MODE.get() != null, "Sage Mode ability must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.entity.ShinobiEntities.HIRAISHIN_KUNAI.get() != null, "Hiraishin Kunai entity must be registered");
+        helper.assertTrue(com.hamzazengin.shinobi.entity.ShinobiEntities.SAGE_TRIAL_BOSS.get() != null, "Sage Trial Boss entity must be registered");
+        helper.assertTrue(ShinobiAbilities.HIRAISHIN.get() != null, "Hiraishin ability must be registered");
+        helper.assertTrue(ShinobiAbilities.SAGE_MODE.get() != null, "Sage Mode ability must be registered");
         helper.assertTrue(com.hamzazengin.shinobi.capabilities.MissionDataManager.getAll().size() >= 9,
                 "MissionDataManager must expose at least 9 missions");
 
         net.minecraft.core.BlockPos boardPos = new net.minecraft.core.BlockPos(6, 1, 5);
         net.minecraft.world.level.block.state.BlockState boardState =
-                com.hamzazengin.shinobi.block.NarutoBlocks.MISSION_BOARD.get().defaultBlockState();
+                com.hamzazengin.shinobi.block.ShinobiBlocks.MISSION_BOARD.get().defaultBlockState();
         helper.setBlock(boardPos, boardState);
-        com.hamzazengin.shinobi.block.NarutoBlocks.MISSION_BOARD.get().setPlacedBy(
+        com.hamzazengin.shinobi.block.ShinobiBlocks.MISSION_BOARD.get().setPlacedBy(
                 helper.getLevel(), helper.absolutePos(boardPos), boardState, null,
-                new net.minecraft.world.item.ItemStack(com.hamzazengin.shinobi.block.NarutoBlocks.ITEM_MISSION_BOARD.get()));
-        helper.assertTrue(helper.getBlockState(boardPos).is(com.hamzazengin.shinobi.block.NarutoBlocks.MISSION_BOARD.get()),
+                new net.minecraft.world.item.ItemStack(com.hamzazengin.shinobi.block.ShinobiBlocks.ITEM_MISSION_BOARD.get()));
+        helper.assertTrue(helper.getBlockState(boardPos).is(com.hamzazengin.shinobi.block.ShinobiBlocks.MISSION_BOARD.get()),
                 "Mission Board block must place cleanly");
         helper.assertTrue(helper.getBlockState(boardPos).hasProperty(com.hamzazengin.shinobi.block.MissionBoardBlock.PART),
                 "Mission Board must define PART property");
@@ -550,7 +550,7 @@ public class ShinobiModGameTests {
         helper.setBlock(boardPos.above(2).east(), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
         helper.assertTrue(helper.getBlockState(boardPos).isAir(),
                 "Breaking top_right of 3x3 Mission Board must cleanly clear anchor block without orphans");
-        helper.assertTrue(com.hamzazengin.shinobi.block.NarutoBlocks.TRAINING_DUMMY.get().defaultBlockState()
+        helper.assertTrue(com.hamzazengin.shinobi.block.ShinobiBlocks.TRAINING_DUMMY.get().defaultBlockState()
                 .hasProperty(com.hamzazengin.shinobi.block.TrainingDummyBlock.HALF),
                 "Training Dummy must define DOUBLE_BLOCK_HALF property");
 
@@ -562,41 +562,41 @@ public class ShinobiModGameTests {
         com.hamzazengin.shinobi.capabilities.SageModeHelper.activateSageMode(caster, 3, false);
         helper.assertTrue(com.hamzazengin.shinobi.capabilities.SageModeHelper.applySageModeDamageMultiplier(10.0F, caster) > 14.4F,
                 "Active Stage 3 Sage Mode must boost damage by +45%");
-        helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.SAGE_TRIAL_BOSS.get().getWidth() >= 2.0F,
+        helper.assertTrue(com.hamzazengin.shinobi.entity.ShinobiEntities.SAGE_TRIAL_BOSS.get().getWidth() >= 2.0F,
                 "Toad Sage Boss hitbox width must match 3D toad boss model");
 
         // Chakra Wolf (Dev Kurt) entity, hitbox, and spawn egg checks
-        helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.CHAKRA_WOLF.get() != null,
+        helper.assertTrue(com.hamzazengin.shinobi.entity.ShinobiEntities.CHAKRA_WOLF.get() != null,
                 "Chakra Wolf entity must be registered");
-        helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.CHAKRA_WOLF.get().getWidth() >= 0.8F,
+        helper.assertTrue(com.hamzazengin.shinobi.entity.ShinobiEntities.CHAKRA_WOLF.get().getWidth() >= 0.8F,
                 "Chakra Wolf hitbox width must be >= 0.8F");
-        helper.assertTrue(com.hamzazengin.shinobi.entity.NarutoEntities.CHAKRA_WOLF.get().getHeight() >= 1.0F,
+        helper.assertTrue(com.hamzazengin.shinobi.entity.ShinobiEntities.CHAKRA_WOLF.get().getHeight() >= 1.0F,
                 "Chakra Wolf hitbox height must be >= 1.0F");
         com.hamzazengin.shinobi.entity.mob.ChakraWolfEntity wolf =
-                com.hamzazengin.shinobi.entity.NarutoEntities.CHAKRA_WOLF.get().create(
+                com.hamzazengin.shinobi.entity.ShinobiEntities.CHAKRA_WOLF.get().create(
                         helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         helper.assertTrue(wolf != null, "ChakraWolfEntity must instantiate cleanly");
-        helper.assertTrue(com.hamzazengin.shinobi.item.NarutoItems.CHAKRA_WOLF_SPAWN_EGG.get() != null,
+        helper.assertTrue(com.hamzazengin.shinobi.item.ShinobiItems.CHAKRA_WOLF_SPAWN_EGG.get() != null,
                 "Chakra Wolf spawn egg must be registered");
         net.minecraft.world.item.ItemStack wolfEggStack = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.CHAKRA_WOLF_SPAWN_EGG.get());
+                com.hamzazengin.shinobi.item.ShinobiItems.CHAKRA_WOLF_SPAWN_EGG.get());
         helper.assertFalse(wolfEggStack.isEmpty(), "Chakra Wolf spawn egg ItemStack must instantiate");
 
         // Enchantable item tags & custom registry consistency
         net.minecraft.world.item.ItemStack samehadaStack = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.SAMEHADA.get());
+                com.hamzazengin.shinobi.item.ShinobiItems.SAMEHADA.get());
         helper.assertTrue(samehadaStack.is(net.minecraft.tags.ItemTags.SWORDS), "Samehada must be in #minecraft:swords");
         helper.assertTrue(samehadaStack.is(net.minecraft.tags.ItemTags.create(Identifier.withDefaultNamespace("enchantable/sword"))),
                 "Samehada must be in #minecraft:enchantable/sword");
         net.minecraft.world.item.ItemStack vestStack = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.JONIN_VEST.get());
+                com.hamzazengin.shinobi.item.ShinobiItems.JONIN_VEST.get());
         helper.assertTrue(vestStack.is(net.minecraft.tags.ItemTags.create(Identifier.withDefaultNamespace("enchantable/chest_armor"))),
                 "Jonin Vest must be in #minecraft:enchantable/chest_armor");
 
-        helper.assertTrue(com.hamzazengin.shinobi.clans.NarutoClans.getAllClanIds().size() >= 7,
-                "NarutoClans.getAllClanIds() must expose all registered clans");
-        helper.assertTrue(NarutoAbilities.getAllAbilityIds().size() >= 40,
-                "NarutoAbilities.getAllAbilityIds() must expose all registered abilities");
+        helper.assertTrue(com.hamzazengin.shinobi.clans.ShinobiClans.getAllClanIds().size() >= 7,
+                "ShinobiClans.getAllClanIds() must expose all registered clans");
+        helper.assertTrue(ShinobiAbilities.getAllAbilityIds().size() >= 40,
+                "ShinobiAbilities.getAllAbilityIds() must expose all registered abilities");
 
         // PaperBombEntity TraceableEntity owner resolution
         com.hamzazengin.shinobi.entity.item.PaperBombEntity bomb = new com.hamzazengin.shinobi.entity.item.PaperBombEntity(
@@ -605,14 +605,14 @@ public class ShinobiModGameTests {
 
         // Dispenser support for all 8 throwable ninja items (owner == null safety)
         net.minecraft.world.item.Item[] throwables = {
-                com.hamzazengin.shinobi.item.NarutoItems.KUNAI.get(),
-                com.hamzazengin.shinobi.item.NarutoItems.EXPLOSIVE_KUNAI.get(),
-                com.hamzazengin.shinobi.item.NarutoItems.HIRAISHIN_KUNAI.get(),
-                com.hamzazengin.shinobi.item.NarutoItems.SHURIKEN.get(),
-                com.hamzazengin.shinobi.item.NarutoItems.FUMA_SHURIKEN.get(),
-                com.hamzazengin.shinobi.item.NarutoItems.SENBON.get(),
-                com.hamzazengin.shinobi.item.NarutoItems.SMOKE_BOMB.get(),
-                com.hamzazengin.shinobi.item.NarutoItems.FLASH_BOMB.get()
+                com.hamzazengin.shinobi.item.ShinobiItems.KUNAI.get(),
+                com.hamzazengin.shinobi.item.ShinobiItems.EXPLOSIVE_KUNAI.get(),
+                com.hamzazengin.shinobi.item.ShinobiItems.HIRAISHIN_KUNAI.get(),
+                com.hamzazengin.shinobi.item.ShinobiItems.SHURIKEN.get(),
+                com.hamzazengin.shinobi.item.ShinobiItems.FUMA_SHURIKEN.get(),
+                com.hamzazengin.shinobi.item.ShinobiItems.SENBON.get(),
+                com.hamzazengin.shinobi.item.ShinobiItems.SMOKE_BOMB.get(),
+                com.hamzazengin.shinobi.item.ShinobiItems.FLASH_BOMB.get()
         };
         net.minecraft.core.Position dispensePos = net.minecraft.world.phys.Vec3.atCenterOf(testOrigin.above(2));
         for (net.minecraft.world.item.Item item : throwables) {
@@ -647,7 +647,7 @@ public class ShinobiModGameTests {
 
         // Twin Tanto draw -> offhand spawn -> hotbar switch / sheathe -> dupe prevention
         net.minecraft.world.item.ItemStack twinMain = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO.get());
+                com.hamzazengin.shinobi.item.ShinobiItems.TWIN_TANTO.get());
         helper.assertFalse(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(twinMain),
                 "Fresh Twin Tanto must start sheathed");
         caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, twinMain);
@@ -656,7 +656,7 @@ public class ShinobiModGameTests {
         helper.assertTrue(drew, "Twin Tanto must draw cleanly when offhand is empty");
         helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getMainHandItem()),
                 "Twin Tanto must be marked drawn after tryDraw");
-        helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO_OFFHAND.get()),
+        helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.ShinobiItems.TWIN_TANTO_OFFHAND.get()),
                 "Drawing Twin Tanto must place linked offhand blade in offhand slot");
         helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.areLinkedPair(
                 caster.getMainHandItem(), caster.getOffhandItem()),
@@ -675,13 +675,13 @@ public class ShinobiModGameTests {
 
         // Twin Tanto combat regression: hitting a mob (including Better Combat offhand swap) must keep it drawn
         net.minecraft.world.item.ItemStack combatMain = new net.minecraft.world.item.ItemStack(
-                com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO.get());
+                com.hamzazengin.shinobi.item.ShinobiItems.TWIN_TANTO.get());
         caster.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, combatMain);
         caster.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, net.minecraft.world.item.ItemStack.EMPTY);
         helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.tryDraw(caster, caster.getMainHandItem()),
                 "Twin Tanto must draw cleanly for combat regression test");
         com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity dummyTarget =
-                com.hamzazengin.shinobi.entity.NarutoEntities.VILLAGE_NINJA.get().create(
+                com.hamzazengin.shinobi.entity.ShinobiEntities.VILLAGE_NINJA.get().create(
                         helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
         helper.assertTrue(dummyTarget != null, "Dummy target NPC must instantiate");
         if (dummyTarget != null) {
@@ -690,7 +690,7 @@ public class ShinobiModGameTests {
             com.hamzazengin.shinobi.item.weapons.TwinTantoLifecycleHandler.enforceInventoryInvariant(caster);
             helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getMainHandItem()),
                     "Twin Tanto must stay drawn after mainhand hit");
-            helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO_OFFHAND.get()),
+            helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.ShinobiItems.TWIN_TANTO_OFFHAND.get()),
                     "Offhand Twin Tanto must remain present after mainhand hit");
 
             // Simulate Better Combat temporary hand swap during offhand strike
@@ -704,7 +704,7 @@ public class ShinobiModGameTests {
             com.hamzazengin.shinobi.item.weapons.TwinTantoLifecycleHandler.enforceInventoryInvariant(caster);
             helper.assertTrue(com.hamzazengin.shinobi.item.weapons.TwinTantoItem.isDrawn(caster.getMainHandItem()),
                     "Twin Tanto must stay drawn after Better Combat offhand strike");
-            helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.NarutoItems.TWIN_TANTO_OFFHAND.get()),
+            helper.assertTrue(caster.getOffhandItem().is(com.hamzazengin.shinobi.item.ShinobiItems.TWIN_TANTO_OFFHAND.get()),
                     "Offhand Twin Tanto must not self-delete on offhand strike");
 
             // Underwater chakra NPC surfacing test
@@ -733,17 +733,17 @@ public class ShinobiModGameTests {
     private static void testPhase3ABuildingMaterials(GameTestHelper helper) {
         java.util.List<net.neoforged.neoforge.registries.DeferredBlock<net.minecraft.world.level.block.Block>> phase3aBlocks =
                 java.util.List.of(
-                        com.hamzazengin.shinobi.block.NarutoBlocks.KAWARA_TILES,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.KAWARA_STAIRS,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.KAWARA_SLAB,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.SHIKKUI_PLASTER,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.SHIKKUI_TIMBER_WALL,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.SHOJI_DOOR,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.PAPER_LANTERN,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.CHABUDAI_TABLE,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.ZABUTON_CUSHION,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.SCROLL_SHELF,
-                        com.hamzazengin.shinobi.block.NarutoBlocks.NOREN_CURTAIN
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.KAWARA_TILES,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.KAWARA_STAIRS,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.KAWARA_SLAB,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.SHIKKUI_PLASTER,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.SHIKKUI_TIMBER_WALL,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.SHOJI_DOOR,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.PAPER_LANTERN,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.CHABUDAI_TABLE,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.ZABUTON_CUSHION,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.SCROLL_SHELF,
+                        com.hamzazengin.shinobi.block.ShinobiBlocks.NOREN_CURTAIN
                 );
         for (var ref : phase3aBlocks) {
             helper.assertTrue(ref.get() != null, "Phase 3A block must be registered: " + ref.getId());
@@ -754,7 +754,7 @@ public class ShinobiModGameTests {
         // Shoji door opens and closes properly
         net.minecraft.core.BlockPos doorPos = origin;
         net.minecraft.world.level.block.DoorBlock shojiDoor =
-                (net.minecraft.world.level.block.DoorBlock) com.hamzazengin.shinobi.block.NarutoBlocks.SHOJI_DOOR.get();
+                (net.minecraft.world.level.block.DoorBlock) com.hamzazengin.shinobi.block.ShinobiBlocks.SHOJI_DOOR.get();
         net.minecraft.world.level.block.state.BlockState doorLower = shojiDoor.defaultBlockState()
                 .setValue(net.minecraft.world.level.block.DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER)
                 .setValue(net.minecraft.world.level.block.DoorBlock.OPEN, false);
@@ -774,7 +774,7 @@ public class ShinobiModGameTests {
         for (net.minecraft.world.level.block.state.properties.AttachFace face :
                 net.minecraft.world.level.block.state.properties.AttachFace.values()) {
             net.minecraft.world.level.block.state.BlockState lanternState =
-                    com.hamzazengin.shinobi.block.NarutoBlocks.PAPER_LANTERN.get().defaultBlockState()
+                    com.hamzazengin.shinobi.block.ShinobiBlocks.PAPER_LANTERN.get().defaultBlockState()
                             .setValue(com.hamzazengin.shinobi.block.PaperLanternBlock.FACE, face);
             helper.setBlock(lanternPos, lanternState);
             int light = helper.getBlockState(lanternPos).getLightEmission(helper.getLevel(), helper.absolutePos(lanternPos));
@@ -784,21 +784,21 @@ public class ShinobiModGameTests {
 
         // Noren curtain has an empty collision shape so entities walk straight through
         net.minecraft.core.BlockPos norenPos = origin.east(4);
-        helper.setBlock(norenPos, com.hamzazengin.shinobi.block.NarutoBlocks.NOREN_CURTAIN.get().defaultBlockState());
+        helper.setBlock(norenPos, com.hamzazengin.shinobi.block.ShinobiBlocks.NOREN_CURTAIN.get().defaultBlockState());
         helper.assertTrue(
                 helper.getBlockState(norenPos).getCollisionShape(helper.getLevel(), helper.absolutePos(norenPos)).isEmpty(),
                 "Noren curtain must have an empty collision shape");
 
         // Chabudai table and zabuton cushion have low non-empty shapes
         net.minecraft.core.BlockPos tablePos = origin.south(2);
-        helper.setBlock(tablePos, com.hamzazengin.shinobi.block.NarutoBlocks.CHABUDAI_TABLE.get().defaultBlockState());
+        helper.setBlock(tablePos, com.hamzazengin.shinobi.block.ShinobiBlocks.CHABUDAI_TABLE.get().defaultBlockState());
         var tableShape = helper.getBlockState(tablePos).getShape(helper.getLevel(), helper.absolutePos(tablePos));
         helper.assertFalse(tableShape.isEmpty(), "Chabudai table shape must not be empty");
         helper.assertTrue(tableShape.max(net.minecraft.core.Direction.Axis.Y) < 0.6D,
                 "Chabudai table must be a low table (< 0.6 blocks tall)");
 
         net.minecraft.core.BlockPos cushionPos = origin.south(2).east(2);
-        helper.setBlock(cushionPos, com.hamzazengin.shinobi.block.NarutoBlocks.ZABUTON_CUSHION.get().defaultBlockState());
+        helper.setBlock(cushionPos, com.hamzazengin.shinobi.block.ShinobiBlocks.ZABUTON_CUSHION.get().defaultBlockState());
         var cushionShape = helper.getBlockState(cushionPos).getShape(helper.getLevel(), helper.absolutePos(cushionPos));
         helper.assertFalse(cushionShape.isEmpty(), "Zabuton cushion shape must not be empty");
         helper.assertTrue(cushionShape.max(net.minecraft.core.Direction.Axis.Y) <= 0.2D,
@@ -806,7 +806,7 @@ public class ShinobiModGameTests {
 
         // Shikkui timber wall supports X, Y, Z pillar axes
         net.minecraft.core.BlockPos pillarPos = origin.south(2).east(4);
-        net.minecraft.world.level.block.Block timberBlock = com.hamzazengin.shinobi.block.NarutoBlocks.SHIKKUI_TIMBER_WALL.get();
+        net.minecraft.world.level.block.Block timberBlock = com.hamzazengin.shinobi.block.ShinobiBlocks.SHIKKUI_TIMBER_WALL.get();
         helper.assertTrue(timberBlock instanceof net.minecraft.world.level.block.RotatedPillarBlock,
                 "shikkui_timber_wall must be a RotatedPillarBlock");
         for (net.minecraft.core.Direction.Axis axis : net.minecraft.core.Direction.Axis.values()) {
@@ -857,11 +857,11 @@ public class ShinobiModGameTests {
     public static void phase4aSoundEventsRegistered(GameTestHelper helper) {
         var registry = net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT;
         var expected = java.util.List.of(
-                com.hamzazengin.shinobi.sounds.NarutoSounds.WATER_BULLET_CAST,
-                com.hamzazengin.shinobi.sounds.NarutoSounds.WATER_BULLET_IMPACT,
-                com.hamzazengin.shinobi.sounds.NarutoSounds.TWIN_TANTO_DRAW,
-                com.hamzazengin.shinobi.sounds.NarutoSounds.TWIN_TANTO_SHEATHE,
-                com.hamzazengin.shinobi.sounds.NarutoSounds.FLASH_BOMB_DETONATE
+                com.hamzazengin.shinobi.sounds.ShinobiSounds.WATER_BULLET_CAST,
+                com.hamzazengin.shinobi.sounds.ShinobiSounds.WATER_BULLET_IMPACT,
+                com.hamzazengin.shinobi.sounds.ShinobiSounds.TWIN_TANTO_DRAW,
+                com.hamzazengin.shinobi.sounds.ShinobiSounds.TWIN_TANTO_SHEATHE,
+                com.hamzazengin.shinobi.sounds.ShinobiSounds.FLASH_BOMB_DETONATE
         );
         for (var holder : expected) {
             helper.assertTrue(holder.isBound(), "SoundEvent holder must be bound: " + holder.getId());

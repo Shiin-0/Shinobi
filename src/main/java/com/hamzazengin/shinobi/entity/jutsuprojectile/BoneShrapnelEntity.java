@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -51,13 +51,13 @@ public class BoneShrapnelEntity extends ThrowableProjectile implements JutsuProj
     }
 
     public BoneShrapnelEntity(Level level, LivingEntity shooter) {
-        super(NarutoEntities.BONE_SHRAPNEL.get(), shooter.getX(), shooter.getEyeY() - 0.15D, shooter.getZ(), level);
+        super(ShinobiEntities.BONE_SHRAPNEL.get(), shooter.getX(), shooter.getEyeY() - 0.15D, shooter.getZ(), level);
         this.setOwner(shooter);
         this.setNoGravity(true);
     }
 
     public BoneShrapnelEntity(Level level, double x, double y, double z) {
-        super(NarutoEntities.BONE_SHRAPNEL.get(), x, y, z, level);
+        super(ShinobiEntities.BONE_SHRAPNEL.get(), x, y, z, level);
         this.setNoGravity(true);
     }
 

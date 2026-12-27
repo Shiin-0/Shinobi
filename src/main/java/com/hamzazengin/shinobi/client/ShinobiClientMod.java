@@ -5,10 +5,10 @@ import com.hamzazengin.shinobi.client.events.CameraShakeManager;
 import com.hamzazengin.shinobi.client.gui.ChakraAndStaminaGUI;
 import com.hamzazengin.shinobi.client.gui.FlashOverlayManager;
 import com.hamzazengin.shinobi.client.gui.JutsuWheelOverlay;
-import com.hamzazengin.shinobi.client.gui.NarutoInGameGUI;
+import com.hamzazengin.shinobi.client.gui.ShinobiInGameGUI;
 import com.hamzazengin.shinobi.client.gui.ShinobiTargetHudOverlay;
 import com.hamzazengin.shinobi.client.gui.ShinobiWarningHud;
-import com.hamzazengin.shinobi.client.keybinds.NarutoKeyHandler;
+import com.hamzazengin.shinobi.client.keybinds.ShinobiKeyHandler;
 import com.hamzazengin.shinobi.client.squad.ClientSquadState;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
@@ -31,7 +31,7 @@ import net.neoforged.neoforge.common.NeoForge;
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID, value = Dist.CLIENT)
 public class ShinobiClientMod {
 
-    public static final NarutoInGameGUI IN_GAME_GUI = new NarutoInGameGUI();
+    public static final ShinobiInGameGUI IN_GAME_GUI = new ShinobiInGameGUI();
     public static final Identifier FLASH_OVERLAY_LAYER_ID =
             Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "flash_overlay");
 
@@ -52,10 +52,10 @@ public class ShinobiClientMod {
         ShinobiWarningHud.clear();
         ShinobiTargetHudOverlay.clear();
         JutsuWheelOverlay.close();
-        NarutoKeyHandler.resetState();
+        ShinobiKeyHandler.resetState();
         ClientSquadState.clear();
         IN_GAME_GUI.resetHud();
-        com.hamzazengin.shinobi.config.NarutoConfig.resetServerVariablesToDefaults();
+        com.hamzazengin.shinobi.config.ShinobiConfig.resetServerVariablesToDefaults();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllClientState();
     }
 

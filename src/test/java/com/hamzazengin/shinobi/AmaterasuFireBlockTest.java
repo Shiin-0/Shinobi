@@ -2,8 +2,8 @@ package com.hamzazengin.shinobi;
 
 import com.hamzazengin.shinobi.abilities.jutsus.AmaterasuAbility;
 import com.hamzazengin.shinobi.block.AmaterasuFireBlock;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.Bootstrap;
@@ -24,8 +24,8 @@ import java.lang.reflect.Method;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Unit tests for AmaterasuFireBlock, NarutoConfig duration/permission settings,
- * NarutoBlocks registration, and AmaterasuAbility integration.
+ * Unit tests for AmaterasuFireBlock, ShinobiConfig duration/permission settings,
+ * ShinobiBlocks registration, and AmaterasuAbility integration.
  */
 public class AmaterasuFireBlockTest {
 
@@ -45,41 +45,41 @@ public class AmaterasuFireBlockTest {
     }
 
     @Test
-    @DisplayName("NarutoConfig defines amaterasuDurationTicks (200) and block placement permissions")
+    @DisplayName("ShinobiConfig defines amaterasuDurationTicks (200) and block placement permissions")
     public void testNarutoConfigDefaults() {
-        assertEquals(200, NarutoConfig.amaterasuDurationTicks,
+        assertEquals(200, ShinobiConfig.amaterasuDurationTicks,
                 "Default Amaterasu duration should be 200 ticks (10 seconds)");
-        assertTrue(NarutoConfig.jutsuWorldDamage,
+        assertTrue(ShinobiConfig.jutsuWorldDamage,
                 "jutsuWorldDamage should default to true");
-        assertTrue(NarutoConfig.amaterasuPlaceFire,
+        assertTrue(ShinobiConfig.amaterasuPlaceFire,
                 "amaterasuPlaceFire should default to true");
     }
 
     @Test
-    @DisplayName("NarutoBlocks registers AMATERASU_FIRE, AmaterasuAbility respects config flags, and AmaterasuFireBlock self-extinguishes without spreading")
+    @DisplayName("ShinobiBlocks registers AMATERASU_FIRE, AmaterasuAbility respects config flags, and AmaterasuFireBlock self-extinguishes without spreading")
     public void testRegistrationAndAbilityIntegration() throws Exception {
-        assertNotNull(NarutoBlocks.AMATERASU_FIRE, "NarutoBlocks must declare AMATERASU_FIRE");
-        assertEquals("amaterasu_fire", NarutoBlocks.AMATERASU_FIRE.getId().getPath());
-        assertEquals(ShinobiMod.MOD_ID, NarutoBlocks.AMATERASU_FIRE.getId().getNamespace());
+        assertNotNull(ShinobiBlocks.AMATERASU_FIRE, "ShinobiBlocks must declare AMATERASU_FIRE");
+        assertEquals("amaterasu_fire", ShinobiBlocks.AMATERASU_FIRE.getId().getPath());
+        assertEquals(ShinobiMod.MOD_ID, ShinobiBlocks.AMATERASU_FIRE.getId().getNamespace());
 
-        boolean origWorldDamage = NarutoConfig.jutsuWorldDamage;
-        boolean origAmaterasuFire = NarutoConfig.amaterasuPlaceFire;
+        boolean origWorldDamage = ShinobiConfig.jutsuWorldDamage;
+        boolean origAmaterasuFire = ShinobiConfig.amaterasuPlaceFire;
         try {
-            NarutoConfig.jutsuWorldDamage = true;
-            NarutoConfig.amaterasuPlaceFire = true;
+            ShinobiConfig.jutsuWorldDamage = true;
+            ShinobiConfig.amaterasuPlaceFire = true;
             assertTrue(AmaterasuAbility.canPlaceAmaterasuFire(null, null));
 
-            NarutoConfig.amaterasuPlaceFire = false;
+            ShinobiConfig.amaterasuPlaceFire = false;
             assertFalse(AmaterasuAbility.canPlaceAmaterasuFire(null, null),
                     "AmaterasuAbility must deny fire placement when amaterasuPlaceFire is false");
 
-            NarutoConfig.amaterasuPlaceFire = true;
-            NarutoConfig.jutsuWorldDamage = false;
+            ShinobiConfig.amaterasuPlaceFire = true;
+            ShinobiConfig.jutsuWorldDamage = false;
             assertFalse(AmaterasuAbility.canPlaceAmaterasuFire(null, null),
                     "AmaterasuAbility must deny fire placement when jutsuWorldDamage is false");
         } finally {
-            NarutoConfig.jutsuWorldDamage = origWorldDamage;
-            NarutoConfig.amaterasuPlaceFire = origAmaterasuFire;
+            ShinobiConfig.jutsuWorldDamage = origWorldDamage;
+            ShinobiConfig.amaterasuPlaceFire = origAmaterasuFire;
         }
 
         // Verify AmaterasuFireBlock structural contracts: never burns neighbors, schedules self-extinguish tick
@@ -92,15 +92,15 @@ public class AmaterasuFireBlockTest {
         assertEquals(AmaterasuFireBlock.class, onPlace.getDeclaringClass());
         assertEquals(AmaterasuFireBlock.class, tick.getDeclaringClass());
 
-        int origDuration = NarutoConfig.amaterasuDurationTicks;
+        int origDuration = ShinobiConfig.amaterasuDurationTicks;
         try {
-            NarutoConfig.amaterasuDurationTicks = 200;
+            ShinobiConfig.amaterasuDurationTicks = 200;
             assertEquals(200, AmaterasuFireBlock.getSelfExtinguishTicks());
-            NarutoConfig.amaterasuDurationTicks = 0;
+            ShinobiConfig.amaterasuDurationTicks = 0;
             assertEquals(1, AmaterasuFireBlock.getSelfExtinguishTicks(),
                     "Self-extinguish delay must clamp to at least 1 tick");
         } finally {
-            NarutoConfig.amaterasuDurationTicks = origDuration;
+            ShinobiConfig.amaterasuDurationTicks = origDuration;
         }
     }
 }

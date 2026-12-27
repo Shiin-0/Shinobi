@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -92,7 +92,7 @@ public class MudWallEntity extends Entity implements JutsuProjectile {
     }
 
     public static MudWallEntity create(Level level, double x, double y, double z, int maxLife, float yaw, UUID casterUUID) {
-        MudWallEntity entity = new MudWallEntity(NarutoEntities.MUD_WALL.get(), level);
+        MudWallEntity entity = new MudWallEntity(ShinobiEntities.MUD_WALL.get(), level);
         entity.setPos(x, y, z);
         entity.setMaxLife(maxLife);
         entity.setHealth(DEFAULT_MAX_HEALTH);

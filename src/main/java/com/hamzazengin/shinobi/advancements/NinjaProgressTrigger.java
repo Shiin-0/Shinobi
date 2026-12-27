@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.advancements;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.hamzazengin.shinobi.registries.NarutoRegistries;
+import com.hamzazengin.shinobi.registries.ShinobiRegistries;
 import net.minecraft.advancements.triggers.Criterion;
 import net.minecraft.advancements.triggers.SimpleCriterionTrigger;
 import net.minecraft.core.Holder;
@@ -68,12 +68,12 @@ public class NinjaProgressTrigger extends SimpleCriterionTrigger<NinjaProgressTr
         ).apply(instance, Instance::new));
 
         public static Criterion<Instance> of(Action action) {
-            return NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            return ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .createCriterion(new Instance(Optional.empty(), action, Optional.empty()));
         }
 
         public static Criterion<Instance> of(Action action, String target) {
-            return NarutoRegistries.NINJA_PROGRESS_TRIGGER.get()
+            return ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .createCriterion(new Instance(Optional.empty(), action, Optional.of(target)));
         }
 

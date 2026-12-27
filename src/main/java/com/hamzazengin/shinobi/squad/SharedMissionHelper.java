@@ -7,7 +7,7 @@ import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMission;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.network.sync.NinjaDataSyncManager;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -158,7 +158,7 @@ public final class SharedMissionHelper {
         if (squad == null) {
             return;
         }
-        double maxRange = NarutoConfig.squadMissionShareRange;
+        double maxRange = ShinobiConfig.squadMissionShareRange;
         MinecraftServer server = actor.level().getServer();
         MissionDefinition def = MissionDataManager.get(missionId);
 

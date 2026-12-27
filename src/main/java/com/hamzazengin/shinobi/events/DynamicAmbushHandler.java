@@ -4,8 +4,8 @@ import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiNinjaEntity;
 import com.hamzazengin.shinobi.entity.mob.RogueNinjaEntity;
 import com.hamzazengin.shinobi.entity.mob.ShinobiVillagerEntity;
@@ -31,7 +31,7 @@ import java.util.List;
 
 /**
  * Rank-scaled dynamic night/open-field ninja ambush events.
- * Evaluates every {@link NarutoConfig#ambushCheckIntervalTicks} ticks (default 5 min) with a persistent per-player cooldown.
+ * Evaluates every {@link ShinobiConfig#ambushCheckIntervalTicks} ticks (default 5 min) with a persistent per-player cooldown.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class DynamicAmbushHandler {
@@ -95,11 +95,11 @@ public class DynamicAmbushHandler {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
-        if (!NarutoConfig.ambushEnabled) {
+        if (!ShinobiConfig.ambushEnabled) {
             return;
         }
         MinecraftServer server = event.getServer();
-        int interval = Math.max(200, NarutoConfig.ambushCheckIntervalTicks);
+        int interval = Math.max(200, ShinobiConfig.ambushCheckIntervalTicks);
         if (server.getTickCount() % interval != 0) {
             return;
         }
@@ -123,7 +123,7 @@ public class DynamicAmbushHandler {
                 player.getPersistentData().remove(LAST_AMBUSH_TICK_TAG);
                 last = -1L;
             }
-            if (isCooldownActive(now, last, NarutoConfig.ambushPlayerCooldownTicks)) {
+            if (isCooldownActive(now, last, ShinobiConfig.ambushPlayerCooldownTicks)) {
                 continue;
             }
 
@@ -139,7 +139,7 @@ public class DynamicAmbushHandler {
             NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             NinjaRank rank = NinjaRank.fromString(data.getRank());
             RandomSource rand = serverLevel.getRandom();
-            AmbushRoll roll = rollAmbush(rank, rand.nextDouble(), rand.nextDouble(), NarutoConfig.ambushChanceMultiplier);
+            AmbushRoll roll = rollAmbush(rank, rand.nextDouble(), rand.nextDouble(), ShinobiConfig.ambushChanceMultiplier);
             if (!roll.triggered() || roll.count() <= 0) {
                 continue;
             }
@@ -164,8 +164,8 @@ public class DynamicAmbushHandler {
             }
 
             Mob ambusher = roll.akatsuki()
-                    ? new AkatsukiNinjaEntity(NarutoEntities.AKATSUKI_NINJA.get(), level)
-                    : new RogueNinjaEntity(NarutoEntities.ROGUE_NINJA.get(), level);
+                    ? new AkatsukiNinjaEntity(ShinobiEntities.AKATSUKI_NINJA.get(), level)
+                    : new RogueNinjaEntity(ShinobiEntities.ROGUE_NINJA.get(), level);
             ambusher.snapTo(x + 0.5D, y, z + 0.5D, rand.nextFloat() * 360.0F, 0.0F);
             ambusher.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), EntitySpawnReason.EVENT, null);
             ambusher.setTarget(player);

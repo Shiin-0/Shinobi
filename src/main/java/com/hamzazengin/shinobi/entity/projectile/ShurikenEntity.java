@@ -1,8 +1,8 @@
 package com.hamzazengin.shinobi.entity.projectile;
 
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.NarutoItems;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.ShinobiItems;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,18 +28,18 @@ public class ShurikenEntity extends AbstractArrow {
     }
 
     public ShurikenEntity(Level worldIn, LivingEntity shooter) {
-        this(NarutoEntities.SHURIKEN.get(), shooter, worldIn);
+        this(ShinobiEntities.SHURIKEN.get(), shooter, worldIn);
     }
 
     public ShurikenEntity(EntityType<? extends ShurikenEntity> type, LivingEntity shooter, Level worldIn) {
-        super(type, shooter, worldIn, new ItemStack(NarutoItems.SHURIKEN.get()), null);
+        super(type, shooter, worldIn, new ItemStack(ShinobiItems.SHURIKEN.get()), null);
         this.rotateTicks = this.random.nextInt(140);
         this.prevRotateTicks = this.rotateTicks;
         this.rotOffset = this.random.nextInt(100) - 50;
     }
 
     public ShurikenEntity(Level worldIn, double x, double y, double z, ItemStack pickupItem) {
-        super(NarutoEntities.SHURIKEN.get(), x, y, z, worldIn, pickupItem, null);
+        super(ShinobiEntities.SHURIKEN.get(), x, y, z, worldIn, pickupItem, null);
         this.pickup = Pickup.ALLOWED;
         this.rotateTicks = this.random.nextInt(140);
         this.prevRotateTicks = this.rotateTicks;
@@ -69,7 +69,7 @@ public class ShurikenEntity extends AbstractArrow {
 
     @Override
     protected SoundEvent getDefaultHitGroundSoundEvent() {
-        return NarutoSounds.KUNAI_THUD.get();
+        return ShinobiSounds.KUNAI_THUD.get();
     }
 
     @Override
@@ -79,6 +79,6 @@ public class ShurikenEntity extends AbstractArrow {
 
     @Override
     protected ItemStack getDefaultPickupItem() {
-        return new ItemStack(NarutoItems.SHURIKEN.get());
+        return new ItemStack(ShinobiItems.SHURIKEN.get());
     }
 }

@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity;
 
 import com.hamzazengin.shinobi.capabilities.INinjaData;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker;
 import com.hamzazengin.shinobi.entity.ai.CloneComboCoordinator;
 import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.CloneFollowOwnerGoal;
@@ -12,7 +12,7 @@ import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.CloneOwnerHurtTargetGo
 import com.hamzazengin.shinobi.entity.ai.ShadowCloneGoals.ClonePatrolAroundOwnerGoal;
 import com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -664,7 +664,7 @@ public class ShadowCloneEntity extends PathfinderMob implements ChakraWaterWalke
             if (!this.decoyMode) {
                 serverLevel.sendParticles(ParticleTypes.POOF, this.getX(), this.getY() + 0.8, this.getZ(),
                         25, 0.4, 0.5, 0.4, 0.05, ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
-                serverLevel.playSound(null, this.blockPosition(), NarutoSounds.CLONE_POOF.get(),
+                serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.CLONE_POOF.get(),
                         SoundSource.PLAYERS, 1.0f, 1.0f);
             }
         }
@@ -678,8 +678,8 @@ public class ShadowCloneEntity extends PathfinderMob implements ChakraWaterWalke
             UUID owner = this.getOwnerUUID();
             if (owner != null) {
                 ShadowCloneTracker.registerClone(owner, this);
-                ShadowCloneTracker.enforceLimitForExisting(owner, NarutoConfig.maxActiveClonesPerPlayer);
-                ShadowCloneTracker.enforceGlobalLimitForExisting(NarutoConfig.maxGlobalActiveClones);
+                ShadowCloneTracker.enforceLimitForExisting(owner, ShinobiConfig.maxActiveClonesPerPlayer);
+                ShadowCloneTracker.enforceGlobalLimitForExisting(ShinobiConfig.maxGlobalActiveClones);
             }
         }
     }

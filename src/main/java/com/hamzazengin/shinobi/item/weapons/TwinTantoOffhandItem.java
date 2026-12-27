@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.item.weapons;
 
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -35,7 +35,7 @@ public class TwinTantoOffhandItem extends Item {
             if (!main.isEmpty()) {
                 EquipmentSlot slot = (main == player.getOffhandItem()) ? EquipmentSlot.OFFHAND : EquipmentSlot.MAINHAND;
                 main.hurtAndBreak(1, player, slot);
-                if (main.isEmpty() || !main.is(NarutoItems.TWIN_TANTO.get())) {
+                if (main.isEmpty() || !main.is(ShinobiItems.TWIN_TANTO.get())) {
                     // Main blade actually broke: remove linked offhand immediately
                     stack.setCount(0);
                     return;

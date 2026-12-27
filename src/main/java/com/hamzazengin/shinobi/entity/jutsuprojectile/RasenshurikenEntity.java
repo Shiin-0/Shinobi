@@ -2,9 +2,9 @@ package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.damagesource.NarutoDamageSource;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.damagesource.ShinobiDamageSource;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
@@ -106,7 +106,7 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
     }
 
     public RasenshurikenEntity(LivingEntity shooter, double xVel, double yVel, double zVel) {
-        this(NarutoEntities.RASENSHURIKEN.get(), shooter.getX(), shooter.getEyeY() - 0.1f, shooter.getZ(), xVel, yVel, zVel, shooter.level());
+        this(ShinobiEntities.RASENSHURIKEN.get(), shooter.getX(), shooter.getEyeY() - 0.1f, shooter.getZ(), xVel, yVel, zVel, shooter.level());
         Vec3 look = shooter.getLookAngle();
         this.setPos(shooter.getX() + look.x * 0.65D, (shooter.getEyeY() - 0.1D) + look.y * 0.65D, shooter.getZ() + look.z * 0.65D);
         this.setOwner(shooter);
@@ -142,13 +142,13 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
                 float baseDmg;
                 if (owner instanceof Player player) {
                     var nd = player.getData(com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler.NINJA_DATA);
-                    baseDmg = com.hamzazengin.shinobi.abilities.NarutoAbilities.RASENSHURIKEN.get().getDamage(nd);
-                    int mastery = nd.getMastery(com.hamzazengin.shinobi.abilities.NarutoAbilities.RASENSHURIKEN.getId());
+                    baseDmg = com.hamzazengin.shinobi.abilities.ShinobiAbilities.RASENSHURIKEN.get().getDamage(nd);
+                    int mastery = nd.getMastery(com.hamzazengin.shinobi.abilities.ShinobiAbilities.RASENSHURIKEN.getId());
                     int tier = com.hamzazengin.shinobi.abilities.Ability.getMasteryTier(mastery);
                     if (tier >= 5) radius = 7.0D;
                     else if (tier >= 3) radius = 6.2D;
                 } else {
-                    baseDmg = com.hamzazengin.shinobi.abilities.NarutoAbilities.RASENSHURIKEN.get().getDamage();
+                    baseDmg = com.hamzazengin.shinobi.abilities.ShinobiAbilities.RASENSHURIKEN.get().getDamage();
                 }
 
                 // Spiral wind dome particles (throttled to every 2 ticks, consolidated into 1 packet)
@@ -189,7 +189,7 @@ public class RasenshurikenEntity extends AbstractHurtingProjectile implements Ju
                         }
                         target.needsSync = true;
                         target.setInvulnerableTime(0);
-                        target.hurtServer(serverLevel, NarutoDamageSource.rasenshuriken(this, owner), baseDmg);
+                        target.hurtServer(serverLevel, ShinobiDamageSource.rasenshuriken(this, owner), baseDmg);
                         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 2));
                     }
                     serverLevel.playSound(null, this.blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.PLAYERS, 1.4f, 1.6f);

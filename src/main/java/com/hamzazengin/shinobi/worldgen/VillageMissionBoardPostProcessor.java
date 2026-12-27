@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.worldgen;
 
 import com.hamzazengin.shinobi.block.MissionBoardBlock;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -111,7 +111,7 @@ public final class VillageMissionBoardPostProcessor {
         BlockPos worldAnchor = transformLocalPos(
                 pieceBox, rotation, placement.localX(), placement.localY(), placement.localZ());
         Direction worldFacing = rotation.rotate(placement.localFacing());
-        BlockState baseState = NarutoBlocks.MISSION_BOARD.get().defaultBlockState()
+        BlockState baseState = ShinobiBlocks.MISSION_BOARD.get().defaultBlockState()
                 .setValue(MissionBoardBlock.FACING, worldFacing);
 
         for (MissionBoardBlock.BoardPart part : MissionBoardBlock.BoardPart.values()) {

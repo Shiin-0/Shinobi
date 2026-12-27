@@ -22,7 +22,7 @@ public class SelectedJutsuHudBadgeTest {
         for (int[] res : scaledResolutions) {
             int screenW = res[0];
             int screenH = res[1];
-            int[] pos = NarutoInGameGUI.computeBadgePosition(screenW, screenH, pillW, pillH);
+            int[] pos = ShinobiInGameGUI.computeBadgePosition(screenW, screenH, pillW, pillH);
             int pillX = pos[0];
             int pillY = pos[1];
 
@@ -37,22 +37,22 @@ public class SelectedJutsuHudBadgeTest {
 
     @Test
     public void badgeClampsLeftMarginOnVeryNarrowScreen() {
-        int[] pos = NarutoInGameGUI.computeBadgePosition(100, 200, 120, 14);
+        int[] pos = ShinobiInGameGUI.computeBadgePosition(100, 200, 120, 14);
         assertEquals(8, pos[0]);
         assertEquals(155, pos[1]);
     }
 
     @Test
     public void maxBadgeWidthScalesWithinBounds() {
-        assertEquals(64, NarutoInGameGUI.clampMaxBadgeWidth(120));
-        assertEquals(128, NarutoInGameGUI.clampMaxBadgeWidth(320));
-        assertEquals(180, NarutoInGameGUI.clampMaxBadgeWidth(480));
-        assertEquals(180, NarutoInGameGUI.clampMaxBadgeWidth(960));
+        assertEquals(64, ShinobiInGameGUI.clampMaxBadgeWidth(120));
+        assertEquals(128, ShinobiInGameGUI.clampMaxBadgeWidth(320));
+        assertEquals(180, ShinobiInGameGUI.clampMaxBadgeWidth(480));
+        assertEquals(180, ShinobiInGameGUI.clampMaxBadgeWidth(960));
     }
 
     @Test
     public void guiTickAndRenderAreSafeWhenMinecraftInstanceIsNull() {
-        NarutoInGameGUI inGameGui = new NarutoInGameGUI();
+        ShinobiInGameGUI inGameGui = new ShinobiInGameGUI();
         ChakraAndStaminaGUI barsGui = new ChakraAndStaminaGUI();
 
         inGameGui.clientTickEvent(null);

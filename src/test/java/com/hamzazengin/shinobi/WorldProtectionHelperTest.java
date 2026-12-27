@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi;
 
-import com.hamzazengin.shinobi.gamerules.NarutoGameRules;
+import com.hamzazengin.shinobi.gamerules.ShinobiGameRules;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
@@ -16,7 +16,7 @@ import java.lang.reflect.Method;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Behavioral and structural tests for {@link NarutoGameRules} and {@link WorldProtectionHelper}.
+ * Behavioral and structural tests for {@link ShinobiGameRules} and {@link WorldProtectionHelper}.
  */
 public class WorldProtectionHelperTest {
 
@@ -37,12 +37,12 @@ public class WorldProtectionHelperTest {
     }
 
     @Test
-    @DisplayName("NarutoGameRules registers naruto_jutsu_griefing and WorldProtectionHelper exposes expected protection API")
+    @DisplayName("ShinobiGameRules registers naruto_jutsu_griefing and WorldProtectionHelper exposes expected protection API")
     public void testProtectionContracts() throws NoSuchMethodException {
-        assertNotNull(NarutoGameRules.NARUTO_JUTSU_GRIEFING);
-        assertEquals(ShinobiMod.MOD_ID, NarutoGameRules.NARUTO_JUTSU_GRIEFING.getId().getNamespace());
-        assertEquals("naruto_jutsu_griefing", NarutoGameRules.NARUTO_JUTSU_GRIEFING.getId().getPath());
-        assertTrue(NarutoGameRules.GAME_RULES.getEntries().contains(NarutoGameRules.NARUTO_JUTSU_GRIEFING));
+        assertNotNull(ShinobiGameRules.NARUTO_JUTSU_GRIEFING);
+        assertEquals(ShinobiMod.MOD_ID, ShinobiGameRules.NARUTO_JUTSU_GRIEFING.getId().getNamespace());
+        assertEquals("naruto_jutsu_griefing", ShinobiGameRules.NARUTO_JUTSU_GRIEFING.getId().getPath());
+        assertTrue(ShinobiGameRules.GAME_RULES.getEntries().contains(ShinobiGameRules.NARUTO_JUTSU_GRIEFING));
 
         Method canModify = WorldProtectionHelper.class.getDeclaredMethod(
                 "canModifyBlock", Level.class, BlockPos.class, Entity.class);

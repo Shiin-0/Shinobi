@@ -1,10 +1,10 @@
 package com.hamzazengin.shinobi.item;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorItem;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorMaterial;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorItem;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorMaterial;
 import com.hamzazengin.shinobi.item.weapons.AnbuTantoItem;
 import com.hamzazengin.shinobi.item.weapons.BoneSwordItem;
 import com.hamzazengin.shinobi.item.weapons.ExplosiveKunaiItem;
@@ -47,7 +47,7 @@ import java.util.function.Supplier;
  * Central NeoForge registry for all retained Shinobi weapons, consumables, scrolls,
  * spawn eggs, shinobi armor sets, 24 village headbands, and 4 custom creative mode tabs.
  */
-public class NarutoItems {
+public class ShinobiItems {
 
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ShinobiMod.MOD_ID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS =
@@ -112,23 +112,23 @@ public class NarutoItems {
             "bingo_book", props -> new BingoBookItem(props.stacksTo(1)));
 
     // --- Spawn Eggs (17) ---
-    public static final DeferredItem<Item> ROGUE_NINJA_SPAWN_EGG = registerSpawnEgg("rogue_ninja_spawn_egg", NarutoEntities.ROGUE_NINJA);
-    public static final DeferredItem<Item> AKATSUKI_NINJA_SPAWN_EGG = registerSpawnEgg("akatsuki_ninja_spawn_egg", NarutoEntities.AKATSUKI_NINJA);
-    public static final DeferredItem<Item> CHUNIN_CHAMPION_SPAWN_EGG = registerSpawnEgg("chunin_champion_spawn_egg", NarutoEntities.CHUNIN_CHAMPION);
-    public static final DeferredItem<Item> SAGE_TRIAL_BOSS_SPAWN_EGG = registerSpawnEgg("sage_trial_boss_spawn_egg", NarutoEntities.SAGE_TRIAL_BOSS);
-    public static final DeferredItem<Item> UCHIHA_BOSS_SPAWN_EGG = registerSpawnEgg("uchiha_boss_spawn_egg", NarutoEntities.UCHIHA_BOSS);
-    public static final DeferredItem<Item> CHAKRA_WOLF_SPAWN_EGG = registerSpawnEgg("chakra_wolf_spawn_egg", NarutoEntities.CHAKRA_WOLF);
-    public static final DeferredItem<Item> VILLAGE_NINJA_SPAWN_EGG = registerSpawnEgg("village_ninja_spawn_egg", NarutoEntities.VILLAGE_NINJA);
-    public static final DeferredItem<Item> KONOHA_NINJA_SPAWN_EGG = registerSpawnEgg("konoha_ninja_spawn_egg", NarutoEntities.KONOHA_NINJA);
-    public static final DeferredItem<Item> SUNA_NINJA_SPAWN_EGG = registerSpawnEgg("suna_ninja_spawn_egg", NarutoEntities.SUNA_NINJA);
-    public static final DeferredItem<Item> KIRI_NINJA_SPAWN_EGG = registerSpawnEgg("kiri_ninja_spawn_egg", NarutoEntities.KIRI_NINJA);
-    public static final DeferredItem<Item> KUMO_NINJA_SPAWN_EGG = registerSpawnEgg("kumo_ninja_spawn_egg", NarutoEntities.KUMO_NINJA);
-    public static final DeferredItem<Item> IWA_NINJA_SPAWN_EGG = registerSpawnEgg("iwa_ninja_spawn_egg", NarutoEntities.IWA_NINJA);
-    public static final DeferredItem<Item> KONOHA_VILLAGER_SPAWN_EGG = registerSpawnEgg("konoha_villager_spawn_egg", NarutoEntities.KONOHA_VILLAGER);
-    public static final DeferredItem<Item> SUNA_VILLAGER_SPAWN_EGG = registerSpawnEgg("suna_villager_spawn_egg", NarutoEntities.SUNA_VILLAGER);
-    public static final DeferredItem<Item> KIRI_VILLAGER_SPAWN_EGG = registerSpawnEgg("kiri_villager_spawn_egg", NarutoEntities.KIRI_VILLAGER);
-    public static final DeferredItem<Item> KUMO_VILLAGER_SPAWN_EGG = registerSpawnEgg("kumo_villager_spawn_egg", NarutoEntities.KUMO_VILLAGER);
-    public static final DeferredItem<Item> IWA_VILLAGER_SPAWN_EGG = registerSpawnEgg("iwa_villager_spawn_egg", NarutoEntities.IWA_VILLAGER);
+    public static final DeferredItem<Item> ROGUE_NINJA_SPAWN_EGG = registerSpawnEgg("rogue_ninja_spawn_egg", ShinobiEntities.ROGUE_NINJA);
+    public static final DeferredItem<Item> AKATSUKI_NINJA_SPAWN_EGG = registerSpawnEgg("akatsuki_ninja_spawn_egg", ShinobiEntities.AKATSUKI_NINJA);
+    public static final DeferredItem<Item> CHUNIN_CHAMPION_SPAWN_EGG = registerSpawnEgg("chunin_champion_spawn_egg", ShinobiEntities.CHUNIN_CHAMPION);
+    public static final DeferredItem<Item> SAGE_TRIAL_BOSS_SPAWN_EGG = registerSpawnEgg("sage_trial_boss_spawn_egg", ShinobiEntities.SAGE_TRIAL_BOSS);
+    public static final DeferredItem<Item> UCHIHA_BOSS_SPAWN_EGG = registerSpawnEgg("uchiha_boss_spawn_egg", ShinobiEntities.UCHIHA_BOSS);
+    public static final DeferredItem<Item> CHAKRA_WOLF_SPAWN_EGG = registerSpawnEgg("chakra_wolf_spawn_egg", ShinobiEntities.CHAKRA_WOLF);
+    public static final DeferredItem<Item> VILLAGE_NINJA_SPAWN_EGG = registerSpawnEgg("village_ninja_spawn_egg", ShinobiEntities.VILLAGE_NINJA);
+    public static final DeferredItem<Item> KONOHA_NINJA_SPAWN_EGG = registerSpawnEgg("konoha_ninja_spawn_egg", ShinobiEntities.KONOHA_NINJA);
+    public static final DeferredItem<Item> SUNA_NINJA_SPAWN_EGG = registerSpawnEgg("suna_ninja_spawn_egg", ShinobiEntities.SUNA_NINJA);
+    public static final DeferredItem<Item> KIRI_NINJA_SPAWN_EGG = registerSpawnEgg("kiri_ninja_spawn_egg", ShinobiEntities.KIRI_NINJA);
+    public static final DeferredItem<Item> KUMO_NINJA_SPAWN_EGG = registerSpawnEgg("kumo_ninja_spawn_egg", ShinobiEntities.KUMO_NINJA);
+    public static final DeferredItem<Item> IWA_NINJA_SPAWN_EGG = registerSpawnEgg("iwa_ninja_spawn_egg", ShinobiEntities.IWA_NINJA);
+    public static final DeferredItem<Item> KONOHA_VILLAGER_SPAWN_EGG = registerSpawnEgg("konoha_villager_spawn_egg", ShinobiEntities.KONOHA_VILLAGER);
+    public static final DeferredItem<Item> SUNA_VILLAGER_SPAWN_EGG = registerSpawnEgg("suna_villager_spawn_egg", ShinobiEntities.SUNA_VILLAGER);
+    public static final DeferredItem<Item> KIRI_VILLAGER_SPAWN_EGG = registerSpawnEgg("kiri_villager_spawn_egg", ShinobiEntities.KIRI_VILLAGER);
+    public static final DeferredItem<Item> KUMO_VILLAGER_SPAWN_EGG = registerSpawnEgg("kumo_villager_spawn_egg", ShinobiEntities.KUMO_VILLAGER);
+    public static final DeferredItem<Item> IWA_VILLAGER_SPAWN_EGG = registerSpawnEgg("iwa_villager_spawn_egg", ShinobiEntities.IWA_VILLAGER);
 
     // --- ANBU Masks, Chest Armor, Leggings, Boots & Kage Hats (26) ---
     public static final DeferredItem<Item> RED_ANBU_MASK = createAnbuMask("red_anbu_mask");
@@ -138,79 +138,79 @@ public class NarutoItems {
     public static final DeferredItem<Item> MIST_ANBU_MASK = createAnbuMask("mist_anbu_mask");
 
     public static final DeferredItem<Item> CHUNIN_VEST = registerArmor(
-            "chunin_vest", NarutoArmorMaterial.CHUNIN_MAT, ArmorType.CHESTPLATE,
+            "chunin_vest", ShinobiArmorMaterial.CHUNIN_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.chunin_vest.desc"));
     public static final DeferredItem<Item> ANBU_ARMOR = registerArmor(
-            "anbu_armor", NarutoArmorMaterial.ANBU_MAT, ArmorType.CHESTPLATE,
+            "anbu_armor", ShinobiArmorMaterial.ANBU_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.anbu_armor.desc"));
     public static final DeferredItem<Item> AKATSUKI_CLOAK = registerArmor(
-            "akatsuki_cloak", NarutoArmorMaterial.AKATSUKI_MAT, ArmorType.CHESTPLATE,
+            "akatsuki_cloak", ShinobiArmorMaterial.AKATSUKI_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.akatsuki_cloak.desc"));
     public static final DeferredItem<Item> JONIN_VEST = registerArmor(
-            "jonin_vest", NarutoArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
+            "jonin_vest", ShinobiArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.jonin_vest.desc"));
     public static final DeferredItem<Item> SAND_JONIN_VEST = registerArmor(
-            "sand_jonin_vest", NarutoArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
+            "sand_jonin_vest", ShinobiArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.sand_jonin_vest.desc"));
     public static final DeferredItem<Item> MIST_JONIN_VEST = registerArmor(
-            "mist_jonin_vest", NarutoArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
+            "mist_jonin_vest", ShinobiArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.mist_jonin_vest.desc"));
     public static final DeferredItem<Item> CLOUD_JONIN_VEST = registerArmor(
-            "cloud_jonin_vest", NarutoArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
+            "cloud_jonin_vest", ShinobiArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.cloud_jonin_vest.desc"));
     public static final DeferredItem<Item> ROCK_JONIN_VEST = registerArmor(
-            "rock_jonin_vest", NarutoArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
+            "rock_jonin_vest", ShinobiArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.rock_jonin_vest.desc"));
     public static final DeferredItem<Item> SAGE_CLOAK = registerArmor(
-            "sage_cloak", NarutoArmorMaterial.SAGE_MAT, ArmorType.CHESTPLATE,
+            "sage_cloak", ShinobiArmorMaterial.SAGE_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.sage_cloak.desc"));
     public static final DeferredItem<Item> WARRING_STATES_ARMOR = registerArmor(
-            "warring_states_armor", NarutoArmorMaterial.WARRING_STATES_MAT, ArmorType.CHESTPLATE,
+            "warring_states_armor", ShinobiArmorMaterial.WARRING_STATES_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.warring_states_armor.desc"));
 
     public static final DeferredItem<Item> SHINOBI_LEGGINGS = registerArmor(
-            "shinobi_leggings", NarutoArmorMaterial.CHUNIN_MAT, ArmorType.LEGGINGS,
+            "shinobi_leggings", ShinobiArmorMaterial.CHUNIN_MAT, ArmorType.LEGGINGS,
             armor -> armor.setStaminaRegenBonus(0.10F)
                     .setTooltipKey("item.shinobi.shinobi_leggings.desc"));
     public static final DeferredItem<Item> SHINOBI_SANDALS = registerArmor(
-            "shinobi_sandals", NarutoArmorMaterial.CHUNIN_MAT, ArmorType.BOOTS,
+            "shinobi_sandals", ShinobiArmorMaterial.CHUNIN_MAT, ArmorType.BOOTS,
             armor -> armor.setMovementSpeedBonus(0.04F)
                     .setFallDamageReduction(0.20F)
                     .setTooltipKey("item.shinobi.shinobi_sandals.desc"));
     public static final DeferredItem<Item> ANBU_LEGGINGS = registerArmor(
-            "anbu_leggings", NarutoArmorMaterial.ANBU_MAT, ArmorType.LEGGINGS,
+            "anbu_leggings", ShinobiArmorMaterial.ANBU_MAT, ArmorType.LEGGINGS,
             armor -> armor.setChakraRegenBonus(0.10F)
                     .setStaminaRegenBonus(0.10F)
                     .setTooltipKey("item.shinobi.anbu_leggings.desc"));
     public static final DeferredItem<Item> ANBU_BOOTS = registerArmor(
-            "anbu_boots", NarutoArmorMaterial.ANBU_MAT, ArmorType.BOOTS,
+            "anbu_boots", ShinobiArmorMaterial.ANBU_MAT, ArmorType.BOOTS,
             armor -> armor.setStealthSpeedBonus(0.15F)
                     .setFallDamageReduction(0.15F)
                     .setAnbuStealthSynergy(true)
                     .setTooltipKey("item.shinobi.anbu_boots.desc"));
     public static final DeferredItem<Item> WARRING_STATES_LEGGINGS = registerArmor(
-            "warring_states_leggings", NarutoArmorMaterial.WARRING_STATES_MAT, ArmorType.LEGGINGS,
+            "warring_states_leggings", ShinobiArmorMaterial.WARRING_STATES_MAT, ArmorType.LEGGINGS,
             armor -> armor.setJutsuDamageReduction(0.10F)
                     .setTooltipKey("item.shinobi.warring_states_leggings.desc"));
     public static final DeferredItem<Item> WARRING_STATES_BOOTS = registerArmor(
-            "warring_states_boots", NarutoArmorMaterial.WARRING_STATES_MAT, ArmorType.BOOTS,
+            "warring_states_boots", ShinobiArmorMaterial.WARRING_STATES_MAT, ArmorType.BOOTS,
             armor -> armor.setKnockbackResistanceBonus(0.20F)
                     .setTooltipKey("item.shinobi.warring_states_boots.desc"));
 
     public static final DeferredItem<Item> KAGE_HAT = registerArmor(
-            "kage_hat", NarutoArmorMaterial.KAGE_MAT, ArmorType.HELMET,
+            "kage_hat", ShinobiArmorMaterial.KAGE_MAT, ArmorType.HELMET,
             armor -> armor.setTooltipKey("item.shinobi.kage_hat.desc"));
     public static final DeferredItem<Item> KAZEKAGE_HAT = registerArmor(
-            "kazekage_hat", NarutoArmorMaterial.KAGE_MAT, ArmorType.HELMET,
+            "kazekage_hat", ShinobiArmorMaterial.KAGE_MAT, ArmorType.HELMET,
             armor -> armor.setTooltipKey("item.shinobi.kazekage_hat.desc"));
     public static final DeferredItem<Item> MIZUKAGE_HAT = registerArmor(
-            "mizukage_hat", NarutoArmorMaterial.KAGE_MAT, ArmorType.HELMET,
+            "mizukage_hat", ShinobiArmorMaterial.KAGE_MAT, ArmorType.HELMET,
             armor -> armor.setTooltipKey("item.shinobi.mizukage_hat.desc"));
     public static final DeferredItem<Item> RAIKAGE_HAT = registerArmor(
-            "raikage_hat", NarutoArmorMaterial.KAGE_MAT, ArmorType.HELMET,
+            "raikage_hat", ShinobiArmorMaterial.KAGE_MAT, ArmorType.HELMET,
             armor -> armor.setTooltipKey("item.shinobi.raikage_hat.desc"));
     public static final DeferredItem<Item> TSUCHIKAGE_HAT = registerArmor(
-            "tsuchikage_hat", NarutoArmorMaterial.KAGE_MAT, ArmorType.HELMET,
+            "tsuchikage_hat", ShinobiArmorMaterial.KAGE_MAT, ArmorType.HELMET,
             armor -> armor.setTooltipKey("item.shinobi.tsuchikage_hat.desc"));
 
     // --- Retained Village Headbands (24) ---
@@ -267,7 +267,7 @@ public class NarutoItems {
                         output.accept(SENBON.get());
                         output.accept(SHURIKEN.get());
                         output.accept(FUMA_SHURIKEN.get());
-                        output.accept(NarutoBlocks.ITEM_PAPER_BOMB.get());
+                        output.accept(ShinobiBlocks.ITEM_PAPER_BOMB.get());
                         output.accept(SMOKE_BOMB.get());
                         output.accept(FLASH_BOMB.get());
                         // Supplies & Consumables
@@ -297,36 +297,36 @@ public class NarutoItems {
             "naruto_blocks",
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.shinobi_blocks"))
-                    .icon(() -> new ItemStack(NarutoBlocks.ITEM_BONSAI_TREE.get()))
+                    .icon(() -> new ItemStack(ShinobiBlocks.ITEM_BONSAI_TREE.get()))
                     .displayItems((params, output) -> {
                         // Ores & Chakra Metal
-                        output.accept(NarutoBlocks.ITEM_CHAKRA_METAL_ORE.get());
-                        output.accept(NarutoBlocks.ITEM_DEEPSLATE_CHAKRA_METAL_ORE.get());
-                        output.accept(NarutoBlocks.ITEM_CHAKRA_METAL_BLOCK.get());
+                        output.accept(ShinobiBlocks.ITEM_CHAKRA_METAL_ORE.get());
+                        output.accept(ShinobiBlocks.ITEM_DEEPSLATE_CHAKRA_METAL_ORE.get());
+                        output.accept(ShinobiBlocks.ITEM_CHAKRA_METAL_BLOCK.get());
                         // Traditional Building Blocks
-                        output.accept(NarutoBlocks.ITEM_KAWARA_TILES.get());
-                        output.accept(NarutoBlocks.ITEM_KAWARA_STAIRS.get());
-                        output.accept(NarutoBlocks.ITEM_KAWARA_SLAB.get());
-                        output.accept(NarutoBlocks.ITEM_SHIKKUI_PLASTER.get());
-                        output.accept(NarutoBlocks.ITEM_SHIKKUI_TIMBER_WALL.get());
-                        output.accept(NarutoBlocks.ITEM_SHOJI_DOOR.get());
-                        output.accept(NarutoBlocks.ITEM_SHOJI_PANEL.get());
-                        output.accept(NarutoBlocks.ITEM_TATAMI.get());
-                        output.accept(NarutoBlocks.ITEM_TATAMI_SLAB.get());
+                        output.accept(ShinobiBlocks.ITEM_KAWARA_TILES.get());
+                        output.accept(ShinobiBlocks.ITEM_KAWARA_STAIRS.get());
+                        output.accept(ShinobiBlocks.ITEM_KAWARA_SLAB.get());
+                        output.accept(ShinobiBlocks.ITEM_SHIKKUI_PLASTER.get());
+                        output.accept(ShinobiBlocks.ITEM_SHIKKUI_TIMBER_WALL.get());
+                        output.accept(ShinobiBlocks.ITEM_SHOJI_DOOR.get());
+                        output.accept(ShinobiBlocks.ITEM_SHOJI_PANEL.get());
+                        output.accept(ShinobiBlocks.ITEM_TATAMI.get());
+                        output.accept(ShinobiBlocks.ITEM_TATAMI_SLAB.get());
                         // Furniture, Lanterns & Interactive Blocks
-                        output.accept(NarutoBlocks.ITEM_CHABUDAI_TABLE.get());
-                        output.accept(NarutoBlocks.ITEM_ZABUTON_CUSHION.get());
-                        output.accept(NarutoBlocks.ITEM_SCROLL_SHELF.get());
-                        output.accept(NarutoBlocks.ITEM_NOREN_CURTAIN.get());
-                        output.accept(NarutoBlocks.ITEM_BONSAI_TREE.get());
-                        output.accept(NarutoBlocks.ITEM_PAPER_LANTERN.get());
-                        output.accept(NarutoBlocks.ITEM_STONE_LANTERN.get());
-                        output.accept(NarutoBlocks.ITEM_WEAPON_RACK.get());
-                        output.accept(NarutoBlocks.ITEM_TRAINING_DUMMY.get());
-                        output.accept(NarutoBlocks.ITEM_MISSION_BOARD.get());
+                        output.accept(ShinobiBlocks.ITEM_CHABUDAI_TABLE.get());
+                        output.accept(ShinobiBlocks.ITEM_ZABUTON_CUSHION.get());
+                        output.accept(ShinobiBlocks.ITEM_SCROLL_SHELF.get());
+                        output.accept(ShinobiBlocks.ITEM_NOREN_CURTAIN.get());
+                        output.accept(ShinobiBlocks.ITEM_BONSAI_TREE.get());
+                        output.accept(ShinobiBlocks.ITEM_PAPER_LANTERN.get());
+                        output.accept(ShinobiBlocks.ITEM_STONE_LANTERN.get());
+                        output.accept(ShinobiBlocks.ITEM_WEAPON_RACK.get());
+                        output.accept(ShinobiBlocks.ITEM_TRAINING_DUMMY.get());
+                        output.accept(ShinobiBlocks.ITEM_MISSION_BOARD.get());
                         // Tactical Traps
-                        output.accept(NarutoBlocks.ITEM_MAKIBISHI.get());
-                        output.accept(NarutoBlocks.ITEM_WIRE_TRAP.get());
+                        output.accept(ShinobiBlocks.ITEM_MAKIBISHI.get());
+                        output.accept(ShinobiBlocks.ITEM_WIRE_TRAP.get());
                     })
                     .build()
     );
@@ -411,22 +411,22 @@ public class NarutoItems {
     }
 
     private static DeferredItem<Item> createAnbuMask(String name) {
-        return registerArmor(name, NarutoArmorMaterial.ANBU_MAT, ArmorType.HELMET,
+        return registerArmor(name, ShinobiArmorMaterial.ANBU_MAT, ArmorType.HELMET,
                 armor -> armor.setShouldHideNameplate(true));
     }
 
     private static DeferredItem<Item> createHeadband(String name) {
-        return registerArmor(name, NarutoArmorMaterial.HEADBAND, ArmorType.HELMET, armor -> {});
+        return registerArmor(name, ShinobiArmorMaterial.HEADBAND, ArmorType.HELMET, armor -> {});
     }
 
     private static DeferredItem<Item> registerArmor(
             String name,
             ArmorMaterial material,
             ArmorType type,
-            Consumer<NarutoArmorItem> configurator
+            Consumer<ShinobiArmorItem> configurator
     ) {
         return ITEMS.registerItem(name, props -> {
-            NarutoArmorItem item = new NarutoArmorItem(material, type, props);
+            ShinobiArmorItem item = new ShinobiArmorItem(material, type, props);
             configurator.accept(item);
             return item;
         });

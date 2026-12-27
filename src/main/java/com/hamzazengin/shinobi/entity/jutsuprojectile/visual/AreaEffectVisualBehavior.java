@@ -4,7 +4,7 @@ import com.hamzazengin.shinobi.abilities.JutsuCombatHelper;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.FireballJutsuEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -168,7 +168,7 @@ public class AreaEffectVisualBehavior implements JutsuVisualBehavior {
         if (entity.tickCount == 6) {
             LivingEntity caster = entity.getCasterLiving(serverLevel);
             // Ground slam moment
-            serverLevel.playSound(null, entity.blockPosition(), NarutoSounds.KIRIN_STRIKE.get(), SoundSource.WEATHER, 3.5F, 0.85F);
+            serverLevel.playSound(null, entity.blockPosition(), ShinobiSounds.KIRIN_STRIKE.get(), SoundSource.WEATHER, 3.5F, 0.85F);
             serverLevel.playSound(null, entity.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 3.5F, 0.75F);
             serverLevel.playSound(null, entity.blockPosition(), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.6F, 1.0F);
 
@@ -201,7 +201,7 @@ public class AreaEffectVisualBehavior implements JutsuVisualBehavior {
 
     private static void tickStoneSpikes(JutsuVisualEffectEntity entity, ServerLevel serverLevel) {
         if (entity.tickCount == 2) {
-            serverLevel.playSound(null, entity.blockPosition(), NarutoSounds.MUD_WALL_RISE.get(), SoundSource.PLAYERS, 1.5F, 0.85F);
+            serverLevel.playSound(null, entity.blockPosition(), ShinobiSounds.MUD_WALL_RISE.get(), SoundSource.PLAYERS, 1.5F, 0.85F);
             serverLevel.playSound(null, entity.blockPosition(), SoundEvents.STONE_BREAK, SoundSource.PLAYERS, 1.8F, 0.7F);
             serverLevel.sendParticles(DRIPSTONE_PARTICLE,
                     entity.getX(), entity.getY() + 0.6D, entity.getZ(),

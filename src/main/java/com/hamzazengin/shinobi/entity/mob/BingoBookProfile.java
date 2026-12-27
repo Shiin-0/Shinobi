@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.entity.mob;
 
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
-import com.hamzazengin.shinobi.item.NarutoItems;
+import com.hamzazengin.shinobi.item.ShinobiItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -285,19 +285,19 @@ public record BingoBookProfile(
         }
         Item[] pool = tier == RankTier.S
                 ? new Item[]{
-                        NarutoItems.SCROLL_RASENGAN.get(),
-                        NarutoItems.SCROLL_CHIDORI.get(),
-                        NarutoItems.SCROLL_WATER_DRAGON.get(),
-                        NarutoItems.SCROLL_STONE_SPIKES.get(),
-                        NarutoItems.SCROLL_CHIDORI_STREAM.get(),
-                        NarutoItems.SCROLL_KIRIN.get()
+                        ShinobiItems.SCROLL_RASENGAN.get(),
+                        ShinobiItems.SCROLL_CHIDORI.get(),
+                        ShinobiItems.SCROLL_WATER_DRAGON.get(),
+                        ShinobiItems.SCROLL_STONE_SPIKES.get(),
+                        ShinobiItems.SCROLL_CHIDORI_STREAM.get(),
+                        ShinobiItems.SCROLL_KIRIN.get()
                 }
                 : new Item[]{
-                        NarutoItems.SCROLL_STONE_SPIKES.get(),
-                        NarutoItems.SCROLL_WATER_DRAGON.get(),
-                        NarutoItems.SCROLL_CHIDORI_STREAM.get(),
-                        NarutoItems.SCROLL_RASENGAN.get(),
-                        NarutoItems.SCROLL_CHIDORI.get()
+                        ShinobiItems.SCROLL_STONE_SPIKES.get(),
+                        ShinobiItems.SCROLL_WATER_DRAGON.get(),
+                        ShinobiItems.SCROLL_CHIDORI_STREAM.get(),
+                        ShinobiItems.SCROLL_RASENGAN.get(),
+                        ShinobiItems.SCROLL_CHIDORI.get()
                 };
         return Optional.of(pool[random.nextInt(pool.length)]);
     }
@@ -310,7 +310,7 @@ public record BingoBookProfile(
 
         int blankScrolls = getBlankScrollCount(tier, random);
         for (int i = 0; i < blankScrolls; i++) {
-            entity.spawnAtLocation(serverLevel, new ItemStack(NarutoItems.BLANK_JUTSU_SCROLL.get(), 1));
+            entity.spawnAtLocation(serverLevel, new ItemStack(ShinobiItems.BLANK_JUTSU_SCROLL.get(), 1));
         }
 
         rollRareJutsuScroll(tier, random).ifPresent(scroll ->

@@ -3,13 +3,13 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
-import com.hamzazengin.shinobi.block.NarutoBlocks;
+import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
-import com.hamzazengin.shinobi.config.NarutoConfig;
-import com.hamzazengin.shinobi.damagesource.NarutoDamageSource;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
+import com.hamzazengin.shinobi.damagesource.ShinobiDamageSource;
 import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import com.hamzazengin.shinobi.util.WorldProtectionHelper;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -171,7 +171,7 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
         }
 
         // Play sinister ignition sound
-        serverLevel.playSound(null, player.blockPosition(), NarutoSounds.AMATERASU_IGNITE.get(), SoundSource.PLAYERS, 1.4f, 0.9f);
+        serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.AMATERASU_IGNITE.get(), SoundSource.PLAYERS, 1.4f, 0.9f);
         serverLevel.playSound(null, BlockPos.containing(targetPos), SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 2.0f, 0.5f);
         serverLevel.playSound(null, BlockPos.containing(targetPos), SoundEvents.WITHER_SHOOT, SoundSource.PLAYERS, 1.2f, 0.6f);
         serverLevel.playSound(null, BlockPos.containing(targetPos), SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 1.2f, 0.5f);
@@ -206,7 +206,7 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
 
         // Direct Entity Target Impact: damage scaled with mastery
         if (directEntity != null) {
-            directEntity.hurtServer(serverLevel, NarutoDamageSource.amaterasu(serverLevel, player, player), directDamage);
+            directEntity.hurtServer(serverLevel, ShinobiDamageSource.amaterasu(serverLevel, player, player), directDamage);
             directEntity.setRemainingFireTicks(fireTicks); // Inextinguishable black flames
             directEntity.addEffect(new MobEffectInstance(MobEffects.WITHER, witherTicks, 3)); // Wither IV
             directEntity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 120, 2)); // Slowness III
@@ -228,7 +228,7 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
                 e -> e != player && e != finalDirectTarget && e.isAlive() && !ShadowCloneEntity.areAllies(player, e));
 
         for (LivingEntity splash : splashTargets) {
-            splash.hurtServer(serverLevel, NarutoDamageSource.amaterasu(serverLevel, player, player), directDamage * 0.47f);
+            splash.hurtServer(serverLevel, ShinobiDamageSource.amaterasu(serverLevel, player, player), directDamage * 0.47f);
             splash.setRemainingFireTicks((int) (200 * powerMult));
             splash.addEffect(new MobEffectInstance(MobEffects.WITHER, (int) (140 * powerMult), 1)); // Wither II
             splash.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 1));
@@ -246,8 +246,8 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
     }
 
     public static boolean canPlaceAmaterasuFire(ServerLevel serverLevel, Player player) {
-        return NarutoConfig.jutsuWorldDamage
-                && NarutoConfig.amaterasuPlaceFire;
+        return ShinobiConfig.jutsuWorldDamage
+                && ShinobiConfig.amaterasuPlaceFire;
     }
 
     private static BlockPos resolveFocalBlockPos(ServerLevel level, LivingEntity directEntity, HitResult blockHit, Vec3 targetPos) {
@@ -268,7 +268,7 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
     }
 
     private static void placeAmaterasuFirePatch(ServerLevel level, BlockPos center, int radius, Player player) {
-        BlockState amaterasuState = NarutoBlocks.AMATERASU_FIRE.get().defaultBlockState();
+        BlockState amaterasuState = ShinobiBlocks.AMATERASU_FIRE.get().defaultBlockState();
         int clampedRadius = Math.max(1, Math.min(radius, 2));
         for (int dx = -clampedRadius; dx <= clampedRadius; dx++) {
             for (int dz = -clampedRadius; dz <= clampedRadius; dz++) {

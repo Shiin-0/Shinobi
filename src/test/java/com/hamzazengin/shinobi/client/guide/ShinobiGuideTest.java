@@ -97,7 +97,7 @@ public class ShinobiGuideTest {
     }
 
     @Test
-    @DisplayName("GuideRepository resolves chapter links and NarutoKeyHandler registers H guide keybind")
+    @DisplayName("GuideRepository resolves chapter links and ShinobiKeyHandler registers H guide keybind")
     void testLinkResolutionAndKeybindRegistration() throws IOException {
         GuideChapter c0 = GuideMarkdownParser.parseChapter("overview", "Overview", "README.md", "# Overview");
         GuideChapter c1 = GuideMarkdownParser.parseChapter("01-kurulum-ve-baslangic", "Ch 1", "01-kurulum-ve-baslangic.md", "# Ch 1");
@@ -107,8 +107,8 @@ public class ShinobiGuideTest {
         assertEquals(0, GuideRepository.resolveChapterIndexByLink(list, "../README.md#top"));
         assertEquals(-1, GuideRepository.resolveChapterIndexByLink(list, "nonexistent.md"));
 
-        String keyHandlerSrc = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/client/keybinds/NarutoKeyHandler.java"));
-        assertTrue(keyHandlerSrc.contains("key.shinobi.guide"), "NarutoKeyHandler must register key.shinobi.guide");
-        assertTrue(keyHandlerSrc.contains("InputConstants.KEY_H"), "NarutoKeyHandler must bind guide key to H");
+        String keyHandlerSrc = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/client/keybinds/ShinobiKeyHandler.java"));
+        assertTrue(keyHandlerSrc.contains("key.shinobi.guide"), "ShinobiKeyHandler must register key.shinobi.guide");
+        assertTrue(keyHandlerSrc.contains("InputConstants.KEY_H"), "ShinobiKeyHandler must bind guide key to H");
     }
 }

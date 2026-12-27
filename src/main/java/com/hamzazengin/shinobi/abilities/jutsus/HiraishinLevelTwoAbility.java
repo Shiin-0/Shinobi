@@ -10,7 +10,7 @@ import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
@@ -122,7 +122,7 @@ public class HiraishinLevelTwoAbility extends Ability implements Ability.Cooldow
 
         spawnFlash(serverLevel, destPos);
         serverLevel.playSound(null, destPos.x, destPos.y, destPos.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.1f, 1.5f);
-        serverLevel.playSound(null, destPos.x, destPos.y, destPos.z, NarutoSounds.LEAP.get(), SoundSource.PLAYERS, 0.9f, 1.25f);
+        serverLevel.playSound(null, destPos.x, destPos.y, destPos.z, ShinobiSounds.LEAP.get(), SoundSource.PLAYERS, 0.9f, 1.25f);
         PacketHandler.sendToTrackingAndSelf(new ClientCameraShakePacket(0.80f, 12, destPos, 18.0f), serverPlayer);
 
         Vec3 slashPos = (target != null && target.isAlive()) ? target.position() : destPos;

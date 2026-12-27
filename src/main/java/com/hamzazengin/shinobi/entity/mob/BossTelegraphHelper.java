@@ -1,6 +1,6 @@
 package com.hamzazengin.shinobi.entity.mob;
 
-import com.hamzazengin.shinobi.sounds.NarutoSounds;
+import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -241,10 +241,10 @@ public final class BossTelegraphHelper {
         }
         return switch (type) {
             case NONE -> null;
-            case AMATERASU_BURST -> NarutoSounds.SHARINGAN_ACTIVATE;
-            case SUSANOO_SLASH, SUSANOO_SHOCKWAVE -> NarutoSounds.SUSANOO_ARMOR;
-            case NATURE_SHOCKWAVE -> NarutoSounds.SAGE_BOSS_ROAR;
-            case CHAKRA_DASH, CHUNIN_SHOCKWAVE -> NarutoSounds.SEAL_A;
+            case AMATERASU_BURST -> ShinobiSounds.SHARINGAN_ACTIVATE;
+            case SUSANOO_SLASH, SUSANOO_SHOCKWAVE -> ShinobiSounds.SUSANOO_ARMOR;
+            case NATURE_SHOCKWAVE -> ShinobiSounds.SAGE_BOSS_ROAR;
+            case CHAKRA_DASH, CHUNIN_SHOCKWAVE -> ShinobiSounds.SEAL_A;
         };
     }
 

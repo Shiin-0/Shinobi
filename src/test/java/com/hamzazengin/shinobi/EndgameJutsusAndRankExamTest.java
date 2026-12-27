@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hamzazengin.shinobi.abilities.Ability;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.abilities.jutsus.ArmoredSusanooAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
@@ -88,7 +88,7 @@ class EndgameJutsusAndRankExamTest {
                 "ArmoredSusanooAbility must implement Ability.HandleEnded");
         assertEquals(NinjaRank.KAGE, ability.getRequiredRank());
         assertEquals("uchiha", ability.getRequiredClanPath());
-        assertEquals(NarutoAbilities.ARMORED_SUSANOO.getId(), id);
+        assertEquals(ShinobiAbilities.ARMORED_SUSANOO.getId(), id);
 
         NinjaData data = new NinjaData(true);
         data.setRank(NinjaRank.KAGE.name());

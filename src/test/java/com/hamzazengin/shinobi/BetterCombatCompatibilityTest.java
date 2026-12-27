@@ -59,7 +59,7 @@ public class BetterCombatCompatibilityTest {
     void testAllMeleeWeaponsHaveValidWeaponAttributes() throws IOException {
         assertTrue(Files.isDirectory(ATTR_DIR), "Missing weapon_attributes directory");
 
-        String narutoItemsSrc = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/item/NarutoItems.java"));
+        String narutoItemsSrc = Files.readString(Path.of("src/main/java/com/hamzazengin/shinobi/item/ShinobiItems.java"));
 
         for (Map.Entry<String, String> entry : EXPECTED_PARENTS.entrySet()) {
             String itemId = entry.getKey();
@@ -67,7 +67,7 @@ public class BetterCombatCompatibilityTest {
             double expectedRange = EXPECTED_RANGES.get(itemId);
 
             assertTrue(narutoItemsSrc.contains("\"" + itemId + "\""),
-                    "weapon_attributes itemId must be registered in NarutoItems: " + itemId);
+                    "weapon_attributes itemId must be registered in ShinobiItems: " + itemId);
 
             Path jsonPath = ATTR_DIR.resolve(itemId + ".json");
             assertTrue(Files.isRegularFile(jsonPath), "Missing Better Combat attributes JSON: " + jsonPath);

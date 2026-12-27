@@ -2,15 +2,15 @@ package com.hamzazengin.shinobi;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.client.gui.BarDesigns;
-import com.hamzazengin.shinobi.client.gui.NarutoInGameGUI;
+import com.hamzazengin.shinobi.client.gui.ShinobiInGameGUI;
 import com.hamzazengin.shinobi.client.model.entity.ArmoredSusanooModel;
 import com.hamzazengin.shinobi.client.model.jutsu.RasenganSphereModel;
 import com.hamzazengin.shinobi.client.renderer.FirstPersonWorldRenderer;
 import com.hamzazengin.shinobi.client.renderer.blockentity.WeaponRackRenderer;
-import com.hamzazengin.shinobi.config.NarutoConfig;
+import com.hamzazengin.shinobi.config.ShinobiConfig;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.server.Bootstrap;
@@ -29,11 +29,11 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Unit tests for Phase 3 P1 rendering & config fixes:
- * - NarutoConfig chakraBarDesign max bound (length - 1) and safe clamping
+ * - ShinobiConfig chakraBarDesign max bound (length - 1) and safe clamping
  * - RasenganSphereModel ~75% vertex budget reduction while preserving 4 concentric shells
  * - WeaponRackRenderer non-FIXED 3D display context and horizontal shelf transforms
  * - FirstPersonWorldRenderer Armored Susanoo support and head-mesh culling
- * - NarutoInGameGUI subtle first-person aura vignettes for Armored Susanoo, Sharingan, Byakugo Seal, and Sage Mode
+ * - ShinobiInGameGUI subtle first-person aura vignettes for Armored Susanoo, Sharingan, Byakugo Seal, and Sage Mode
  */
 public class P1RenderAndConfigTest {
 
@@ -44,14 +44,14 @@ public class P1RenderAndConfigTest {
     }
 
     @Test
-    @DisplayName("NarutoConfig chakraBarDesign range max is BarInfo.values().length - 1 and clamps safely")
+    @DisplayName("ShinobiConfig chakraBarDesign range max is BarInfo.values().length - 1 and clamps safely")
     void testChakraBarDesignMaxBoundAndClamping() {
         int barCount = BarDesigns.BarInfo.values().length;
         int expectedMax = barCount - 1;
         assertTrue(expectedMax >= 0);
 
-        Object specObj = NarutoConfig.CLIENT_CONFIG.getSpec()
-                .get(List.of(NarutoConfig.CLIENT, NarutoConfig.CATEGORY_UI, "chakraBarDesign"));
+        Object specObj = ShinobiConfig.CLIENT_CONFIG.getSpec()
+                .get(List.of(ShinobiConfig.CLIENT, ShinobiConfig.CATEGORY_UI, "chakraBarDesign"));
         assertInstanceOf(ModConfigSpec.ValueSpec.class, specObj,
                 "chakraBarDesign ValueSpec must be registered under client.ui");
         ModConfigSpec.ValueSpec valueSpec = (ModConfigSpec.ValueSpec) specObj;
@@ -61,18 +61,18 @@ public class P1RenderAndConfigTest {
         assertFalse(valueSpec.test(barCount), "Out-of-bounds chakraBarDesign index == length must be rejected");
         assertFalse(valueSpec.test(-1), "Negative chakraBarDesign index must be rejected");
 
-        assertEquals(0, NarutoConfig.clampChakraBarDesign(-3));
-        assertEquals(expectedMax, NarutoConfig.clampChakraBarDesign(expectedMax));
-        assertEquals(expectedMax, NarutoConfig.clampChakraBarDesign(barCount + 5));
+        assertEquals(0, ShinobiConfig.clampChakraBarDesign(-3));
+        assertEquals(expectedMax, ShinobiConfig.clampChakraBarDesign(expectedMax));
+        assertEquals(expectedMax, ShinobiConfig.clampChakraBarDesign(barCount + 5));
 
-        int originalDesign = NarutoConfig.chakraBarDesign;
+        int originalDesign = ShinobiConfig.chakraBarDesign;
         try {
-            NarutoConfig.chakraBarDesign = barCount + 2;
-            assertEquals(expectedMax, NarutoConfig.getChakraBarDesign());
-            NarutoConfig.chakraBarDesign = -1;
-            assertEquals(0, NarutoConfig.getChakraBarDesign());
+            ShinobiConfig.chakraBarDesign = barCount + 2;
+            assertEquals(expectedMax, ShinobiConfig.getChakraBarDesign());
+            ShinobiConfig.chakraBarDesign = -1;
+            assertEquals(0, ShinobiConfig.getChakraBarDesign());
         } finally {
-            NarutoConfig.chakraBarDesign = originalDesign;
+            ShinobiConfig.chakraBarDesign = originalDesign;
         }
     }
 
@@ -140,7 +140,7 @@ public class P1RenderAndConfigTest {
         assertFalse(FirstPersonWorldRenderer.resolveAuraState(null).hasAnyEffect());
 
         NinjaData data = new NinjaData(true);
-        data.getToggleAbilityData().addAbility(NarutoAbilities.ARMORED_SUSANOO.getId());
+        data.getToggleAbilityData().addAbility(ShinobiAbilities.ARMORED_SUSANOO.getId());
         FirstPersonWorldRenderer.FirstPersonAuraState armoredOnly = FirstPersonWorldRenderer.resolveAuraState(data);
         assertTrue(armoredOnly.hasAnyEffect());
         assertTrue(armoredOnly.hasArmoredSusanoo());
@@ -148,13 +148,13 @@ public class P1RenderAndConfigTest {
         assertFalse(armoredOnly.shouldRenderRibcageOnly());
 
         // When both ribcage and armored Susanoo are toggled, armored Susanoo takes precedence
-        data.getToggleAbilityData().addAbility(NarutoAbilities.SUSANOO_RIBCAGE.getId());
+        data.getToggleAbilityData().addAbility(ShinobiAbilities.SUSANOO_RIBCAGE.getId());
         FirstPersonWorldRenderer.FirstPersonAuraState both = FirstPersonWorldRenderer.resolveAuraState(data);
         assertTrue(both.shouldRenderArmoredSusanoo());
         assertFalse(both.shouldRenderRibcageOnly());
 
         // Ribcage only
-        data.getToggleAbilityData().removeAbility(NarutoAbilities.ARMORED_SUSANOO.getId());
+        data.getToggleAbilityData().removeAbility(ShinobiAbilities.ARMORED_SUSANOO.getId());
         FirstPersonWorldRenderer.FirstPersonAuraState ribcageOnly = FirstPersonWorldRenderer.resolveAuraState(data);
         assertFalse(ribcageOnly.shouldRenderArmoredSusanoo());
         assertTrue(ribcageOnly.shouldRenderRibcageOnly());
@@ -201,31 +201,31 @@ public class P1RenderAndConfigTest {
     }
 
     @Test
-    @DisplayName("NarutoInGameGUI produces gentle-alpha vignettes for Armored Susanoo, Sharingan, Byakugo Seal, and Sage Mode")
+    @DisplayName("ShinobiInGameGUI produces gentle-alpha vignettes for Armored Susanoo, Sharingan, Byakugo Seal, and Sage Mode")
     void testFirstPersonAuraVignettesForNewAbilities() {
-        assertEquals(0, NarutoInGameGUI.resolveFirstPersonVignetteColors(null, false, 0.0F).length);
+        assertEquals(0, ShinobiInGameGUI.resolveFirstPersonVignetteColors(null, false, 0.0F).length);
 
         NinjaData empty = new NinjaData(true);
-        assertEquals(0, NarutoInGameGUI.resolveFirstPersonVignetteColors(empty, false, 0.0F).length);
+        assertEquals(0, ShinobiInGameGUI.resolveFirstPersonVignetteColors(empty, false, 0.0F).length);
 
         NinjaData armored = new NinjaData(true);
-        armored.getToggleAbilityData().addAbility(NarutoAbilities.ARMORED_SUSANOO.getId());
-        int[] armoredColors = NarutoInGameGUI.resolveFirstPersonVignetteColors(armored, false, 15.0F);
+        armored.getToggleAbilityData().addAbility(ShinobiAbilities.ARMORED_SUSANOO.getId());
+        int[] armoredColors = ShinobiInGameGUI.resolveFirstPersonVignetteColors(armored, false, 15.0F);
         assertSingleGentleVignette(armoredColors, "ARMORED_SUSANOO");
         float armoredAlpha = ((armoredColors[0] >>> 24) & 0xFF) / 255.0F;
         assertTrue(armoredAlpha <= 0.15F, "Armored Susanoo vignette alpha should stay subtle (<= 0.15F), got " + armoredAlpha);
 
         NinjaData sharingan = new NinjaData(true);
         sharingan.setSharinganActive(true);
-        assertSingleGentleVignette(NarutoInGameGUI.resolveFirstPersonVignetteColors(sharingan, false, 15.0F), "SHARINGAN");
+        assertSingleGentleVignette(ShinobiInGameGUI.resolveFirstPersonVignetteColors(sharingan, false, 15.0F), "SHARINGAN");
 
         NinjaData byakugo = new NinjaData(true);
-        byakugo.getToggleAbilityData().addAbility(NarutoAbilities.BYAKUGO_SEAL.getId());
-        assertSingleGentleVignette(NarutoInGameGUI.resolveFirstPersonVignetteColors(byakugo, false, 15.0F), "BYAKUGO_SEAL");
+        byakugo.getToggleAbilityData().addAbility(ShinobiAbilities.BYAKUGO_SEAL.getId());
+        assertSingleGentleVignette(ShinobiInGameGUI.resolveFirstPersonVignetteColors(byakugo, false, 15.0F), "BYAKUGO_SEAL");
 
         NinjaData sage = new NinjaData(true);
         sage.setSageModeActive(true);
-        assertSingleGentleVignette(NarutoInGameGUI.resolveFirstPersonVignetteColors(sage, false, 15.0F), "SAGE_MODE");
+        assertSingleGentleVignette(ShinobiInGameGUI.resolveFirstPersonVignetteColors(sage, false, 15.0F), "SAGE_MODE");
     }
 
     private static void assertSingleGentleVignette(int[] colors, String label) {

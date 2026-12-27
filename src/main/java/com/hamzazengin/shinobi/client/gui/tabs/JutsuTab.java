@@ -3,7 +3,7 @@ package com.hamzazengin.shinobi.client.gui.tabs;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.abilities.JutsuDataManager;
-import com.hamzazengin.shinobi.abilities.NarutoAbilities;
+import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.abilities.jutsus.EightGatesAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
@@ -81,7 +81,7 @@ public class JutsuTab implements NinjaMenuTab {
         for (int slot = 0; slot < INinjaData.MAX_JUTSU_SLOTS; slot++) {
             final int targetSlot = slot;
             Identifier equippedId = ninjaData != null ? ninjaData.getEquippedJutsu(slot) : null;
-            Ability equippedAbility = equippedId != null ? NarutoAbilities.getAbility(equippedId) : null;
+            Ability equippedAbility = equippedId != null ? ShinobiAbilities.getAbility(equippedId) : null;
             boolean isOccupied = equippedId != null;
             boolean isSelected = slot == this.editingWheelSlot;
 
@@ -221,7 +221,7 @@ public class JutsuTab implements NinjaMenuTab {
 
         int safeSlot = Math.max(0, Math.min(INinjaData.MAX_JUTSU_SLOTS - 1, this.editingWheelSlot));
         Identifier slotAbilityId = ninjaData.getEquippedJutsu(safeSlot);
-        Ability slotAbility = slotAbilityId != null ? NarutoAbilities.getAbility(slotAbilityId) : null;
+        Ability slotAbility = slotAbilityId != null ? ShinobiAbilities.getAbility(slotAbilityId) : null;
         String slotPreview;
         if (slotAbility != null) {
             ChatFormatting slotElemColor = NinjaMenuRenderUtils.getElementColor(slotAbility.getChakraElement());
@@ -494,7 +494,7 @@ public class JutsuTab implements NinjaMenuTab {
         if (!ability.getPrerequisites().isEmpty()) {
             StringBuilder sbPrereq = new StringBuilder();
             for (Identifier p : ability.getPrerequisites()) {
-                Ability pa = NarutoAbilities.getAbility(p);
+                Ability pa = ShinobiAbilities.getAbility(p);
                 String paName = pa != null ? Component.translatable(pa.getTranslationKey()).getString() : p.getPath();
                 if (sbPrereq.length() > 0) sbPrereq.append(", ");
                 sbPrereq.append(paName);

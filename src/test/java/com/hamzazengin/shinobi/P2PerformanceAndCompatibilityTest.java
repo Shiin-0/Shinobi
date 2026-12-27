@@ -5,7 +5,7 @@ import com.google.gson.JsonParser;
 import com.hamzazengin.shinobi.capabilities.MissionDataManager;
 import com.hamzazengin.shinobi.capabilities.MissionDefinition;
 import com.hamzazengin.shinobi.capabilities.toggleabilitydata.ToggleAbilityData;
-import com.hamzazengin.shinobi.client.renderer.NarutoRenderEvents;
+import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -54,9 +54,9 @@ public class P2PerformanceAndCompatibilityTest {
     @Test
     @DisplayName("NinjaRenderStateData.EMPTY singleton is exposed for zero-allocation idle state")
     void testNinjaRenderStateDataEmptySingleton() {
-        assertNotNull(NarutoRenderEvents.NinjaRenderStateData.EMPTY);
-        assertSame(NarutoRenderEvents.NinjaRenderStateData.EMPTY,
-                NarutoRenderEvents.NinjaRenderStateData.fromPlayer(null));
+        assertNotNull(ShinobiRenderEvents.NinjaRenderStateData.EMPTY);
+        assertSame(ShinobiRenderEvents.NinjaRenderStateData.EMPTY,
+                ShinobiRenderEvents.NinjaRenderStateData.fromPlayer(null));
     }
 
     @Test

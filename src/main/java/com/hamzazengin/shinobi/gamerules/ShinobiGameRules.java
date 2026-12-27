@@ -16,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Registers custom Minecraft GameRules for Naruto Mod.
  */
-public final class NarutoGameRules {
+public final class ShinobiGameRules {
 
     public static final DeferredRegister<GameRule<?>> GAME_RULES =
             DeferredRegister.create(Registries.GAME_RULE, ShinobiMod.MOD_ID);
@@ -37,7 +37,7 @@ public final class NarutoGameRules {
                     FeatureFlagSet.of()
             ));
 
-    private NarutoGameRules() {
+    private ShinobiGameRules() {
     }
 
     public static void register(IEventBus eventBus) {

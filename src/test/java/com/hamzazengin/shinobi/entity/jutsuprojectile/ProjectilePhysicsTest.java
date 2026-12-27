@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi.entity.jutsuprojectile;
 
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import com.hamzazengin.shinobi.abilities.jutsus.FireballJutsuAbility;
-import com.hamzazengin.shinobi.entity.NarutoEntities;
+import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import org.junit.jupiter.api.BeforeAll;
@@ -71,11 +71,11 @@ public class ProjectilePhysicsTest {
         assertTrue(JutsuProjectile.class.isAssignableFrom(EarthBulletEntity.class));
         assertTrue(JutsuProjectile.class.isAssignableFrom(VacuumSphereEntity.class));
 
-        assertEquals("fireball_jutsu", NarutoEntities.FIREBALL_JUTSU.getId().getPath());
-        assertEquals("rasenshuriken", NarutoEntities.RASENSHURIKEN.getId().getPath());
-        assertEquals("water_bullet", NarutoEntities.WATER_BULLET.getId().getPath());
-        assertEquals("earth_bullet", NarutoEntities.EARTH_BULLET.getId().getPath());
-        assertEquals("vacuum_sphere", NarutoEntities.VACUUM_SPHERE.getId().getPath());
+        assertEquals("fireball_jutsu", ShinobiEntities.FIREBALL_JUTSU.getId().getPath());
+        assertEquals("rasenshuriken", ShinobiEntities.RASENSHURIKEN.getId().getPath());
+        assertEquals("water_bullet", ShinobiEntities.WATER_BULLET.getId().getPath());
+        assertEquals("earth_bullet", ShinobiEntities.EARTH_BULLET.getId().getPath());
+        assertEquals("vacuum_sphere", ShinobiEntities.VACUUM_SPHERE.getId().getPath());
     }
 
     @Test

@@ -7,8 +7,8 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import com.hamzazengin.shinobi.item.IchirakuRamenItem;
-import com.hamzazengin.shinobi.item.armor.NarutoArmorMaterial;
-import com.hamzazengin.shinobi.loot.AddNarutoLootModifier;
+import com.hamzazengin.shinobi.item.armor.ShinobiArmorMaterial;
+import com.hamzazengin.shinobi.loot.AddShinobiLootModifier;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.world.item.equipment.ArmorMaterials;
@@ -59,32 +59,32 @@ public class P1EconomyAndObtainabilityTest {
         Assertions.assertEquals(33, diamondDurability);
         Assertions.assertEquals(2.0F, diamondToughness, 0.001F);
 
-        Assertions.assertEquals(15, NarutoArmorMaterial.HEADBAND.durability());
-        Assertions.assertEquals(0.5F, NarutoArmorMaterial.HEADBAND.toughness(), 0.001F);
-        Assertions.assertTrue(NarutoArmorMaterial.HEADBAND.durability() < diamondDurability);
-        Assertions.assertTrue(NarutoArmorMaterial.HEADBAND.toughness() < diamondToughness);
-        Assertions.assertEquals(2, NarutoArmorMaterial.HEADBAND.defense().get(ArmorType.BOOTS));
-        Assertions.assertEquals(4, NarutoArmorMaterial.HEADBAND.defense().get(ArmorType.LEGGINGS));
-        Assertions.assertEquals(5, NarutoArmorMaterial.HEADBAND.defense().get(ArmorType.CHESTPLATE));
-        Assertions.assertEquals(2, NarutoArmorMaterial.HEADBAND.defense().get(ArmorType.HELMET));
-        Assertions.assertEquals(4, NarutoArmorMaterial.HEADBAND.defense().get(ArmorType.BODY));
+        Assertions.assertEquals(15, ShinobiArmorMaterial.HEADBAND.durability());
+        Assertions.assertEquals(0.5F, ShinobiArmorMaterial.HEADBAND.toughness(), 0.001F);
+        Assertions.assertTrue(ShinobiArmorMaterial.HEADBAND.durability() < diamondDurability);
+        Assertions.assertTrue(ShinobiArmorMaterial.HEADBAND.toughness() < diamondToughness);
+        Assertions.assertEquals(2, ShinobiArmorMaterial.HEADBAND.defense().get(ArmorType.BOOTS));
+        Assertions.assertEquals(4, ShinobiArmorMaterial.HEADBAND.defense().get(ArmorType.LEGGINGS));
+        Assertions.assertEquals(5, ShinobiArmorMaterial.HEADBAND.defense().get(ArmorType.CHESTPLATE));
+        Assertions.assertEquals(2, ShinobiArmorMaterial.HEADBAND.defense().get(ArmorType.HELMET));
+        Assertions.assertEquals(4, ShinobiArmorMaterial.HEADBAND.defense().get(ArmorType.BODY));
 
-        Assertions.assertEquals(22, NarutoArmorMaterial.CHUNIN_MAT.durability());
-        Assertions.assertEquals(1.0F, NarutoArmorMaterial.CHUNIN_MAT.toughness(), 0.001F);
-        Assertions.assertTrue(NarutoArmorMaterial.CHUNIN_MAT.durability() < diamondDurability);
-        Assertions.assertTrue(NarutoArmorMaterial.CHUNIN_MAT.toughness() < diamondToughness);
-        Assertions.assertEquals(2, NarutoArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.BOOTS));
-        Assertions.assertEquals(5, NarutoArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.LEGGINGS));
-        Assertions.assertEquals(6, NarutoArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.CHESTPLATE));
-        Assertions.assertEquals(2, NarutoArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.HELMET));
-        Assertions.assertEquals(5, NarutoArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.BODY));
+        Assertions.assertEquals(22, ShinobiArmorMaterial.CHUNIN_MAT.durability());
+        Assertions.assertEquals(1.0F, ShinobiArmorMaterial.CHUNIN_MAT.toughness(), 0.001F);
+        Assertions.assertTrue(ShinobiArmorMaterial.CHUNIN_MAT.durability() < diamondDurability);
+        Assertions.assertTrue(ShinobiArmorMaterial.CHUNIN_MAT.toughness() < diamondToughness);
+        Assertions.assertEquals(2, ShinobiArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.BOOTS));
+        Assertions.assertEquals(5, ShinobiArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.LEGGINGS));
+        Assertions.assertEquals(6, ShinobiArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.CHESTPLATE));
+        Assertions.assertEquals(2, ShinobiArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.HELMET));
+        Assertions.assertEquals(5, ShinobiArmorMaterial.CHUNIN_MAT.defense().get(ArmorType.BODY));
 
         // Verify higher tiers remain intact
-        Assertions.assertEquals(38, NarutoArmorMaterial.ANBU_MAT.durability());
-        Assertions.assertEquals(40, NarutoArmorMaterial.JONIN_MAT.durability());
-        Assertions.assertEquals(42, NarutoArmorMaterial.AKATSUKI_MAT.durability());
-        Assertions.assertEquals(42, NarutoArmorMaterial.SAGE_MAT.durability());
-        Assertions.assertEquals(44, NarutoArmorMaterial.WARRING_STATES_MAT.durability());
+        Assertions.assertEquals(38, ShinobiArmorMaterial.ANBU_MAT.durability());
+        Assertions.assertEquals(40, ShinobiArmorMaterial.JONIN_MAT.durability());
+        Assertions.assertEquals(42, ShinobiArmorMaterial.AKATSUKI_MAT.durability());
+        Assertions.assertEquals(42, ShinobiArmorMaterial.SAGE_MAT.durability());
+        Assertions.assertEquals(44, ShinobiArmorMaterial.WARRING_STATES_MAT.durability());
     }
 
     @Test
@@ -111,7 +111,7 @@ public class P1EconomyAndObtainabilityTest {
             Path glmPath = modifiersDir.resolve(name + ".json");
             Assertions.assertTrue(Files.isRegularFile(glmPath), "Missing scroll GLM: " + name);
             JsonObject modObj = JsonParser.parseString(Files.readString(glmPath)).getAsJsonObject();
-            DataResult<AddNarutoLootModifier> res = AddNarutoLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, modObj);
+            DataResult<AddShinobiLootModifier> res = AddShinobiLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, modObj);
             Assertions.assertTrue(res.result().isPresent(),
                     "Failed to decode " + name + ": " + res.error().map(DataResult.Error::message).orElse(""));
         }
@@ -141,7 +141,7 @@ public class P1EconomyAndObtainabilityTest {
             JsonObject modObj = JsonParser.parseString(Files.readString(glmPath)).getAsJsonObject();
             Assertions.assertTrue(modObj.get("chance").getAsFloat() <= 0.015F,
                     name + " must remain ultra-rare (<= 1.5%)");
-            DataResult<AddNarutoLootModifier> res = AddNarutoLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, modObj);
+            DataResult<AddShinobiLootModifier> res = AddShinobiLootModifier.CODEC.codec().parse(JsonOps.INSTANCE, modObj);
             Assertions.assertTrue(res.result().isPresent(),
                     "Failed to decode " + name + ": " + res.error().map(DataResult.Error::message).orElse(""));
         }

@@ -50,16 +50,16 @@ public class FirstPersonJutsuRenderer {
         if (rasenganModel == null || chidoriModel == null || scalpelModel == null) {
             EntityModelSet modelSet = Minecraft.getInstance().getEntityModels();
             if (modelSet != null) {
-                rasenganModel = new RasenganSphereModel(modelSet.bakeLayer(NarutoRenderEvents.RASENGAN_SPHERE_LAYER));
-                chidoriModel = new ChidoriBurstModel(modelSet.bakeLayer(NarutoRenderEvents.CHIDORI_BURST_LAYER));
-                scalpelModel = new ChakraScalpelModel(modelSet.bakeLayer(NarutoRenderEvents.CHAKRA_SCALPEL_LAYER));
+                rasenganModel = new RasenganSphereModel(modelSet.bakeLayer(ShinobiRenderEvents.RASENGAN_SPHERE_LAYER));
+                chidoriModel = new ChidoriBurstModel(modelSet.bakeLayer(ShinobiRenderEvents.CHIDORI_BURST_LAYER));
+                scalpelModel = new ChakraScalpelModel(modelSet.bakeLayer(ShinobiRenderEvents.CHAKRA_SCALPEL_LAYER));
             }
         }
     }
 
     @SubscribeEvent
     public static void onRenderHand(RenderHandEvent event) {
-        if (!com.hamzazengin.shinobi.config.NarutoConfig.enableFirstPersonJutsu) {
+        if (!com.hamzazengin.shinobi.config.ShinobiConfig.enableFirstPersonJutsu) {
             return;
         }
         if (event.getHand() != InteractionHand.MAIN_HAND) {
