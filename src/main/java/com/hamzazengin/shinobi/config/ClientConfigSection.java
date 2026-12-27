@@ -25,6 +25,7 @@ final class ClientConfigSection {
     final ModConfigSpec.BooleanValue mobHealthHudEnabled;
     final ModConfigSpec.EnumValue<ShinobiConfig.MobHudPosition> mobHealthHudPosition;
     final ModConfigSpec.BooleanValue movementStatusIconsEnabled;
+    final ModConfigSpec.BooleanValue showElementalComboHud;
 
     ClientConfigSection(ModConfigSpec.Builder builder) {
         builder.push(ShinobiConfig.CATEGORY_UI);
@@ -65,6 +66,9 @@ final class ClientConfigSection {
         movementStatusIconsEnabled = builder.comment("Show mini Wall Walk and Water Walk status icons next to the Stamina bar when active")
                 .translation("shinobi.configuration.movementStatusIconsEnabled")
                 .define("movementStatusIconsEnabled", true);
+        showElementalComboHud = builder.comment("Show compact top-center notification when an elemental jutsu combo triggers")
+                .translation("shinobi.configuration.showElementalComboHud")
+                .define("showElementalComboHud", true);
         builder.pop();
     }
 
@@ -84,5 +88,6 @@ final class ClientConfigSection {
         ShinobiConfig.mobHealthHudEnabled = mobHealthHudEnabled.get();
         ShinobiConfig.mobHealthHudPosition = mobHealthHudPosition.get();
         ShinobiConfig.movementStatusIconsEnabled = movementStatusIconsEnabled.get();
+        ShinobiConfig.showElementalComboHud = showElementalComboHud.get();
     }
 }

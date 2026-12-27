@@ -1111,5 +1111,16 @@
   "shinobi.gui.tree.lane.utility": "Utility",
   "shinobi.gui.tree.lane.core": "Core & Special",
   "shinobi.gui.tree.lane.medical": "Medical",
-  "shinobi.gui.tree.lane.forbidden": "Forbidden"
+  "shinobi.gui.tree.lane.forbidden": "Forbidden",
+  "shinobi.combo.ash_detonation": "Ash Detonation",
+  "shinobi.combo.effect.water_lightning": "×1.25",
+  "shinobi.combo.effect.earth_lightning": "×0.85",
+  "shinobi.combo.effect.wind_fire": "×1.35",
+  "shinobi.combo.effect.fire_earth": "×1.35",
+  "shinobi.combo.effect.fire_water_clash": "Steam",
+  "shinobi.combo.effect.wind_water": "Push 5m",
+  "shinobi.combo.effect.earth_water": "Slow II",
+  "shinobi.combo.effect.ash_detonation": "Blast",
+  "shinobi.configuration.showElementalComboHud": "Elemental Combo HUD",
+  "shinobi.configuration.showElementalComboHud.tooltip": "Show a compact top-center badge when an elemental jutsu combo triggers."
 }

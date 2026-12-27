@@ -12,6 +12,7 @@ import com.hamzazengin.shinobi.network.c2s.ServerTriggerHandJutsuPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerUpdateJutsuLoadoutPacket;
 import com.hamzazengin.shinobi.network.c2s.ServerWallJumpPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
+import com.hamzazengin.shinobi.network.s2c.ClientElementalComboPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientFlashEffectPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuEffectPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientJutsuStatsSyncPacket;
@@ -77,6 +78,7 @@ public class PacketHandler {
         registrar.playToClient(ClientPlayerVelocityPacket.TYPE, ClientPlayerVelocityPacket.STREAM_CODEC);
         registrar.playToClient(ClientSquadSyncPacket.TYPE, ClientSquadSyncPacket.STREAM_CODEC);
         registrar.playToClient(ClientWarningPacket.TYPE, ClientWarningPacket.STREAM_CODEC);
+        registrar.playToClient(ClientElementalComboPacket.TYPE, ClientElementalComboPacket.STREAM_CODEC);
     }
 
     public static void sendToPlayer(CustomPacketPayload obj, ServerPlayer player) {

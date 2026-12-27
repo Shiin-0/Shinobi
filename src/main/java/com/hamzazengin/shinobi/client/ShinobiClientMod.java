@@ -50,6 +50,7 @@ public class ShinobiClientMod {
         CameraShakeManager.reset();
         FlashOverlayManager.clear();
         ShinobiWarningHud.clear();
+        com.hamzazengin.shinobi.client.gui.ElementalComboHud.clear();
         ShinobiTargetHudOverlay.clear();
         JutsuWheelOverlay.close();
         ShinobiKeyHandler.resetState();
@@ -64,6 +65,7 @@ public class ShinobiClientMod {
         CameraShakeManager.reset();
         FlashOverlayManager.clear();
         ShinobiWarningHud.clear();
+        com.hamzazengin.shinobi.client.gui.ElementalComboHud.clear();
         ShinobiTargetHudOverlay.clear();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllClientState();
     }

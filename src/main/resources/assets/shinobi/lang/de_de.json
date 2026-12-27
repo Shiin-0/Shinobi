@@ -1111,5 +1111,16 @@
   "shinobi.gui.tree.lane.utility": "Hilfe",
   "shinobi.gui.tree.lane.core": "Basis & Spezial",
   "shinobi.gui.tree.lane.medical": "Medizin",
-  "shinobi.gui.tree.lane.forbidden": "Verboten"
+  "shinobi.gui.tree.lane.forbidden": "Verboten",
+  "shinobi.combo.ash_detonation": "Ascheschlag",
+  "shinobi.combo.effect.water_lightning": "×1.25",
+  "shinobi.combo.effect.earth_lightning": "×0.85",
+  "shinobi.combo.effect.wind_fire": "×1.35",
+  "shinobi.combo.effect.fire_earth": "×1.35",
+  "shinobi.combo.effect.fire_water_clash": "Dampf",
+  "shinobi.combo.effect.wind_water": "Stoß 5m",
+  "shinobi.combo.effect.earth_water": "Langsam II",
+  "shinobi.combo.effect.ash_detonation": "Explosion",
+  "shinobi.configuration.showElementalComboHud": "Elementarkombo-HUD",
+  "shinobi.configuration.showElementalComboHud.tooltip": "Zeigt oben mittig ein kompaktes Abzeichen bei ausgelöster Elementarkombo."
 }

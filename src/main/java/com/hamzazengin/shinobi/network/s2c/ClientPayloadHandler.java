@@ -34,6 +34,7 @@ public class ClientPayloadHandler {
         event.register(ClientPlayerVelocityPacket.TYPE, ClientPayloadHandler::handlePlayerVelocity);
         event.register(ClientSquadSyncPacket.TYPE, ClientPayloadHandler::handleSquadSync);
         event.register(ClientWarningPacket.TYPE, ClientPayloadHandler::handleWarning);
+        event.register(ClientElementalComboPacket.TYPE, ClientPayloadHandler::handleElementalCombo);
     }
 
     public static void handleJutsuEffect(final ClientJutsuEffectPacket msg, final IPayloadContext context) {
@@ -112,5 +113,10 @@ public class ClientPayloadHandler {
     public static void handleWarning(final ClientWarningPacket msg, final IPayloadContext context) {
         context.enqueueWork(() -> com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.show(
                 msg.resolveComponent(), msg.colorArgb()));
+    }
+
+    public static void handleElementalCombo(final ClientElementalComboPacket msg, final IPayloadContext context) {
+        context.enqueueWork(() -> com.hamzazengin.shinobi.client.gui.ElementalComboHud.show(
+                msg.comboTypeId(), msg.bonusXpAwarded(), msg.masteryGain()));
     }
 }
