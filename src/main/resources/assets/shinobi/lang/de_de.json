@@ -1126,5 +1126,7 @@
   "tooltip.shinobi.summon_synergy.ninken": "Synergie: Markiert Beute (Leuchten, ×1.15 Schaden vom Besitzer).",
   "tooltip.shinobi.summon_synergy.toad": "Synergie: Schlag ölt Ziele ein (+25% Feuerschaden, max. +8).",
   "tooltip.shinobi.summon_synergy.snake": "Synergie: Gift öffnet Ziele (×1.18 Nahkampfschaden).",
-  "tooltip.shinobi.summon_synergy.slug": "Synergie: Puls gibt +8 CP (+5 Verbündete) & ×1.25 Regen."
+  "tooltip.shinobi.summon_synergy.slug": "Synergie: Puls gibt +8 CP (+5 Verbündete) & ×1.25 Regen.",
+  "shinobi.configuration.enableHandSealRhythm": "Fingerzeichen-Rhythmusimpuls",
+  "shinobi.configuration.enableHandSealRhythm.tooltip": "Zeigt einen reaktionsschnellen Ego-Chakra-Impuls passend zum Fingerzeichen-Rhythmus."
 }

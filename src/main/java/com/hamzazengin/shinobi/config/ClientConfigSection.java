@@ -26,6 +26,7 @@ final class ClientConfigSection {
     final ModConfigSpec.EnumValue<ShinobiConfig.MobHudPosition> mobHealthHudPosition;
     final ModConfigSpec.BooleanValue movementStatusIconsEnabled;
     final ModConfigSpec.BooleanValue showElementalComboHud;
+    final ModConfigSpec.BooleanValue enableHandSealRhythm;
 
     ClientConfigSection(ModConfigSpec.Builder builder) {
         builder.push(ShinobiConfig.CATEGORY_UI);
@@ -69,6 +70,9 @@ final class ClientConfigSection {
         showElementalComboHud = builder.comment("Show compact top-center notification when an elemental jutsu combo triggers")
                 .translation("shinobi.configuration.showElementalComboHud")
                 .define("showElementalComboHud", true);
+        enableHandSealRhythm = builder.comment("Show responsive first-person chakra pulse synchronized with hand-seal rhythm")
+                .translation("shinobi.configuration.enableHandSealRhythm")
+                .define("enableHandSealRhythm", true);
         builder.pop();
     }
 
@@ -89,5 +93,6 @@ final class ClientConfigSection {
         ShinobiConfig.mobHealthHudPosition = mobHealthHudPosition.get();
         ShinobiConfig.movementStatusIconsEnabled = movementStatusIconsEnabled.get();
         ShinobiConfig.showElementalComboHud = showElementalComboHud.get();
+        ShinobiConfig.enableHandSealRhythm = enableHandSealRhythm.get();
     }
 }

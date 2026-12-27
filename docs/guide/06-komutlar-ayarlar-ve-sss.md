@@ -82,3 +82,7 @@ Varsayılan olarak `autoHideHud` **kapalıdır (`false`)**. Bu seçeneği istemc
 ---
 
 **Önceki Bölüm:** [← 5. Dünya Yapıları, NPC'ler ve Bosslar](05-dunya-yapilar-ve-bosslar.md) | **Ana Sayfa:** [Rehber İndeksi](README.md)
+
+## v1.2 İstemci Ayarları
+- `showElementalComboHud` (varsayılan: `true`): Element komboları tetiklendiğinde üst-orta kompakt bildirim kartını gösterir.
+- `enableHandSealRhythm` (varsayılan: `true`): El mührü ritmiyle senkronize tepkisel birinci şahıs chakra nabzını gösterir.

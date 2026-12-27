@@ -118,6 +118,12 @@ public class ClientEffectHandler {
                         vx * 0.6, 0.12 + rand.nextDouble() * 0.1, vz * 0.6);
             }
         } else if ("hand_seal_spark".equals(path)) {
+            if (com.hamzazengin.shinobi.config.ShinobiConfig.enableHandSealRhythm
+                    && mc.player != null && mc.player.getEyePosition().distanceToSqr(pos) <= 6.25D) {
+                int beats = scale >= 0.9F ? 3 : 2;
+                HandSealRhythmManager.trigger(msg.colorHex, beats,
+                        beats == 3 ? 320L : HandSealRhythmManager.DEFAULT_VISUAL_DURATION_MS);
+            }
             DustParticleOptions sparkDust = new DustParticleOptions(ARGB.opaque(msg.colorHex), 0.65f);
             for (int i = 0; i < 12; i++) {
                 double ox = (rand.nextDouble() - 0.5) * 0.25 * scale;

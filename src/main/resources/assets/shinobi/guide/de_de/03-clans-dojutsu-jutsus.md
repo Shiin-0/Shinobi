@@ -33,3 +33,24 @@ Nur ein Dōjutsu kann aktiv sein:
 - **Kosten:** 25.0 Chakra | **Abklingzeit:** 5s | **Basisschaden:** 12.0
 - Großes wachsendes Wasserprojektil mit **3.2-Block-Splash-AoE** (65% Flächenschaden + Rückstoß).
 - Löscht normales Feuer im 2-Block-Radius (nicht Amaterasu), **keine Blockzerstörung**.
+## Visueller Jutsu-Baum (`JutsuTab`)
+- **3 Kategorien:** `Elementar`, `Clan` und `Basis & Spezial` ordnen alle 48 Fähigkeiten mit Voraussetzungslinien und Meisterschaftsstufen (`T1`–`T5`).
+- **Schnellausrüstung:** Wähle einen Knoten für Details; klicke auf `#1`–`#8` (oder Rechtsklick auf einen freigeschalteten Knoten) zum Zuweisen/Entfernen.
+
+## Elementarkombos (8) & HUD
+- Ausgelöste Synergien zeigen oben mittig ein kompaktes **Elementarkombo-HUD** mit Partikeln und Sound:
+  - **Wasser + Blitz:** ×1.25 Schaden + Langsamkeit II
+  - **Erde + Blitz:** ×0.85 Erdungsreduktion hinter der Schlammwand
+  - **Wind + Feuer:** ×1.35 Geschwindigkeit & Radius
+  - **Feuer + Erde:** ×1.35 geschmolzener Schaden
+  - **Feuer + Wasser:** Luftkollision → Dampfwolke (Blindheit)
+  - **Wind + Wasser:** 5m Rückstoß + Langsamkeit I
+  - **Erde + Wasser:** Schlammfalle (Langsamkeit II)
+  - **Feuer + Aschewolke:** Asche-Detonation
+- **Anti-Farm-Belohnungen:** 4s (80t) Cooldown je Kombotyp. Gegnertreffer gewähren **+5.0 Chakra-EP** & **+2 Meisterschaft**, Umgebungsauslösung nur **+1.5 Chakra-EP**.
+
+## Beschwörungs-Synergien (4)
+- **Kröte (`toad`):** Ölbeschichtung (**+25% Feuerschaden**, max. **+8.0**, einmalig + 3s Brand).
+- **Schlange (`snake`):** Gift öffnet Ziele (5s **×1.18** Nahkampfschaden des Besitzers).
+- **Schnecke (`slug`):** Heilpuls gibt **+8 CP** (**+5 CP** Verbündete) & 4s **×1.25** Chakra-Regeneration.
+- **Ninken (`ninken`):** Markiert Beute (6s **Leuchten** + **×1.15** Schaden vom Besitzer).

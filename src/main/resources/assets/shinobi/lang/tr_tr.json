@@ -1126,5 +1126,7 @@
   "tooltip.shinobi.summon_synergy.ninken": "Sinerji: Avı işaretler (Parlama, sahibinden ×1.15 hasar).",
   "tooltip.shinobi.summon_synergy.toad": "Sinerji: Darbe yağla kaplar (+%25 ateş hasarı, maks. +8).",
   "tooltip.shinobi.summon_synergy.snake": "Sinerji: Zehir açık verir (×1.18 sahip yakın dövüş hasarı).",
-  "tooltip.shinobi.summon_synergy.slug": "Sinerji: Nabız +8 CP (+5 takım) ve ×1.25 yenilenme sağlar."
+  "tooltip.shinobi.summon_synergy.slug": "Sinerji: Nabız +8 CP (+5 takım) ve ×1.25 yenilenme sağlar.",
+  "shinobi.configuration.enableHandSealRhythm": "El Mührü Ritim Nabzı",
+  "shinobi.configuration.enableHandSealRhythm.tooltip": "El mührü ritmiyle senkronize tepkisel birinci şahıs chakra parlamasını gösterir."
 }

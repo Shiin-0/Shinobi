@@ -69,6 +69,11 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
     }
 
     public static void playQuickHandSealSequence(ServerPlayer player, NinjaData ninjaData) {
+        playQuickHandSealSequence(player, ninjaData, null);
+    }
+
+    public static void playQuickHandSealSequence(ServerPlayer player, NinjaData ninjaData,
+                                                 @javax.annotation.Nullable Ability ability) {
         if (player == null || ninjaData == null || player.level().isClientSide()) {
             return;
         }
@@ -77,6 +82,31 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
                 ShinobiSounds.SEAL_B.get(),
                 ShinobiSounds.SEAL_C.get()
         };
+        if (ability != null) {
+            com.hamzazengin.shinobi.abilities.HandSealRhythmProfile.RhythmSpec spec =
+                    com.hamzazengin.shinobi.abilities.HandSealRhythmProfile.resolve(ability.getRegistryName(), ability);
+            if (spec.beatCount() <= 0) {
+                return;
+            }
+            for (com.hamzazengin.shinobi.abilities.HandSealRhythmProfile.BeatSpec beat : spec.beats()) {
+                int idx = Math.max(0, Math.min(seals.length - 1, beat.sealIndex()));
+                final SoundEvent sound = seals[idx];
+                final float pitch = beat.pitch();
+                final int delay = beat.delayTicks();
+                if (delay <= 0) {
+                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                            sound, SoundSource.PLAYERS, HAND_SEAL_VOLUME, pitch);
+                } else {
+                    ninjaData.scheduleDelayedTickEvent(p -> {
+                        if (p != null && p.isAlive() && !p.isRemoved()) {
+                            p.level().playSound(null, p.getX(), p.getY(), p.getZ(),
+                                    sound, SoundSource.PLAYERS, HAND_SEAL_VOLUME, pitch);
+                        }
+                    }, delay);
+                }
+            }
+            return;
+        }
         for (int i = 0; i < HAND_SEAL_DELAY_TICKS.length; i++) {
             final SoundEvent sound = seals[i];
             final float pitch = HAND_SEAL_PITCHES[i];
@@ -137,7 +167,7 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
                     Component.translatable(ability.getTranslationKey())));
         }
         if (ability.playsHandSealSounds()) {
-            playQuickHandSealSequence(player, ninjaData);
+            playQuickHandSealSequence(player, ninjaData, ability);
         }
 
         int baseDelay = ability.getActivationDelayTicks(ninjaData);

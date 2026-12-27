@@ -1126,5 +1126,7 @@
   "tooltip.shinobi.summon_synergy.ninken": "Synergy: Marks prey (Glowing, ×1.15 damage from owner).",
   "tooltip.shinobi.summon_synergy.toad": "Synergy: Slam coats targets in oil (+25% fire damage, max +8).",
   "tooltip.shinobi.summon_synergy.snake": "Synergy: Venom opens targets (×1.18 owner melee damage).",
-  "tooltip.shinobi.summon_synergy.slug": "Synergy: Pulse restores +8 CP (+5 allies) & ×1.25 regen."
+  "tooltip.shinobi.summon_synergy.slug": "Synergy: Pulse restores +8 CP (+5 allies) & ×1.25 regen.",
+  "shinobi.configuration.enableHandSealRhythm": "Hand-Seal Rhythm Pulse",
+  "shinobi.configuration.enableHandSealRhythm.tooltip": "Show a responsive first-person chakra pulse synchronized with hand-seal rhythm."
 }

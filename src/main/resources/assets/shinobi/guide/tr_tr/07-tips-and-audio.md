@@ -13,3 +13,7 @@
 - Modda **49 ses olayı** ve **47 benzersiz altyazı anahtarı** (`shinobi.subtitle.*`) bulunur.
 - Açmak için: **Seçenekler → Müzik ve Sesler → Altyazıları Göster: Açık**.
 - Jutsu, silah, tuzak ve boss sesleri aktif dilinizde yön oklarıyla ekranda görünür.
+## El Mührü Ritmi ve v1.2 İstemci Ayarları
+- Jutsu kullanımları gecikmesiz kademeli bir **el mührü ritmi** (`seal_a`/`seal_b`/`seal_c`) çalar: hareket yeteneklerinde (`leap`, `water_walk`) sessiz, hızlı/dōjutsu yeteneklerinde 1 vuruş, orta seviye jutsularda 2 vuruş, Jonin–Kage imza jutsularında 3 vuruş.
+- **Yeni İstemci Ayarları:** `showElementalComboHud` (varsayılan `true`) ve `enableHandSealRhythm` (varsayılan `true`).
+- **Taktik İpucu:** Çağırma sinerjilerini element kombolarıyla birleştir — ör. **Toad Slam → Fireball** veya **Water Bullet → Chidori**.

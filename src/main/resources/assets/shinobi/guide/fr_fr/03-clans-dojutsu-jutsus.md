@@ -32,3 +32,24 @@
 - **Coût :** 25.0 Chakra | **Recharge :** 5s | **Dégâts de base :** 12.0
 - Projectile d'eau grossissant avec **éclaboussure de 3.2 blocs** (65% dégâts de zone + recul).
 - Éteint le feu normal sur 2 blocs (hors Amaterasu), **aucune destruction de blocs**.
+## Arbre Visuel des Jutsus (`JutsuTab`)
+- **3 Catégories :** `Élément`, `Clan` et `Base et Spécial` organisent les 48 techniques avec prérequis et maîtrise (`T1`–`T5`).
+- **Équipement Rapide :** Sélectionnez un nœud ; cliquez sur `#1`–`#8` (ou clic droit sur un nœud débloqué) pour assigner ou retirer.
+
+## Combos Élémentaires (8) et HUD
+- Chaque synergie affiche un **HUD de Combos Élémentaires** compact en haut au centre :
+  - **Eau + Foudre :** ×1.25 dégâts + Lenteur II
+  - **Terre + Foudre :** ×0.85 réduction derrière Mur de Boue
+  - **Vent + Feu :** ×1.35 vitesse et rayon
+  - **Feu + Terre :** ×1.35 dégâts fondus
+  - **Feu + Eau :** Collision → Nuage de Vapeur (Cécité)
+  - **Vent + Eau :** Recul 5m + Lenteur I
+  - **Terre + Eau :** Piège de Boue (Lenteur II)
+  - **Feu + Cendre :** Détonation de Cendres
+- **Récompenses Anti-Farm :** 4s (80t) de recharge par combo. Cible ennemie : **+5.0 XP Chakra** et **+2 maîtrise** ; environnement : **+1.5 XP Chakra**.
+
+## Synergies d'Invocation (4)
+- **Crapaud (`toad`) :** Huile (**+25% dégâts feu**, max **+8.0**, usage unique + 3s brûlure).
+- **Serpent (`snake`) :** Venin (5s **×1.18** dégâts mêlée du maître).
+- **Limace (`slug`) :** Onde rend **+8 CP** (**+5 CP** alliés) + 4s **×1.25** régén chakra.
+- **Ninken (`ninken`) :** Marque la proie (6s **Surbrillance** + **×1.15** dégâts).

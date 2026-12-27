@@ -76,11 +76,16 @@ public class FirstPersonJutsuRenderer {
 
         INinjaData ninjaData = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         String activeHandJutsu = ninjaData.getActiveHandJutsu();
-        if (ninjaData.getActiveHandJutsuTicks() <= 0
-                || activeHandJutsu == null || activeHandJutsu.isEmpty()
-                || (!"chidori".equalsIgnoreCase(activeHandJutsu)
-                && !"rasengan".equalsIgnoreCase(activeHandJutsu)
-                && !"chakra_scalpel".equalsIgnoreCase(activeHandJutsu))) {
+        boolean hasActiveHandJutsu = ninjaData.getActiveHandJutsuTicks() > 0
+                && activeHandJutsu != null && !activeHandJutsu.isEmpty()
+                && ("chidori".equalsIgnoreCase(activeHandJutsu)
+                || "rasengan".equalsIgnoreCase(activeHandJutsu)
+                || "chakra_scalpel".equalsIgnoreCase(activeHandJutsu));
+
+        float sealPulse = com.hamzazengin.shinobi.config.ShinobiConfig.enableHandSealRhythm
+                ? com.hamzazengin.shinobi.client.events.HandSealRhythmManager.samplePulseIntensity()
+                : 0.0F;
+        if (!hasActiveHandJutsu && sealPulse <= 0.01F) {
             return;
         }
 
@@ -96,6 +101,31 @@ public class FirstPersonJutsuRenderer {
         SubmitNodeCollector submitNodeCollector = event.getSubmitNodeCollector();
         boolean isMainHand = true;
         HumanoidArm arm = player.getMainArm();
+
+        if (!hasActiveHandJutsu) {
+            int rgb = com.hamzazengin.shinobi.client.events.HandSealRhythmManager.getAccentColorRgb();
+            float r = ((rgb >> 16) & 0xFF) / 255.0F;
+            float g = ((rgb >> 8) & 0xFF) / 255.0F;
+            float b = (rgb & 0xFF) / 255.0F;
+            float scale = 0.14F + 0.10F * sealPulse;
+            poseStack.pushPose();
+            try {
+                applyFirstPersonArmTransform(poseStack, arm, event.getEquipProgress(), event.getSwingProgress());
+                poseStack.translate(arm == HumanoidArm.RIGHT ? -0.09D : 0.09D, 0.18D + 0.05D * sealPulse, -0.22D);
+                RenderMathUtil.scaleUniform(poseStack, scale);
+                submitNodeCollector.order(1).submitCustomGeometry(
+                        poseStack,
+                        RenderTypes.eyes(JutsuVisualEffectRenderer.TEX_RASENGAN),
+                        (pose, vc) -> rasenganModel.renderProcedural(
+                                pose, vc, ageInTicks * 1.8F, fullBright, OverlayTexture.NO_OVERLAY,
+                                r, g, b, 0.45F * sealPulse
+                        )
+                );
+            } finally {
+                poseStack.popPose();
+            }
+            return;
+        }
 
         // 1. Chidori 3D Lightning Blade on main hand (floating in front of palm)
         if (isMainHand && "chidori".equalsIgnoreCase(activeHandJutsu)) {

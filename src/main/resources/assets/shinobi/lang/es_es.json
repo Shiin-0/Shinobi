@@ -1126,5 +1126,7 @@
   "tooltip.shinobi.summon_synergy.ninken": "Sinergia: Marca presa (Brillo, ×1.15 daño del dueño).",
   "tooltip.shinobi.summon_synergy.toad": "Sinergia: Golpe cubre de aceite (+25% daño fuego, máx +8).",
   "tooltip.shinobi.summon_synergy.snake": "Sinergia: Veneno debilita (×1.18 daño cuerpo a cuerpo).",
-  "tooltip.shinobi.summon_synergy.slug": "Sinergia: Pulso da +8 CP (+5 aliados) y ×1.25 regen."
+  "tooltip.shinobi.summon_synergy.slug": "Sinergia: Pulso da +8 CP (+5 aliados) y ×1.25 regen.",
+  "shinobi.configuration.enableHandSealRhythm": "Pulso de Ritmo de Sellos",
+  "shinobi.configuration.enableHandSealRhythm.tooltip": "Muestra un pulso de chakra en primera persona sincronizado con el ritmo de sellos."
 }

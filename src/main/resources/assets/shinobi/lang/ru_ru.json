@@ -1126,5 +1126,7 @@
   "tooltip.shinobi.summon_synergy.ninken": "Синергия: Метка добычи (Свечение, ×1.15 урон владельца).",
   "tooltip.shinobi.summon_synergy.toad": "Синергия: Удар маслом (+25% урон огнём, макс. +8).",
   "tooltip.shinobi.summon_synergy.snake": "Синергия: Яд открывает цель (×1.18 урон в ближнем бою).",
-  "tooltip.shinobi.summon_synergy.slug": "Синергия: Импульс даёт +8 CP (+5 союзникам) и ×1.25 реген."
+  "tooltip.shinobi.summon_synergy.slug": "Синергия: Импульс даёт +8 CP (+5 союзникам) и ×1.25 реген.",
+  "shinobi.configuration.enableHandSealRhythm": "Пульс ритма печатей",
+  "shinobi.configuration.enableHandSealRhythm.tooltip": "Показывает импульс чакры от первого лица, синхронизированный с ритмом печатей."
 }
