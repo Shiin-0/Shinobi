@@ -19,9 +19,12 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.FormattedCharSequence;
 
 import javax.annotation.Nullable;
@@ -33,9 +36,16 @@ import java.util.regex.Pattern;
 /**
  * Two-column dark-parchment in-game Shinobi Mod Guide reader with live search,
  * chapter navigation, 8-locale language cycling, dynamic KeyMapping placeholders,
- * and rich Markdown rendering (headings, tables, callouts, lists, and code blocks).
+ * clickable internal Markdown links, and rich Markdown rendering (headings, tables,
+ * callouts, lists, and code blocks).
  */
 public class ShinobiGuideScreen extends Screen {
+
+    public record LinkHitbox(int x1, int y1, int x2, int y2, String target) {
+        public boolean contains(double mouseX, double mouseY) {
+            return mouseX >= x1 && mouseX <= x2 && mouseY >= y1 && mouseY <= y2;
+        }
+    }
 
     private static final Pattern KEY_PLACEHOLDER_PATTERN = Pattern.compile("\\{\\{key:([^}]+)}}");
 
@@ -53,6 +63,12 @@ public class ShinobiGuideScreen extends Screen {
     private int scrollOffset = 0;
     private int maxScroll = 0;
     private int sidebarButtonWidth = 116;
+
+    private int contentLeft = 0;
+    private int contentTop = 0;
+    private int contentRight = 0;
+    private int contentBottom = 0;
+    private final List<LinkHitbox> linkHitboxes = new ArrayList<>();
 
     private EditBox searchBox;
     private Button prevButton;
@@ -259,6 +275,47 @@ public class ShinobiGuideScreen extends Screen {
         return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
+    /**
+     * Pure hit-test helper verifying that {@code (mouseX, mouseY)} falls inside both
+     * the scissored content viewport and a recorded link rectangle.
+     */
+    @Nullable
+    public static LinkHitbox findLinkAt(List<LinkHitbox> hitboxes, double mouseX, double mouseY,
+                                        int viewLeft, int viewTop, int viewRight, int viewBottom) {
+        if (hitboxes == null || hitboxes.isEmpty()) {
+            return null;
+        }
+        if (mouseX < viewLeft || mouseX > viewRight || mouseY < viewTop || mouseY > viewBottom) {
+            return null;
+        }
+        for (LinkHitbox box : hitboxes) {
+            if (box != null && box.contains(mouseX, mouseY)) {
+                return box;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
+        if (event != null && event.button() == 0) {
+            LinkHitbox hit = findLinkAt(this.linkHitboxes, event.x(), event.y(),
+                    this.contentLeft, this.contentTop, this.contentRight, this.contentBottom);
+            if (hit != null) {
+                int targetIndex = GuideRepository.resolveChapterIndexByLink(this.chapters, hit.target());
+                if (targetIndex >= 0) {
+                    selectChapter(targetIndex);
+                    Minecraft mc = Minecraft.getInstance();
+                    if (mc != null && mc.getSoundManager() != null) {
+                        mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                    }
+                    return true;
+                }
+            }
+        }
+        return super.mouseClicked(event, isDoubleClick);
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
         int pw = panelWidth();
@@ -287,6 +344,12 @@ public class ShinobiGuideScreen extends Screen {
         int contentY = top + 26;
         int contentW = pw - sidebarW - 14;
         int contentH = ph - 56;
+        this.contentLeft = contentX + 1;
+        this.contentTop = contentY + 1;
+        this.contentRight = contentX + contentW - 1;
+        this.contentBottom = contentY + contentH - 1;
+        this.linkHitboxes.clear();
+
         graphics.fill(contentX - 3, contentY, contentX - 2, contentY + contentH, 0xFF6B4C28);
 
         // Content area background
@@ -299,12 +362,19 @@ public class ShinobiGuideScreen extends Screen {
             int innerX = contentX + 8;
             int innerW = contentW - 20;
 
-            graphics.enableScissor(contentX + 1, contentY + 1, contentX + contentW - 1, contentY + contentH - 1);
+            graphics.enableScissor(this.contentLeft, this.contentTop, this.contentRight, this.contentBottom);
             int y = contentY + 6 - this.scrollOffset;
             int startY = y;
 
             for (GuideBlock block : chapter.blocks()) {
                 y = renderBlock(graphics, block, innerX, y, innerW, contentY, contentY + contentH);
+            }
+
+            LinkHitbox hovered = findLinkAt(this.linkHitboxes, mouseX, mouseY,
+                    this.contentLeft, this.contentTop, this.contentRight, this.contentBottom);
+            if (hovered != null) {
+                graphics.fill(hovered.x1() - 1, hovered.y1() - 1, hovered.x2() + 1, hovered.y2(), 0x4433DDFF);
+                graphics.fill(hovered.x1() - 1, hovered.y2() - 1, hovered.x2() + 1, hovered.y2(), 0xCC77FFFF);
             }
 
             int totalHeight = (y - startY) + 10;
@@ -350,6 +420,7 @@ public class ShinobiGuideScreen extends Screen {
             for (FormattedCharSequence line : lines) {
                 if (y + 10 >= viewTop && y <= viewBottom) {
                     graphics.text(this.font, line, x, y, color, false);
+                    recordLineLinkHitboxes(line, x, y, 10);
                 }
                 y += 11;
             }
@@ -372,6 +443,7 @@ public class ShinobiGuideScreen extends Screen {
             for (FormattedCharSequence line : lines) {
                 if (y + 10 >= viewTop && y <= viewBottom) {
                     graphics.text(this.font, line, x, y, 0xFFE8DFD1, false);
+                    recordLineLinkHitboxes(line, x, y, 10);
                 }
                 y += 10;
             }
@@ -389,7 +461,9 @@ public class ShinobiGuideScreen extends Screen {
                     if (i == 0) {
                         graphics.text(this.font, bullet, x + indentPx, y, 0xFFFFBB44, false);
                     }
-                    graphics.text(this.font, lines.get(i), x + indentPx + bulletW, y, 0xFFE8DFD1, false);
+                    FormattedCharSequence line = lines.get(i);
+                    graphics.text(this.font, line, x + indentPx + bulletW, y, 0xFFE8DFD1, false);
+                    recordLineLinkHitboxes(line, x + indentPx + bulletW, y, 10);
                 }
                 y += 10;
             }
@@ -415,6 +489,7 @@ public class ShinobiGuideScreen extends Screen {
             for (FormattedCharSequence line : lines) {
                 if (ly + 10 >= viewTop && ly <= viewBottom) {
                     graphics.text(this.font, line, x + 7, ly, 0xFFF0E6D6, false);
+                    recordLineLinkHitboxes(line, x + 7, ly, 10);
                 }
                 ly += 10;
             }
@@ -484,12 +559,44 @@ public class ShinobiGuideScreen extends Screen {
             int ly = y + 2;
             for (FormattedCharSequence line : lines) {
                 if (ly + 10 >= viewTop && ly <= viewBottom) {
-                    graphics.text(this.font, line, x + c * colW + 3, ly, textColor, false);
+                    int cellX = x + c * colW + 3;
+                    graphics.text(this.font, line, cellX, ly, textColor, false);
+                    recordLineLinkHitboxes(line, cellX, ly, 10);
                 }
                 ly += 10;
             }
         }
         return y + rowH;
+    }
+
+    private void recordLineLinkHitboxes(FormattedCharSequence line, int lineX, int lineY, int lineH) {
+        final int[] cursorX = {lineX};
+        final int[] runStart = {-1};
+        final String[] runTarget = {null};
+        line.accept((idx, style, codePoint) -> {
+            String target = style != null ? style.getInsertion() : null;
+            String glyph = new String(Character.toChars(codePoint));
+            int glyphW = this.font.width(glyph);
+            if (target != null && !target.isBlank()) {
+                if (runTarget[0] == null) {
+                    runStart[0] = cursorX[0];
+                    runTarget[0] = target;
+                } else if (!runTarget[0].equals(target)) {
+                    this.linkHitboxes.add(new LinkHitbox(runStart[0], lineY, cursorX[0], lineY + lineH, runTarget[0]));
+                    runStart[0] = cursorX[0];
+                    runTarget[0] = target;
+                }
+            } else if (runTarget[0] != null) {
+                this.linkHitboxes.add(new LinkHitbox(runStart[0], lineY, cursorX[0], lineY + lineH, runTarget[0]));
+                runStart[0] = -1;
+                runTarget[0] = null;
+            }
+            cursorX[0] += glyphW;
+            return true;
+        });
+        if (runTarget[0] != null) {
+            this.linkHitboxes.add(new LinkHitbox(runStart[0], lineY, cursorX[0], lineY + lineH, runTarget[0]));
+        }
     }
 
     private Component buildStyledComponent(List<FormattedSpan> spans, boolean forceBold) {
@@ -498,7 +605,11 @@ public class ShinobiGuideScreen extends Screen {
             String resolvedText = resolveKeyPlaceholders(span.text());
             MutableComponent part = Component.literal(resolvedText);
             if (span.linkTarget() != null) {
-                part = part.withStyle(ChatFormatting.AQUA, ChatFormatting.UNDERLINE);
+                String linkTarget = span.linkTarget();
+                part = part.withStyle(style -> style
+                        .withColor(ChatFormatting.AQUA)
+                        .withUnderlined(true)
+                        .withInsertion(linkTarget));
             } else if (span.code()) {
                 part = part.withStyle(ChatFormatting.YELLOW);
             }

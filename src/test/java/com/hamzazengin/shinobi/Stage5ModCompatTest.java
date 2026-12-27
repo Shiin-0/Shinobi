@@ -67,7 +67,6 @@ class Stage5ModCompatTest {
         assertFalse(ShinobiCompat.isCuriosLoaded());
         assertFalse(ShinobiCompat.isAccessoriesLoaded());
         assertFalse(ShinobiCompat.isJeiLoaded());
-        assertFalse(ShinobiCompat.isEmiLoaded());
 
         assertTrue(ShinobiEquipmentBridge.getExtraAccessoryStacks(null).isEmpty());
         assertEquals(Items.AIR, ShinobiEquipmentBridge.resolvePrimaryKageHat(null));

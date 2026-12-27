@@ -18,7 +18,6 @@ public final class ShinobiCompat {
     public static final String JADE = "jade";
     public static final String WTHIT = "wthit";
     public static final String JEI = "jei";
-    public static final String EMI = "emi";
 
     private ShinobiCompat() {
     }
@@ -58,10 +57,6 @@ public final class ShinobiCompat {
 
     public static boolean isJeiLoaded() {
         return isModLoaded(JEI);
-    }
-
-    public static boolean isEmiLoaded() {
-        return isModLoaded(EMI);
     }
 
     /**
