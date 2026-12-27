@@ -20,7 +20,7 @@ from typing import Callable, List, Sequence, Tuple
 
 from PIL import Image, ImageDraw
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 MODEL_DIR = REPO_ROOT / "src/main/resources/assets/shinobi/models/item/weapons"
 TEX_PATH = REPO_ROOT / "src/main/resources/assets/shinobi/textures/item/weapons/twin_tanto_3d.png"
 

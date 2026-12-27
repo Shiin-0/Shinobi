@@ -6,7 +6,7 @@ import json
 import os
 import sys
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TARGET_DIRS = [
     os.path.join(REPO_ROOT, "src/main/resources/data"),
     os.path.join(REPO_ROOT, "src/main/resources/assets"),

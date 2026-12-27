@@ -5,13 +5,13 @@ NBT structure files with full y=0 solid foundation, full y>=1 air padding, valid
 lantern/torch support, zero glass_pane, and compatible jigsaw wiring.
 
 Usage:
-    python3 scripts/gen_uchiha_shrine.py
+    python3 scripts/generators/gen_uchiha_shrine.py
 """
 import os
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.dirname(SCRIPT_DIR)
+REPO_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 

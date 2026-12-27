@@ -19,7 +19,7 @@ import argparse
 from PIL import Image, ImageDraw
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 OUT_SKIN = ROOT / "src/main/resources/assets/shinobi/textures/entity/mob/uchiha_boss.png"
 
 # Palette (RGBA)

@@ -3,7 +3,7 @@ import json
 import os
 import sys
 
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 ITEMS_DIR = os.path.join(BASE_DIR, "src", "main", "resources", "assets", "shinobi", "items")
 MODELS_ITEM_DIR = os.path.join(BASE_DIR, "src", "main", "resources", "assets", "shinobi", "models", "item")
 

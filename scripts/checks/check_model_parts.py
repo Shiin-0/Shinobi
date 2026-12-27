@@ -8,7 +8,7 @@ import sys
 import re
 import json
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SRC_JAVA = os.path.join(REPO_ROOT, "src/main/java")
 SRC_ASSETS = os.path.join(REPO_ROOT, "src/main/resources/assets/shinobi")
 

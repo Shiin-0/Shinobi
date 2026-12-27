@@ -16,7 +16,7 @@ import math
 from pathlib import Path
 from PIL import Image, ImageDraw
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 RESOURCES_DIR = REPO_ROOT / "src" / "main" / "resources"
 
 BG_DARK = (14, 17, 23, 255)        # #0E1117

@@ -15,7 +15,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 WEAPON_MODEL_DIR = REPO_ROOT / "src/main/resources/assets/shinobi/models/item/weapons"
 WEAPON_TEX_DIR = REPO_ROOT / "src/main/resources/assets/shinobi/textures/item/weapons"
 

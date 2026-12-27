@@ -236,35 +236,35 @@ tasks.register('cleanbuildfolder') {
 }
 
 tasks.register('checkModelParts', Exec) {
-    commandLine 'python3', 'scripts/check_model_parts.py'
+    commandLine 'python3', 'scripts/checks/check_model_parts.py'
 }
 
 tasks.register('checkLang', Exec) {
-    commandLine 'python3', 'scripts/check_lang.py'
+    commandLine 'python3', 'scripts/checks/check_lang.py'
 }
 
 tasks.register('checkSounds', Exec) {
-    commandLine 'python3', 'scripts/check_sounds.py'
+    commandLine 'python3', 'scripts/checks/check_sounds.py'
 }
 
 tasks.register('checkItemModels', Exec) {
-    commandLine 'python3', 'scripts/check_item_models.py'
+    commandLine 'python3', 'scripts/checks/check_item_models.py'
 }
 
 tasks.register('checkUnusedTextures', Exec) {
-    commandLine 'python3', 'scripts/check_unused_textures.py'
+    commandLine 'python3', 'scripts/checks/check_unused_textures.py'
 }
 
 tasks.register('checkStructureLanterns', Exec) {
-    commandLine 'python3', 'scripts/check_structure_lanterns.py'
+    commandLine 'python3', 'scripts/checks/check_structure_lanterns.py'
 }
 
 tasks.register('checkDataJson', Exec) {
-    commandLine 'python3', 'scripts/check_data_json.py'
+    commandLine 'python3', 'scripts/checks/check_data_json.py'
 }
 
 tasks.register('checkBalanceParity', Exec) {
-    commandLine 'python3', 'scripts/balance_report.py', '--check-parity'
+    commandLine 'python3', 'scripts/checks/balance_report.py', '--check-parity'
 }
 
 tasks.register('checkAllAssets') {

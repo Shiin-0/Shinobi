@@ -205,7 +205,7 @@ def check_file(path: pathlib.Path) -> list[str]:
 
 
 def main() -> int:
-    repo_root = pathlib.Path(__file__).resolve().parent.parent
+    repo_root = pathlib.Path(__file__).resolve().parent.parent.parent
     struct_dir = repo_root / "src" / "main" / "resources" / "data" / "shinobi" / "structure"
     nbt_files = sorted(struct_dir.glob("*.nbt"))
 

@@ -34,7 +34,7 @@
 - **11 Japon/shinobi yapı ve dekorasyon bloğu**: `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall` (X/Y/Z eksenli), `shoji_door`, `paper_lantern` (tavan/duvar/zemin, waterloggable, ışık 14), `chabudai_table`, `zabuton_cushion` (oturulabilir), `scroll_shelf` ve `noren_curtain` (içinden geçilebilir).
 
 ### Ses, Yerelleştirme ve Oyun İçi Rehber
-- **54 özgün mono 44.1 kHz OGG Vorbis** ses efekti (`scripts/sound_dsp.py`): el mühürleri, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Su Mermisi, İkili Tantō çekme/kılıflama, Işık Bombası ve boss sesleri; `sounds.json` varyasyonları ve 8 dilde altyazılar.
+- **54 özgün mono 44.1 kHz OGG Vorbis** ses efekti (`scripts/generators/sound_dsp.py`): el mühürleri, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Su Mermisi, İkili Tantō çekme/kılıflama, Işık Bombası ve boss sesleri; `sounds.json` varyasyonları ve 8 dilde altyazılar.
 - **8 dilde tam yerelleştirme** (**1089 anahtar** birebir eşitlik): `tr_tr`, `en_us`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
 - **Oyun içi rehber** (8 dilde 7 doğrulanmış bölüm, tek kaynak: `assets/shinobi/guide/`): otomatik dil algılama, dil değiştirme butonu ve canlı `{{key:...}}` tuş ataması gösterimi. Erişim için **`H`** (`key.shinobi.guide`) tuşuna basın veya Ninja Menüsündeki rehber butonunu kullanın.
 
@@ -61,15 +61,15 @@ Oynanabilir JAR dosyası `build/libs/shinobi-<sürüm>.jar` altında üretilir.
 Doğrulama scriptleri (`./gradlew checkAllAssets` ile de çalışır):
 
 ```bash
-python3 scripts/balance_report.py --check-parity
-python3 scripts/check_structures.py
-python3 scripts/check_structure_lanterns.py
-python3 scripts/check_sounds.py
-python3 scripts/check_lang.py
-python3 scripts/check_data_json.py
-python3 scripts/check_item_models.py
-python3 scripts/check_model_parts.py
-python3 scripts/check_unused_textures.py
+python3 scripts/checks/balance_report.py --check-parity
+python3 scripts/checks/check_structures.py
+python3 scripts/checks/check_structure_lanterns.py
+python3 scripts/checks/check_sounds.py
+python3 scripts/checks/check_lang.py
+python3 scripts/checks/check_data_json.py
+python3 scripts/checks/check_item_models.py
+python3 scripts/checks/check_model_parts.py
+python3 scripts/checks/check_unused_textures.py
 ```
 
 ## Katkıda Bulunma

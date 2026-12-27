@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 MOD_ID = "shinobi"
-REPO_ROOT = Path(__file__).resolve().parent.parent
+REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 RECIPE_DIR = REPO_ROOT / "src" / "main" / "resources" / "data" / MOD_ID / "recipe"
 ADVANCEMENT_DIR = (
     REPO_ROOT / "src" / "main" / "resources" / "data" / MOD_ID / "advancement" / "recipes"

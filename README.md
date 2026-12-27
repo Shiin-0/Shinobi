@@ -34,9 +34,9 @@
 - **11 Japanese/shinobi building & decoration blocks**: `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall` (X/Y/Z axes), `shoji_door`, `paper_lantern` (ceiling/wall/floor, waterloggable, light 14), `chabudai_table`, `zabuton_cushion` (sittable), `scroll_shelf`, and `noren_curtain` (walk-through).
 
 ### Audio, Localization & In-Game Guide
-- **54 original mono 44.1 kHz OGG Vorbis** sound effects (`scripts/sound_dsp.py`) covering hand seals, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Water Bullet, Twin Tantō draw/sheathe, Flash Bomb, and bosses, with `sounds.json` variations and subtitles across all 8 languages.
+- **54 original mono 44.1 kHz OGG Vorbis** sound effects (`scripts/generators/sound_dsp.py`) covering hand seals, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Water Bullet, Twin Tantō draw/sheathe, Flash Bomb, and bosses, with `sounds.json` variations and subtitles across all 8 languages.
 - **8 languages** at exact key parity (**1089 keys**): `en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
-- **In-game guide** (7 code-verified chapters in all 8 languages, canonical source at `assets/shinobi/guide/`) with auto-detected locale, language switcher, and live `{{key:...}}` keybind display. Press **`H`** (`key.shinobi.guide`) or click the guide button in the Ninja Menu.
+- **In-game guide** (7 code-verified chapters in all 8 languages, canonical source at `assets/shinobi/guide/`) with auto-detected locale, language switcher, and live `{{key:...}}` keybind display. Press **`H`** (`key.shinobi.guide`) or click the guide button in the Ninja Menu. (The standalone Markdown player guide under [`docs/guide/`](docs/guide/README.md) is currently available in Turkish.)
 
 ## Requirements & Installation
 
@@ -61,15 +61,15 @@ The playable JAR is written to `build/libs/shinobi-<version>.jar`.
 Validation scripts (also run via `./gradlew checkAllAssets`):
 
 ```bash
-python3 scripts/balance_report.py --check-parity
-python3 scripts/check_structures.py
-python3 scripts/check_structure_lanterns.py
-python3 scripts/check_sounds.py
-python3 scripts/check_lang.py
-python3 scripts/check_data_json.py
-python3 scripts/check_item_models.py
-python3 scripts/check_model_parts.py
-python3 scripts/check_unused_textures.py
+python3 scripts/checks/balance_report.py --check-parity
+python3 scripts/checks/check_structures.py
+python3 scripts/checks/check_structure_lanterns.py
+python3 scripts/checks/check_sounds.py
+python3 scripts/checks/check_lang.py
+python3 scripts/checks/check_data_json.py
+python3 scripts/checks/check_item_models.py
+python3 scripts/checks/check_model_parts.py
+python3 scripts/checks/check_unused_textures.py
 ```
 
 ## Contributing

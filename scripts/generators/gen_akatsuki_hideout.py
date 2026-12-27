@@ -17,7 +17,7 @@ Invariants enforced:
   - 3 loot chests referencing shinobi:chests/akatsuki_hideout in the rear vault
 
 Usage:
-    python3 scripts/gen_akatsuki_hideout.py
+    python3 scripts/generators/gen_akatsuki_hideout.py
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ import os
 import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-REPO_ROOT = os.path.dirname(SCRIPT_DIR)
+REPO_ROOT = os.path.dirname(os.path.dirname(SCRIPT_DIR))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
