@@ -190,18 +190,23 @@ public class SenseiScreen extends Screen {
             for (int i = 0; i < visible; i++) {
                 Ability ability = trainable.get(this.scrollOffset + i);
                 int rowY = startY + i * ROW_HEIGHT;
-                int mastery = data.getJutsuMastery(ability.getId());
+                int mastery = data.getAbilityMastery(ability);
                 int emeraldCost = SenseiTrainingHelper.computeEmeraldCost(mastery, tier);
                 boolean canAfford = hasItem(inv, Items.EMERALD, emeraldCost)
                         && data.getChakra() >= SenseiTrainingHelper.CHAKRA_COST
                         && data.getStamina() >= SenseiTrainingHelper.STAMINA_COST;
 
+                Identifier abilityId = ability.getRegistryName();
                 Button trainBtn = this.addRenderableWidget(Button.builder(
                         Component.translatable("shinobi.gui.sensei.btn.train"),
-                        b -> ClientPacketDistributor.sendToServer(new ServerSenseiActionPacket(
-                                ServerSenseiActionPacket.Action.TRAIN_JUTSU, this.senseiEntityId, ability.getId().toString()))
+                        b -> {
+                            if (abilityId != null) {
+                                ClientPacketDistributor.sendToServer(new ServerSenseiActionPacket(
+                                        ServerSenseiActionPacket.Action.TRAIN_JUTSU, this.senseiEntityId, abilityId.toString()));
+                            }
+                        }
                 ).bounds(left + pw - 68, rowY + 4, 54, 18).build());
-                trainBtn.active = sessionsLeft && canAfford;
+                trainBtn.active = sessionsLeft && canAfford && abilityId != null;
                 this.rowActionButtons.add(trainBtn);
             }
         }
@@ -211,13 +216,13 @@ public class SenseiScreen extends Screen {
         List<Ability> result = new ArrayList<>();
         for (Identifier id : data.getUnlockedAbilities()) {
             Ability ability = ShinobiAbilities.getAbility(id);
-            if (ability != null && SenseiTrainingHelper.isTrainableAbility(ability, data.getJutsuMastery(id))) {
+            if (ability != null && SenseiTrainingHelper.isTrainableAbility(ability, data.getMastery(id))) {
                 result.add(ability);
             }
         }
         result.sort(Comparator
                 .comparing((Ability a) -> !SenseiTrainingHelper.hasVillageSynergy(a.getChakraElement(), this.village))
-                .thenComparing(a -> a.getName().getString()));
+                .thenComparing(a -> Component.translatable(a.getTranslationKey()).getString()));
         return result;
     }
 
@@ -348,7 +353,7 @@ public class SenseiScreen extends Screen {
         for (int i = 0; i < visible; i++) {
             Ability ability = trainable.get(this.scrollOffset + i);
             int rowY = startY + i * ROW_HEIGHT;
-            int mastery = data.getJutsuMastery(ability.getId());
+            int mastery = data.getAbilityMastery(ability);
             boolean synergy = SenseiTrainingHelper.hasVillageSynergy(ability.getChakraElement(), this.village);
             int gain = SenseiTrainingHelper.computeMasteryGain(mastery, synergy);
             int cost = SenseiTrainingHelper.computeEmeraldCost(mastery, tier);
@@ -359,7 +364,8 @@ public class SenseiScreen extends Screen {
                 graphics.fill(left + 12, rowY + 1, left + 14, rowY + ROW_HEIGHT - 1, this.village.getAccentColorArgb());
             }
 
-            String label = ability.getName().getString() + "  (T" + NinjaMasteryHelper.getMasteryTier(mastery) + ")";
+            String label = Component.translatable(ability.getTranslationKey()).getString()
+                    + "  (T" + NinjaMasteryHelper.getMasteryTier(mastery) + ")";
             if (synergy) {
                 label += "  +25%";
             }

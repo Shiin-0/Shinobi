@@ -192,7 +192,7 @@ public record ServerSenseiActionPacket(
             sendRefresh(player, sensei, village, repScore, "shinobi.sensei.feedback.invalid_jutsu", true);
             return;
         }
-        int currentMastery = data.getJutsuMastery(abilityId);
+        int currentMastery = data.getMastery(abilityId);
         if (!SenseiTrainingHelper.isTrainableAbility(ability, currentMastery)) {
             sendRefresh(player, sensei, village, repScore, "shinobi.sensei.feedback.not_trainable", true);
             return;
@@ -213,9 +213,9 @@ public record ServerSenseiActionPacket(
         int gain = SenseiTrainingHelper.computeMasteryGain(currentMastery, synergy);
 
         consumeItem(inv, Items.EMERALD, emeraldCost);
-        data.consumeChakra(SenseiTrainingHelper.CHAKRA_COST);
-        data.consumeStamina(SenseiTrainingHelper.STAMINA_COST);
-        data.setJutsuMastery(abilityId, Math.min(NinjaMasteryHelper.MAX_MASTERY, currentMastery + gain));
+        data.useChakra(SenseiTrainingHelper.CHAKRA_COST, 20);
+        data.useStamina(SenseiTrainingHelper.STAMINA_COST, 20);
+        data.setMastery(abilityId, Math.min(NinjaMasteryHelper.MAX_MASTERY, currentMastery + gain));
         SenseiTrainingHelper.recordSessionUsed(player.getPersistentData(), gameTime);
         NinjaDataSyncManager.flushDirty(player, data);
 

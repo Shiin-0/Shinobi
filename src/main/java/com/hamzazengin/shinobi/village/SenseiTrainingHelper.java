@@ -45,7 +45,7 @@ public final class SenseiTrainingHelper {
         if (ability == null || currentMastery >= NinjaMasteryHelper.MAX_MASTERY) {
             return false;
         }
-        return isTrainableAbilityId(ability.getId());
+        return isTrainableAbilityId(ability.getRegistryName());
     }
 
     public static boolean hasVillageSynergy(@Nullable ChakraElement abilityElement, @Nullable ShinobiVillage village) {
