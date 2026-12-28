@@ -243,8 +243,17 @@ public class VillageSenseiEntity extends PathfinderMob implements NinjaJutsuUser
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
         if (this.isAlive() && !player.isSecondaryUseActive()) {
             if (player instanceof ServerPlayer serverPlayer) {
+                if (!this.villageAssigned) {
+                    ShinobiVillage regionVillage = VillageRegionHelper.findVillageAt(serverPlayer.level(), this.blockPosition());
+                    if (regionVillage != null) {
+                        this.setVillage(regionVillage);
+                    }
+                }
                 ShinobiVillage village = this.getVillage();
                 VillageReputationTier tier = VillageReputationService.getTier(serverPlayer, village);
                 if (tier.isHostile()) {
@@ -303,6 +312,7 @@ public class VillageSenseiEntity extends PathfinderMob implements NinjaJutsuUser
         if (parsed != null) {
             this.setVillage(parsed);
         }
+        this.villageAssigned = input.getBooleanOr("VillageAssigned", parsed != null);
         if (input.getBooleanOr("HasHomePos", false)) {
             this.setHomePos(new BlockPos(
                     input.getIntOr("HomeX", this.blockPosition().getX()),

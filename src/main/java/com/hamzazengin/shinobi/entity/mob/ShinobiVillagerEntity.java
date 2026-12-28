@@ -253,6 +253,14 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
 
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        if (this.tradingPlayer != null && (!this.tradingPlayer.isAlive()
+                || this.tradingPlayer.isRemoved()
+                || this.distanceToSqr(this.tradingPlayer) > 64.0D)) {
+            this.setTradingPlayer(null);
+        }
         if (this.isAlive() && this.getTradingPlayer() == null && !player.isSecondaryUseActive()) {
             if (!this.level().isClientSide()) {
                 if (!this.roleAssigned) {
@@ -267,7 +275,7 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
                             "shinobi.villager.trade_refused",
                             net.minecraft.network.chat.Component.translatable(village.getTranslationKey())
                     ).withStyle(net.minecraft.ChatFormatting.RED));
-                    return InteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS_SERVER;
                 }
                 if (this.getRole() == VillagerRole.CIVILIAN) {
                     player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
@@ -275,7 +283,7 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
                             net.minecraft.network.chat.Component.translatable(village.getTranslationKey()),
                             net.minecraft.network.chat.Component.translatable(tier.getTranslationKey())
                     ).withStyle(net.minecraft.ChatFormatting.GRAY));
-                    return InteractionResult.SUCCESS;
+                    return InteractionResult.SUCCESS_SERVER;
                 }
                 MerchantOffers dynamicOffers = buildRoleOffers(this.getRole(), this.getVillageType(), tier);
                 if (!dynamicOffers.isEmpty()) {
@@ -284,6 +292,7 @@ public class ShinobiVillagerEntity extends PathfinderMob implements Merchant {
                 this.setTradingPlayer(player);
                 this.openTradingScreen(player, net.minecraft.network.chat.Component.translatable(
                         "shinobi.villager.role." + this.getRole().getId()), 1);
+                return InteractionResult.SUCCESS_SERVER;
             }
             return InteractionResult.SUCCESS;
         }

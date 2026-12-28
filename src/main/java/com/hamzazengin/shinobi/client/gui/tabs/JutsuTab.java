@@ -49,9 +49,8 @@ public class JutsuTab implements NinjaMenuTab {
     @Nullable
     private Identifier selectedNodeId = null;
 
-    private double panX = 0.0;
-    private double panY = 0.0;
-    private boolean draggingCanvas = false;
+    private final com.hamzazengin.shinobi.client.gui.tree.JutsuTreeViewport viewport =
+            new com.hamzazengin.shinobi.client.gui.tree.JutsuTreeViewport();
 
     // Cached viewport bounds updated on init/render for mouse interaction
     private int canvasX;
@@ -60,6 +59,12 @@ public class JutsuTab implements NinjaMenuTab {
     private int canvasH;
     @Nullable
     private JutsuTreeLayout currentLayout;
+
+    // Compact bottom-right zoom bar geometry: [- | 100% | +]
+    private static final int ZOOM_BAR_H = 14;
+    private static final int ZOOM_BTN_W = 14;
+    private static final int ZOOM_PCT_W = 30;
+    private static final int ZOOM_BAR_W = ZOOM_BTN_W + ZOOM_PCT_W + ZOOM_BTN_W;
 
     @Override
     public Component getTitle() {
@@ -78,9 +83,12 @@ public class JutsuTab implements NinjaMenuTab {
 
     @Override
     public void onSelected() {
-        this.panX = 0.0;
-        this.panY = 0.0;
-        this.draggingCanvas = false;
+        if (this.currentLayout != null) {
+            this.viewport.resetView(this.canvasW, this.canvasH,
+                    this.currentLayout.contentWidth(), this.currentLayout.contentHeight());
+        } else {
+            this.viewport.resetView(1, 1, 1, 1);
+        }
     }
 
     public int getJutsuPage() {
@@ -165,8 +173,7 @@ public class JutsuTab implements NinjaMenuTab {
         if (this.selectedNodeId == null || layout.getNode(this.selectedNodeId) == null) {
             this.selectedNodeId = layout.nodes().isEmpty() ? null : layout.nodes().getFirst().id();
         }
-        this.panX = layout.clampPanX(this.panX, this.canvasW);
-        this.panY = layout.clampPanY(this.panY, this.canvasH);
+        this.viewport.clampPan(this.canvasW, this.canvasH, layout.contentWidth(), layout.contentHeight());
 
         int boxX = context.centerX() - context.boxWidth() / 2;
         int boxY = context.boxY();
@@ -187,8 +194,7 @@ public class JutsuTab implements NinjaMenuTab {
             Button catBtn = Button.builder(label, b -> {
                 if (this.activeCategory != targetCat) {
                     this.activeCategory = targetCat;
-                    this.panX = 0.0;
-                    this.panY = 0.0;
+                    this.viewport.resetView(this.canvasW, this.canvasH, layout.contentWidth(), layout.contentHeight());
                     this.selectedNodeId = null;
                     context.reinit();
                 }
@@ -206,8 +212,7 @@ public class JutsuTab implements NinjaMenuTab {
             if (filterW >= 46) {
                 Button filterBtn = Button.builder(Component.translatable(filterKey), b -> {
                     this.myClanOnly = !this.myClanOnly;
-                    this.panX = 0.0;
-                    this.panY = 0.0;
+                    this.viewport.resetView(this.canvasW, this.canvasH, layout.contentWidth(), layout.contentHeight());
                     this.selectedNodeId = null;
                     context.reinit();
                 }).bounds(catX + 2, catY, filterW, 18).build();
@@ -357,6 +362,56 @@ public class JutsuTab implements NinjaMenuTab {
         assignToSlot(ninjaData, targetSlot, node.id());
     }
 
+    @Nullable
+    private JutsuTreeNode findNodeAtViewport(@Nullable JutsuTreeLayout layout, double mouseX, double mouseY) {
+        if (layout == null) {
+            return null;
+        }
+        if (mouseX < this.canvasX || mouseX >= this.canvasX + this.canvasW
+                || mouseY < this.canvasY || mouseY >= this.canvasY + this.canvasH) {
+            return null;
+        }
+        double cx = this.viewport.screenToCanvasX(mouseX, this.canvasX);
+        double cy = this.viewport.screenToCanvasY(mouseY, this.canvasY);
+        for (JutsuTreeNode node : layout.nodes()) {
+            if (cx >= node.x() && cx <= node.x() + node.width()
+                    && cy >= node.y() && cy <= node.y() + node.height()) {
+                return node;
+            }
+        }
+        return null;
+    }
+
+    private int zoomBarX() {
+        return this.canvasX + this.canvasW - ZOOM_BAR_W - 4;
+    }
+
+    private int zoomBarY() {
+        return this.canvasY + this.canvasH - ZOOM_BAR_H - 4;
+    }
+
+    private boolean handleZoomBarClick(double mouseX, double mouseY, int button) {
+        if (button != 0 || this.currentLayout == null) {
+            return false;
+        }
+        int bx = zoomBarX();
+        int by = zoomBarY();
+        if (mouseX < bx || mouseX >= bx + ZOOM_BAR_W || mouseY < by || mouseY >= by + ZOOM_BAR_H) {
+            return false;
+        }
+        if (mouseX < bx + ZOOM_BTN_W) {
+            this.viewport.zoomByCenter(-1.0D, this.canvasX, this.canvasY, this.canvasW, this.canvasH,
+                    this.currentLayout.contentWidth(), this.currentLayout.contentHeight());
+        } else if (mouseX < bx + ZOOM_BTN_W + ZOOM_PCT_W) {
+            this.viewport.resetView(this.canvasW, this.canvasH,
+                    this.currentLayout.contentWidth(), this.currentLayout.contentHeight());
+        } else {
+            this.viewport.zoomByCenter(1.0D, this.canvasX, this.canvasY, this.canvasW, this.canvasH,
+                    this.currentLayout.contentWidth(), this.currentLayout.contentHeight());
+        }
+        return true;
+    }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         if (this.currentLayout == null) {
@@ -366,22 +421,21 @@ public class JutsuTab implements NinjaMenuTab {
                 || mouseY < this.canvasY || mouseY >= this.canvasY + this.canvasH) {
             return false;
         }
-        boolean shifted = false;
-        if (Math.abs(scrollX) > 0.001) {
-            this.panX = this.currentLayout.clampPanX(this.panX - scrollX * 22.0, this.canvasW);
-            shifted = true;
+        if (Math.abs(scrollY) > 0.001D) {
+            this.viewport.zoomAt(mouseX, mouseY, scrollY,
+                    this.canvasX, this.canvasY, this.canvasW, this.canvasH,
+                    this.currentLayout.contentWidth(), this.currentLayout.contentHeight());
+            return true;
         }
-        if (Math.abs(scrollY) > 0.001) {
-            double nextY = this.currentLayout.clampPanY(this.panY - scrollY * 22.0, this.canvasH);
-            if (Math.abs(nextY - this.panY) > 0.001) {
-                this.panY = nextY;
-                shifted = true;
-            } else if (this.currentLayout.maxPanX(this.canvasW) > 0) {
-                this.panX = this.currentLayout.clampPanX(this.panX - scrollY * 22.0, this.canvasW);
-                shifted = true;
-            }
+        if (Math.abs(scrollX) > 0.001D) {
+            this.viewport.beginPointer(mouseX, mouseY);
+            this.viewport.dragPointer(mouseX + 10.0D, mouseY, scrollX * 22.0D, 0.0D,
+                    this.canvasW, this.canvasH,
+                    this.currentLayout.contentWidth(), this.currentLayout.contentHeight());
+            this.viewport.endPointer();
+            return true;
         }
-        return shifted;
+        return false;
     }
 
     @Override
@@ -393,18 +447,23 @@ public class JutsuTab implements NinjaMenuTab {
                 || mouseY < this.canvasY || mouseY >= this.canvasY + this.canvasH) {
             return false;
         }
-        JutsuTreeNode hit = this.currentLayout.findNodeAt(
-                mouseX, mouseY, this.canvasX, this.canvasY, this.canvasW, this.canvasH, this.panX, this.panY);
-        if (hit != null) {
-            this.selectedNodeId = hit.id();
-            if (button == 1 && context.ninjaData() != null) {
-                quickToggleOrAssign(context.ninjaData(), hit);
-            }
-            context.reinit();
+        if (handleZoomBarClick(mouseX, mouseY, button)) {
             return true;
         }
+        if (button == 1) {
+            JutsuTreeNode hit = findNodeAtViewport(this.currentLayout, mouseX, mouseY);
+            if (hit != null) {
+                this.selectedNodeId = hit.id();
+                if (context.ninjaData() != null) {
+                    quickToggleOrAssign(context.ninjaData(), hit);
+                }
+                context.reinit();
+                return true;
+            }
+            return false;
+        }
         if (button == 0) {
-            this.draggingCanvas = true;
+            this.viewport.beginPointer(mouseX, mouseY);
             return true;
         }
         return false;
@@ -412,18 +471,25 @@ public class JutsuTab implements NinjaMenuTab {
 
     @Override
     public boolean mouseDragged(TabContext context, double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (!this.draggingCanvas || button != 0 || this.currentLayout == null) {
+        if (!this.viewport.isPointerDown() || button != 0 || this.currentLayout == null) {
             return false;
         }
-        this.panX = this.currentLayout.clampPanX(this.panX - dragX, this.canvasW);
-        this.panY = this.currentLayout.clampPanY(this.panY - dragY, this.canvasH);
-        return true;
+        return this.viewport.dragPointer(mouseX, mouseY, dragX, dragY,
+                this.canvasW, this.canvasH,
+                this.currentLayout.contentWidth(), this.currentLayout.contentHeight());
     }
 
     @Override
     public boolean mouseReleased(TabContext context, double mouseX, double mouseY, int button) {
-        if (this.draggingCanvas && button == 0) {
-            this.draggingCanvas = false;
+        if (this.viewport.isPointerDown() && button == 0) {
+            boolean wasDrag = this.viewport.endPointer();
+            if (!wasDrag && this.currentLayout != null) {
+                JutsuTreeNode hit = findNodeAtViewport(this.currentLayout, mouseX, mouseY);
+                if (hit != null) {
+                    this.selectedNodeId = hit.id();
+                    context.reinit();
+                }
+            }
             return true;
         }
         return false;
@@ -438,8 +504,7 @@ public class JutsuTab implements NinjaMenuTab {
         Font font = context.font();
         computeRegions(context);
         JutsuTreeLayout layout = rebuildLayout(ninjaData);
-        this.panX = layout.clampPanX(this.panX, this.canvasW);
-        this.panY = layout.clampPanY(this.panY, this.canvasH);
+        this.viewport.clampPan(this.canvasW, this.canvasH, layout.contentWidth(), layout.contentHeight());
 
         int boxX = context.centerX() - context.boxWidth() / 2;
         int boxY = context.boxY();
@@ -465,11 +530,25 @@ public class JutsuTab implements NinjaMenuTab {
         graphics.fill(this.canvasX, this.canvasY, this.canvasX + this.canvasW, this.canvasY + this.canvasH, 0xDD0B0B12);
         graphics.outline(this.canvasX, this.canvasY, this.canvasW, this.canvasH, 0xFF33334A);
 
-        JutsuTreeNode hoveredNode = layout.findNodeAt(
-                mouseX, mouseY, this.canvasX, this.canvasY, this.canvasW, this.canvasH, this.panX, this.panY);
+        JutsuTreeNode hoveredNode = findNodeAtViewport(layout, mouseX, mouseY);
 
         renderTreeCanvas(graphics, font, ninjaData, layout, hoveredNode);
+        renderZoomControls(graphics, font);
         renderDetailPanel(graphics, font, ninjaData, layout, boxX, boxY, boxW, boxH);
+    }
+
+    private void renderZoomControls(GuiGraphicsExtractor graphics, Font font) {
+        int bx = zoomBarX();
+        int by = zoomBarY();
+        graphics.fill(bx, by, bx + ZOOM_BAR_W, by + ZOOM_BAR_H, 0xDD111520);
+        graphics.outline(bx, by, ZOOM_BAR_W, ZOOM_BAR_H, 0xFF334155);
+        graphics.fill(bx + ZOOM_BTN_W, by + 1, bx + ZOOM_BTN_W + 1, by + ZOOM_BAR_H - 1, 0xFF334155);
+        graphics.fill(bx + ZOOM_BTN_W + ZOOM_PCT_W, by + 1, bx + ZOOM_BTN_W + ZOOM_PCT_W + 1, by + ZOOM_BAR_H - 1, 0xFF334155);
+
+        graphics.text(font, "-", bx + 5, by + 3, 0xFFE2E8F0, false);
+        String pct = this.viewport.getZoomPercent() + "%";
+        graphics.text(font, pct, bx + ZOOM_BTN_W + (ZOOM_PCT_W - font.width(pct)) / 2, by + 3, 0xFFCBD5E1, false);
+        graphics.text(font, "+", bx + ZOOM_BTN_W + ZOOM_PCT_W + 4, by + 3, 0xFFE2E8F0, false);
     }
 
     private void renderTreeCanvas(GuiGraphicsExtractor graphics,
@@ -478,8 +557,14 @@ public class JutsuTab implements NinjaMenuTab {
                                   JutsuTreeLayout layout,
                                   @Nullable JutsuTreeNode hoveredNode) {
         graphics.enableScissor(this.canvasX + 1, this.canvasY + 1, this.canvasX + this.canvasW - 1, this.canvasY + this.canvasH - 1);
-        int ox = this.canvasX - (int) Math.round(this.panX);
-        int oy = this.canvasY - (int) Math.round(this.panY);
+        float zoom = this.viewport.getZoom();
+        graphics.pose().pushMatrix();
+        try {
+        graphics.pose().translate((float) this.canvasX, (float) this.canvasY);
+        graphics.pose().scale(zoom, zoom);
+        graphics.pose().translate((float) -this.viewport.getPanX(), (float) -this.viewport.getPanY());
+        int ox = 0;
+        int oy = 0;
         String playerClan = resolvePlayerClanPath(ninjaData);
 
         // Lane headers & subtle separators
@@ -642,6 +727,9 @@ public class JutsuTab implements NinjaMenuTab {
             graphics.text(font, rightTag, nx + nw - font.width(rightTag) - 3, ny + nh - 9, rightColor);
         }
 
+        } finally {
+            graphics.pose().popMatrix();
+        }
         graphics.disableScissor();
     }
 
@@ -801,8 +889,7 @@ public class JutsuTab implements NinjaMenuTab {
         if (ninjaData == null || this.currentLayout == null) {
             return;
         }
-        JutsuTreeNode hovered = this.currentLayout.findNodeAt(
-                mouseX, mouseY, this.canvasX, this.canvasY, this.canvasW, this.canvasH, this.panX, this.panY);
+        JutsuTreeNode hovered = findNodeAtViewport(this.currentLayout, mouseX, mouseY);
         if (hovered == null) {
             return;
         }
