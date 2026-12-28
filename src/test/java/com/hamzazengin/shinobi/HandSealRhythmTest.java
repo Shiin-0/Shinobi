@@ -120,4 +120,45 @@ public class HandSealRhythmTest {
             assertFalse(GuideMarkdownParser.parseBlocks(ch7Text).isEmpty(), locale + " ch7 failed to parse");
         }
     }
+
+    @Test
+    @DisplayName("Leap, water_walk, and kawarimi never trigger first-person orb visuals; normal jutsus keep audio rhythm")
+    void testLeapWaterWalkAndKawarimiNeverTriggerFirstPersonOrb() {
+        var leapBare = HandSealRhythmProfile.resolve("leap", Ability.ActivationType.INSTANT,
+                NinjaRank.ACADEMY_STUDENT, ChakraElement.NONE, true, false);
+        var leapNamespaced = HandSealRhythmProfile.resolve("shinobi:leap", Ability.ActivationType.INSTANT,
+                NinjaRank.ACADEMY_STUDENT, ChakraElement.NONE, true, false);
+        assertEquals(0, leapBare.beatCount());
+        assertEquals(0, leapNamespaced.beatCount());
+        assertFalse(HandSealRhythmProfile.hasFirstPersonVisual("leap", leapBare));
+        assertFalse(HandSealRhythmProfile.hasFirstPersonVisual("shinobi:leap", leapNamespaced));
+
+        var waterWalk = HandSealRhythmProfile.resolve("shinobi:water_walk", Ability.ActivationType.TOGGLE,
+                NinjaRank.ACADEMY_STUDENT, ChakraElement.NONE, true, false);
+        assertEquals(0, waterWalk.beatCount());
+        assertFalse(HandSealRhythmProfile.hasFirstPersonVisual("shinobi:water_walk", waterWalk));
+
+        var kawarimi = HandSealRhythmProfile.resolve("shinobi:kawarimi", Ability.ActivationType.INSTANT,
+                NinjaRank.ACADEMY_STUDENT, ChakraElement.NONE, false, false);
+        assertEquals(1, kawarimi.beatCount());
+        assertFalse(HandSealRhythmProfile.hasFirstPersonVisual("kawarimi", kawarimi));
+        assertFalse(HandSealRhythmProfile.hasFirstPersonVisual("shinobi:kawarimi", kawarimi));
+
+        // 0-beat trigger must never activate HandSealRhythmManager
+        HandSealRhythmManager.clear();
+        HandSealRhythmManager.triggerRaw(0x88CCFF, 0, 280L, 5000L);
+        assertFalse(HandSealRhythmManager.isActive(5050L));
+        assertEquals(0.0F, HandSealRhythmManager.samplePulseIntensity(5050L));
+
+        // Normal combat jutsus keep their audio rhythm & spark eligibility
+        var fireball = HandSealRhythmProfile.resolve("shinobi:fireball", Ability.ActivationType.INSTANT,
+                NinjaRank.GENIN, ChakraElement.FIRE, false, false);
+        assertEquals(2, fireball.beatCount());
+        assertTrue(HandSealRhythmProfile.hasFirstPersonVisual("fireball", fireball));
+
+        var kirin = HandSealRhythmProfile.resolve("shinobi:kirin", Ability.ActivationType.INSTANT,
+                NinjaRank.JONIN, ChakraElement.LIGHTNING, false, false);
+        assertEquals(3, kirin.beatCount());
+        assertTrue(HandSealRhythmProfile.hasFirstPersonVisual("kirin", kirin));
+    }
 }

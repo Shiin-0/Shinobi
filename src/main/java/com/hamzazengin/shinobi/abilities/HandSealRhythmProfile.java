@@ -60,13 +60,40 @@ public final class HandSealRhythmProfile {
                 ability.isUtilityAbility(), ability.isDojutsu());
     }
 
+    public static String normalizePath(@Nullable String pathOrId) {
+        if (pathOrId == null) {
+            return "";
+        }
+        String trimmed = pathOrId.trim();
+        int colon = trimmed.indexOf(':');
+        return colon >= 0 ? trimmed.substring(colon + 1) : trimmed;
+    }
+
+    public static boolean hasFirstPersonVisual(@Nullable String pathOrId, @Nullable RhythmSpec spec) {
+        if (spec == null || spec.beatCount() <= 0) {
+            return false;
+        }
+        String safePath = normalizePath(pathOrId);
+        return !SILENT_PATHS.contains(safePath) && !"kawarimi".equals(safePath);
+    }
+
+    public static boolean shouldSpawnHandSealSpark(@Nullable Identifier id, @Nullable Ability ability) {
+        if (ability == null) {
+            return false;
+        }
+        String path = id != null ? id.getPath()
+                : (ability.getRegistryName() != null ? ability.getRegistryName().getPath() : "");
+        RhythmSpec spec = resolve(id, ability);
+        return hasFirstPersonVisual(path, spec);
+    }
+
     public static RhythmSpec resolve(@Nullable String path,
                                      @Nullable Ability.ActivationType activationType,
                                      @Nullable NinjaRank requiredRank,
                                      @Nullable ChakraElement element,
                                      boolean utility,
                                      boolean dojutsu) {
-        String safePath = path != null ? path : "";
+        String safePath = normalizePath(path);
         int color = resolveElementAccentColor(element);
 
         if (SILENT_PATHS.contains(safePath)) {

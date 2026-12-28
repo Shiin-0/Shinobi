@@ -200,11 +200,14 @@ public class ServerAbilityActivatePacket implements CustomPacketPayload {
                     castSound, SoundSource.PLAYERS, 1.0F, 1.0F);
         }
         ability.perform(player, ninjaData);
-        Vec3 pos = player.getEyePosition().add(player.getLookAngle().scale(0.6D));
-        PacketHandler.sendToTrackingAndSelf(
-                new ClientJutsuEffectPacket(HAND_SEAL_SPARK_EFFECT, pos, player.getLookAngle(),
-                        0.85F, resolveElementColor(ability.getChakraElement())),
-                player);
+        if (com.hamzazengin.shinobi.abilities.HandSealRhythmProfile.shouldSpawnHandSealSpark(
+                ability.getRegistryName(), ability)) {
+            Vec3 pos = player.getEyePosition().add(player.getLookAngle().scale(0.6D));
+            PacketHandler.sendToTrackingAndSelf(
+                    new ClientJutsuEffectPacket(HAND_SEAL_SPARK_EFFECT, pos, player.getLookAngle(),
+                            0.85F, resolveElementColor(ability.getChakraElement())),
+                    player);
+        }
     }
 
     private static void handleToggle(ServerPlayer player, NinjaData ninjaData,
