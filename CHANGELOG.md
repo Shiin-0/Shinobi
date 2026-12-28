@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-## [1.3.0] - 2026-12-27
+## [1.3.0] - 2026-12-28
 
 ### Added
 - **Phase 1 — 5-Village Reputation System, Region Detection & Entry Banner (#82):**
@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Phase 5 — 3-Wave `DEFEND_VILLAGE` Event & Squad Sharing (#86):**
   - Added `NinjaMission.TargetType.DEFEND_VILLAGE` and `data/shinobi/missions/c_rank_village_defense.json` (C-Rank, `GENIN+`, `150` XP, `8× emerald` + `1× ichiraku_ramen`).
   - Added `VillageDefenseManager` with participant- and rank-scaled 3-wave raids (Wave 3: Rogue Captain or `JONIN+` Akatsuki vanguard), `ServerBossEvent` progress bar, `Glowing` hint on last 2 raiders, `18000t` village cooldown, `6000t` wave timeout, 15s out-of-range abort, anti-AFK contribution threshold (`>= 1` kill or `>= 20.0F` damage), `+65`/`+90` victory reputation, Sensei/guard/civilian coordination, `WorldProtectionHelper` raider anti-grief, `ServerSenseiActionPacket.Action.START_DEFENSE`, and a v1.5 `DefenseLeaderSpawnListener` hook.
+- **OP Level 2 Admin Utility Commands (#90):**
+  - Added `AdminUtilityCommandHandlers` providing `/shinobi nature <player> <get|set|reset> [element]`, `/shinobi contract <player> <get|set|reset> [ninken|toad|snake|slug]`, `/shinobi cooldown clear <player> [all|jutsu|mission|ambush|training]`, and `/shinobi defense <status|stop|clearcooldown> [village]`.
 
 ### Changed & Improved
 - **Phase 2 — Village NPC Visuals, Data-Driven Trades & Living Routines (#83):**
@@ -29,7 +31,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Phase 6 — Visual/Audio Polish, HUD Stacking & 8-Language Guide (#87):**
   - Added element-specific 12-particle synergy ring + `ShinobiSounds.SEAL_A` on Sensei synergy training, polished reputation tier-up / `HOSTILE` tier-down audio cues, and added boss-bar-aware stacking helpers in `ElementalComboHud` and `VillageEntryBannerHud`.
   - Updated `05-world-villages-bosses.md` and `07-tips-and-audio.md` across all 8 in-game guide locales (preserving 7 chapters with zero orphan `.md` files) plus `docs/guide/05-dunya-yapilar-ve-bosslar.md` and `docs/guide/06-komutlar-ayarlar-ve-sss.md`.
-  - Expanded all 8 language files to **`1214`-key parity** (`120` config keys) and `16` mission JSON definitions.
+  - Expanded all 8 language files to **`1231`-key parity** (`120` config keys) and `16` mission JSON definitions.
+- **`JutsuTab` Tree Zoom & Free 2D Pan (#91):**
+  - Added pure `JutsuTreeViewport` helper with cursor-anchored multiplicative scroll zoom (`×1.12`, `50%–165%`), free left-click-drag 2D pan (`5px` click-vs-drag threshold), 60px edge margins, and compact bottom-right `[- | 100% | +]` reset controls.
+
+### Fixed
+- **Leap & Kawarimi First-Person Orb (#89):** Removed stray `RasenganSphereModel` orb rendering for hand-seal rhythm in `FirstPersonJutsuRenderer`, normalized namespaced ability IDs in `HandSealRhythmProfile`, and guarded `hand_seal_spark` packets in `ServerAbilityActivatePacket`.
+- **`/shinobi` Command Audit (#90):** Added `RANK_SUGGESTIONS` and dynamic `MISSION_SUGGESTIONS` tab-completion, full cleanup in `/shinobi reset` (5-village reputation + S2C sync, Sensei training, ambush cooldown, clones, Hiraishin markers, full sync), `clanLocked` sync and equipped-slot cleanup on clan/jutsu lock, max chakra/stamina clamping, mission village source tracking, and `PvpDuelManager` dead/spectator + active village defense guards.
+- **Village Reputation Sync & NPC Interaction (#91):** Cleared active guard/Sensei aggro immediately when reputation becomes non-hostile (`VillageReputationService#clearVillageAggroForPlayer`), added `MAIN_HAND` guard + stale `tradingPlayer` cleanup + `SUCCESS_SERVER` return in `ShinobiVillagerEntity`, and restored `VillageAssigned` + region fallback in `VillageSenseiEntity`.
 
 ## [1.2.0] - 2026-12-27
 
