@@ -16,3 +16,8 @@
 ## Ritmo de Selos e Opções v1.2
 - Os jutsus tocam um **ritmo de selos** sem atraso (`seal_a`/`seal_b`/`seal_c`): 0 toques para mobilidade, 1 para dōjutsu/canal, 2 para padrão e 3 para Jonin–Kage.
 - **Novas Opções do Cliente:** `showElementalComboHud` (`true`) e `enableHandSealRhythm` (`true`).
+
+## Dicas de Reputação e Defesa (v1.3)
+- Alterne o banner de entrada com `showVillageEntryBanner` (padrão `true`) e acompanhe suas vilas em **ProfileTab**.
+- Treine jutsus no Sensei do mesmo elemento para ganhar **+25% de XP de maestria**.
+- Em estado **Hostil (`< 0`)**, derrote renegados/Akatsuki a até 32 blocos da vila para recuperar reputação.

@@ -227,11 +227,23 @@ public record ServerSenseiActionPacket(
         NinjaDataSyncManager.flushDirty(player, data);
 
         ServerLevel sl = player.level();
-        sl.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY() + 1.0D, player.getZ(),
-                14, 0.45D, 0.55D, 0.45D, 0.08D,
+        var particle = synergy ? switch (village) {
+            case KONOHA -> ParticleTypes.FLAME;
+            case SUNA -> ParticleTypes.CLOUD;
+            case KIRI -> ParticleTypes.SPLASH;
+            case KUMO -> ParticleTypes.ELECTRIC_SPARK;
+            case IWA -> ParticleTypes.CRIT;
+        } : ParticleTypes.ENCHANT;
+        sl.sendParticles(particle, player.getX(), player.getY() + 1.0D, player.getZ(),
+                synergy ? 12 : 10, 0.45D, 0.45D, 0.45D, 0.06D,
                 net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+        if (synergy) {
+            sl.playSound(null, player.blockPosition(),
+                    com.hamzazengin.shinobi.sounds.ShinobiSounds.SEAL_A.get(),
+                    SoundSource.PLAYERS, 0.65F, 1.15F);
+        }
         sl.playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
-                SoundSource.PLAYERS, 0.65F, synergy ? 1.35F : 1.15F);
+                SoundSource.PLAYERS, 0.6F, synergy ? 1.35F : 1.15F);
 
         sendRefresh(player, sensei, village, repScore,
                 synergy ? "shinobi.sensei.feedback.trained_synergy" : "shinobi.sensei.feedback.trained", false);

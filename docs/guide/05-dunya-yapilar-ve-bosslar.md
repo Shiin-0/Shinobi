@@ -66,3 +66,24 @@ Yapıları kolayca bulmak için **Şinobi İzci Parşömeni** (*Shinobi Tracker 
 ---
 
 **Önceki Bölüm:** [← 4. Eşyalar, Silahlar, Zırhlar ve Tarifler](04-esya-silah-zirh-ve-tarifler.md) | **Sonraki Bölüm:** [6. Komutlar, Ayarlar ve SSS →](06-komutlar-ayarlar-ve-sss.md)
+
+
+## Yaşayan Köyler Sistemleri (`v1.3`)
+
+### Köy İtibarı (`-100..+1000`)
+| Kademe | Puan | Etki |
+| --- | --- | --- |
+| **Hostile (Düşman)** | `-100..-1` | Ticaret ve Sensei kapalı, köy muhafızları savunmaya geçer |
+| **Outsider (Yabancı)** | `0..99` | Standart köylü ticareti (`%0` indirim) |
+| **Ally (Müttefik)** | `100..299` | Sensei ustalık antrenmanı ve `DEFEND_VILLAGE` açılır |
+| **Honored (Onurlu)** | `300..599` | Köylü/Sensei takaslarında `-%10` zümrüt indirimi |
+| **Hero (Kahraman)** | `600..1000` | Köylü/Sensei takaslarında `-%20` zümrüt indirimi |
+
+### Köy NPC'leri, Sensei ve `SenseiScreen`
+- Köylüler **SUPPLIER**, **ARTISAN** ve **CIVILIAN** rollerinde JSON veri güdümlü (`data/shinobi/villager_trades/`) takas yapar.
+- Muhafızlar **CHUNIN** ve **JONIN** rütbelerinde kendi köy elementleriyle savaşır ve köy bloklarına zarar vermez.
+- Her köyün `MissionBoardBlock` yanında bir **`VillageSenseiEntity`** bulunur. Özel **`SenseiScreen`** üzerinden itibar kademeli tedarik alabilir ve oyun günü başına en fazla **2 kez** ustalık antrenmanı yapabilirsiniz (**Konoha=Ateş, Suna=Rüzgar, Kiri=Su, Kumo=Yıldırım, Iwa=Toprak** için **+%25 element sinerjisi**).
+
+### 3 Dalgalı Köy Savunması (`DEFEND_VILLAGE`)
+- `GENIN+` rütbe ve `ALLY+` itibar ile köy içinde `c_rank_village_defense` görevini kabul ederek (veya `SenseiScreen` içindeki **Köyü Savun** düğmesiyle) başlatılır.
+- Katılımcı sayısı ve rütbeye göre ölçeklenen 3 dalga (Dalga 3: Rogue Kaptanı veya `JONIN+` için Akatsuki öncüsü), `ServerBossEvent` ilerleme çubuğu, aktif katkı şartı (`>= 1` öldürme veya `>= 20` hasar), squad paylaşımı ve **15 dk köy bekleme süresi** içerir.

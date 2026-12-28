@@ -86,3 +86,11 @@ Varsayılan olarak `autoHideHud` **kapalıdır (`false`)**. Bu seçeneği istemc
 ## v1.2 İstemci Ayarları
 - `showElementalComboHud` (varsayılan: `true`): Element komboları tetiklendiğinde üst-orta kompakt bildirim kartını gösterir.
 - `enableHandSealRhythm` (varsayılan: `true`): El mührü ritmiyle senkronize tepkisel birinci şahıs chakra nabzını gösterir.
+
+
+## Yaşayan Köyler (`v1.3`) Komutları, Ayarları ve SSS
+
+- **OP Seviye 2 Komut:** `/shinobi reputation <player> <village> <get|set|add> [amount]` — belirtilen oyuncunun 5 Büyük Shinobi Köyü itibar puanını (`-100..+1000`) görüntüler veya değiştirir.
+- **İstemci Ayarı:** `showVillageEntryBanner` (varsayılan `true`) — köye girildiğinde üst-orta alanda görünen minimalist köy giriş bildirimini açıp kapatır.
+- **SSS — Eski dünyalarda Sensei neden görünmüyor?** Eski kayıtlarda üretilmiş bir Shinobi köyündeki `MissionBoardBlock` ile etkileşime geçtiğinizde (yakında baskın yoksa) `VillageSenseiAnchorHelper` meydanda otomatik olarak 1 adet Sensei oluşturur.
+- **SSS — `Hostile` (`< 0`) itibarından nasıl çıkılır?** İlgili köyün 32 blok çevresinde `RogueNinjaEntity` veya `AkatsukiNinjaEntity` yenerek itibarınızı tekrar `0` (`Outsider`) ve üstüne çıkarabilirsiniz.

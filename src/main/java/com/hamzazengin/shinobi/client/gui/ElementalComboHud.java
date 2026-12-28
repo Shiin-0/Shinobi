@@ -101,6 +101,15 @@ public final class ElementalComboHud {
         startedAtMs = 0L;
     }
 
+    public static final int BOSS_BAR_STEP_Y = 19;
+    public static final int MAX_STACKED_BOSS_BARS = 3;
+
+    public static int computeComboY(int bossBarCount, boolean mobHudTopCenter) {
+        int clampedBars = Math.max(0, Math.min(MAX_STACKED_BOSS_BARS, bossBarCount));
+        int baseY = (mobHudTopCenter ? 50 : 18) + (clampedBars * BOSS_BAR_STEP_Y);
+        return baseY;
+    }
+
     public static void render(GuiGraphicsExtractor guiGraphics) {
         if (guiGraphics == null || !ShinobiConfig.showElementalComboHud || currentCombo == null) {
             return;
@@ -139,9 +148,9 @@ public final class ElementalComboHud {
         }
         int cardW = font.width(text) + padX * 2 + accentW + 2;
         int x = (screenW - cardW) / 2;
-        int y = (ShinobiConfig.mobHealthHudEnabled && ShinobiConfig.mobHealthHudPosition == ShinobiConfig.MobHudPosition.TOP_CENTER)
-                ? 50
-                : 18;
+        boolean mobHudTopCenter = ShinobiConfig.mobHealthHudEnabled
+                && ShinobiConfig.mobHealthHudPosition == ShinobiConfig.MobHudPosition.TOP_CENTER;
+        int y = computeComboY(0, mobHudTopCenter);
 
         int bgAlpha = Mth.clamp(Math.round(alpha * 0xCC), 0, 255);
         int borderAlpha = Mth.clamp(Math.round(alpha * 0xFF), 0, 255);
