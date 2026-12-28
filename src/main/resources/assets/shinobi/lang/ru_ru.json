@@ -1212,5 +1212,22 @@
   "shinobi.village_defense.fail.reputation_too_low": "Требуется репутация не ниже Союзника.",
   "shinobi.village_defense.fail.already_active": "В этой деревне уже идёт оборона.",
   "shinobi.village_defense.fail.cooldown": "Оборона на перезарядке (осталось %sс).",
-  "shinobi.village_defense.fail.server_cap": "Достигнут лимит одновременных оборон."
+  "shinobi.village_defense.fail.server_cap": "Достигнут лимит одновременных оборон.",
+  "shinobi.command.nature.none": "У %s нет стихии чакры.",
+  "shinobi.command.nature.get": "Стихия %s: %s (изучена: %s)",
+  "shinobi.command.nature.set": "Стихия %s установлена: %s.",
+  "shinobi.command.nature.reset": "Стихия %s сброшена.",
+  "shinobi.command.nature.invalid": "Неверная стихия: %s.",
+  "shinobi.command.contract.get": "Контракт призыва %s: %s",
+  "shinobi.command.contract.set": "Контракт %s установлен: %s.",
+  "shinobi.command.contract.reset": "Контракт %s сброшен (ninken).",
+  "shinobi.command.contract.invalid": "Неверный контракт: %s.",
+  "shinobi.command.cooldown.cleared": "Перезарядки (%s) очищены для %s.",
+  "shinobi.command.cooldown.invalid": "Неверная область: %s.",
+  "shinobi.command.defense.status_none": "Нет активных оборон деревни.",
+  "shinobi.command.defense.status_entry": "[%s] Волна %s/%s — Враги: %s, Участники: %s",
+  "shinobi.command.defense.stopped": "Остановлено оборон: %s.",
+  "shinobi.command.defense.cooldown_cleared": "Перезарядка очищена для %s деревень.",
+  "shinobi.duel.invalid_state": "Нельзя начать дуэль мёртвым или в режиме наблюдателя.",
+  "shinobi.duel.blocked_defense": "Нельзя начать дуэль во время обороны деревни."
 }

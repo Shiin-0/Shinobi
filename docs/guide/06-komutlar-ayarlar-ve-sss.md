@@ -94,3 +94,10 @@ Varsayılan olarak `autoHideHud` **kapalıdır (`false`)**. Bu seçeneği istemc
 - **İstemci Ayarı:** `showVillageEntryBanner` (varsayılan `true`) — köye girildiğinde üst-orta alanda görünen minimalist köy giriş bildirimini açıp kapatır.
 - **SSS — Eski dünyalarda Sensei neden görünmüyor?** Eski kayıtlarda üretilmiş bir Shinobi köyündeki `MissionBoardBlock` ile etkileşime geçtiğinizde (yakında baskın yoksa) `VillageSenseiAnchorHelper` meydanda otomatik olarak 1 adet Sensei oluşturur.
 - **SSS — `Hostile` (`< 0`) itibarından nasıl çıkılır?** İlgili köyün 32 blok çevresinde `RogueNinjaEntity` veya `AkatsukiNinjaEntity` yenerek itibarınızı tekrar `0` (`Outsider`) ve üstüne çıkarabilirsiniz.
+
+
+### Ek OP Seviye 2 Yönetim Komutları
+- `/shinobi nature <player> <get|set|reset> [fire|water|earth|wind|lightning]` — oyuncunun çakra doğasını ve keşfedilme durumunu görüntüler, ayarlar veya sıfırlar.
+- `/shinobi contract <player> <get|set|reset> [ninken|toad|snake|slug]` — oyuncunun çağırma sözleşmesini görüntüler, ayarlar veya varsayılana (`ninken`) sıfırlar.
+- `/shinobi cooldown clear <player> [all|jutsu|mission|ambush|training]` — belirtilen (veya tüm) bekleme sürelerini temizler.
+- `/shinobi defense <status|stop|clearcooldown> [konoha|suna|kiri|kumo|iwa]` — aktif Köy Savunmalarını listeler, durdurur veya 15 dk bekleme süresini sıfırlar.

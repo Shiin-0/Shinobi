@@ -1212,5 +1212,22 @@
   "shinobi.village_defense.fail.reputation_too_low": "Necesitas al menos rango de Aliado en esta aldea.",
   "shinobi.village_defense.fail.already_active": "Ya hay una defensa activa en esta aldea.",
   "shinobi.village_defense.fail.cooldown": "La defensa está en recarga (%ss restantes).",
-  "shinobi.village_defense.fail.server_cap": "Límite de defensas simultáneas alcanzado."
+  "shinobi.village_defense.fail.server_cap": "Límite de defensas simultáneas alcanzado.",
+  "shinobi.command.nature.none": "%s no tiene naturaleza de chakra.",
+  "shinobi.command.nature.get": "Naturaleza de %s: %s (descubierta: %s)",
+  "shinobi.command.nature.set": "Naturaleza de %s cambiada a %s.",
+  "shinobi.command.nature.reset": "Naturaleza de %s restablecida.",
+  "shinobi.command.nature.invalid": "Naturaleza no válida: %s.",
+  "shinobi.command.contract.get": "Contrato de invocación de %s: %s",
+  "shinobi.command.contract.set": "Contrato de %s cambiado a %s.",
+  "shinobi.command.contract.reset": "Contrato de %s restablecido (ninken).",
+  "shinobi.command.contract.invalid": "Contrato no válido: %s.",
+  "shinobi.command.cooldown.cleared": "Recargas (%s) limpiadas para %s.",
+  "shinobi.command.cooldown.invalid": "Alcance no válido: %s.",
+  "shinobi.command.defense.status_none": "No hay defensas de aldea activas.",
+  "shinobi.command.defense.status_entry": "[%s] Oleada %s/%s — Atacantes: %s, Participantes: %s",
+  "shinobi.command.defense.stopped": "Se detuvieron %s defensa(s) de aldea.",
+  "shinobi.command.defense.cooldown_cleared": "Recarga limpiada para %s aldea(s).",
+  "shinobi.duel.invalid_state": "No puedes iniciar o aceptar duelos muerto o en espectador.",
+  "shinobi.duel.blocked_defense": "No puedes iniciar o aceptar duelos durante una defensa."
 }

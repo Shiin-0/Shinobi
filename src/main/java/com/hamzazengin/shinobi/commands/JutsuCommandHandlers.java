@@ -153,13 +153,21 @@ final class JutsuCommandHandlers {
 
     static void deactivateLockedToggles(ServerPlayer player, NinjaData data) {
         var toggleData = data.getToggleAbilityData();
-        if (toggleData == null) {
-            return;
+        if (toggleData != null) {
+            for (Identifier activeId : toggleData.getAbilitiesSnapshot()) {
+                Ability activeAbility = ShinobiAbilities.getAbility(activeId);
+                if (activeAbility != null && !data.isAbilityUnlocked(activeAbility)) {
+                    toggleData.removeAbilityEnded(player, data, activeAbility);
+                }
+            }
         }
-        for (Identifier activeId : toggleData.getAbilitiesSnapshot()) {
-            Ability activeAbility = ShinobiAbilities.getAbility(activeId);
-            if (activeAbility != null && !data.isAbilityUnlocked(activeAbility)) {
-                toggleData.removeAbilityEnded(player, data, activeAbility);
+        for (int slot = 0; slot < com.hamzazengin.shinobi.capabilities.INinjaData.MAX_JUTSU_SLOTS; slot++) {
+            Identifier equippedId = data.getEquippedJutsu(slot);
+            if (equippedId != null) {
+                Ability equipped = ShinobiAbilities.getAbility(equippedId);
+                if (equipped == null || !data.isAbilityUnlocked(equipped)) {
+                    data.setEquippedJutsu(slot, null);
+                }
             }
         }
     }

@@ -1212,5 +1212,22 @@
   "shinobi.village_defense.fail.reputation_too_low": "Du benötigst mindestens den Ruf Verbündeter.",
   "shinobi.village_defense.fail.already_active": "In diesem Dorf läuft bereits eine Verteidigung.",
   "shinobi.village_defense.fail.cooldown": "Dorfverteidigung noch auf Abklingzeit (%ss).",
-  "shinobi.village_defense.fail.server_cap": "Maximale gleichzeitige Dorfverteidigungen erreicht."
+  "shinobi.village_defense.fail.server_cap": "Maximale gleichzeitige Dorfverteidigungen erreicht.",
+  "shinobi.command.nature.none": "%s hat keine Chakra-Natur.",
+  "shinobi.command.nature.get": "Chakra-Natur von %s: %s (entdeckt: %s)",
+  "shinobi.command.nature.set": "Chakra-Natur von %s auf %s gesetzt.",
+  "shinobi.command.nature.reset": "Chakra-Natur von %s zurückgesetzt.",
+  "shinobi.command.nature.invalid": "Ungültige Chakra-Natur: %s.",
+  "shinobi.command.contract.get": "Beschwörungsvertrag von %s: %s",
+  "shinobi.command.contract.set": "Beschwörungsvertrag von %s auf %s gesetzt.",
+  "shinobi.command.contract.reset": "Beschwörungsvertrag von %s zurückgesetzt (ninken).",
+  "shinobi.command.contract.invalid": "Ungültiger Beschwörungsvertrag: %s.",
+  "shinobi.command.cooldown.cleared": "Abklingzeiten (%s) für %s gelöscht.",
+  "shinobi.command.cooldown.invalid": "Ungültiger Bereich: %s.",
+  "shinobi.command.defense.status_none": "Keine aktiven Dorfverteidigungen.",
+  "shinobi.command.defense.status_entry": "[%s] Welle %s/%s — Angreifer: %s, Teilnehmer: %s",
+  "shinobi.command.defense.stopped": "%s Dorfverteidigung(en) gestoppt.",
+  "shinobi.command.defense.cooldown_cleared": "Abklingzeit für %s Dorf/Dörfer gelöscht.",
+  "shinobi.duel.invalid_state": "Duell tot oder im Zuschauermodus nicht möglich.",
+  "shinobi.duel.blocked_defense": "Duell während aktiver Dorfverteidigung nicht möglich."
 }

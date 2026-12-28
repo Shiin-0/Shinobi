@@ -1212,5 +1212,22 @@
   "shinobi.village_defense.fail.reputation_too_low": "Requer reputação mínima de Aliado nesta vila.",
   "shinobi.village_defense.fail.already_active": "Já há uma defesa ativa nesta vila.",
   "shinobi.village_defense.fail.cooldown": "Defesa em recarga (%ss restantes).",
-  "shinobi.village_defense.fail.server_cap": "Limite de defesas simultâneas atingido."
+  "shinobi.village_defense.fail.server_cap": "Limite de defesas simultâneas atingido.",
+  "shinobi.command.nature.none": "%s não possui natureza de chakra.",
+  "shinobi.command.nature.get": "Natureza de %s: %s (descoberta: %s)",
+  "shinobi.command.nature.set": "Natureza de %s definida para %s.",
+  "shinobi.command.nature.reset": "Natureza de %s redefinida.",
+  "shinobi.command.nature.invalid": "Natureza inválida: %s.",
+  "shinobi.command.contract.get": "Contrato de invocação de %s: %s",
+  "shinobi.command.contract.set": "Contrato de %s definido para %s.",
+  "shinobi.command.contract.reset": "Contrato de %s redefinido (ninken).",
+  "shinobi.command.contract.invalid": "Contrato inválido: %s.",
+  "shinobi.command.cooldown.cleared": "Recargas (%s) limpas para %s.",
+  "shinobi.command.cooldown.invalid": "Escopo inválido: %s.",
+  "shinobi.command.defense.status_none": "Nenhuma defesa de vila ativa.",
+  "shinobi.command.defense.status_entry": "[%s] Onda %s/%s — Invasores: %s, Participantes: %s",
+  "shinobi.command.defense.stopped": "%s defesa(s) de vila parada(s).",
+  "shinobi.command.defense.cooldown_cleared": "Recarga limpa para %s vila(s).",
+  "shinobi.duel.invalid_state": "Não é possível iniciar ou aceitar duelo morto ou espectador.",
+  "shinobi.duel.blocked_defense": "Não é possível iniciar ou aceitar duelo durante defesa da vila."
 }
