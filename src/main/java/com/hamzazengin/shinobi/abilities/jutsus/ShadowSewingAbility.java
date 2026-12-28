@@ -183,8 +183,8 @@ public class ShadowSewingAbility extends Ability implements Ability.Cooldown {
                     .withStyle(ChatFormatting.DARK_GRAY));
             // Refund chakra and reset cooldown when no target is in range.
             if (ninjaData != null && !player.getAbilities().instabuild) {
-                ninjaData.addChakra(this.getChakraCost(ninjaData));
-                ninjaData.setCooldown(this.getRegistryName(), 0);
+                ninjaData.addChakra(this.getChakraCost());
+                ninjaData.getCooldownEvents().remove(this.getTranslationKey());
             }
             return;
         }

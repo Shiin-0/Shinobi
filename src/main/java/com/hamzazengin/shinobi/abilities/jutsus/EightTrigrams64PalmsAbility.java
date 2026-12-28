@@ -78,6 +78,30 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
     private static final DustParticleOptions BAGUA_WHITE = new DustParticleOptions(0xFFE8FFFF, 1.15F);
 
     private static final List<ActivePalmsSequence> ACTIVE_SEQUENCES = new ArrayList<>();
+    private static final java.lang.reflect.Field INVULNERABLE_TIME_FIELD = resolveInvulnerableTimeField();
+
+    @Nullable
+    private static java.lang.reflect.Field resolveInvulnerableTimeField() {
+        try {
+            java.lang.reflect.Field field = net.minecraft.world.entity.Entity.class.getDeclaredField("invulnerableTime");
+            field.setAccessible(true);
+            return field;
+        } catch (ReflectiveOperationException e) {
+            ShinobiMod.LOGGER.warn("Could not access Entity.invulnerableTime for 64 Palms multi-hit reset", e);
+            return null;
+        }
+    }
+
+    private static void resetInvulnerableTime(LivingEntity target) {
+        if (INVULNERABLE_TIME_FIELD == null) {
+            return;
+        }
+        try {
+            INVULNERABLE_TIME_FIELD.setInt(target, 0);
+        } catch (IllegalAccessException e) {
+            ShinobiMod.LOGGER.debug("Failed to reset invulnerableTime on {}", target.getName().getString(), e);
+        }
+    }
 
     private static final class ActivePalmsSequence {
         final UUID casterUuid;
@@ -254,7 +278,7 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
 
         for (LivingEntity target : targets) {
             // Clear i-frames between waves so no Gentle Fist strike is swallowed.
-            target.invulnerableTime = 0;
+            resetInvulnerableTime(target);
 
             target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(caster, caster), waveDamage);
 
