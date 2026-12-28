@@ -1229,5 +1229,13 @@
   "shinobi.command.defense.stopped": "%s defesa(s) de vila parada(s).",
   "shinobi.command.defense.cooldown_cleared": "Recarga limpa para %s vila(s).",
   "shinobi.duel.invalid_state": "Não é possível iniciar ou aceitar duelo morto ou espectador.",
-  "shinobi.duel.blocked_defense": "Não é possível iniciar ou aceitar duelo durante defesa da vila."
+  "shinobi.duel.blocked_defense": "Não é possível iniciar ou aceitar duelo durante defesa da vila.",
+  "shinobi:eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "shinobi:shadow_sewing": "Kage Nui",
+  "jutsu.shinobi.eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "jutsu.shinobi.shadow_sewing": "Kage Nui",
+  "shinobi.subtitle.eight_trigrams_64_palms": "Sessenta e quatro palmas atingem o selo Bagua",
+  "shinobi.subtitle.shadow_sewing": "Agulhas de sombra perfuram o chão",
+  "jutsu.shadow_sewing.no_targets": "Nenhum inimigo no alcance da sombra!",
+  "jutsu.shadow_sewing.combo": "Finalização Costura das Sombras! (x1.3)"
 }

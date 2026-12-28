@@ -45,7 +45,8 @@ public final class HandSealRhythmProfile {
             "rasenshuriken", "kirin", "amaterasu", "tsukuyomi",
             "susanoo_ribcage", "armored_susanoo", "rinnegan", "shinra_tensei",
             "deep_forest_emergence", "summoning", "hiraishin_level_two",
-            "byakugo_seal", "eight_gates_death"
+            "byakugo_seal", "eight_gates_death",
+            "eight_trigrams_64_palms", "shadow_sewing"
     );
 
     private HandSealRhythmProfile() {

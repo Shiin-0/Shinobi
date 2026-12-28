@@ -393,7 +393,7 @@ public class ShinobiRenderEvents {
         event.registerLayerDefinition(WATER_WALL_LAYER, WaterWallModel::createLayer);
         event.registerLayerDefinition(CHAKRA_SCALPEL_LAYER, ChakraScalpelModel::createLayer);
 
-        // External Model Layer Locations (14)
+        // External Model Layer Locations (16)
         event.registerLayerDefinition(ArmoredSusanooModel.LAYER_LOCATION, ArmoredSusanooModel::createBodyLayer);
         event.registerLayerDefinition(ToadSageBossModel.LAYER_LOCATION, ToadSageBossModel::createBodyLayer);
         event.registerLayerDefinition(ToadSummonModel.LAYER_LOCATION, ToadSummonModel::createBodyLayer);
@@ -408,6 +408,10 @@ public class ShinobiRenderEvents {
         event.registerLayerDefinition(HiraishinSlashModel.LAYER_LOCATION, HiraishinSlashModel::createLayer);
         event.registerLayerDefinition(ShinraTenseiModel.LAYER_LOCATION, ShinraTenseiModel::createLayer);
         event.registerLayerDefinition(SusanooSlashModel.LAYER_LOCATION, SusanooSlashModel::createLayer);
+        event.registerLayerDefinition(com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel.LAYER_LOCATION,
+                com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel::createLayer);
+        event.registerLayerDefinition(com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.LAYER_LOCATION,
+                com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel::createLayer);
     }
 
     @SubscribeEvent

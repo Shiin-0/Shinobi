@@ -48,6 +48,8 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
     public static final Identifier TEX_HIRAISHIN_SLASH = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/hiraishin_slash.png");
     public static final Identifier TEX_SHINRA_TENSEI = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/shinra_tensei.png");
     public static final Identifier TEX_SUSANOO_SLASH = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/susanoo_slash.png");
+    public static final Identifier TEX_BAGUA_64_PALMS = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/eight_trigrams_bagua.png");
+    public static final Identifier TEX_SHADOW_SEWING = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/shadow_sewing_needle.png");
 
     private final KirinDragonModel kirinModel;
     private final WoodPrisonModel woodModel;
@@ -70,6 +72,8 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
     private final HiraishinSlashModel hiraishinSlashModel;
     private final ShinraTenseiModel shinraTenseiModel;
     private final SusanooSlashModel susanooSlashModel;
+    private final EightTrigrams64PalmsModel eightTrigrams64PalmsModel;
+    private final ShadowSewingModel shadowSewingModel;
 
     public static class VisualEffectRenderState extends EntityRenderState {
         public int visualType;
@@ -77,6 +81,10 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         public float age;
         public float progress;
         public float visualScale = 1.0F;
+        public double dxOrigin;
+        public double dyOrigin;
+        public double dzOrigin;
+        public boolean hasOriginOffset;
     }
 
     public JutsuVisualEffectRenderer(EntityRendererProvider.Context ctx) {
@@ -102,6 +110,8 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         this.hiraishinSlashModel = new HiraishinSlashModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.HiraishinSlashModel.LAYER_LOCATION));
         this.shinraTenseiModel = new ShinraTenseiModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.ShinraTenseiModel.LAYER_LOCATION));
         this.susanooSlashModel = new SusanooSlashModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.SusanooSlashModel.LAYER_LOCATION));
+        this.eightTrigrams64PalmsModel = new EightTrigrams64PalmsModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel.LAYER_LOCATION));
+        this.shadowSewingModel = new ShadowSewingModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.LAYER_LOCATION));
     }
 
     @Override
@@ -119,6 +129,15 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         state.age = age;
         state.progress = Mth.clamp(age / maxLife, 0.0F, 1.0F);
         state.visualScale = entity.getVisualScale();
+        var origin = entity.getOriginPos();
+        if (state.visualType == JutsuVisualEffectEntity.TYPE_SHADOW_SEWING && origin.lengthSqr() > 1.0E-4D) {
+            state.dxOrigin = origin.x - entity.getX();
+            state.dyOrigin = origin.y - entity.getY();
+            state.dzOrigin = origin.z - entity.getZ();
+            state.hasOriginOffset = true;
+        } else {
+            state.hasOriginOffset = false;
+        }
     }
 
     @Override
@@ -322,11 +341,116 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     int glowColor = ColorUtil.argb(0.54F * fadeOut, 0.95F, 0.25F, 0.55F);
                     submitNodeCollector.submitModel(this.susanooSlashModel, visualState, poseStack, eyesType, fullBright, OverlayTexture.NO_OVERLAY, glowColor, null, state.outlineColor);
                 }
+                case JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS -> {
+                    float openT = Mth.clamp(state.age / 3.0F, 0.0F, 1.0F);
+                    float easeOpen = 1.0F - (1.0F - openT) * (1.0F - openT) * (1.0F - openT);
+                    float pulse = com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel.computeWavePulse(state.age);
+                    float radius = 6.5F * easeOpen;
+
+                    // Crisp 256x256 ground Bagua seal disc (z-fighting offset y + 0.04)
+                    poseStack.pushPose();
+                    poseStack.translate(0.0D, 0.04D, 0.0D);
+                    poseStack.rotateDegrees(Axis.YP, state.age * 4.8F);
+                    float discAlpha = Mth.clamp((0.88F + pulse * 0.12F) * fadeOut, 0.0F, 1.0F);
+                    float glowAlpha = Mth.clamp((0.46F + pulse * 0.34F) * fadeOut, 0.0F, 1.0F);
+                    RenderType baguaTranslucent = RenderTypes.entityTranslucent(TEX_BAGUA_64_PALMS);
+                    submitNodeCollector.submitCustomGeometry(poseStack, baguaTranslucent, (pose, vc) ->
+                            renderFlatGroundDisc(pose, vc, radius, fullBright, OverlayTexture.NO_OVERLAY,
+                                    0.91F, 1.0F, 1.0F, discAlpha));
+                    submitNodeCollector.order(1).submitCustomGeometry(poseStack, eyesType, (pose, vc) ->
+                            renderFlatGroundDisc(pose, vc, radius * 1.015F, fullBright, OverlayTexture.NO_OVERLAY,
+                                    0.37F, 0.91F, 1.0F, glowAlpha));
+                    poseStack.popPose();
+
+                    // Multi-layered 3D counter-rotating rings, core seal, shockwave rings & 8 pillar spokes
+                    RenderMathUtil.scaleEntityModel(poseStack, 2.15F);
+                    int ringColor = ColorUtil.argb(0.86F * fadeOut, 0.92F, 1.0F, 1.0F);
+                    submitNodeCollector.submitModel(this.eightTrigrams64PalmsModel, visualState, poseStack, renderType, fullBright, OverlayTexture.NO_OVERLAY, ringColor, null, state.outlineColor);
+                    int ringGlow = ColorUtil.argb((0.42F + pulse * 0.30F) * fadeOut, 0.36F, 0.91F, 1.0F);
+                    submitNodeCollector.order(1).submitModel(this.eightTrigrams64PalmsModel, visualState, poseStack, eyesType, fullBright, OverlayTexture.NO_OVERLAY, ringGlow, null, state.outlineColor);
+                }
+                case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING -> {
+                    float ext = com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.computeSpearExtension(state.progress);
+
+                    // Dynamic ground shadow ribbon connecting caster origin -> target XYZ
+                    if (state.hasOriginOffset && ext > 0.02F) {
+                        poseStack.pushPose();
+                        // Undo entity yaw rotation so world-space offset lines up accurately.
+                        poseStack.rotateDegrees(Axis.YP, -(180.0F - state.effectYaw));
+                        double dx = state.dxOrigin;
+                        double dy = state.dyOrigin + 0.05D;
+                        double dz = state.dzOrigin;
+                        double horizLen = Math.hypot(dx, dz);
+                        if (horizLen > 0.15D) {
+                            float ribbonAlpha = Mth.clamp(0.92F * fadeOut, 0.0F, 1.0F);
+                            RenderType shadowType = RenderTypes.entityTranslucent(TEX_SHADOW_SEWING);
+                            submitNodeCollector.submitCustomGeometry(poseStack, shadowType, (pose, vc) ->
+                                    renderShadowRibbon(pose, vc, (float) dx, (float) dy, (float) dz, ext,
+                                            fullBright, OverlayTexture.NO_OVERLAY, ribbonAlpha));
+                        }
+                        poseStack.popPose();
+                    }
+
+                    // Multi-faceted 3D piercing shadow spear cluster + lock ring at target
+                    RenderMathUtil.scaleEntityModel(poseStack, 1.25F);
+                    int coreColor = ColorUtil.argb(0.96F * fadeOut, 1.0F, 1.0F, 1.0F);
+                    submitNodeCollector.submitModel(this.shadowSewingModel, visualState, poseStack, renderType, solidLight, OverlayTexture.NO_OVERLAY, coreColor, null, state.outlineColor);
+                    int indigoRim = ColorUtil.argb(0.42F * fadeOut, 0.49F, 0.30F, 1.0F);
+                    submitNodeCollector.order(1).submitModel(this.shadowSewingModel, visualState, poseStack, eyesType, fullBright, OverlayTexture.NO_OVERLAY, indigoRim, null, state.outlineColor);
+                }
             }
         } finally {
             poseStack.popPose();
         }
         super.submit(state, poseStack, submitNodeCollector, cameraRenderState);
+    }
+
+    private static void renderFlatGroundDisc(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer vc,
+                                             float radius, int light, int overlay,
+                                             float r, float g, float b, float a) {
+        vc.addVertex(pose, -radius, 0.0F, -radius).setColor(r, g, b, a).setUv(0.0F, 0.0F).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        vc.addVertex(pose, -radius, 0.0F, radius).setColor(r, g, b, a).setUv(0.0F, 1.0F).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        vc.addVertex(pose, radius, 0.0F, radius).setColor(r, g, b, a).setUv(1.0F, 1.0F).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        vc.addVertex(pose, radius, 0.0F, -radius).setColor(r, g, b, a).setUv(1.0F, 0.0F).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+    }
+
+    private static void renderShadowRibbon(PoseStack.Pose pose, com.mojang.blaze3d.vertex.VertexConsumer vc,
+                                           float ox, float oy, float oz, float ext,
+                                           int light, int overlay, float alpha) {
+        float ex = ox * (1.0F - ext);
+        float ey = oy * (1.0F - ext) + 0.04F;
+        float ez = oz * (1.0F - ext);
+        float vx = ex - ox;
+        float vz = ez - oz;
+        float len = (float) Math.hypot(vx, vz);
+        if (len < 0.05F) {
+            return;
+        }
+        float nx = (-vz / len) * 0.19F;
+        float nz = (vx / len) * 0.19F;
+        float nxTip = nx * 0.45F;
+        float nzTip = nz * 0.45F;
+
+        int segments = 6;
+        for (int i = 0; i < segments; i++) {
+            float t0 = i / (float) segments;
+            float t1 = (i + 1) / (float) segments;
+            float x0 = Mth.lerp(t0, ox, ex);
+            float y0 = Mth.lerp(t0, oy, ey) + 0.05F + Mth.sin(t0 * (float) Math.PI) * 0.12F;
+            float z0 = Mth.lerp(t0, oz, ez);
+            float x1 = Mth.lerp(t1, ox, ex);
+            float y1 = Mth.lerp(t1, oy, ey) + 0.05F + Mth.sin(t1 * (float) Math.PI) * 0.12F;
+            float z1 = Mth.lerp(t1, oz, ez);
+            float wx0 = Mth.lerp(t0, nx, nxTip);
+            float wz0 = Mth.lerp(t0, nz, nzTip);
+            float wx1 = Mth.lerp(t1, nx, nxTip);
+            float wz1 = Mth.lerp(t1, nz, nzTip);
+
+            vc.addVertex(pose, x0 - wx0, y0, z0 - wz0).setColor(1.0F, 1.0F, 1.0F, alpha).setUv(0.0F, t0).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+            vc.addVertex(pose, x1 - wx1, y1, z1 - wz1).setColor(1.0F, 1.0F, 1.0F, alpha).setUv(0.0F, t1).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+            vc.addVertex(pose, x1 + wx1, y1, z1 + wz1).setColor(1.0F, 1.0F, 1.0F, alpha).setUv(1.0F, t1).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+            vc.addVertex(pose, x0 + wx0, y0, z0 + wz0).setColor(1.0F, 1.0F, 1.0F, alpha).setUv(1.0F, t0).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
+        }
     }
 
     @Override
@@ -342,7 +466,8 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                 || type == JutsuVisualEffectEntity.TYPE_CHAKRA_TRANSFER
                 || type == JutsuVisualEffectEntity.TYPE_HIRAISHIN_SLASH
                 || type == JutsuVisualEffectEntity.TYPE_SHINRA_TENSEI
-                || type == JutsuVisualEffectEntity.TYPE_SUSANOO_SLASH) {
+                || type == JutsuVisualEffectEntity.TYPE_SUSANOO_SLASH
+                || type == JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS) {
             return 15;
         }
         return super.getBlockLightLevel(entity, pos);
@@ -371,6 +496,8 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
             case JutsuVisualEffectEntity.TYPE_HIRAISHIN_SLASH -> TEX_HIRAISHIN_SLASH;
             case JutsuVisualEffectEntity.TYPE_SHINRA_TENSEI -> TEX_SHINRA_TENSEI;
             case JutsuVisualEffectEntity.TYPE_SUSANOO_SLASH -> TEX_SUSANOO_SLASH;
+            case JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS -> TEX_BAGUA_64_PALMS;
+            case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING -> TEX_SHADOW_SEWING;
             default -> TEX_RASENGAN;
         };
     }

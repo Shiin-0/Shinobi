@@ -16,6 +16,7 @@ import com.hamzazengin.shinobi.abilities.jutsus.DeepForestEmergenceAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.DigitalShrapnelAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.EarthDragonBulletAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.EightGatesAbility;
+import com.hamzazengin.shinobi.abilities.jutsus.EightTrigrams64PalmsAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.EighthGateOfDeathAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.FireballJutsuAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.HakkeKaitenAbility;
@@ -33,6 +34,7 @@ import com.hamzazengin.shinobi.abilities.jutsus.RinneganAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.SageModeAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.ShadowCloneAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.ShadowPossessionAbility;
+import com.hamzazengin.shinobi.abilities.jutsus.ShadowSewingAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.ShadowStrangleAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.SharinganAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.ShinraTenseiAbility;
@@ -72,7 +74,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Central NeoForge {@link DeferredRegister} for all 48 Shinobi abilities,
+ * Central NeoForge {@link DeferredRegister} for all 50 Shinobi abilities,
  * O(1) ID lookup cache, client-to-server ability packet bridge, and player dōjutsu cycling.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
@@ -169,11 +171,15 @@ public class ShinobiAbilities {
     public static final DeferredHolder<Ability, SageModeAbility> SAGE_MODE =
             ABILITY.register("sage_mode", SageModeAbility::new);
 
-    // --- Clan / ANBU / Kage Jutsus (10) ---
+    // --- Clan / ANBU / Kage Jutsus (12) ---
     public static final DeferredHolder<Ability, HakkeKaitenAbility> HAKKE_KAITEN =
             ABILITY.register("hakke_kaiten", HakkeKaitenAbility::new);
+    public static final DeferredHolder<Ability, EightTrigrams64PalmsAbility> EIGHT_TRIGRAMS_64_PALMS =
+            ABILITY.register("eight_trigrams_64_palms", EightTrigrams64PalmsAbility::new);
     public static final DeferredHolder<Ability, ShadowStrangleAbility> SHADOW_STRANGLE =
             ABILITY.register("shadow_strangle", ShadowStrangleAbility::new);
+    public static final DeferredHolder<Ability, ShadowSewingAbility> SHADOW_SEWING =
+            ABILITY.register("shadow_sewing", ShadowSewingAbility::new);
     public static final DeferredHolder<Ability, DeepForestEmergenceAbility> DEEP_FOREST_EMERGENCE =
             ABILITY.register("deep_forest_emergence", DeepForestEmergenceAbility::new);
     public static final DeferredHolder<Ability, ChakraTransferAbility> CHAKRA_TRANSFER =

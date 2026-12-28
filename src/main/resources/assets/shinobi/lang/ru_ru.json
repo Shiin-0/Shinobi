@@ -1229,5 +1229,13 @@
   "shinobi.command.defense.stopped": "Остановлено оборон: %s.",
   "shinobi.command.defense.cooldown_cleared": "Перезарядка очищена для %s деревень.",
   "shinobi.duel.invalid_state": "Нельзя начать дуэль мёртвым или в режиме наблюдателя.",
-  "shinobi.duel.blocked_defense": "Нельзя начать дуэль во время обороны деревни."
+  "shinobi.duel.blocked_defense": "Нельзя начать дуэль во время обороны деревни.",
+  "shinobi:eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "shinobi:shadow_sewing": "Kage Nui",
+  "jutsu.shinobi.eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "jutsu.shinobi.shadow_sewing": "Kage Nui",
+  "shinobi.subtitle.eight_trigrams_64_palms": "Шестьдесят четыре ладони поражают печать Багуа",
+  "shinobi.subtitle.shadow_sewing": "Теневые иглы пронзают землю",
+  "jutsu.shadow_sewing.no_targets": "В зоне тени нет врагов!",
+  "jutsu.shadow_sewing.combo": "Добивание Сшиванием Теней! (x1.3)"
 }

@@ -54,6 +54,8 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
     public static final int TYPE_HIRAISHIN_SLASH = 18;
     public static final int TYPE_SHINRA_TENSEI = 19;
     public static final int TYPE_SUSANOO_SLASH = 20;
+    public static final int TYPE_EIGHT_TRIGRAMS_64_PALMS = 21;
+    public static final int TYPE_SHADOW_SEWING = 22;
 
     public static final float WATER_WALL_WIDTH = 5.2F;
     public static final float WATER_WALL_HEIGHT = 3.2F;
@@ -74,6 +76,12 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
             SynchedEntityData.defineId(JutsuVisualEffectEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Optional<net.minecraft.world.entity.EntityReference<LivingEntity>>> DATA_CASTER_UUID =
             SynchedEntityData.defineId(JutsuVisualEffectEntity.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
+    private static final EntityDataAccessor<Float> DATA_ORIGIN_X =
+            SynchedEntityData.defineId(JutsuVisualEffectEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_ORIGIN_Y =
+            SynchedEntityData.defineId(JutsuVisualEffectEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_ORIGIN_Z =
+            SynchedEntityData.defineId(JutsuVisualEffectEntity.class, EntityDataSerializers.FLOAT);
 
     public JutsuVisualEffectEntity(EntityType<? extends JutsuVisualEffectEntity> type, Level level) {
         super(type, level);
@@ -103,6 +111,9 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
         builder.define(DATA_DAMAGE, 22.0F);
         builder.define(DATA_VISUAL_SCALE, 1.0F);
         builder.define(DATA_CASTER_UUID, Optional.empty());
+        builder.define(DATA_ORIGIN_X, 0.0F);
+        builder.define(DATA_ORIGIN_Y, 0.0F);
+        builder.define(DATA_ORIGIN_Z, 0.0F);
     }
 
     @Override
@@ -241,7 +252,7 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
             if (lightLevel <= 0) {
                 lightLevel = switch (type) {
                     case TYPE_HIRAISHIN_SLASH, TYPE_SHINRA_TENSEI, TYPE_SUSANOO_SLASH -> JutsuLightManager.LIGHT_FIRE_LIGHTNING;
-                    case TYPE_HAKKE_KAITEN, TYPE_CHAKRA_TRANSFER -> JutsuLightManager.LIGHT_CHAKRA;
+                    case TYPE_HAKKE_KAITEN, TYPE_CHAKRA_TRANSFER, TYPE_EIGHT_TRIGRAMS_64_PALMS -> JutsuLightManager.LIGHT_CHAKRA;
                     default -> JutsuLightManager.LIGHT_NONE;
                 };
             }
@@ -347,6 +358,19 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
         this.entityData.set(DATA_VISUAL_SCALE, clamped);
     }
 
+    public void setOriginPos(float x, float y, float z) {
+        this.entityData.set(DATA_ORIGIN_X, x);
+        this.entityData.set(DATA_ORIGIN_Y, y);
+        this.entityData.set(DATA_ORIGIN_Z, z);
+    }
+
+    public Vec3 getOriginPos() {
+        return new Vec3(
+                this.entityData.get(DATA_ORIGIN_X),
+                this.entityData.get(DATA_ORIGIN_Y),
+                this.entityData.get(DATA_ORIGIN_Z));
+    }
+
     private int weakenedAmount = 0;
 
     @Override
@@ -407,6 +431,10 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
         this.setEffectYaw(input.getFloatOr("EffectYaw", 0.0F));
         this.setEffectDamage(input.getFloatOr("EffectDamage", 22.0F));
         this.setVisualScale(input.getFloatOr("VisualScale", 1.0F));
+        this.setOriginPos(
+                input.getFloatOr("OriginX", 0.0F),
+                input.getFloatOr("OriginY", 0.0F),
+                input.getFloatOr("OriginZ", 0.0F));
         input.read("CasterUUID", UUIDUtil.CODEC).ifPresent(this::setCasterUUID);
     }
 
@@ -417,6 +445,9 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
         output.putFloat("EffectYaw", this.getEffectYaw());
         output.putFloat("EffectDamage", this.getEffectDamage());
         output.putFloat("VisualScale", this.getVisualScale());
+        output.putFloat("OriginX", this.entityData.get(DATA_ORIGIN_X));
+        output.putFloat("OriginY", this.entityData.get(DATA_ORIGIN_Y));
+        output.putFloat("OriginZ", this.entityData.get(DATA_ORIGIN_Z));
         this.getCasterUUID().ifPresent(uuid -> output.store("CasterUUID", UUIDUtil.CODEC, uuid));
     }
 }

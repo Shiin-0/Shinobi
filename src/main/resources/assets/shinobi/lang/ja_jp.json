@@ -1229,5 +1229,13 @@
   "shinobi.command.defense.stopped": "%s 件の里防衛戦を停止しました。",
   "shinobi.command.defense.cooldown_cleared": "%s つの里の防衛クールダウンを消去しました。",
   "shinobi.duel.invalid_state": "死亡中またはスペクテイター中は決闘できません。",
-  "shinobi.duel.blocked_defense": "里の防衛戦中は決闘を開始・承諾できません。"
+  "shinobi.duel.blocked_defense": "里の防衛戦中は決闘を開始・承諾できません。",
+  "shinobi:eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "shinobi:shadow_sewing": "Kage Nui",
+  "jutsu.shinobi.eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "jutsu.shinobi.shadow_sewing": "Kage Nui",
+  "shinobi.subtitle.eight_trigrams_64_palms": "八卦陣で六十四掌が炸裂する",
+  "shinobi.subtitle.shadow_sewing": "影の針が地面から突き刺さる",
+  "jutsu.shadow_sewing.no_targets": "影の届く範囲に敵がいません！",
+  "jutsu.shadow_sewing.combo": "影縫い追撃！(x1.3)"
 }

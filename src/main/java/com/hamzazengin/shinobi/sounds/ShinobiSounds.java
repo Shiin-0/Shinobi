@@ -48,6 +48,8 @@ public class ShinobiSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SUSANOO_ARMOR = register("jutsu.susanoo.armor");
     public static final DeferredHolder<SoundEvent, SoundEvent> SUMMON_CONTRACT = register("jutsu.summon.contract");
     public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_STRANGLE = register("jutsu.shadow_strangle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> EIGHT_TRIGRAMS_64_PALMS = register("jutsu.eight_trigrams_64_palms");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_SEWING = register("jutsu.shadow_sewing");
 
     // --- Boss Audio (15) ---
     public static final DeferredHolder<SoundEvent, SoundEvent> UCHIHA_BOSS_AMBIENT = register("boss.uchiha.ambient");

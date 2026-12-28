@@ -171,4 +171,18 @@ public class JutsuVisualModels {
             return com.hamzazengin.shinobi.client.model.jutsu.SusanooSlashModel.createLayer();
         }
     }
+
+    public static class EightTrigrams64PalmsModel extends com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel {
+        public EightTrigrams64PalmsModel(ModelPart part) { super(part); }
+        public static LayerDefinition createLayer() {
+            return com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel.createLayer();
+        }
+    }
+
+    public static class ShadowSewingModel extends com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel {
+        public ShadowSewingModel(ModelPart part) { super(part); }
+        public static LayerDefinition createLayer() {
+            return com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.createLayer();
+        }
+    }
 }
