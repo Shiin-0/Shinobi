@@ -17,3 +17,10 @@
 - Casting plays a zero-lag tiered **hand-seal rhythm** (`seal_a`/`seal_b`/`seal_c`): silent for rapid mobility (`leap`, `water_walk`), 1 beat for quick utilities/dōjutsu, 2 beats for standard jutsus, and 3 beats for Jonin–Kage signatures.
 - **New Client Toggles:** `showElementalComboHud` (default `true`) and `enableHandSealRhythm` (default `true`).
 - **Tactical Tip:** Pair summon synergies with elemental combos — e.g., **Toad Slam → Fireball** for oil burst damage, or **Water Bullet → Chidori** for electrocution.
+
+## Village Reputation & Defense Tips (v1.3)
+- Toggle the minimalist top-center village entry banner anytime with client config `showVillageEntryBanner` (default `true`).
+- Track all 5 villages' reputation tiers and scores directly in **ProfileTab**.
+- **Best Mastery Value:** Train jutsus at the village Sensei matching your jutsu's element for the **+25% synergy XP bonus**.
+- **Recovery Path:** If you fall to **Hostile** (`< 0`), defeat Rogue or Akatsuki ninjas within 32 blocks of the village to climb back to `0`.
+- **Audio Cues:** Listen for the raid horn during `DEFEND_VILLAGE` waves, the seal chime during elemental synergy training, and distinct tier-up / hostile-drop tones when reputation changes.

@@ -25,3 +25,15 @@ Générés avec `spacing: 40` et `separation: 20`.
 | **Boss Épreuve Ermite** | Sanctuaire Myōboku | Débloque **Mode Ermite**, 25% Cape Ermite, 8% Rasenshuriken, parchemin vierge, 4–8 Émeraudes |
 | **Gardien Uchiha** | Sanctuaire Uchiha | 25% pièce Royaumes Combattants ou Gunbai Uchiwa, parchemin (Vierge/Chidori/Kirin), Métal de Chakra |
 | **Ninja Akatsuki** | Repaire Akatsuki | 2–4 Métal de Chakra, Ramen, Fuma Shuriken, parchemin aléatoire, chance d'armure |
+
+## Villages Vivants (v1.3)
+
+### Réputation de Village
+Les 5 Grands Villages Shinobi suivent chacun leur réputation (`-100` à `+1000`) : **Hostile (`< 0`)**, **Étranger (`0–99`)**, **Allié (`100–299`)**, **Honoré (`300–599`, `-10%`)** et **Héros (`600–1000`, `-20%`)**.
+
+### Villageois, Gardes et Sensei
+- Les villageois sont **Fournisseur**, **Artisan** ou **Civil**. Les gardes **Chunin** et **Jonin** utilisent l'élément de leur village (`Konoha` Feu, `Suna` Vent, `Kiri` Eau, `Kumo` Foudre, `Iwa` Terre).
+- Un **Sensei** se trouve près du Tableau des Missions. **SenseiScreen** propose des fournitures et jusqu'à **2 entraînements par jour** (`+25%` de synergie élémentaire).
+
+### Défense du Village (`DEFEND_VILLAGE`)
+Dès `Genin+` avec le rang `Allié+`, lancez une défense en **3 vagues** (recharge de 15 min, contribution active requise, `+65`/`+90` de réputation).

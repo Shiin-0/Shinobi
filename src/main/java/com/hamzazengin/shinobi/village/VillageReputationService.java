@@ -218,20 +218,21 @@ public final class VillageReputationService {
 
     private static void notifyTierChange(ServerPlayer player, VillageReputationData.MutationResult result) {
         boolean increased = result.tierIncreased();
+        boolean hostileDrop = !increased && result.newTier().isHostile();
         player.level().playSound(
                 null,
                 player.blockPosition(),
-                increased ? SoundEvents.NOTE_BLOCK_CHIME.value() : SoundEvents.NOTE_BLOCK_BASS.value(),
+                increased ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.NOTE_BLOCK_BASS.value(),
                 SoundSource.PLAYERS,
-                0.7F,
-                increased ? 1.25F : 0.75F
+                increased ? 0.65F : (hostileDrop ? 0.9F : 0.7F),
+                increased ? 1.15F : (hostileDrop ? 0.55F : 0.75F)
         );
         Component villageName = Component.translatable(result.village().getTranslationKey());
         Component tierName = Component.translatable(result.newTier().getTranslationKey());
         player.sendSystemMessage(Component.translatable(
                 increased ? "shinobi.reputation.tier_up" : "shinobi.reputation.tier_down",
                 villageName, tierName, result.newScore()
-        ).withStyle(increased ? ChatFormatting.GREEN : ChatFormatting.RED));
+        ).withStyle(increased ? ChatFormatting.GREEN : (hostileDrop ? ChatFormatting.DARK_RED : ChatFormatting.RED)));
     }
 
     public static void clearPlayer(UUID playerId) {

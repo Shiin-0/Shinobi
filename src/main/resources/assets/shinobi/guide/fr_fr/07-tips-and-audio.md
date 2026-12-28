@@ -16,3 +16,8 @@
 ## Rythme des Sceaux & Options v1.2
 - Les jutsus jouent un **rythme de sceaux** sans latence (`seal_a`/`seal_b`/`seal_c`) : 0 coup pour mobilité, 1 pour dōjutsu/canal, 2 pour standard, 3 pour Jonin–Kage.
 - **Nouvelles Options Client :** `showElementalComboHud` (`true`) et `enableHandSealRhythm` (`true`).
+
+## Conseils Réputation & Défense (v1.3)
+- Activez/désactivez la bannière d'entrée via `showVillageEntryBanner` (défaut `true`) et suivez vos scores dans **ProfileTab**.
+- Entraînez vos jutsus auprès du Sensei du même élément pour **+25% d'XP de maîtrise**.
+- En statut **Hostile (`< 0`)**, battez des déserteurs ou Akatsuki à moins de 32 blocs pour remonter votre réputation.

@@ -75,7 +75,11 @@ public final class VillageEntryBannerHud {
     }
 
     public static int computeBannerY(boolean mobHudTopCenter, boolean comboHudActive) {
-        int baseY = mobHudTopCenter ? 50 : 18;
+        return computeBannerY(0, mobHudTopCenter, comboHudActive);
+    }
+
+    public static int computeBannerY(int bossBarCount, boolean mobHudTopCenter, boolean comboHudActive) {
+        int baseY = ElementalComboHud.computeComboY(bossBarCount, mobHudTopCenter);
         return comboHudActive ? baseY + STACK_OFFSET_Y : baseY;
     }
 

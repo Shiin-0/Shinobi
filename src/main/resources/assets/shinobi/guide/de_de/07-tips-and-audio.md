@@ -16,3 +16,8 @@
 ## Fingerzeichen-Rhythmus & v1.2-Einstellungen
 - Beim Wirken ertönt ein verzögerungsfreier **Fingerzeichen-Rhythmus** (`seal_a`/`seal_b`/`seal_c`): 0 Schläge für Mobilität, 1 für Dōjutsu/Kanal, 2 für Standard-, 3 für Jonin–Kage-Jutsus.
 - **Neue Client-Optionen:** `showElementalComboHud` (`true`) und `enableHandSealRhythm` (`true`).
+
+## Dorfruf- & Verteidigungstipps (v1.3)
+- Das Dorf-Eintrittsbanner lässt sich über `showVillageEntryBanner` (Standard `true`) umschalten; deinen Ruf siehst du im **ProfileTab**.
+- Trainiere Jutsus beim passenden Element-Sensei für **+25% Meisterschafts-XP**.
+- Bei Ruf **Feindlich (`< 0`)** kannst du Abtrünnige/Akatsuki im Umkreis von 32 Blöcken besiegen, um deinen Ruf wiederherzustellen.

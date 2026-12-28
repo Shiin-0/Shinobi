@@ -17,3 +17,10 @@
 - Jutsu kullanımları gecikmesiz kademeli bir **el mührü ritmi** (`seal_a`/`seal_b`/`seal_c`) çalar: hareket yeteneklerinde (`leap`, `water_walk`) sessiz, hızlı/dōjutsu yeteneklerinde 1 vuruş, orta seviye jutsularda 2 vuruş, Jonin–Kage imza jutsularında 3 vuruş.
 - **Yeni İstemci Ayarları:** `showElementalComboHud` (varsayılan `true`) ve `enableHandSealRhythm` (varsayılan `true`).
 - **Taktik İpucu:** Çağırma sinerjilerini element kombolarıyla birleştir — ör. **Toad Slam → Fireball** veya **Water Bullet → Chidori**.
+
+## Köy İtibarı ve Savunma İpuçları (v1.3)
+- Minimalist köy giriş bildirimini istemci ayarlarındaki `showVillageEntryBanner` (varsayılan `true`) ile açıp kapatabilirsiniz.
+- 5 köyün itibar kademe ve puanlarını doğrudan **ProfileTab** üzerinden takip edebilirsiniz.
+- **En İyi Ustalık Değeri:** Jutsularınızı kendi elementiyle eşleşen köy Sensei'sinde eğiterek **+%25 sinerji XP** kazanın.
+- **Kurtuluş Yolu:** **Düşman (`< 0`)** durumuna düşerseniz köyün 32 blok çevresinde Rogue/Akatsuki yenerek itibarınızı tekrar `0`'a çıkarabilirsiniz.
+- **Ses İpuçları:** `DEFEND_VILLAGE` dalga borusunu, element sinerjili antrenman mühür sesini ve itibar kademesi geçiş uyarılarını dinleyin.

@@ -16,3 +16,8 @@
 ## Ritmo de Sellos y Ajustes v1.2
 - Lanzar jutsus reproduce un **ritmo de sellos** sin retraso (`seal_a`/`seal_b`/`seal_c`): 0 golpes para movilidad, 1 para dōjutsu/canal, 2 para estándar y 3 para élite Jonin–Kage.
 - **Nuevas Opciones de Cliente:** `showElementalComboHud` (`true`) y `enableHandSealRhythm` (`true`).
+
+## Consejos de Reputación y Defensa (v1.3)
+- Activa o desactiva el banner de entrada con `showVillageEntryBanner` (por defecto `true`) y consulta tu reputación en **ProfileTab**.
+- Entrena jutsus con el Sensei del mismo elemento para obtener **+25% de XP de maestría**.
+- Si eres **Hostil (`< 0`)**, derrota ninjas renegados o Akatsuki cerca de la aldea (32 bloques) para recuperar reputación.
