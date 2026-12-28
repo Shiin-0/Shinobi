@@ -1229,5 +1229,13 @@
   "shinobi.command.defense.stopped": "%s Dorfverteidigung(en) gestoppt.",
   "shinobi.command.defense.cooldown_cleared": "Abklingzeit für %s Dorf/Dörfer gelöscht.",
   "shinobi.duel.invalid_state": "Duell tot oder im Zuschauermodus nicht möglich.",
-  "shinobi.duel.blocked_defense": "Duell während aktiver Dorfverteidigung nicht möglich."
+  "shinobi.duel.blocked_defense": "Duell während aktiver Dorfverteidigung nicht möglich.",
+  "shinobi:eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "shinobi:shadow_sewing": "Kage Nui",
+  "jutsu.shinobi.eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "jutsu.shinobi.shadow_sewing": "Kage Nui",
+  "shinobi.subtitle.eight_trigrams_64_palms": "Vierundsechzig Handflächen treffen das Bagua-Siegel",
+  "shinobi.subtitle.shadow_sewing": "Schattennadeln durchbohren den Boden",
+  "jutsu.shadow_sewing.no_targets": "Keine Feinde in Schattenreichweite!",
+  "jutsu.shadow_sewing.combo": "Schattennaht-Finisher! (x1.3)"
 }

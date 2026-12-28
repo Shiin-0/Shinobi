@@ -283,7 +283,7 @@ public class P2AssetsAndLocalizationTest {
         while (m.find()) {
             abilityPaths.add(m.group(1));
         }
-        Assertions.assertEquals(48, abilityPaths.size(), "Expected 48 registered abilities in ShinobiAbilities");
+        Assertions.assertEquals(50, abilityPaths.size(), "Expected 50 registered abilities in ShinobiAbilities");
 
         List<String> allLangs = new ArrayList<>();
         allLangs.add("en_us");

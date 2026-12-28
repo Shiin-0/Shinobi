@@ -1229,5 +1229,13 @@
   "shinobi.command.defense.stopped": "Stopped %s active village defense(s).",
   "shinobi.command.defense.cooldown_cleared": "Cleared defense cooldown for %s village(s).",
   "shinobi.duel.invalid_state": "Cannot start or accept a duel while dead or in Spectator mode.",
-  "shinobi.duel.blocked_defense": "Cannot start or accept a duel during an active village defense."
+  "shinobi.duel.blocked_defense": "Cannot start or accept a duel during an active village defense.",
+  "shinobi:eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "shinobi:shadow_sewing": "Kage Nui",
+  "jutsu.shinobi.eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "jutsu.shinobi.shadow_sewing": "Kage Nui",
+  "shinobi.subtitle.eight_trigrams_64_palms": "Sixty-four palms strike the Bagua seal",
+  "shinobi.subtitle.shadow_sewing": "Shadow needles pierce the ground",
+  "jutsu.shadow_sewing.no_targets": "No enemies in shadow range!",
+  "jutsu.shadow_sewing.combo": "Shadow Sewing Finisher! (x1.3)"
 }

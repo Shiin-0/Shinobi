@@ -1229,5 +1229,13 @@
   "shinobi.command.defense.stopped": "%s défense(s) de village arrêtée(s).",
   "shinobi.command.defense.cooldown_cleared": "Recharge effacée pour %s village(s).",
   "shinobi.duel.invalid_state": "Impossible de lancer ou accepter un duel mort ou spectateur.",
-  "shinobi.duel.blocked_defense": "Impossible de lancer ou accepter un duel pendant une défense."
+  "shinobi.duel.blocked_defense": "Impossible de lancer ou accepter un duel pendant une défense.",
+  "shinobi:eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "shinobi:shadow_sewing": "Kage Nui",
+  "jutsu.shinobi.eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "jutsu.shinobi.shadow_sewing": "Kage Nui",
+  "shinobi.subtitle.eight_trigrams_64_palms": "Soixante-quatre paumes frappent le sceau Bagua",
+  "shinobi.subtitle.shadow_sewing": "Les aiguilles d'ombre transpercent le sol",
+  "jutsu.shadow_sewing.no_targets": "Aucun ennemi à portée d'ombre !",
+  "jutsu.shadow_sewing.combo": "Coup final Couture de l'Ombre ! (x1.3)"
 }

@@ -1229,5 +1229,13 @@
   "shinobi.command.defense.stopped": "Se detuvieron %s defensa(s) de aldea.",
   "shinobi.command.defense.cooldown_cleared": "Recarga limpiada para %s aldea(s).",
   "shinobi.duel.invalid_state": "No puedes iniciar o aceptar duelos muerto o en espectador.",
-  "shinobi.duel.blocked_defense": "No puedes iniciar o aceptar duelos durante una defensa."
+  "shinobi.duel.blocked_defense": "No puedes iniciar o aceptar duelos durante una defensa.",
+  "shinobi:eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "shinobi:shadow_sewing": "Kage Nui",
+  "jutsu.shinobi.eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "jutsu.shinobi.shadow_sewing": "Kage Nui",
+  "shinobi.subtitle.eight_trigrams_64_palms": "Sesenta y cuatro palmas golpean el sello Bagua",
+  "shinobi.subtitle.shadow_sewing": "Agujas de sombra atraviesan el suelo",
+  "jutsu.shadow_sewing.no_targets": "¡No hay enemigos al alcance de la sombra!",
+  "jutsu.shadow_sewing.combo": "¡Remate de Costura de Sombra! (x1.3)"
 }

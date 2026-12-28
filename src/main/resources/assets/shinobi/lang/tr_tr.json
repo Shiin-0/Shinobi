@@ -1229,5 +1229,13 @@
   "shinobi.command.defense.stopped": "%s aktif köy savunması durduruldu.",
   "shinobi.command.defense.cooldown_cleared": "%s köyün savunma bekleme süresi temizlendi.",
   "shinobi.duel.invalid_state": "Ölüyken veya İzleyici modundayken düello başlatılamaz/kabul edilemez.",
-  "shinobi.duel.blocked_defense": "Aktif köy savunması sırasında düello başlatılamaz/kabul edilemez."
+  "shinobi.duel.blocked_defense": "Aktif köy savunması sırasında düello başlatılamaz/kabul edilemez.",
+  "shinobi:eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "shinobi:shadow_sewing": "Kage Nui",
+  "jutsu.shinobi.eight_trigrams_64_palms": "Hakke Rokujuyon Sho",
+  "jutsu.shinobi.shadow_sewing": "Kage Nui",
+  "shinobi.subtitle.eight_trigrams_64_palms": "Bagua mühründe altmış dört avuç yankılanır",
+  "shinobi.subtitle.shadow_sewing": "Gölge iğneleri yerden saplanır",
+  "jutsu.shadow_sewing.no_targets": "Gölge menzilinde düşman yok!",
+  "jutsu.shadow_sewing.combo": "Gölge Dikişi Bitirici! (x1.3)"
 }
