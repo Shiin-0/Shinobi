@@ -148,6 +148,11 @@ public final class PvpDuelManager {
         if (challenger == null || target == null) {
             return false;
         }
+        if (!challenger.isAlive() || challenger.isSpectator() || !target.isAlive() || target.isSpectator()) {
+            challenger.sendSystemMessage(Component.translatable("shinobi.duel.invalid_state")
+                    .withStyle(ChatFormatting.RED));
+            return false;
+        }
         if (challenger.getUUID().equals(target.getUUID())) {
             challenger.sendSystemMessage(Component.translatable("shinobi.duel.cannot_self")
                     .withStyle(ChatFormatting.RED));
@@ -155,6 +160,12 @@ public final class PvpDuelManager {
         }
         if (isInDuel(challenger.getUUID()) || isInDuel(target.getUUID())) {
             challenger.sendSystemMessage(Component.translatable("shinobi.duel.already_active")
+                    .withStyle(ChatFormatting.RED));
+            return false;
+        }
+        if (com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseActiveAt(challenger.level(), challenger.blockPosition())
+                || com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseActiveAt(target.level(), target.blockPosition())) {
+            challenger.sendSystemMessage(Component.translatable("shinobi.duel.blocked_defense")
                     .withStyle(ChatFormatting.RED));
             return false;
         }
@@ -184,6 +195,11 @@ public final class PvpDuelManager {
         if (target == null) {
             return false;
         }
+        if (!target.isAlive() || target.isSpectator()) {
+            target.sendSystemMessage(Component.translatable("shinobi.duel.invalid_state")
+                    .withStyle(ChatFormatting.RED));
+            return false;
+        }
         PendingChallenge challenge = PENDING_BY_TARGET.remove(target.getUUID());
         if (challenge == null || challenge.isExpired(target.level().getGameTime())) {
             target.sendSystemMessage(Component.translatable("shinobi.duel.no_challenge")
@@ -192,8 +208,15 @@ public final class PvpDuelManager {
         }
         MinecraftServer server = target.level().getServer();
         ServerPlayer challenger = server.getPlayerList().getPlayer(challenge.challengerId());
-        if (challenger == null || isInDuel(challenger.getUUID()) || isInDuel(target.getUUID())) {
+        if (challenger == null || !challenger.isAlive() || challenger.isSpectator()
+                || isInDuel(challenger.getUUID()) || isInDuel(target.getUUID())) {
             target.sendSystemMessage(Component.translatable("shinobi.duel.no_challenge")
+                    .withStyle(ChatFormatting.RED));
+            return false;
+        }
+        if (com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseActiveAt(challenger.level(), challenger.blockPosition())
+                || com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseActiveAt(target.level(), target.blockPosition())) {
+            target.sendSystemMessage(Component.translatable("shinobi.duel.blocked_defense")
                     .withStyle(ChatFormatting.RED));
             return false;
         }

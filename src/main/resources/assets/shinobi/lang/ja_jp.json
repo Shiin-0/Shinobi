@@ -1212,5 +1212,22 @@
   "shinobi.village_defense.fail.reputation_too_low": "防衛を開始するには同盟以上の評判が必要です。",
   "shinobi.village_defense.fail.already_active": "この里では既に防衛戦が進行中です。",
   "shinobi.village_defense.fail.cooldown": "この里の防衛はクールダウン中です (残り%s秒)。",
-  "shinobi.village_defense.fail.server_cap": "同時開催可能な防衛戦の上限に達しています。"
+  "shinobi.village_defense.fail.server_cap": "同時開催可能な防衛戦の上限に達しています。",
+  "shinobi.command.nature.none": "%s にはチャクラ性質が設定されていません。",
+  "shinobi.command.nature.get": "%s のチャクラ性質: %s (発見済み: %s)",
+  "shinobi.command.nature.set": "%s のチャクラ性質を %s に設定しました。",
+  "shinobi.command.nature.reset": "%s のチャクラ性質をリセットしました。",
+  "shinobi.command.nature.invalid": "無効なチャクラ性質: %s",
+  "shinobi.command.contract.get": "%s の口寄せ契約: %s",
+  "shinobi.command.contract.set": "%s の口寄せ契約を %s に設定しました。",
+  "shinobi.command.contract.reset": "%s の口寄せ契約を初期値 (ninken) にリセットしました。",
+  "shinobi.command.contract.invalid": "無効な口寄せ契約: %s",
+  "shinobi.command.cooldown.cleared": "%s のクールダウン (%s) を消去しました。",
+  "shinobi.command.cooldown.invalid": "無効な範囲: %s",
+  "shinobi.command.defense.status_none": "進行中の里防衛戦はありません。",
+  "shinobi.command.defense.status_entry": "[%s] 第%s/%s波 — 敵: %s, 参加者: %s",
+  "shinobi.command.defense.stopped": "%s 件の里防衛戦を停止しました。",
+  "shinobi.command.defense.cooldown_cleared": "%s つの里の防衛クールダウンを消去しました。",
+  "shinobi.duel.invalid_state": "死亡中またはスペクテイター中は決闘できません。",
+  "shinobi.duel.blocked_defense": "里の防衛戦中は決闘を開始・承諾できません。"
 }

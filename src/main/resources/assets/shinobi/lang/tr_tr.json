@@ -1212,5 +1212,22 @@
   "shinobi.village_defense.fail.reputation_too_low": "Savunma başlatmak için bu köyde en az Müttefik itibarına sahip olmalısın.",
   "shinobi.village_defense.fail.already_active": "Bu köyde zaten aktif bir savunma var.",
   "shinobi.village_defense.fail.cooldown": "Bu köyün savunması bekleme süresinde (%sn kaldı).",
-  "shinobi.village_defense.fail.server_cap": "Eşzamanlı maksimum köy savunmasına ulaşıldı. Daha sonra tekrar dene."
+  "shinobi.village_defense.fail.server_cap": "Eşzamanlı maksimum köy savunmasına ulaşıldı. Daha sonra tekrar dene.",
+  "shinobi.command.nature.none": "%s için atanmış çakra doğası yok.",
+  "shinobi.command.nature.get": "%s çakra doğası: %s (keşfedildi: %s)",
+  "shinobi.command.nature.set": "%s çakra doğası %s olarak ayarlandı.",
+  "shinobi.command.nature.reset": "%s çakra doğası sıfırlandı.",
+  "shinobi.command.nature.invalid": "Geçersiz çakra doğası: %s (fire, water, earth, wind, lightning kullanın).",
+  "shinobi.command.contract.get": "%s çağırma sözleşmesi: %s",
+  "shinobi.command.contract.set": "%s çağırma sözleşmesi %s olarak ayarlandı.",
+  "shinobi.command.contract.reset": "%s çağırma sözleşmesi varsayılana (ninken) sıfırlandı.",
+  "shinobi.command.contract.invalid": "Geçersiz çağırma sözleşmesi: %s (ninken, toad, snake, slug kullanın).",
+  "shinobi.command.cooldown.cleared": "%s için %s bekleme süreleri temizlendi.",
+  "shinobi.command.cooldown.invalid": "Geçersiz kapsam: %s (all, jutsu, mission, ambush, training kullanın).",
+  "shinobi.command.defense.status_none": "Aktif köy savunması yok.",
+  "shinobi.command.defense.status_entry": "[%s] Dalga %s/%s — Baskıncı: %s, Katılımcı: %s",
+  "shinobi.command.defense.stopped": "%s aktif köy savunması durduruldu.",
+  "shinobi.command.defense.cooldown_cleared": "%s köyün savunma bekleme süresi temizlendi.",
+  "shinobi.duel.invalid_state": "Ölüyken veya İzleyici modundayken düello başlatılamaz/kabul edilemez.",
+  "shinobi.duel.blocked_defense": "Aktif köy savunması sırasında düello başlatılamaz/kabul edilemez."
 }

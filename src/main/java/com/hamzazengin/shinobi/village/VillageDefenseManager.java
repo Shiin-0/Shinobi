@@ -783,6 +783,51 @@ public final class VillageDefenseManager {
         clearAll();
     }
 
+    public record ActiveDefenseSummary(ShinobiVillage village, int wave, int aliveRaiders, int participantCount) {
+    }
+
+    public static List<ActiveDefenseSummary> getActiveDefenseSummaries() {
+        List<ActiveDefenseSummary> list = new ArrayList<>();
+        for (DefenseSession session : ACTIVE_SESSIONS.values()) {
+            list.add(new ActiveDefenseSummary(
+                    session.village,
+                    session.currentWave,
+                    session.activeRaiders.size(),
+                    session.participants.size()
+            ));
+        }
+        return list;
+    }
+
+    public static int stopDefense(@Nullable MinecraftServer server, @Nullable ShinobiVillage village) {
+        int stopped = 0;
+        if (village != null) {
+            DefenseSession session = ACTIVE_SESSIONS.remove(village);
+            if (session != null) {
+                ServerLevel level = server != null ? server.getLevel(session.dimension) : null;
+                cleanupSessionEntitiesAndBar(level, session);
+                stopped++;
+            }
+            return stopped;
+        }
+        for (DefenseSession session : new ArrayList<>(ACTIVE_SESSIONS.values())) {
+            ACTIVE_SESSIONS.remove(session.village);
+            ServerLevel level = server != null ? server.getLevel(session.dimension) : null;
+            cleanupSessionEntitiesAndBar(level, session);
+            stopped++;
+        }
+        return stopped;
+    }
+
+    public static int clearCooldown(@Nullable ShinobiVillage village) {
+        if (village != null) {
+            return VILLAGE_COOLDOWNS.remove(village) != null ? 1 : 0;
+        }
+        int cleared = VILLAGE_COOLDOWNS.size();
+        VILLAGE_COOLDOWNS.clear();
+        return cleared;
+    }
+
     public static void clearAll() {
         for (DefenseSession session : ACTIVE_SESSIONS.values()) {
             session.bossBar.removeAllPlayers();

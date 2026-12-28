@@ -55,6 +55,31 @@ public class ShinobiCommands {
         return SharedSuggestionProvider.suggest(suggestions, builder);
     };
 
+    private static final SuggestionProvider<CommandSourceStack> RANK_SUGGESTIONS = (ctx, builder) -> {
+        List<String> suggestions = new ArrayList<>();
+        for (com.hamzazengin.shinobi.capabilities.NinjaRank rank : com.hamzazengin.shinobi.capabilities.NinjaRank.values()) {
+            suggestions.add(rank.name().toLowerCase(java.util.Locale.ROOT));
+        }
+        return SharedSuggestionProvider.suggest(suggestions, builder);
+    };
+
+    private static final SuggestionProvider<CommandSourceStack> MISSION_SUGGESTIONS = (ctx, builder) -> {
+        List<String> suggestions = new ArrayList<>();
+        for (var mission : com.hamzazengin.shinobi.capabilities.MissionDataManager.getAll()) {
+            suggestions.add(mission.id());
+        }
+        return SharedSuggestionProvider.suggest(suggestions, builder);
+    };
+
+    private static final SuggestionProvider<CommandSourceStack> NATURE_SUGGESTIONS =
+            (ctx, builder) -> SharedSuggestionProvider.suggest(AdminUtilityCommandHandlers.NATURE_OPTIONS, builder);
+
+    private static final SuggestionProvider<CommandSourceStack> CONTRACT_SUGGESTIONS =
+            (ctx, builder) -> SharedSuggestionProvider.suggest(AdminUtilityCommandHandlers.CONTRACT_OPTIONS, builder);
+
+    private static final SuggestionProvider<CommandSourceStack> COOLDOWN_SUGGESTIONS =
+            (ctx, builder) -> SharedSuggestionProvider.suggest(AdminUtilityCommandHandlers.COOLDOWN_SCOPES, builder);
+
     public static void register(RegisterCommandsEvent event) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("shinobi")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS));
@@ -137,10 +162,10 @@ public class ShinobiCommands {
                         .then(Commands.argument("targets", EntityArgument.players())
                                 .executes(ctx -> ShinobiCommandHandlers.getRank(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets")))))
                 .then(Commands.literal("set")
-                        .then(Commands.argument("rank", StringArgumentType.word())
+                        .then(Commands.argument("rank", StringArgumentType.word()).suggests(RANK_SUGGESTIONS)
                                 .executes(ctx -> ShinobiCommandHandlers.setRank(ctx.getSource(), singleSelf(ctx.getSource()), StringArgumentType.getString(ctx, "rank"))))
                         .then(Commands.argument("targets", EntityArgument.players())
-                                .then(Commands.argument("rank", StringArgumentType.word())
+                                .then(Commands.argument("rank", StringArgumentType.word()).suggests(RANK_SUGGESTIONS)
                                         .executes(ctx -> ShinobiCommandHandlers.setRank(ctx.getSource(), EntityArgument.getPlayers(ctx, "targets"), StringArgumentType.getString(ctx, "rank")))))));
 
         // /shinobi jutsu
@@ -218,10 +243,10 @@ public class ShinobiCommands {
         // /shinobi mission
         root.then(Commands.literal("mission")
                 .then(Commands.literal("assign")
-                        .then(Commands.argument("missionId", StringArgumentType.word())
+                        .then(Commands.argument("missionId", StringArgumentType.word()).suggests(MISSION_SUGGESTIONS)
                                 .executes(ctx -> ShinobiCommandHandlers.assignMission(ctx.getSource(), ctx.getSource().getPlayerOrException(), StringArgumentType.getString(ctx, "missionId"))))
                         .then(Commands.argument("target", EntityArgument.player())
-                                .then(Commands.argument("missionId", StringArgumentType.word())
+                                .then(Commands.argument("missionId", StringArgumentType.word()).suggests(MISSION_SUGGESTIONS)
                                         .executes(ctx -> ShinobiCommandHandlers.assignMission(ctx.getSource(), EntityArgument.getPlayer(ctx, "target"), StringArgumentType.getString(ctx, "missionId"))))))
                 .then(Commands.literal("complete")
                         .executes(ctx -> ShinobiCommandHandlers.completeMission(ctx.getSource(), ctx.getSource().getPlayerOrException()))
@@ -259,6 +284,65 @@ public class ShinobiCommands {
                                                         EntityArgument.getPlayer(ctx, "target"),
                                                         StringArgumentType.getString(ctx, "village"),
                                                         IntegerArgumentType.getInteger(ctx, "delta"))))))));
+
+        // /shinobi nature <player> <get|set|reset> [element]
+        root.then(Commands.literal("nature")
+                .then(Commands.argument("target", EntityArgument.player())
+                        .then(Commands.literal("get")
+                                .executes(ctx -> AdminUtilityCommandHandlers.getNature(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target"))))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("element", StringArgumentType.word()).suggests(NATURE_SUGGESTIONS)
+                                        .executes(ctx -> AdminUtilityCommandHandlers.setNature(
+                                                ctx.getSource(),
+                                                EntityArgument.getPlayer(ctx, "target"),
+                                                StringArgumentType.getString(ctx, "element")))))
+                        .then(Commands.literal("reset")
+                                .executes(ctx -> AdminUtilityCommandHandlers.resetNature(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target"))))));
+
+        // /shinobi contract <player> <get|set|reset> [ninken|toad|snake|slug]
+        root.then(Commands.literal("contract")
+                .then(Commands.argument("target", EntityArgument.player())
+                        .then(Commands.literal("get")
+                                .executes(ctx -> AdminUtilityCommandHandlers.getContract(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target"))))
+                        .then(Commands.literal("set")
+                                .then(Commands.argument("contract", StringArgumentType.word()).suggests(CONTRACT_SUGGESTIONS)
+                                        .executes(ctx -> AdminUtilityCommandHandlers.setContract(
+                                                ctx.getSource(),
+                                                EntityArgument.getPlayer(ctx, "target"),
+                                                StringArgumentType.getString(ctx, "contract")))))
+                        .then(Commands.literal("reset")
+                                .executes(ctx -> AdminUtilityCommandHandlers.resetContract(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target"))))));
+
+        // /shinobi cooldown clear <player> [all|jutsu|mission|ambush|training]
+        root.then(Commands.literal("cooldown")
+                .then(Commands.literal("clear")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ctx -> AdminUtilityCommandHandlers.clearCooldowns(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target"), "all"))
+                                .then(Commands.argument("scope", StringArgumentType.word()).suggests(COOLDOWN_SUGGESTIONS)
+                                        .executes(ctx -> AdminUtilityCommandHandlers.clearCooldowns(
+                                                ctx.getSource(),
+                                                EntityArgument.getPlayer(ctx, "target"),
+                                                StringArgumentType.getString(ctx, "scope")))))));
+
+        // /shinobi defense <status|stop|clearcooldown> [village]
+        root.then(Commands.literal("defense")
+                .then(Commands.literal("status")
+                        .executes(ctx -> AdminUtilityCommandHandlers.defenseStatus(ctx.getSource())))
+                .then(Commands.literal("stop")
+                        .executes(ctx -> AdminUtilityCommandHandlers.defenseStop(ctx.getSource(), null))
+                        .then(Commands.argument("village", StringArgumentType.word()).suggests(VILLAGE_SUGGESTIONS)
+                                .executes(ctx -> AdminUtilityCommandHandlers.defenseStop(
+                                        ctx.getSource(), StringArgumentType.getString(ctx, "village")))))
+                .then(Commands.literal("clearcooldown")
+                        .executes(ctx -> AdminUtilityCommandHandlers.defenseClearCooldown(ctx.getSource(), null))
+                        .then(Commands.argument("village", StringArgumentType.word()).suggests(VILLAGE_SUGGESTIONS)
+                                .executes(ctx -> AdminUtilityCommandHandlers.defenseClearCooldown(
+                                        ctx.getSource(), StringArgumentType.getString(ctx, "village"))))));
 
         event.getDispatcher().register(root);
 

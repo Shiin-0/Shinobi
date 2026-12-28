@@ -1212,5 +1212,22 @@
   "shinobi.village_defense.fail.reputation_too_low": "You need at least Ally standing in this village to start a defense.",
   "shinobi.village_defense.fail.already_active": "A defense is already active in this village.",
   "shinobi.village_defense.fail.cooldown": "This village's defense is on cooldown (%ss remaining).",
-  "shinobi.village_defense.fail.server_cap": "Maximum concurrent village defenses reached. Try again shortly."
+  "shinobi.village_defense.fail.server_cap": "Maximum concurrent village defenses reached. Try again shortly.",
+  "shinobi.command.nature.none": "%s has no chakra nature assigned.",
+  "shinobi.command.nature.get": "%s chakra nature: %s (discovered: %s)",
+  "shinobi.command.nature.set": "Set %s's chakra nature to %s.",
+  "shinobi.command.nature.reset": "Reset %s's chakra nature.",
+  "shinobi.command.nature.invalid": "Invalid chakra nature: %s (use fire, water, earth, wind, lightning).",
+  "shinobi.command.contract.get": "%s summoning contract: %s",
+  "shinobi.command.contract.set": "Set %s's summoning contract to %s.",
+  "shinobi.command.contract.reset": "Reset %s's summoning contract to default (ninken).",
+  "shinobi.command.contract.invalid": "Invalid summoning contract: %s (use ninken, toad, snake, slug).",
+  "shinobi.command.cooldown.cleared": "Cleared %s cooldowns for %s.",
+  "shinobi.command.cooldown.invalid": "Invalid cooldown scope: %s (use all, jutsu, mission, ambush, training).",
+  "shinobi.command.defense.status_none": "No active village defenses.",
+  "shinobi.command.defense.status_entry": "[%s] Wave %s/%s — Raiders: %s, Participants: %s",
+  "shinobi.command.defense.stopped": "Stopped %s active village defense(s).",
+  "shinobi.command.defense.cooldown_cleared": "Cleared defense cooldown for %s village(s).",
+  "shinobi.duel.invalid_state": "Cannot start or accept a duel while dead or in Spectator mode.",
+  "shinobi.duel.blocked_defense": "Cannot start or accept a duel during an active village defense."
 }

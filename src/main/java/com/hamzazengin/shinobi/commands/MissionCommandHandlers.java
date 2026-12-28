@@ -24,6 +24,7 @@ final class MissionCommandHandlers {
         }
         var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         MissionLogic.acceptMission(data, mission);
+        com.hamzazengin.shinobi.village.VillageReputationService.onMissionAccepted(player);
         source.sendSuccess(() -> Component.translatable("shinobi.command.mission.assign",
                 player.getScoreboardName(), mission.id()).withStyle(ChatFormatting.GREEN), true);
         return 1;
@@ -46,6 +47,7 @@ final class MissionCommandHandlers {
     static int resetMission(CommandSourceStack source, ServerPlayer player) {
         var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
         data.abandonMission();
+        com.hamzazengin.shinobi.village.VillageReputationService.onMissionAbandoned(player);
         source.sendSuccess(() -> Component.translatable("shinobi.command.mission.reset",
                 player.getScoreboardName()).withStyle(ChatFormatting.YELLOW), true);
         return 1;

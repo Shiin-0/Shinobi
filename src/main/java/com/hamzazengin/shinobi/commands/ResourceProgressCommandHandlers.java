@@ -70,6 +70,9 @@ final class ResourceProgressCommandHandlers {
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.setBaseMaxChakra(amount);
+            if (data.getChakra() > data.getMaxChakra()) {
+                data.setChakra(data.getMaxChakra());
+            }
             source.sendSuccess(() -> Component.translatable("shinobi.command.chakra.max",
                     player.getScoreboardName(), (int) data.getBaseMaxChakra(), (int) data.getMaxChakra())
                     .withStyle(ChatFormatting.GREEN), true);
@@ -121,6 +124,9 @@ final class ResourceProgressCommandHandlers {
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.setBaseMaxStamina(amount);
+            if (data.getStamina() > data.getMaxStamina()) {
+                data.setStamina(data.getMaxStamina());
+            }
             source.sendSuccess(() -> Component.translatable("shinobi.command.stamina.max",
                     player.getScoreboardName(), (int) data.getBaseMaxStamina(), (int) data.getMaxStamina())
                     .withStyle(ChatFormatting.GREEN), true);
@@ -157,6 +163,7 @@ final class ResourceProgressCommandHandlers {
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
             data.forceSetClan(clanLoc);
+            data.setClanLocked(!"shinobi".equalsIgnoreCase(clanLoc.getPath()));
             JutsuCommandHandlers.deactivateLockedToggles(player, data);
             ShinobiRegistries.NINJA_PROGRESS_TRIGGER.get()
                     .trigger(player, NinjaProgressTrigger.Action.SELECT_CLAN, clanLoc.getPath());
@@ -319,9 +326,21 @@ final class ResourceProgressCommandHandlers {
                 }
             }
             data.resetData();
+            data.clearActiveHandJutsu();
             player.getPersistentData().remove(ServerMissionActionPacket.MISSION_COOLDOWNS_TAG);
             player.getPersistentData().remove("shinobi_sage_ticks");
             player.getPersistentData().remove("shinobi_nature_energy");
+            player.getPersistentData().remove(com.hamzazengin.shinobi.village.SenseiTrainingHelper.TRAINING_TAG);
+            player.getPersistentData().remove(com.hamzazengin.shinobi.events.DynamicAmbushHandler.LAST_AMBUSH_TICK_TAG);
+            var repData = com.hamzazengin.shinobi.village.VillageReputationService.getData(player);
+            for (com.hamzazengin.shinobi.village.ShinobiVillage v : com.hamzazengin.shinobi.village.ShinobiVillage.values()) {
+                repData.setScore(v, 0);
+            }
+            repData.setActiveMissionSourceVillage(null);
+            com.hamzazengin.shinobi.village.VillageReputationService.syncToPlayer(player);
+            com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearOwnerClones(player.getUUID(), true);
+            com.hamzazengin.shinobi.capabilities.HiraishinMarkerTracker.clearMarker(player.getUUID());
+            com.hamzazengin.shinobi.network.sync.NinjaDataSyncManager.sendFullSync(player);
             source.sendSuccess(() -> Component.translatable("shinobi.command.reset",
                     player.getScoreboardName()).withStyle(ChatFormatting.GOLD), true);
         }

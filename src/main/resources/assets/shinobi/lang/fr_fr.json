@@ -1212,5 +1212,22 @@
   "shinobi.village_defense.fail.reputation_too_low": "Rang Allié minimum requis dans ce village.",
   "shinobi.village_defense.fail.already_active": "Une défense est déjà en cours dans ce village.",
   "shinobi.village_defense.fail.cooldown": "Défense en recharge (%ss restantes).",
-  "shinobi.village_defense.fail.server_cap": "Nombre maximal de défenses simultanées atteint."
+  "shinobi.village_defense.fail.server_cap": "Nombre maximal de défenses simultanées atteint.",
+  "shinobi.command.nature.none": "%s n'a aucune nature de chakra.",
+  "shinobi.command.nature.get": "Nature de %s : %s (découverte : %s)",
+  "shinobi.command.nature.set": "Nature de %s définie sur %s.",
+  "shinobi.command.nature.reset": "Nature de %s réinitialisée.",
+  "shinobi.command.nature.invalid": "Nature invalide : %s.",
+  "shinobi.command.contract.get": "Contrat d'invocation de %s : %s",
+  "shinobi.command.contract.set": "Contrat de %s défini sur %s.",
+  "shinobi.command.contract.reset": "Contrat de %s réinitialisé (ninken).",
+  "shinobi.command.contract.invalid": "Contrat invalide : %s.",
+  "shinobi.command.cooldown.cleared": "Recharges (%s) effacées pour %s.",
+  "shinobi.command.cooldown.invalid": "Portée invalide : %s.",
+  "shinobi.command.defense.status_none": "Aucune défense de village active.",
+  "shinobi.command.defense.status_entry": "[%s] Vague %s/%s — Assaillants : %s, Participants : %s",
+  "shinobi.command.defense.stopped": "%s défense(s) de village arrêtée(s).",
+  "shinobi.command.defense.cooldown_cleared": "Recharge effacée pour %s village(s).",
+  "shinobi.duel.invalid_state": "Impossible de lancer ou accepter un duel mort ou spectateur.",
+  "shinobi.duel.blocked_defense": "Impossible de lancer ou accepter un duel pendant une défense."
 }
