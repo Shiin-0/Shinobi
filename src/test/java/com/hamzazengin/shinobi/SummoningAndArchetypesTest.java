@@ -133,7 +133,7 @@ class SummoningAndArchetypesTest {
         try (Stream<Path> stream = Files.list(MISSIONS_DIR)) {
             missionFiles = stream.filter(p -> p.toString().endsWith(".json")).toList();
         }
-        assertEquals(15, missionFiles.size(), "Expected 15 mission JSON definitions");
+        assertEquals(16, missionFiles.size(), "Expected 16 mission JSON definitions");
 
         for (Path file : missionFiles) {
             JsonObject obj = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
