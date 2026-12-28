@@ -7,7 +7,7 @@ package com.hamzazengin.shinobi.client.gui.tree;
  */
 public final class JutsuTreeViewport {
 
-    public static final float MIN_ZOOM = 0.50F;
+    public static final float MIN_ZOOM = 0.35F;
     public static final float MAX_ZOOM = 1.65F;
     public static final float ZOOM_STEP = 1.12F;
     public static final double DRAG_THRESHOLD_PX = 5.0D;
@@ -20,6 +20,8 @@ public final class JutsuTreeViewport {
     private boolean pointerDown = false;
     private double downX = 0.0D;
     private double downY = 0.0D;
+    private double lastX = 0.0D;
+    private double lastY = 0.0D;
     private boolean didDrag = false;
 
     public double getPanX() {
@@ -99,10 +101,12 @@ public final class JutsuTreeViewport {
     public void clampPan(int viewW, int viewH, int contentW, int contentH) {
         double visibleW = Math.max(1.0D, viewW) / this.zoom;
         double visibleH = Math.max(1.0D, viewH) / this.zoom;
-        double minX = -PAN_MARGIN_PX;
-        double minY = -PAN_MARGIN_PX;
-        double maxX = Math.max(minX, contentW - visibleW + PAN_MARGIN_PX);
-        double maxY = Math.max(minY, contentH - visibleH + PAN_MARGIN_PX);
+        double marginX = Math.max(PAN_MARGIN_PX, visibleW * 0.5D);
+        double marginY = Math.max(PAN_MARGIN_PX, visibleH * 0.5D);
+        double minX = -marginX;
+        double minY = -marginY;
+        double maxX = Math.max(minX, contentW - visibleW + marginX);
+        double maxY = Math.max(minY, contentH - visibleH + marginY);
         this.panX = Math.max(minX, Math.min(maxX, this.panX));
         this.panY = Math.max(minY, Math.min(maxY, this.panY));
     }
@@ -120,6 +124,8 @@ public final class JutsuTreeViewport {
         this.pointerDown = true;
         this.downX = mouseX;
         this.downY = mouseY;
+        this.lastX = mouseX;
+        this.lastY = mouseY;
         this.didDrag = false;
     }
 
@@ -128,16 +134,33 @@ public final class JutsuTreeViewport {
         if (!this.pointerDown) {
             return false;
         }
-        double dx = mouseX - this.downX;
-        double dy = mouseY - this.downY;
-        if (!this.didDrag && (dx * dx + dy * dy) >= DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX) {
+        double totalDx = mouseX - this.downX;
+        double totalDy = mouseY - this.downY;
+        boolean crossedThreshold = false;
+        if (!this.didDrag && (totalDx * totalDx + totalDy * totalDy) >= DRAG_THRESHOLD_PX * DRAG_THRESHOLD_PX) {
             this.didDrag = true;
+            crossedThreshold = true;
         }
         if (this.didDrag) {
-            this.panX -= dragX / this.zoom;
-            this.panY -= dragY / this.zoom;
+            double stepX;
+            double stepY;
+            if (Math.abs(dragX) > 1e-6D || Math.abs(dragY) > 1e-6D) {
+                stepX = dragX;
+                stepY = dragY;
+            } else {
+                stepX = mouseX - this.lastX;
+                stepY = mouseY - this.lastY;
+            }
+            if (crossedThreshold && Math.abs(stepX) < 1e-6D && Math.abs(stepY) < 1e-6D) {
+                stepX = totalDx;
+                stepY = totalDy;
+            }
+            this.panX -= stepX / this.zoom;
+            this.panY -= stepY / this.zoom;
             clampPan(viewW, viewH, contentW, contentH);
         }
+        this.lastX = mouseX;
+        this.lastY = mouseY;
         return this.didDrag;
     }
 

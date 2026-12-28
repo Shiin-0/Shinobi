@@ -886,7 +886,7 @@ public class JutsuTab implements NinjaMenuTab {
     @Override
     public void renderPostWidgets(GuiGraphicsExtractor graphics, TabContext context, int mouseX, int mouseY) {
         INinjaData ninjaData = context.ninjaData();
-        if (ninjaData == null || this.currentLayout == null) {
+        if (ninjaData == null || this.currentLayout == null || this.viewport.didDrag()) {
             return;
         }
         JutsuTreeNode hovered = findNodeAtViewport(this.currentLayout, mouseX, mouseY);
