@@ -91,7 +91,7 @@ public final class VillagePopulationManager {
     public static void tickMaintenance(ServerPlayer player) {
         ServerLevel level = player.level();
         ShinobiVillage village = VillageRegionHelper.findVillageAt(level, player.blockPosition());
-        if (village == null) {
+        if (village == null || VillageDefenseManager.isDefenseActive(village)) {
             return;
         }
         long gameTime = level.getGameTime();

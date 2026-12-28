@@ -287,6 +287,9 @@ public class PlayerEvents {
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(id);
         com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(id);
         com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearOwnerClones(id, true);
+        if (player instanceof ServerPlayer serverPlayer) {
+            com.hamzazengin.shinobi.village.VillageDefenseManager.onPlayerLoggedOut(serverPlayer);
+        }
         if (player.level() instanceof ServerLevel sl) {
             JutsuLightManager.removeLight(sl, id);
         }
@@ -297,6 +300,7 @@ public class PlayerEvents {
         PlayerCombatEventHandler.clearAllCooldowns();
         ElementalComboRewards.clearAll();
         com.hamzazengin.shinobi.village.VillageReputationService.clearAll();
+        com.hamzazengin.shinobi.village.VillageDefenseManager.clearAll();
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearAll();
         com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearAllState();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();

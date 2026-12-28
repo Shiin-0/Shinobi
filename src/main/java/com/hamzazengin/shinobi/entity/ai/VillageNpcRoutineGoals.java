@@ -102,7 +102,9 @@ public final class VillageNpcRoutineGoals {
         @Override
         public boolean canUse() {
             Level level = this.mob.level();
-            if (level.isBrightOutside() || this.mob.getTarget() != null) {
+            boolean defenseActive = level instanceof net.minecraft.server.level.ServerLevel sl
+                    && com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseActiveAt(sl, this.mob.blockPosition());
+            if ((level.isBrightOutside() && !defenseActive) || this.mob.getTarget() != null) {
                 return false;
             }
             if (this.recheckCooldown > 0) {

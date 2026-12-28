@@ -107,6 +107,14 @@ public class ServerMissionActionPacket implements CustomPacketPayload {
                     player.sendSystemMessage(Component.translatable("naruto.mission.accepted",
                             mission.getTitleComponent().copy().withStyle(ChatFormatting.GOLD))
                             .withStyle(ChatFormatting.GREEN));
+                    if (mission.targetType() == com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.DEFEND_VILLAGE) {
+                        com.hamzazengin.shinobi.village.ShinobiVillage village =
+                                com.hamzazengin.shinobi.village.VillageRegionHelper.findVillageAt(
+                                        player.level(), player.blockPosition());
+                        if (village != null) {
+                            com.hamzazengin.shinobi.village.VillageDefenseManager.tryStartDefense(player, village);
+                        }
+                    }
                 }
                 case CLAIM_REWARD -> {
                     MissionDefinition active = MissionDataManager.get(ninjaData.getActiveMissionId());

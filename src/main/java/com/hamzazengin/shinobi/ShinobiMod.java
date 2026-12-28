@@ -122,6 +122,7 @@ public class ShinobiMod {
         com.hamzazengin.shinobi.village.VillageReputationService.clearAll();
         com.hamzazengin.shinobi.village.VillagePopulationManager.clearAll();
         com.hamzazengin.shinobi.village.VillageSenseiAnchorHelper.clearAll();
+        com.hamzazengin.shinobi.village.VillageDefenseManager.onServerStopping(server);
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearAll();
         com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();
         com.hamzazengin.shinobi.worldgen.StructureFoundationBuilder.clearCache();
