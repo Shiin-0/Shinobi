@@ -3,6 +3,7 @@ package com.hamzazengin.shinobi.client.gui;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
+import com.hamzazengin.shinobi.capabilities.JutsuUnlockRules;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
@@ -16,6 +17,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
@@ -213,9 +215,10 @@ public class SenseiScreen extends Screen {
                 int rowY = startY + i * ROW_HEIGHT;
                 int mastery = data.getAbilityMastery(ability);
                 int emeraldCost = SenseiTrainingHelper.computeEmeraldCost(mastery, tier);
-                boolean canAfford = hasItem(inv, Items.EMERALD, emeraldCost)
-                        && data.getChakra() >= SenseiTrainingHelper.CHAKRA_COST
+                boolean hasEmeralds = hasItem(inv, Items.EMERALD, emeraldCost);
+                boolean hasResources = data.getChakra() >= SenseiTrainingHelper.CHAKRA_COST
                         && data.getStamina() >= SenseiTrainingHelper.STAMINA_COST;
+                boolean canAfford = hasEmeralds && hasResources;
 
                 Identifier abilityId = ability.getRegistryName();
                 Button trainBtn = this.addRenderableWidget(Button.builder(
@@ -228,6 +231,15 @@ public class SenseiScreen extends Screen {
                         }
                 ).bounds(left + pw - 68, rowY + 4, 54, 18).build());
                 trainBtn.active = sessionsLeft && canAfford && abilityId != null;
+                if (!trainBtn.active) {
+                    if (!sessionsLeft) {
+                        trainBtn.setTooltip(Tooltip.create(Component.translatable("shinobi.sensei.feedback.daily_limit")));
+                    } else if (!hasEmeralds) {
+                        trainBtn.setTooltip(Tooltip.create(Component.translatable("shinobi.sensei.feedback.insufficient_items")));
+                    } else if (!hasResources) {
+                        trainBtn.setTooltip(Tooltip.create(Component.translatable("shinobi.sensei.feedback.insufficient_resources")));
+                    }
+                }
                 this.rowActionButtons.add(trainBtn);
             }
         }
@@ -235,9 +247,17 @@ public class SenseiScreen extends Screen {
 
     private List<Ability> getSortedTrainableAbilities(INinjaData data) {
         List<Ability> result = new ArrayList<>();
-        for (Identifier id : data.getUnlockedAbilities()) {
-            Ability ability = ShinobiAbilities.getAbility(id);
-            if (ability != null && SenseiTrainingHelper.isTrainableAbility(ability, data.getMastery(id))) {
+        for (var entry : ShinobiAbilities.ABILITY.getEntries()) {
+            if (!entry.isBound()) {
+                continue;
+            }
+            Identifier id = entry.getId();
+            Ability ability = entry.get();
+            if (ability.getRegistryName() == null) {
+                ability.setRegistryName(id);
+            }
+            if (JutsuUnlockRules.checkAbilityUnlocked(data, ability, id)
+                    && SenseiTrainingHelper.isTrainableAbility(ability, data.getMastery(id))) {
                 result.add(ability);
             }
         }

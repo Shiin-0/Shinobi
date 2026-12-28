@@ -5,6 +5,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
+import com.hamzazengin.shinobi.abilities.jutsus.WaterEncampmentWallAbility;
+import com.hamzazengin.shinobi.capabilities.JutsuUnlockRules;
+import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.network.c2s.ServerSenseiActionPacket;
 import com.hamzazengin.shinobi.network.s2c.ClientOpenSenseiScreenPacket;
@@ -132,6 +135,20 @@ class SenseiSystemTest {
         assertEquals(2, SenseiTrainingHelper.getSessionsUsedToday(tag, 23999L));
         assertEquals(0, SenseiTrainingHelper.getSessionsUsedToday(tag, 24000L));
         assertEquals(23900L, SenseiTrainingHelper.ticksUntilDailyReset(100L));
+    }
+
+    @Test
+    void rankUnlockedJutsuIsTrainableWithoutScrollEntry() {
+        Identifier waterWallId = Identifier.fromNamespaceAndPath("shinobi", "water_encampment_wall");
+        WaterEncampmentWallAbility waterWall = new WaterEncampmentWallAbility();
+        waterWall.setRegistryName(waterWallId);
+
+        NinjaData chunin = new NinjaData(true);
+        chunin.setRank(NinjaRank.CHUNIN.name());
+        assertFalse(chunin.getUnlockedAbilities().contains(waterWallId),
+                "Rank-unlocked jutsu should not require a scroll entry in unlockedAbilities");
+        assertTrue(JutsuUnlockRules.checkAbilityUnlocked(chunin, waterWall, waterWallId));
+        assertTrue(SenseiTrainingHelper.isTrainableAbility(waterWall, chunin.getMastery(waterWallId)));
     }
 
     @Test

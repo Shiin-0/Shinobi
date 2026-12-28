@@ -3,6 +3,7 @@ package com.hamzazengin.shinobi.network.c2s;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.ShinobiAbilities;
+import com.hamzazengin.shinobi.capabilities.JutsuUnlockRules;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaMasteryHelper;
@@ -195,7 +196,7 @@ public record ServerSenseiActionPacket(
         }
         Ability ability = ShinobiAbilities.getAbility(abilityId);
         NinjaData data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
-        if (ability == null || !data.getUnlockedAbilities().contains(abilityId)) {
+        if (ability == null || !JutsuUnlockRules.checkAbilityUnlocked(data, ability, abilityId)) {
             sendRefresh(player, sensei, village, repScore, "shinobi.sensei.feedback.invalid_jutsu", true);
             return;
         }

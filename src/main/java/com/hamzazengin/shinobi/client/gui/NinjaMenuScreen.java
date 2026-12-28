@@ -162,6 +162,7 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
             return true;
         }
         if (event != null && this.tabs.get(this.activeTab).mouseClicked(this, event.x(), event.y(), event.button())) {
+            this.setDragging(true);
             return true;
         }
         return false;
@@ -177,6 +178,7 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        this.setDragging(false);
         if (event != null && this.tabs.get(this.activeTab).mouseReleased(this, event.x(), event.y(), event.button())) {
             return true;
         }

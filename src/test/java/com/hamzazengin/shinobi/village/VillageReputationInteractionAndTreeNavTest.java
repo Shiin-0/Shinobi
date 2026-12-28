@@ -54,6 +54,7 @@ class VillageReputationInteractionAndTreeNavTest {
         for (int i = 0; i < 30; i++) {
             vp.zoomAt(mx, my, -1.0, viewX, viewY, viewW, viewH, contentW, contentH);
         }
+        assertEquals(0.35F, JutsuTreeViewport.MIN_ZOOM, 1e-4F);
         assertEquals(JutsuTreeViewport.MIN_ZOOM, vp.getZoom(), 1e-4F);
 
         vp.resetView(viewW, viewH, contentW, contentH);
@@ -73,6 +74,22 @@ class VillageReputationInteractionAndTreeNavTest {
         // Movement >= 5px threshold starts dragging and suppresses click selection
         vp.beginPointer(100, 100);
         assertTrue(vp.dragPointer(106, 100, -100, -80, 280, 180, 600, 400));
+        assertTrue(vp.getPanX() > 0.0);
+        assertTrue(vp.getPanY() > 0.0);
+        assertTrue(vp.endPointer());
+
+        // Free 2D pan allows dragging corner (0,0) and (contentW,contentH) to viewport center
+        vp.resetView(280, 180, 600, 400);
+        vp.beginPointer(100, 100);
+        vp.dragPointer(400, 300, 300, 200, 280, 180, 600, 400);
+        vp.endPointer();
+        assertTrue(vp.getPanX() < -100.0, "Should pan past left edge to center top-left node");
+        assertTrue(vp.getPanY() < -80.0, "Should pan past top edge to center top-left node");
+
+        // Fallback pointer delta tracking when caller supplies 0 dragX/dragY
+        vp.resetView(280, 180, 600, 400);
+        vp.beginPointer(150, 120);
+        assertTrue(vp.dragPointer(120, 100, 0.0, 0.0, 280, 180, 600, 400));
         assertTrue(vp.getPanX() > 0.0);
         assertTrue(vp.getPanY() > 0.0);
         assertTrue(vp.endPointer());
