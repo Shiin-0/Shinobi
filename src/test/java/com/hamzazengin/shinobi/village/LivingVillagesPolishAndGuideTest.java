@@ -2,7 +2,6 @@ package com.hamzazengin.shinobi.village;
 
 import com.hamzazengin.shinobi.client.gui.ElementalComboHud;
 import com.hamzazengin.shinobi.client.gui.VillageEntryBannerHud;
-import com.hamzazengin.shinobi.client.guide.GuideBlock;
 import com.hamzazengin.shinobi.client.guide.GuideMarkdownParser;
 import org.junit.jupiter.api.Test;
 
@@ -38,7 +37,7 @@ class LivingVillagesPolishAndGuideTest {
                 Path file = localeDir.resolve(chapter);
                 String md = Files.readString(file);
                 assertTrue(md.contains("(v1.3)"), "Missing v1.3 section in " + locale + "/" + chapter);
-                List<GuideBlock> blocks = GuideMarkdownParser.parseBlocks(md);
+                var blocks = GuideMarkdownParser.parseBlocks(md);
                 assertFalse(blocks.isEmpty(), "Parsed blocks must not be empty for " + locale + "/" + chapter);
             }
         }
