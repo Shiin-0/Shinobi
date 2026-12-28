@@ -94,6 +94,9 @@ public final class VillageReputationService {
         VillageReputationData data = getData(player);
         VillageReputationData.MutationResult result = data.setScore(village, score);
         syncToPlayer(player, village.getId(), result.actualDelta());
+        if (!result.newTier().isHostile()) {
+            clearVillageAggroForPlayer(player, village);
+        }
         if (notifyFeedback && result.tierChanged()) {
             notifyTierChange(player, result);
         }
@@ -108,11 +111,40 @@ public final class VillageReputationService {
         VillageReputationData.MutationResult result = data.addScore(village, delta);
         if (result.changed()) {
             syncToPlayer(player, village.getId(), result.actualDelta());
+            if (!result.newTier().isHostile()) {
+                clearVillageAggroForPlayer(player, village);
+            }
             if (notifyFeedback && result.tierChanged()) {
                 notifyTierChange(player, result);
             }
         }
         return result;
+    }
+
+    public static void clearVillageAggroForPlayer(ServerPlayer player, ShinobiVillage village) {
+        ServerLevel level = player.level();
+        net.minecraft.world.phys.AABB box = player.getBoundingBox().inflate(64.0D);
+        for (VillageNinjaEntity guard : level.getEntitiesOfClass(VillageNinjaEntity.class, box)) {
+            if (ShinobiVillage.fromVillageType(guard.getVillageType()) == village) {
+                if (player.equals(guard.getTarget())) {
+                    guard.setTarget(null);
+                }
+                if (player.equals(guard.getLastHurtByMob())) {
+                    guard.setLastHurtByMob(null);
+                }
+            }
+        }
+        for (com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity sensei
+                : level.getEntitiesOfClass(com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity.class, box)) {
+            if (sensei.getVillage() == village) {
+                if (player.equals(sensei.getTarget())) {
+                    sensei.setTarget(null);
+                }
+                if (player.equals(sensei.getLastHurtByMob())) {
+                    sensei.setLastHurtByMob(null);
+                }
+            }
+        }
     }
 
     public static void onMissionAccepted(ServerPlayer player) {
