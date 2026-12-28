@@ -51,7 +51,8 @@ public record ServerSenseiActionPacket(
 
     public enum Action {
         BUY_TRADE,
-        TRAIN_JUTSU
+        TRAIN_JUTSU,
+        START_DEFENSE
     }
 
     public static final CustomPacketPayload.Type<ServerSenseiActionPacket> TYPE =
@@ -112,6 +113,12 @@ public record ServerSenseiActionPacket(
             switch (msg.action) {
                 case BUY_TRADE -> handleBuyTrade(player, sensei, village, repScore, tier, msg.targetId);
                 case TRAIN_JUTSU -> handleTrainJutsu(player, sensei, village, repScore, tier, msg.targetId);
+                case START_DEFENSE -> {
+                    var result = com.hamzazengin.shinobi.village.VillageDefenseManager.tryStartDefense(player, village);
+                    if (result == com.hamzazengin.shinobi.village.VillageDefenseManager.StartRejectReason.NONE) {
+                        player.closeContainer();
+                    }
+                }
             }
         });
     }

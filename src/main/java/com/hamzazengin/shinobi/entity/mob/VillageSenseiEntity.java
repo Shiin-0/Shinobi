@@ -150,9 +150,14 @@ public class VillageSenseiEntity extends PathfinderMob implements NinjaJutsuUser
         this.goalSelector.addGoal(9, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, AkatsukiNinjaEntity.class, true));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, RogueNinjaEntity.class, true));
-        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 5, true, false,
+                (target, serverLevel) -> com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseRaider(target)
+                        && target.blockPosition().distSqr(this.blockPosition())
+                        <= com.hamzazengin.shinobi.village.VillageDefenseManager.GUARD_ASSIST_RANGE
+                        * com.hamzazengin.shinobi.village.VillageDefenseManager.GUARD_ASSIST_RANGE));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AkatsukiNinjaEntity.class, true));
+        this.targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, RogueNinjaEntity.class, true));
+        this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false,
                 (target, serverLevel) -> target instanceof Player player
                         && !player.isCreative()
                         && !player.isSpectator()

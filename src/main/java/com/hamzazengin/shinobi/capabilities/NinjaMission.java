@@ -35,7 +35,8 @@ public enum NinjaMission {
         KILL_BINGO_TARGET,
         VISIT_STRUCTURE,
         SUMMON_ALLY,
-        DEFEAT_CHAMPION
+        DEFEAT_CHAMPION,
+        DEFEND_VILLAGE
     }
 
     private final String id;

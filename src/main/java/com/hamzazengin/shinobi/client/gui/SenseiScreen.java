@@ -146,6 +146,27 @@ public class SenseiScreen extends Screen {
                 b -> this.onClose()
         ).bounds(left + pw - 74, top + ph - 24, 62, 18).build());
 
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && mc.player != null) {
+            INinjaData playerData = mc.player.getData(NinjaCapabilityHandler.NINJA_DATA);
+            VillageReputationTier tier = VillageReputationTier.fromScore(this.reputationScore);
+            var activeDef = com.hamzazengin.shinobi.capabilities.MissionDataManager.get(playerData.getActiveMissionId());
+            if (activeDef != null
+                    && activeDef.targetType() == com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.DEFEND_VILLAGE
+                    && com.hamzazengin.shinobi.capabilities.NinjaMission.MissionStatus.fromString(playerData.getMissionStatus())
+                            == com.hamzazengin.shinobi.capabilities.NinjaMission.MissionStatus.IN_PROGRESS
+                    && tier.ordinal() >= VillageReputationTier.ALLY.ordinal()) {
+                this.addRenderableWidget(Button.builder(
+                        Component.translatable("shinobi.gui.sensei.btn.defend"),
+                        b -> {
+                            ClientPacketDistributor.sendToServer(new ServerSenseiActionPacket(
+                                    ServerSenseiActionPacket.Action.START_DEFENSE, this.senseiEntityId, ""));
+                            this.onClose();
+                        }
+                ).bounds(left + 12, top + ph - 24, 96, 18).build());
+            }
+        }
+
         populateRowButtons(left, top, pw);
     }
 

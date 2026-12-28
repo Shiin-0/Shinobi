@@ -412,6 +412,9 @@ final class PlayerCombatEventHandler {
         if (causingEntity instanceof ServerPlayer attackerPlayer && attackerPlayer != victim && amount > 0.0F) {
             com.hamzazengin.shinobi.village.VillageReputationService.onEntityDamaged(attackerPlayer, victim);
         }
+        if (synergyOwnerId != null && amount > 0.0F) {
+            com.hamzazengin.shinobi.village.VillageDefenseManager.recordDamage(victim, synergyOwnerId, amount);
+        }
 
         event.setAmount(Math.max(0.0F, amount));
     }
@@ -422,7 +425,17 @@ final class PlayerCombatEventHandler {
             return;
         }
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearEntity(victim.getUUID());
-        if (event.getSource().getEntity() instanceof Player killer) {
+        Entity killerEntity = event.getSource().getEntity();
+        UUID killerOwnerId = null;
+        if (killerEntity instanceof Player p) {
+            killerOwnerId = p.getUUID();
+        } else if (killerEntity instanceof ShadowCloneEntity clone && clone.getOwnerUUID() != null) {
+            killerOwnerId = clone.getOwnerUUID();
+        } else if (killerEntity instanceof com.hamzazengin.shinobi.entity.ShinobiSummonEntity summon && summon.getOwnerUUID() != null) {
+            killerOwnerId = summon.getOwnerUUID();
+        }
+        com.hamzazengin.shinobi.village.VillageDefenseManager.recordKill(victim, killerOwnerId);
+        if (killerEntity instanceof Player killer) {
             ItemStack mainHand = killer.getMainHandItem();
             if (mainHand.getItem() instanceof KubikiribochoItem) {
                 KubikiribochoItem.applyBloodRepair(mainHand, true);

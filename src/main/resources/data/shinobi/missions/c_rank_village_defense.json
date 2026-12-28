@@ -1,0 +1,18 @@
+{
+  "id": "c_rank_village_defense",
+  "rank_label": "C-Rank",
+  "required_rank": "GENIN",
+  "target_type": "DEFEND_VILLAGE",
+  "target_count": 1,
+  "reward_xp": 150,
+  "reward_items": [
+    {
+      "item": "minecraft:emerald",
+      "count": 8
+    },
+    {
+      "item": "shinobi:ichiraku_ramen",
+      "count": 1
+    }
+  ]
+}
