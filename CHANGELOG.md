@@ -6,6 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-27
+
+### Added
+- **Phase 1 — 5-Village Reputation System, Region Detection & Entry Banner (#82):**
+  - Added single-source-of-truth `ShinobiVillage` (`KONOHA`, `SUNA`, `KIRI`, `KUMO`, `IWA`) and 5-tier `VillageReputationTier` (`HOSTILE`, `OUTSIDER`, `ALLY`, `HONORED`, `HERO`) with persistent `-100..+1000` player scores (without altering `NinjaData` 33-bit/5-bit sync masks or `dataVersion = 1`).
+  - Added `VillageRegionHelper` (`StructureManager` + 32-block defense buffer), anti-farm `VillageReputationTracker` (6000t defense-kill cap `+60`, 40t attack debounce, Rogue/Akatsuki recovery path), self-only `ClientVillageReputationSyncPacket` & `ClientVillageEntryPacket`, minimalist `VillageEntryBannerHud` with `showVillageEntryBanner` client config (`default: true`), `ProfileTab` village standing strip, and OP Level 2 `/shinobi reputation <player> <village> <get|set|add> [amount]`.
+- **Phase 3 — `VillageSenseiEntity`, 5 Village Skins & Legacy World Support (#84):**
+  - Added `VillageSenseiEntity` (`shinobi:village_sensei`) and `village_sensei_spawn_egg` with 5 unique 64×64 Sensei skins, plaza anchoring (`homeRadius = 12`), elemental jutsu defense with zero block griefing, `-25`/`-80` reputation penalties, `VillageMissionBoardPostProcessor` placement in all 5 newly generated villages, and `VillageSenseiAnchorHelper` safe recovery for legacy worlds.
+- **Phase 4 — Custom `SenseiScreen`, Data-Driven Trades & Elemental Mastery Training (#85):**
+  - Added dark-minimalist 2-tab `SenseiScreen` (Supply + Training) driven by reloadable `data/shinobi/sensei_trades/{konoha,suna,kiri,kumo,iwa}.json` with strict forbidden-item guards (no legendary weapons/armor, Kage hats, `clan_rebirth_scroll`, S-rank boss scrolls, or boss catalysts).
+  - Added `SenseiTrainingHelper` with game-day capped (`2` sessions per `24000t`) diminishing-return mastery XP, **`+25%` village element synergy**, and server-authoritative `ClientOpenSenseiScreenPacket` / `ServerSenseiActionPacket`.
+- **Phase 5 — 3-Wave `DEFEND_VILLAGE` Event & Squad Sharing (#86):**
+  - Added `NinjaMission.TargetType.DEFEND_VILLAGE` and `data/shinobi/missions/c_rank_village_defense.json` (C-Rank, `GENIN+`, `150` XP, `8× emerald` + `1× ichiraku_ramen`).
+  - Added `VillageDefenseManager` with participant- and rank-scaled 3-wave raids (Wave 3: Rogue Captain or `JONIN+` Akatsuki vanguard), `ServerBossEvent` progress bar, `Glowing` hint on last 2 raiders, `18000t` village cooldown, `6000t` wave timeout, 15s out-of-range abort, anti-AFK contribution threshold (`>= 1` kill or `>= 20.0F` damage), `+65`/`+90` victory reputation, Sensei/guard/civilian coordination, `WorldProtectionHelper` raider anti-grief, `ServerSenseiActionPacket.Action.START_DEFENSE`, and a v1.5 `DefenseLeaderSpawnListener` hook.
+
+### Changed & Improved
+- **Phase 2 — Village NPC Visuals, Data-Driven Trades & Living Routines (#83):**
+  - Regenerated 21 crisp 64×64 village NPC skins (`VariantShinobiMobRenderer`), added `VillagerRole` (`SUPPLIER`, `ARTISAN`, `CIVILIAN`) and `NinjaRankVariant` (`CHUNIN`, `JONIN`) with visible weapons (`0.0F` drop chance).
+  - Migrated villager trades to reloadable `data/shinobi/villager_trades/*.json` (`VillagerTradeDataManager`) with reputation discounts (`HONORED` `-10%`, `HERO` `-20%`, `HOSTILE` refused).
+  - Added `homePos`/`homeRadius` anchoring, cooldown-gated `VillagePopulationManager` (`8–12` villagers, `4–6` ninjas), `VillageNpcRoutineGoals` (daytime `TrainingDummyBlock` practice, nighttime indoor shelter), 28m Guard Alert, village elemental jutsu profiles, and village anti-grief.
+- **Phase 6 — Visual/Audio Polish, HUD Stacking & 8-Language Guide (#87):**
+  - Added element-specific 12-particle synergy ring + `ShinobiSounds.SEAL_A` on Sensei synergy training, polished reputation tier-up / `HOSTILE` tier-down audio cues, and added boss-bar-aware stacking helpers in `ElementalComboHud` and `VillageEntryBannerHud`.
+  - Updated `05-world-villages-bosses.md` and `07-tips-and-audio.md` across all 8 in-game guide locales (preserving 7 chapters with zero orphan `.md` files) plus `docs/guide/05-dunya-yapilar-ve-bosslar.md` and `docs/guide/06-komutlar-ayarlar-ve-sss.md`.
+  - Expanded all 8 language files to **`1214`-key parity** (`120` config keys) and `16` mission JSON definitions.
+
 ## [1.2.0] - 2026-12-27
 
 ### Added
@@ -129,7 +154,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - World generation for 5 hidden villages and 5 landmarks, plus rank-based missions and rogue shinobi/boss encounters.
 - Complete 8-language localization, clean procedural assets, and automated unit/GameTest suites.
 
-[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/Shiin-0/Shinobi/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Shiin-0/Shinobi/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Shiin-0/Shinobi/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/Shiin-0/Shinobi/compare/v1.0.0...v1.1.0
