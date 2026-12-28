@@ -46,7 +46,7 @@
 - **Bağımlılık:** Yok (bağımsız — yalnızca NeoForge ve Minecraft gerekir).
 
 1. Minecraft `26.3` için [NeoForge](https://neoforged.net/) kurun.
-2. [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.2.0.jar` dosyasını indirin.
+2. [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.3.0.jar` dosyasını indirin.
 3. JAR dosyasını `.minecraft/mods/` klasörüne koyun ve oyunu başlatın.
 4. Oyun içinde **`H`** tuşuna basarak Shinobi Rehberini açabilirsiniz.
 
