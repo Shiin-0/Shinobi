@@ -316,7 +316,7 @@ public final class VillageDefenseManager {
 
         Component barTitle = Component.translatable("shinobi.village_defense.bossbar.wave",
                 Component.translatable(village.getTranslationKey()), 1, TOTAL_WAVES, 0);
-        ServerBossEvent bossBar = new ServerBossEvent(barTitle, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
+        ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), barTitle, BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS);
         bossBar.setProgress(1.0F);
 
         DefenseSession session = new DefenseSession(village, level.dimension(), anchor, highestRank, bossBar);
