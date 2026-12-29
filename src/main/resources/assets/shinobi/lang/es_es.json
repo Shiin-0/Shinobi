@@ -1237,5 +1237,11 @@
   "shinobi.subtitle.eight_trigrams_64_palms": "Sesenta y cuatro palmas golpean el sello Bagua",
   "shinobi.subtitle.shadow_sewing": "Agujas de sombra atraviesan el suelo",
   "jutsu.shadow_sewing.no_targets": "¡No hay enemigos al alcance de la sombra!",
-  "jutsu.shadow_sewing.combo": "¡Remate de Costura de Sombra! (x1.3)"
+  "jutsu.shadow_sewing.combo": "¡Remate de Costura de Sombra! (x1.3)",
+  "shinobi:wood_golem": "Mokujin",
+  "shinobi:four_violet_flames": "Shishienjin",
+  "jutsu.shinobi.wood_golem": "Mokujin",
+  "jutsu.shinobi.four_violet_flames": "Shishienjin",
+  "shinobi.subtitle.wood_golem": "El Gólem de Madera despierta",
+  "shinobi.subtitle.four_violet_flames": "La barrera de Cuatro Llamas Violetas arde"
 }

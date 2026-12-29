@@ -135,8 +135,29 @@ public class ShinobiRenderEvents {
             boolean hasWaterWalk,
             boolean hasSageMode,
             int sageModeStage,
-            boolean hasRinnegan
+            boolean hasRinnegan,
+            boolean hasWoodGolem
     ) {
+        public NinjaRenderStateData(
+                boolean hasSusanooRibcage,
+                boolean hasArmoredSusanoo,
+                boolean hasByakugoSeal,
+                boolean hasSharingan,
+                @Nullable Identifier eyeTexture,
+                boolean hasByakugan,
+                String activeHandJutsu,
+                boolean hasEightGates,
+                boolean hasEightGatesDeath,
+                boolean hasWaterWalk,
+                boolean hasSageMode,
+                int sageModeStage,
+                boolean hasRinnegan
+        ) {
+            this(hasSusanooRibcage, hasArmoredSusanoo, hasByakugoSeal, hasSharingan, eyeTexture,
+                    hasByakugan, activeHandJutsu, hasEightGates, hasEightGatesDeath,
+                    hasWaterWalk, hasSageMode, sageModeStage, hasRinnegan, false);
+        }
+
         public NinjaRenderStateData(
                 boolean hasSusanooRibcage,
                 boolean hasArmoredSusanoo,
@@ -153,12 +174,12 @@ public class ShinobiRenderEvents {
         ) {
             this(hasSusanooRibcage, hasArmoredSusanoo, hasByakugoSeal, hasSharingan, eyeTexture,
                     hasByakugan, activeHandJutsu, hasEightGates, hasEightGatesDeath,
-                    hasWaterWalk, hasSageMode, sageModeStage, false);
+                    hasWaterWalk, hasSageMode, sageModeStage, false, false);
         }
 
         public static final NinjaRenderStateData EMPTY = new NinjaRenderStateData(
                 false, false, false, false, null, false, "",
-                false, false, false, false, 0, false);
+                false, false, false, false, 0, false, false);
 
         public static NinjaRenderStateData fromPlayer(@Nullable Player player) {
             if (player == null) {
@@ -205,6 +226,9 @@ public class ShinobiRenderEvents {
                     || (toggleData != null && toggleData.hasToggleAbility(ShinobiAbilities.SAGE_MODE.getId()));
             int resolvedSageStage = hasSageMode ? Math.max(1, Math.min(3, syncedSageStage)) : 0;
 
+            boolean hasWoodGolem = toggleData != null
+                    && toggleData.hasToggleAbility(ShinobiAbilities.WOOD_GOLEM.getId());
+
             return new NinjaRenderStateData(
                     hasSusanoo,
                     hasArmoredSusanoo,
@@ -218,7 +242,8 @@ public class ShinobiRenderEvents {
                     hasWaterWalk,
                     hasSageMode,
                     resolvedSageStage,
-                    hasRinnegan
+                    hasRinnegan,
+                    hasWoodGolem
             );
         }
     }
@@ -412,6 +437,10 @@ public class ShinobiRenderEvents {
                 com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel::createLayer);
         event.registerLayerDefinition(com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.LAYER_LOCATION,
                 com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel::createLayer);
+        event.registerLayerDefinition(com.hamzazengin.shinobi.client.model.entity.WoodGolemModel.LAYER_LOCATION,
+                com.hamzazengin.shinobi.client.model.entity.WoodGolemModel::createBodyLayer);
+        event.registerLayerDefinition(com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.LAYER_LOCATION,
+                com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel::createLayer);
     }
 
     @SubscribeEvent
@@ -422,6 +451,7 @@ public class ShinobiRenderEvents {
             if (renderer != null) {
                 renderer.addLayer(new SusanooRibcageLayer<>(renderer, modelSet));
                 renderer.addLayer(new ArmoredSusanooLayer<>(renderer, modelSet));
+                renderer.addLayer(new com.hamzazengin.shinobi.client.renderer.entity.layers.WoodGolemLayer<>(renderer, modelSet));
                 renderer.addLayer(new ByakugoSealLayer<>(renderer, modelSet));
                 renderer.addLayer(new SharinganEyesLayer<>(renderer));
                 renderer.addLayer(new JutsuHandAuraLayer<>(renderer, modelSet));

@@ -50,6 +50,7 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
     public static final Identifier TEX_SUSANOO_SLASH = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/susanoo_slash.png");
     public static final Identifier TEX_BAGUA_64_PALMS = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/eight_trigrams_bagua.png");
     public static final Identifier TEX_SHADOW_SEWING = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/shadow_sewing_needle.png");
+    public static final Identifier TEX_FOUR_VIOLET_FLAMES = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "textures/entity/jutsu/four_violet_flames.png");
 
     private final KirinDragonModel kirinModel;
     private final WoodPrisonModel woodModel;
@@ -74,6 +75,7 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
     private final SusanooSlashModel susanooSlashModel;
     private final EightTrigrams64PalmsModel eightTrigrams64PalmsModel;
     private final ShadowSewingModel shadowSewingModel;
+    private final FourVioletFlamesModel fourVioletFlamesModel;
 
     public static class VisualEffectRenderState extends EntityRenderState {
         public int visualType;
@@ -112,6 +114,7 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         this.susanooSlashModel = new SusanooSlashModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.SusanooSlashModel.LAYER_LOCATION));
         this.eightTrigrams64PalmsModel = new EightTrigrams64PalmsModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel.LAYER_LOCATION));
         this.shadowSewingModel = new ShadowSewingModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.LAYER_LOCATION));
+        this.fourVioletFlamesModel = new FourVioletFlamesModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.LAYER_LOCATION));
     }
 
     @Override
@@ -401,6 +404,32 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                             0.49F + shatter * 0.25F, 0.30F, 1.0F);
                     submitNodeCollector.order(1).submitModel(this.shadowSewingModel, visualState, poseStack, eyesType, fullBright, OverlayTexture.NO_OVERLAY, indigoRim, null, state.outlineColor);
                 }
+                case JutsuVisualEffectEntity.TYPE_FOUR_VIOLET_FLAMES -> {
+                    float deploy = com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.computeDeployFactor(state.progress);
+                    float finale = com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.computeFinaleGlow(state.progress);
+                    float pulse = 0.5F + 0.5F * Mth.sin(state.age * 0.32F);
+
+                    // Crisp ground Uzumaki seal disc at y + 0.04 (z-fighting protected)
+                    poseStack.pushPose();
+                    poseStack.translate(0.0D, 0.04D, 0.0D);
+                    float discAlpha = Mth.clamp((0.36F + pulse * 0.14F + finale * 0.38F) * deploy, 0.0F, 0.90F);
+                    RenderType sealType = RenderTypes.entityTranslucent(TEX_FOUR_VIOLET_FLAMES);
+                    submitNodeCollector.submitCustomGeometry(poseStack, sealType, (pose, vc) ->
+                            renderFlatGroundDisc(pose, vc, 8.0F * Math.max(0.1F, deploy), fullBright, OverlayTexture.NO_OVERLAY,
+                                    0.78F + finale * 0.20F, 0.49F + finale * 0.30F, 1.0F, discAlpha));
+                    poseStack.popPose();
+
+                    // Ornate 4-pillar violet flame barrier scaled to exact ±8.0m footprint (model corner c=32 -> 4.0x)
+                    RenderMathUtil.scaleEntityModel(poseStack, 4.0F);
+                    float wallAlpha = Mth.clamp((0.46F + pulse * 0.12F + finale * 0.34F), 0.0F, 0.92F);
+                    int wallColor = ColorUtil.argb(wallAlpha, 0.85F, 0.58F + finale * 0.28F, 1.0F);
+                    submitNodeCollector.submitModel(this.fourVioletFlamesModel, visualState, poseStack,
+                            RenderTypes.entityTranslucent(TEX_FOUR_VIOLET_FLAMES), fullBright, OverlayTexture.NO_OVERLAY, wallColor, null, state.outlineColor);
+                    int glowColor = ColorUtil.argb(Mth.clamp(0.32F + pulse * 0.16F + finale * 0.45F, 0.0F, 0.95F),
+                            0.78F + finale * 0.22F, 0.42F + finale * 0.35F, 1.0F);
+                    submitNodeCollector.order(1).submitModel(this.fourVioletFlamesModel, visualState, poseStack,
+                            eyesType, fullBright, OverlayTexture.NO_OVERLAY, glowColor, null, state.outlineColor);
+                }
             }
         } finally {
             poseStack.popPose();
@@ -470,7 +499,8 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                 || type == JutsuVisualEffectEntity.TYPE_HIRAISHIN_SLASH
                 || type == JutsuVisualEffectEntity.TYPE_SHINRA_TENSEI
                 || type == JutsuVisualEffectEntity.TYPE_SUSANOO_SLASH
-                || type == JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS) {
+                || type == JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS
+                || type == JutsuVisualEffectEntity.TYPE_FOUR_VIOLET_FLAMES) {
             return 15;
         }
         return super.getBlockLightLevel(entity, pos);
@@ -501,6 +531,7 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
             case JutsuVisualEffectEntity.TYPE_SUSANOO_SLASH -> TEX_SUSANOO_SLASH;
             case JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS -> TEX_BAGUA_64_PALMS;
             case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING -> TEX_SHADOW_SEWING;
+            case JutsuVisualEffectEntity.TYPE_FOUR_VIOLET_FLAMES -> TEX_FOUR_VIOLET_FLAMES;
             default -> TEX_RASENGAN;
         };
     }

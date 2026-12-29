@@ -1237,5 +1237,11 @@
   "shinobi.subtitle.eight_trigrams_64_palms": "八卦陣で六十四掌が炸裂する",
   "shinobi.subtitle.shadow_sewing": "影の針が地面から突き刺さる",
   "jutsu.shadow_sewing.no_targets": "影の届く範囲に敵がいません！",
-  "jutsu.shadow_sewing.combo": "影縫い追撃！(x1.3)"
+  "jutsu.shadow_sewing.combo": "影縫い追撃！(x1.3)",
+  "shinobi:wood_golem": "Mokujin",
+  "shinobi:four_violet_flames": "Shishienjin",
+  "jutsu.shinobi.wood_golem": "Mokujin",
+  "jutsu.shinobi.four_violet_flames": "Shishienjin",
+  "shinobi.subtitle.wood_golem": "木人の術が覚醒する",
+  "shinobi.subtitle.four_violet_flames": "四紫炎陣が発動する"
 }

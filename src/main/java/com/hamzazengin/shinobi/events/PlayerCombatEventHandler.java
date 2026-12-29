@@ -294,6 +294,26 @@ final class PlayerCombatEventHandler {
             amount = applySageCloakDamageMultiplier(amount, wearingSageCloak);
 
             amount = PlayerEvents.applyAttackerSageModeBonus(attacker, amount);
+
+            var attackerToggles = attackerData.getToggleAbilityData();
+            if (attackerToggles != null && attackerToggles.hasToggleAbility(
+                    com.hamzazengin.shinobi.abilities.jutsus.WoodGolemAbility.WOOD_GOLEM_ID)) {
+                amount = com.hamzazengin.shinobi.abilities.jutsus.WoodGolemAbility
+                        .applyMeleeBonus(amount, true, isDirectMelee);
+                if (isDirectMelee && attacker.level() instanceof ServerLevel atkLevel) {
+                    if (com.hamzazengin.shinobi.abilities.jutsus.WoodGolemAbility
+                            .tryConsumeMeleeHeal(attacker.getUUID(), atkLevel.getGameTime())
+                            && attacker.getHealth() < attacker.getMaxHealth()) {
+                        attacker.heal(com.hamzazengin.shinobi.abilities.jutsus.WoodGolemAbility.MELEE_HEAL_AMOUNT);
+                    }
+                    net.minecraft.world.phys.Vec3 away = victim.position().subtract(attacker.position());
+                    double horiz = Math.hypot(away.x, away.z);
+                    if (horiz > 1.0E-4D) {
+                        victim.push((away.x / horiz) * 0.45D, 0.22D, (away.z / horiz) * 0.45D);
+                        victim.needsSync = true;
+                    }
+                }
+            }
         }
 
         // --- Summon Contract Synergy Modifiers (owner + owner's shadow clones) ---
@@ -383,6 +403,13 @@ final class PlayerCombatEventHandler {
 
             if (KAGUYA_CLAN_ID.equals(defenderData.getClan())) {
                 amount *= com.hamzazengin.shinobi.clans.ClanLateGameScaling.getKaguyaIncomingDamageMultiplier(defenderRank);
+            }
+
+            var defenderToggles = defenderData.getToggleAbilityData();
+            if (defenderToggles != null && defenderToggles.hasToggleAbility(
+                    com.hamzazengin.shinobi.abilities.jutsus.WoodGolemAbility.WOOD_GOLEM_ID)) {
+                amount = com.hamzazengin.shinobi.abilities.jutsus.WoodGolemAbility
+                        .applyIncomingDamageMitigation(amount, true);
             }
 
             Item chestItem = defender.getItemBySlot(EquipmentSlot.CHEST).getItem();

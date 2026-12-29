@@ -1237,5 +1237,11 @@
   "shinobi.subtitle.eight_trigrams_64_palms": "Vierundsechzig Handflächen treffen das Bagua-Siegel",
   "shinobi.subtitle.shadow_sewing": "Schattennadeln durchbohren den Boden",
   "jutsu.shadow_sewing.no_targets": "Keine Feinde in Schattenreichweite!",
-  "jutsu.shadow_sewing.combo": "Schattennaht-Finisher! (x1.3)"
+  "jutsu.shadow_sewing.combo": "Schattennaht-Finisher! (x1.3)",
+  "shinobi:wood_golem": "Mokujin",
+  "shinobi:four_violet_flames": "Shishienjin",
+  "jutsu.shinobi.wood_golem": "Mokujin",
+  "jutsu.shinobi.four_violet_flames": "Shishienjin",
+  "shinobi.subtitle.wood_golem": "Holzgolem erwacht",
+  "shinobi.subtitle.four_violet_flames": "Barriere der Vier Violetten Flammen entzündet sich"
 }

@@ -1237,5 +1237,11 @@
   "shinobi.subtitle.eight_trigrams_64_palms": "Шестьдесят четыре ладони поражают печать Багуа",
   "shinobi.subtitle.shadow_sewing": "Теневые иглы пронзают землю",
   "jutsu.shadow_sewing.no_targets": "В зоне тени нет врагов!",
-  "jutsu.shadow_sewing.combo": "Добивание Сшиванием Теней! (x1.3)"
+  "jutsu.shadow_sewing.combo": "Добивание Сшиванием Теней! (x1.3)",
+  "shinobi:wood_golem": "Mokujin",
+  "shinobi:four_violet_flames": "Shishienjin",
+  "jutsu.shinobi.wood_golem": "Mokujin",
+  "jutsu.shinobi.four_violet_flames": "Shishienjin",
+  "shinobi.subtitle.wood_golem": "Деревянный Голем пробуждается",
+  "shinobi.subtitle.four_violet_flames": "Барьер Четырёх Фиолетовых Огней воспламеняется"
 }
