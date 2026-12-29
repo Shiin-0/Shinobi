@@ -342,47 +342,49 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     submitNodeCollector.submitModel(this.susanooSlashModel, visualState, poseStack, eyesType, fullBright, OverlayTexture.NO_OVERLAY, glowColor, null, state.outlineColor);
                 }
                 case JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS -> {
-                    float openT = Mth.clamp(state.age / 3.0F, 0.0F, 1.0F);
+                    float openT = Mth.clamp(state.age / 4.0F, 0.0F, 1.0F);
                     float easeOpen = 1.0F - (1.0F - openT) * (1.0F - openT) * (1.0F - openT);
                     float pulse = com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel.computeWavePulse(state.age);
-                    float radius = 6.5F * easeOpen;
+                    float climax = com.hamzazengin.shinobi.client.model.jutsu.EightTrigrams64PalmsModel.computeClimaxBurst(state.age);
+                    float radius = 8.0F * easeOpen * (1.0F + climax * 0.08F);
 
                     // Crisp 256x256 ground Bagua seal disc (z-fighting offset y + 0.04)
                     poseStack.pushPose();
                     poseStack.translate(0.0D, 0.04D, 0.0D);
-                    poseStack.rotateDegrees(Axis.YP, state.age * 4.8F);
-                    float discAlpha = Mth.clamp((0.88F + pulse * 0.12F) * fadeOut, 0.0F, 1.0F);
-                    float glowAlpha = Mth.clamp((0.46F + pulse * 0.34F) * fadeOut, 0.0F, 1.0F);
+                    poseStack.rotateDegrees(Axis.YP, state.age * (4.2F + state.progress * 3.8F));
+                    float discAlpha = Mth.clamp((0.88F + pulse * 0.10F + climax * 0.12F) * fadeOut, 0.0F, 1.0F);
+                    float glowAlpha = Mth.clamp((0.46F + pulse * 0.30F + climax * 0.42F) * fadeOut, 0.0F, 1.0F);
                     RenderType baguaTranslucent = RenderTypes.entityTranslucent(TEX_BAGUA_64_PALMS);
                     submitNodeCollector.submitCustomGeometry(poseStack, baguaTranslucent, (pose, vc) ->
                             renderFlatGroundDisc(pose, vc, radius, fullBright, OverlayTexture.NO_OVERLAY,
                                     0.91F, 1.0F, 1.0F, discAlpha));
                     submitNodeCollector.order(1).submitCustomGeometry(poseStack, eyesType, (pose, vc) ->
-                            renderFlatGroundDisc(pose, vc, radius * 1.015F, fullBright, OverlayTexture.NO_OVERLAY,
-                                    0.37F, 0.91F, 1.0F, glowAlpha));
+                            renderFlatGroundDisc(pose, vc, radius * (1.015F + climax * 0.04F), fullBright, OverlayTexture.NO_OVERLAY,
+                                    0.37F + climax * 0.45F, 0.91F + climax * 0.09F, 1.0F, glowAlpha));
                     poseStack.popPose();
 
                     // Multi-layered 3D counter-rotating rings, core seal, shockwave rings & 8 pillar spokes
-                    RenderMathUtil.scaleEntityModel(poseStack, 2.15F);
-                    int ringColor = ColorUtil.argb(0.86F * fadeOut, 0.92F, 1.0F, 1.0F);
+                    RenderMathUtil.scaleEntityModel(poseStack, 2.60F);
+                    int ringColor = ColorUtil.argb(Mth.clamp((0.86F + climax * 0.14F) * fadeOut, 0.0F, 1.0F), 0.92F, 1.0F, 1.0F);
                     submitNodeCollector.submitModel(this.eightTrigrams64PalmsModel, visualState, poseStack, renderType, fullBright, OverlayTexture.NO_OVERLAY, ringColor, null, state.outlineColor);
-                    int ringGlow = ColorUtil.argb((0.42F + pulse * 0.30F) * fadeOut, 0.36F, 0.91F, 1.0F);
+                    int ringGlow = ColorUtil.argb(Mth.clamp((0.44F + pulse * 0.28F + climax * 0.40F) * fadeOut, 0.0F, 1.0F),
+                            0.36F + climax * 0.42F, 0.91F, 1.0F);
                     submitNodeCollector.order(1).submitModel(this.eightTrigrams64PalmsModel, visualState, poseStack, eyesType, fullBright, OverlayTexture.NO_OVERLAY, ringGlow, null, state.outlineColor);
                 }
                 case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING -> {
                     float ext = com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.computeSpearExtension(state.progress);
+                    float shatter = com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.computeShatterPulse(state.age);
 
                     // Dynamic ground shadow ribbon connecting caster origin -> target XYZ
                     if (state.hasOriginOffset && ext > 0.02F) {
                         poseStack.pushPose();
-                        // Undo entity yaw rotation so world-space offset lines up accurately.
                         poseStack.rotateDegrees(Axis.YP, -(180.0F - state.effectYaw));
                         double dx = state.dxOrigin;
                         double dy = state.dyOrigin + 0.05D;
                         double dz = state.dzOrigin;
                         double horizLen = Math.hypot(dx, dz);
                         if (horizLen > 0.15D) {
-                            float ribbonAlpha = Mth.clamp(0.92F * fadeOut, 0.0F, 1.0F);
+                            float ribbonAlpha = Mth.clamp((0.92F + shatter * 0.08F) * fadeOut, 0.0F, 1.0F);
                             RenderType shadowType = RenderTypes.entityTranslucent(TEX_SHADOW_SEWING);
                             submitNodeCollector.submitCustomGeometry(poseStack, shadowType, (pose, vc) ->
                                     renderShadowRibbon(pose, vc, (float) dx, (float) dy, (float) dz, ext,
@@ -391,11 +393,12 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                         poseStack.popPose();
                     }
 
-                    // Multi-faceted 3D piercing shadow spear cluster + lock ring at target
-                    RenderMathUtil.scaleEntityModel(poseStack, 1.25F);
+                    // Multi-faceted 3D piercing shadow spear cluster + lock ring at target (~28% grander silhouette)
+                    RenderMathUtil.scaleEntityModel(poseStack, 1.60F);
                     int coreColor = ColorUtil.argb(0.96F * fadeOut, 1.0F, 1.0F, 1.0F);
                     submitNodeCollector.submitModel(this.shadowSewingModel, visualState, poseStack, renderType, solidLight, OverlayTexture.NO_OVERLAY, coreColor, null, state.outlineColor);
-                    int indigoRim = ColorUtil.argb(0.42F * fadeOut, 0.49F, 0.30F, 1.0F);
+                    int indigoRim = ColorUtil.argb(Mth.clamp((0.46F + shatter * 0.44F) * fadeOut, 0.0F, 1.0F),
+                            0.49F + shatter * 0.25F, 0.30F, 1.0F);
                     submitNodeCollector.order(1).submitModel(this.shadowSewingModel, visualState, poseStack, eyesType, fullBright, OverlayTexture.NO_OVERLAY, indigoRim, null, state.outlineColor);
                 }
             }

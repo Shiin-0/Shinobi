@@ -129,34 +129,50 @@ public class ShadowSewingModel extends Model<JutsuVisualModels.VisualState> {
         return Math.max(0.0F, 1.0F - r * r);
     }
 
+    /**
+     * Pure animation helper: peaks at Stage 2 Shadow Shatter ({@code t=24}) for a brief
+     * indigo tension flare before retraction.
+     */
+    public static float computeShatterPulse(float ageTicks) {
+        float dt = Math.abs(ageTicks - 24.0F);
+        if (dt > 7.0F) {
+            return 0.0F;
+        }
+        return 1.0F - (dt / 7.0F);
+    }
+
     @Override
     public void setupAnim(JutsuVisualModels.VisualState state) {
         super.setupAnim(state);
         float age = state.age();
         float progress = state.progress();
         float ext = computeSpearExtension(progress);
+        float shatter = computeShatterPulse(age);
 
         this.casterShadowPool.yRot = age * 0.12F;
-        this.casterShadowPool.xScale = Math.max(0.1F, ext);
-        this.casterShadowPool.zScale = Math.max(0.1F, ext);
+        this.casterShadowPool.xScale = Math.max(0.1F, ext * (1.0F + shatter * 0.14F));
+        this.casterShadowPool.zScale = Math.max(0.1F, ext * (1.0F + shatter * 0.14F));
 
-        this.tendrilSegment.xScale = 0.85F + 0.15F * Mth.sin(age * 0.45F);
+        this.tendrilSegment.xScale = (0.85F + 0.15F * Mth.sin(age * 0.45F)) * (1.0F + shatter * 0.22F);
         this.tendrilSegment.zScale = ext;
 
-        float tremor = (progress >= 0.15F && progress <= 0.80F) ? Mth.sin(age * 1.4F) * 0.025F : 0.0F;
+        float tremor = (progress >= 0.15F && progress <= 0.80F)
+                ? Mth.sin(age * 1.4F) * (0.025F + shatter * 0.045F)
+                : 0.0F;
 
-        this.needleMain.yScale = ext;
+        float spearBoost = 1.0F + shatter * 0.18F;
+        this.needleMain.yScale = ext * spearBoost;
         this.needleMain.xRot = -0.24F + tremor;
 
-        float barbExt = Mth.clamp(ext * 1.04F, 0.0F, 1.15F);
+        float barbExt = Mth.clamp(ext * 1.04F * spearBoost, 0.0F, 1.30F);
         this.needleBarbLeft.yScale = barbExt;
         this.needleBarbLeft.zRot = 0.34F - tremor;
 
         this.needleBarbRight.yScale = barbExt;
         this.needleBarbRight.zRot = -0.34F + tremor;
 
-        this.targetShadowRing.yRot = -age * 0.28F;
-        float ringScale = Math.max(0.1F, ext * (1.0F + 0.06F * Mth.sin(age * 0.6F)));
+        this.targetShadowRing.yRot = -age * (0.28F + shatter * 0.45F);
+        float ringScale = Math.max(0.1F, ext * (1.0F + 0.06F * Mth.sin(age * 0.6F) + shatter * 0.25F));
         this.targetShadowRing.xScale = ringScale;
         this.targetShadowRing.zScale = ringScale;
     }

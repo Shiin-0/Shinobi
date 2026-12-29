@@ -12,6 +12,7 @@ import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.events.PlayerEvents;
 import com.hamzazengin.shinobi.network.PacketHandler;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
+import com.hamzazengin.shinobi.network.s2c.ClientFlashEffectPacket;
 import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -42,10 +43,11 @@ import java.util.UUID;
 
 /**
  * Hyūga Clan Kage Secret Technique: Eight Trigrams Sixty-Four Palms (Hakke Rokujūyon Shō).
- * Projects a fixed 6.5m ground Bagua seal while unleashing 6 accelerating Gentle Fist
- * palm waves (2 -> 4 -> 8 -> 16 -> 32 -> 64 rhythm) over 32 ticks (1.6s).
+ * Projects a fixed 8.0m ground Bagua seal at {@code t=0}, then unleashes 6 accelerating
+ * Gentle Fist palm waves over ~58 ticks (2.9s) with a 12-tick tension pause before the
+ * 64th Palm climax at {@code t=54}.
  * Waves 1-5 clear i-frames and suppress knockback to keep foes inside the seal;
- * Wave 6 delivers a finishing radial burst.
+ * Wave 6 delivers a finishing radial burst, shockwave flash, and deep bass impact.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cooldown {
@@ -56,26 +58,30 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
     public static final int REQUIRED_BYAKUGAN_MASTERY = 350;
     public static final int REQUIRED_KAITEN_MASTERY = 150;
 
-    public static final float CHAKRA_COST = 125.0F;
+    public static final float CHAKRA_COST = 130.0F;
     public static final float STAMINA_COST = 20.0F;
-    public static final int COOLDOWN_TICKS = 420;
-    public static final float BASE_DAMAGE = 36.0F;
-    public static final double FIELD_RADIUS = 6.5D;
-    public static final int SEQUENCE_DURATION_TICKS = 32;
-    public static final int VISUAL_LIFE_TICKS = 36;
-    public static final double FINISHER_PUSH_STRENGTH = 0.75D;
+    public static final int COOLDOWN_TICKS = 440;
+    public static final float BASE_DAMAGE = 52.0F;
+    public static final double FIELD_RADIUS = 8.0D;
+    public static final int SEQUENCE_DURATION_TICKS = 58;
+    public static final int VISUAL_LIFE_TICKS = 64;
+    public static final double FINISHER_PUSH_STRENGTH = 1.35D;
+    public static final double FINISHER_LIFT_STRENGTH = 0.38D;
 
-    /** Accelerating 2 -> 4 -> 8 -> 16 -> 32 -> 64 palm wave schedule in ticks. */
-    public static final int[] WAVE_TICKS = {0, 7, 13, 18, 23, 28};
+    /** Accelerating 2 -> 4 -> 8 -> 16 -> 32 -> (12t tension) -> 64 palm wave schedule in ticks. */
+    public static final int[] WAVE_TICKS = {8, 18, 27, 35, 42, 54};
 
-    /** Base damage fractions across the 6 waves (5 + 5 + 5 + 5 + 5 + 11 = 36.0). */
-    public static final float[] WAVE_BASE_DAMAGES = {5.0F, 5.0F, 5.0F, 5.0F, 5.0F, 11.0F};
+    /** Base damage fractions across the 6 waves (4 + 5 + 6 + 8 + 11 + 18 = 52.0). */
+    public static final float[] WAVE_BASE_DAMAGES = {4.0F, 5.0F, 6.0F, 8.0F, 11.0F, 18.0F};
 
-    /** Total PvP chakra burn across all 6 waves (10 + 10 + 10 + 10 + 10 + 15 = 65.0). */
-    public static final float[] WAVE_CHAKRA_BURN = {10.0F, 10.0F, 10.0F, 10.0F, 10.0F, 15.0F};
+    /** Total PvP chakra burn across all 6 waves (10 + 10 + 12 + 14 + 16 + 23 = 85.0). */
+    public static final float[] WAVE_CHAKRA_BURN = {10.0F, 10.0F, 12.0F, 14.0F, 16.0F, 23.0F};
 
-    private static final DustParticleOptions BAGUA_CYAN = new DustParticleOptions(0xFF5EE7FF, 1.35F);
-    private static final DustParticleOptions BAGUA_WHITE = new DustParticleOptions(0xFFE8FFFF, 1.15F);
+    /** Escalating wave impact pitches leading into the 64th Palm climax. */
+    public static final float[] WAVE_PITCHES = {0.88F, 0.96F, 1.05F, 1.15F, 1.26F, 1.40F};
+
+    private static final DustParticleOptions BAGUA_CYAN = new DustParticleOptions(0xFF5EE7FF, 1.45F);
+    private static final DustParticleOptions BAGUA_WHITE = new DustParticleOptions(0xFFE8FFFF, 1.65F);
 
     private static final List<ActivePalmsSequence> ACTIVE_SEQUENCES = new ArrayList<>();
     private static final java.lang.reflect.Field INVULNERABLE_TIME_FIELD = resolveInvulnerableTimeField();
@@ -199,6 +205,16 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
     }
 
     /**
+     * Pure helper: returns escalating pitch for a given 0-based wave index (0..5).
+     */
+    public static float computeWavePitch(int waveIndex) {
+        if (waveIndex < 0 || waveIndex >= WAVE_PITCHES.length) {
+            return 1.0F;
+        }
+        return WAVE_PITCHES[waveIndex];
+    }
+
+    /**
      * Pure helper: computes radial push vector for wave index (zero for waves 1-5, outward push for wave 6).
      */
     public static Vec3 computeWaveKnockback(Vec3 center, Vec3 targetPos, int waveIndex) {
@@ -207,7 +223,7 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
         }
         Vec3 diff = new Vec3(targetPos.x - center.x, 0.0D, targetPos.z - center.z);
         Vec3 dir = diff.lengthSqr() > 1.0E-4D ? diff.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
-        return new Vec3(dir.x * FINISHER_PUSH_STRENGTH, 0.32D, dir.z * FINISHER_PUSH_STRENGTH);
+        return new Vec3(dir.x * FINISHER_PUSH_STRENGTH, FINISHER_LIFT_STRENGTH, dir.z * FINISHER_PUSH_STRENGTH);
     }
 
     @Override
@@ -247,10 +263,15 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
         }
 
         Vec3 center = player.position();
+        // Opening Bagua ground deployment shock at t=0
         serverLevel.playSound(null, player.blockPosition(),
-                ShinobiSounds.EIGHT_TRIGRAMS_64_PALMS.get(), SoundSource.PLAYERS, 1.45F, 1.0F);
+                ShinobiSounds.EIGHT_TRIGRAMS_64_PALMS.get(), SoundSource.PLAYERS, 1.55F, 1.0F);
+        serverLevel.playSound(null, player.blockPosition(),
+                ShinobiSounds.KAITEN_SPIN.get(), SoundSource.PLAYERS, 0.70F, 0.72F);
         PacketHandler.sendToTrackingAndSelf(
-                new ClientCameraShakePacket(0.55F, 10, center.add(0.0D, 1.0D, 0.0D), 16.0F), player);
+                new ClientCameraShakePacket(0.55F, 10, center.add(0.0D, 1.0D, 0.0D), 18.0F), player);
+
+        spawnPerimeterRing(serverLevel, center, FIELD_RADIUS, 24, BAGUA_CYAN);
 
         JutsuVisualEffectEntity baguaVis = JutsuVisualEffectEntity.create(
                 serverLevel, center.x, center.y, center.z,
@@ -263,18 +284,34 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
 
         ActivePalmsSequence sequence = new ActivePalmsSequence(
                 player.getUUID(), serverLevel.dimension(), center, totalDamage, mastery);
-        executeWave(serverLevel, player, sequence, 0);
-        sequence.nextWaveIndex = 1;
         ACTIVE_SEQUENCES.add(sequence);
+    }
+
+    private static void spawnPerimeterRing(ServerLevel serverLevel, Vec3 center, double radius,
+                                           int points, DustParticleOptions particle) {
+        for (int i = 0; i < points; i++) {
+            double angle = (Math.PI * 2.0D * i) / points;
+            double px = center.x + Math.cos(angle) * radius;
+            double pz = center.z + Math.sin(angle) * radius;
+            serverLevel.sendParticles(particle, px, center.y + 0.18D, pz,
+                    2, 0.08D, 0.08D, 0.08D, 0.01D,
+                    ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
+        }
     }
 
     private static void executeWave(ServerLevel serverLevel, Player caster, ActivePalmsSequence seq, int waveIndex) {
         boolean isFinisher = waveIndex == WAVE_TICKS.length - 1;
         float waveDamage = computeWaveDamage(seq.totalDamage, waveIndex);
         float chakraBurn = computeWaveChakraBurn(waveIndex);
+        float wavePitch = computeWavePitch(waveIndex);
+
+        // Escalating palm strike audio cue per wave
+        serverLevel.playSound(null, caster.blockPosition(),
+                ShinobiSounds.JUTSU_CAST.get(), SoundSource.PLAYERS,
+                isFinisher ? 1.50F : 0.85F + waveIndex * 0.08F, wavePitch);
 
         List<LivingEntity> targets = JutsuCombatHelper.findHostileTargetsInRadius(
-                serverLevel, caster, seq.center, FIELD_RADIUS, 3.0D);
+                serverLevel, caster, seq.center, FIELD_RADIUS, 3.5D);
 
         for (LivingEntity target : targets) {
             // Clear i-frames between waves so no Gentle Fist strike is swallowed.
@@ -295,28 +332,36 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
                 if (targetData != null) {
                     targetData.setChakra(Math.max(0.0F, targetData.getChakra() - chakraBurn));
                     if (isFinisher) {
-                        targetPlayer.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0, false, true));
-                        targetPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true));
+                        targetPlayer.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1, false, true));
+                        targetPlayer.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 70, 2, false, true));
                     }
                 }
             } else {
                 if (isFinisher) {
-                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0, false, true));
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100, 1, false, true));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 70, 2, false, true));
                 } else {
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 16, 1, false, false));
+                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 22, 1, false, false));
                 }
             }
 
             serverLevel.sendParticles(isFinisher ? BAGUA_WHITE : BAGUA_CYAN,
                     target.getX(), target.getY() + target.getBbHeight() * 0.55D, target.getZ(),
-                    isFinisher ? 18 : 6, 0.25D, 0.35D, 0.25D, 0.02D,
+                    isFinisher ? 26 : 8, 0.30D, 0.42D, 0.30D, isFinisher ? 0.08D : 0.02D,
                     ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }
 
         if (isFinisher) {
+            // 64th Palm climax: deep bass shock layer, perimeter burst, strong camera shake & subtle flash
+            serverLevel.playSound(null, caster.blockPosition(),
+                    ShinobiSounds.SHINRA_TENSEI.get(), SoundSource.PLAYERS, 1.35F, 0.62F);
+            spawnPerimeterRing(serverLevel, seq.center, FIELD_RADIUS * 1.05D, 32, BAGUA_WHITE);
             PacketHandler.sendToTrackingAndSelf(
-                    new ClientCameraShakePacket(0.75F, 12, seq.center.add(0.0D, 1.0D, 0.0D), 18.0F), caster);
+                    new ClientCameraShakePacket(0.95F, 14, seq.center.add(0.0D, 1.0D, 0.0D), 22.0F), caster);
+            PacketHandler.sendToTrackingAndSelf(new ClientFlashEffectPacket(0.28F, 7), caster);
+        } else {
+            PacketHandler.sendToTrackingAndSelf(
+                    new ClientCameraShakePacket(0.25F + waveIndex * 0.05F, 5, seq.center.add(0.0D, 1.0D, 0.0D), 16.0F), caster);
         }
     }
 

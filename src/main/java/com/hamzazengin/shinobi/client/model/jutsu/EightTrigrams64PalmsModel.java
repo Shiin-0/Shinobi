@@ -99,8 +99,8 @@ public class EightTrigrams64PalmsModel extends Model<JutsuVisualModels.VisualSta
         float best = 0.0F;
         for (int waveTick : EightTrigrams64PalmsAbility.WAVE_TICKS) {
             float dt = ageTicks - waveTick;
-            if (dt >= 0.0F && dt < 7.0F) {
-                float p = 1.0F - (dt / 7.0F);
+            if (dt >= 0.0F && dt < 9.0F) {
+                float p = 1.0F - (dt / 9.0F);
                 if (p > best) {
                     best = p;
                 }
@@ -109,52 +109,68 @@ public class EightTrigrams64PalmsModel extends Model<JutsuVisualModels.VisualSta
         return best;
     }
 
+    /**
+     * Pure animation helper: dramatic expansion/glow peak on the 64th Palm climax ({@code t=54}).
+     */
+    public static float computeClimaxBurst(float ageTicks) {
+        int finalTick = EightTrigrams64PalmsAbility.WAVE_TICKS[EightTrigrams64PalmsAbility.WAVE_TICKS.length - 1];
+        float dt = ageTicks - finalTick;
+        if (dt < 0.0F || dt > 12.0F) {
+            return 0.0F;
+        }
+        return 1.0F - (dt / 12.0F);
+    }
+
     @Override
     public void setupAnim(JutsuVisualModels.VisualState state) {
         super.setupAnim(state);
         float age = state.age();
         float progress = state.progress();
 
-        // Ease-out rapid unfold over first ~3 ticks (0.15s)
-        float openT = Mth.clamp(age / 3.0F, 0.0F, 1.0F);
+        // Ease-out rapid unfold over first ~4 ticks (0.2s)
+        float openT = Mth.clamp(age / 4.0F, 0.0F, 1.0F);
         float easeOpen = 1.0F - (1.0F - openT) * (1.0F - openT) * (1.0F - openT);
 
         float pulse = computeWavePulse(age);
+        float climax = computeClimaxBurst(age);
 
-        this.outerBaguaRing.yRot = age * 0.085F;
-        this.outerBaguaRing.xScale = easeOpen;
-        this.outerBaguaRing.zScale = easeOpen;
+        this.outerBaguaRing.yRot = age * 0.075F;
+        float outerScale = easeOpen * (1.0F + climax * 0.14F);
+        this.outerBaguaRing.xScale = outerScale;
+        this.outerBaguaRing.zScale = outerScale;
 
-        this.innerChakraRing.yRot = -age * 0.19F;
-        float innerScale = easeOpen * (1.0F + pulse * 0.09F);
+        // Inner chakra ring accelerates steadily toward the 64th Palm climax
+        float accelFactor = 1.0F + progress * 1.45F;
+        this.innerChakraRing.yRot = -age * 0.18F * accelFactor;
+        float innerScale = easeOpen * (1.0F + pulse * 0.11F + climax * 0.22F);
         this.innerChakraRing.xScale = innerScale;
         this.innerChakraRing.zScale = innerScale;
 
-        this.coreSeal.yRot = age * 0.25F;
-        float coreScale = easeOpen * (1.0F + pulse * 0.30F);
+        this.coreSeal.yRot = age * 0.24F * accelFactor;
+        float coreScale = easeOpen * (1.0F + pulse * 0.34F + climax * 0.55F);
         this.coreSeal.xScale = coreScale;
         this.coreSeal.zScale = coreScale;
 
         // Staggered rising shockwave rings A & B
-        float cycleA = (age % 12.0F) / 12.0F;
-        this.impactRingA.y = -1.5F - cycleA * 22.0F;
-        float scaleA = easeOpen * (0.45F + cycleA * 1.15F);
+        float cycleA = (age % 14.0F) / 14.0F;
+        this.impactRingA.y = -1.5F - cycleA * (24.0F + climax * 10.0F);
+        float scaleA = easeOpen * (0.45F + cycleA * 1.25F + climax * 0.35F);
         this.impactRingA.xScale = scaleA;
         this.impactRingA.zScale = scaleA;
-        this.impactRingA.yRot = age * 0.16F;
+        this.impactRingA.yRot = age * 0.16F * accelFactor;
 
-        float cycleB = ((age + 6.0F) % 12.0F) / 12.0F;
-        this.impactRingB.y = -1.5F - cycleB * 26.0F;
-        float scaleB = easeOpen * (0.35F + cycleB * 1.25F);
+        float cycleB = ((age + 7.0F) % 14.0F) / 14.0F;
+        this.impactRingB.y = -1.5F - cycleB * (28.0F + climax * 12.0F);
+        float scaleB = easeOpen * (0.35F + cycleB * 1.35F + climax * 0.40F);
         this.impactRingB.xScale = scaleB;
         this.impactRingB.zScale = scaleB;
-        this.impactRingB.yRot = -age * 0.14F;
+        this.impactRingB.yRot = -age * 0.14F * accelFactor;
 
-        // 8 trigram pillars flare upward on each wave beat and soften at the end
-        float fadeTail = 1.0F - Mth.clamp((progress - 0.78F) / 0.22F, 0.0F, 1.0F);
+        // 8 trigram pillars flare upward on each wave beat and dramatically on the 64th Palm
+        float fadeTail = 1.0F - Mth.clamp((progress - 0.84F) / 0.16F, 0.0F, 1.0F);
         this.pillarSpokes.yRot = age * 0.06F;
-        this.pillarSpokes.yScale = Math.max(0.10F, easeOpen * (0.45F + pulse * 0.95F) * fadeTail);
-        this.pillarSpokes.xScale = easeOpen;
-        this.pillarSpokes.zScale = easeOpen;
+        this.pillarSpokes.yScale = Math.max(0.10F, easeOpen * (0.48F + pulse * 1.05F + climax * 1.15F) * fadeTail);
+        this.pillarSpokes.xScale = easeOpen * (1.0F + climax * 0.12F);
+        this.pillarSpokes.zScale = easeOpen * (1.0F + climax * 0.12F);
     }
 }
