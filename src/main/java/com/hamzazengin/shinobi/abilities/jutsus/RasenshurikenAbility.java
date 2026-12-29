@@ -51,17 +51,17 @@ public class RasenshurikenAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 100.0F;
+        return 125.0F;
     }
 
     @Override
     public int getDefaultCooldown() {
-        return 20 * 20;
+        return 420;
     }
 
     @Override
     public float getDefaultDamage() {
-        return 5.5f;
+        return 7.5f;
     }
 
     @Override

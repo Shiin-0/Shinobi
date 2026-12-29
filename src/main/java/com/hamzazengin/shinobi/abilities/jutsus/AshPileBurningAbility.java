@@ -42,7 +42,7 @@ public class AshPileBurningAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 36.0f;
+        return 45.0f;
     }
 
     @Override
@@ -52,7 +52,7 @@ public class AshPileBurningAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultDamage() {
-        return 20.0f;
+        return 34.0f;
     }
 
     public static int getScaledDuration(int mastery) {

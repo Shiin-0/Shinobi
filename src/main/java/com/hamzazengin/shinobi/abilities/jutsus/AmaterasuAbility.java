@@ -77,12 +77,12 @@ public class AmaterasuAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public int getDefaultCooldown() {
-        return 200;
+        return 240;
     }
 
     @Override
     public float getDefaultDamage() {
-        return 28.0f;
+        return 30.0f;
     }
 
     @Override

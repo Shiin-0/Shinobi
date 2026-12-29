@@ -76,7 +76,7 @@ public class ShinraTenseiShockwave {
     }
 
     public static float computeScaledDamage(float baseDamage, int mastery) {
-        return (float) (baseDamage * (1.0F + 1.65F * Ability.getMasteryProgress(mastery)));
+        return (float) (baseDamage * (1.0F + 0.60F * Ability.getMasteryProgress(mastery)));
     }
 
     public static boolean isInsideCraterBowl(double dx, double dy, double dz, double radius) {

@@ -89,7 +89,7 @@ public class ChidoriStreamAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultDamage() {
-        return 18.0f;
+        return 30.0f;
     }
 
     @Override

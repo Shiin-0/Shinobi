@@ -306,7 +306,8 @@ public class ShadowSewingAbility extends Ability implements Ability.Cooldown {
             vis.setOriginPos((float) origin.x, (float) origin.y, (float) origin.z);
             serverLevel.addFreshEntity(vis);
 
-            target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player), stage1Damage);
+            target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player),
+                    JutsuCombatHelper.scalePvpDamage(stage1Damage, target));
 
             if (!target.isAlive()) {
                 triggerExecutionBurst(serverLevel, player, targetPos);
@@ -368,7 +369,8 @@ public class ShadowSewingAbility extends Ability implements Ability.Cooldown {
             }
             resetInvulnerableTime(target);
             float stage2Damage = computeStage2Damage(shatter.stage2BaseDamage, snap.hadComboCondition());
-            target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(caster, caster), stage2Damage);
+            target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(caster, caster),
+                    JutsuCombatHelper.scalePvpDamage(stage2Damage, target));
 
             Vec3 tPos = target.position();
             if (!target.isAlive()) {

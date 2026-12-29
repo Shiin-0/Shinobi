@@ -317,7 +317,8 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
             // Clear i-frames between waves so no Gentle Fist strike is swallowed.
             resetInvulnerableTime(target);
 
-            target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(caster, caster), waveDamage);
+            target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(caster, caster),
+                    JutsuCombatHelper.scalePvpDamage(waveDamage, target));
 
             if (isFinisher) {
                 Vec3 push = computeWaveKnockback(seq.center, target.position(), waveIndex);

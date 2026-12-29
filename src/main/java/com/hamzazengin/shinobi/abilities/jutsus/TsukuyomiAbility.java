@@ -41,7 +41,7 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 80.0F;
+        return 95.0F;
     }
 
     @Override
@@ -51,7 +51,7 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultDamage() {
-        return 18.0f;
+        return 40.0f;
     }
 
     @Override
@@ -117,7 +117,8 @@ public class TsukuyomiAbility extends Ability implements Ability.Cooldown {
             bestTarget.addEffect(new MobEffectInstance(MobEffects.DARKNESS, duration, 0));
             bestTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, duration, 5));
             bestTarget.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, duration, 2));
-            bestTarget.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player), mentalDamage);
+            bestTarget.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player),
+                    com.hamzazengin.shinobi.abilities.JutsuCombatHelper.scalePvpDamage(mentalDamage, bestTarget));
             serverLevel.sendParticles(ParticleTypes.PORTAL, bestTarget.getX(), bestTarget.getEyeY(), bestTarget.getZ(), 35, 0.4, 0.6, 0.4, 0.2,
                     net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket.RandomizationType.DEFAULT);
         }

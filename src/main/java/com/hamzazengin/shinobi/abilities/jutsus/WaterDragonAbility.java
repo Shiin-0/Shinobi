@@ -65,7 +65,7 @@ public class WaterDragonAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultDamage() {
-        return 24.0f;
+        return 34.0f;
     }
 
     @Override

@@ -182,7 +182,8 @@ public class AreaEffectVisualBehavior implements JutsuVisualBehavior {
                             ? serverLevel.damageSources().indirectMagic(entity, caster)
                             : entity.createKirinLightningDamage(serverLevel, null));
             for (LivingEntity s : struck) {
-                s.hurtServer(serverLevel, kirinDamage, dragonDamage);
+                JutsuCombatHelper.resetInvulnerableTime(s);
+                s.hurtServer(serverLevel, kirinDamage, JutsuCombatHelper.scalePvpDamage(dragonDamage, s));
                 double dx = s.getX() - entity.getX();
                 double dz = s.getZ() - entity.getZ();
                 double distSq = dx * dx + dz * dz;
@@ -219,7 +220,10 @@ public class AreaEffectVisualBehavior implements JutsuVisualBehavior {
                     ? serverLevel.damageSources().playerAttack(playerCaster)
                     : (caster != null ? serverLevel.damageSources().mobAttack(caster) : serverLevel.damageSources().generic());
             for (LivingEntity v : victims) {
-                v.hurtServer(serverLevel, damageSource, hitDmg);
+                if (entity.tickCount >= 12) {
+                    JutsuCombatHelper.resetInvulnerableTime(v);
+                }
+                v.hurtServer(serverLevel, damageSource, JutsuCombatHelper.scalePvpDamage(hitDmg, v));
                 if (entity.tickCount == 3) {
                     v.setDeltaMovement(v.getDeltaMovement().x * 0.5D, 0.68D, v.getDeltaMovement().z * 0.5D);
                     v.needsSync = true;

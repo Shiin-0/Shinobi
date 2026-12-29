@@ -66,7 +66,7 @@ public class StoneSpikesAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultDamage() {
-        return 22.0f;
+        return 32.0f;
     }
 
     public static double getScaledRange(int mastery) {

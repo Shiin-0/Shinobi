@@ -1,7 +1,7 @@
 {
-  "chakra_cost": 80.0,
+  "chakra_cost": 95.0,
   "stamina_cost": 0.0,
   "cooldown_ticks": 360,
-  "base_damage": 18.0,
+  "base_damage": 40.0,
   "requiredRank": "JONIN"
 }
