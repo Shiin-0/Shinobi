@@ -442,12 +442,12 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                 case JutsuVisualEffectEntity.TYPE_BRACKEN_DANCE -> {
                     float erupt = com.hamzazengin.shinobi.client.model.jutsu.BrackenDanceModel.computeEruptionFactor(state.progress);
                     float shatter = com.hamzazengin.shinobi.client.model.jutsu.BrackenDanceModel.computeShatterGlow(state.progress);
-                    float fadeOut = 1.0F - shatter * 0.78F;
+                    float brackenFade = 1.0F - shatter * 0.78F;
 
                     // Ground fracture/marrow ring disc at y + 0.04 (z-fighting protected)
                     poseStack.pushPose();
                     poseStack.translate(0.0D, 0.04D, 0.0D);
-                    float discAlpha = Mth.clamp((0.44F + shatter * 0.42F) * erupt * fadeOut, 0.0F, 0.92F);
+                    float discAlpha = Mth.clamp((0.44F + shatter * 0.42F) * erupt * brackenFade, 0.0F, 0.92F);
                     submitNodeCollector.submitCustomGeometry(poseStack,
                             RenderTypes.entityTranslucent(TEX_BRACKEN_DANCE), (pose, vc) ->
                                     renderFlatGroundDisc(pose, vc, 9.0F * Math.max(0.15F, erupt), fullBright,
@@ -457,12 +457,12 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     // Layered bone forest scaled to ~9.0m radius (outer_ring r=34 -> 4.2x)
                     float scaleXZ = 4.2F * (1.0F + shatter * 0.14F);
                     poseStack.scale(scaleXZ, 2.2F, scaleXZ);
-                    int boneTint = ColorUtil.argb(Mth.clamp(fadeOut, 0.0F, 1.0F),
+                    int boneTint = ColorUtil.argb(Mth.clamp(brackenFade, 0.0F, 1.0F),
                             1.0F, 0.96F - shatter * 0.18F, 0.92F - shatter * 0.25F);
                     submitNodeCollector.submitModel(this.brackenDanceModel, visualState, poseStack,
-                            RenderTypes.entityCutoutNoCull(TEX_BRACKEN_DANCE), solidLight, OverlayTexture.NO_OVERLAY, boneTint, null, state.outlineColor);
+                            RenderTypes.entityTranslucent(TEX_BRACKEN_DANCE), solidLight, OverlayTexture.NO_OVERLAY, boneTint, null, state.outlineColor);
                     if (shatter > 0.01F) {
-                        int flareColor = ColorUtil.argb(Mth.clamp(shatter * 0.65F * fadeOut, 0.0F, 0.85F),
+                        int flareColor = ColorUtil.argb(Mth.clamp(shatter * 0.65F * brackenFade, 0.0F, 0.85F),
                                 0.95F, 0.78F, 0.68F);
                         submitNodeCollector.order(1).submitModel(this.brackenDanceModel, visualState, poseStack,
                                 eyesType, fullBright, OverlayTexture.NO_OVERLAY, flareColor, null, state.outlineColor);

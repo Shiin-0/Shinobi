@@ -37,7 +37,7 @@ public class BrackenDanceModel extends Model<JutsuVisualModels.VisualState> {
     private final ModelPart groundFractureBase;
 
     public BrackenDanceModel(ModelPart part) {
-        super(part, RenderTypes::entityCutoutNoCull);
+        super(part, RenderTypes::entityTranslucent);
         this.centerSpire = part.getChild("center_spire");
         this.innerRing = part.getChild("inner_ring");
         this.outerRing = part.getChild("outer_ring");
@@ -135,11 +135,11 @@ public class BrackenDanceModel extends Model<JutsuVisualModels.VisualState> {
     @Override
     public void setupAnim(JutsuVisualModels.VisualState state) {
         super.setupAnim(state);
-        float p = state.progress;
+        float p = state.progress();
         float deploy = computeEruptionFactor(p);
         float innerDeploy = computeEruptionFactor(Math.max(0.0F, p - 0.02F));
         float outerDeploy = computeEruptionFactor(Math.max(0.0F, p - 0.04F));
-        float pulse = 1.0F + 0.03F * Mth.sin(state.age * 0.40F);
+        float pulse = 1.0F + 0.03F * Mth.sin(state.age() * 0.40F);
 
         this.centerSpire.yScale = Math.max(0.05F, deploy * pulse);
         this.innerRing.yScale = Math.max(0.05F, innerDeploy * pulse);

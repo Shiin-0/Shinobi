@@ -301,7 +301,7 @@ public class GuidingThunderAbility extends Ability implements Ability.Cooldown {
         // Absorb hostile projectiles (capped at MAX_ABSORBED_PROJECTILES, anti-loop guarded)
         if (barrier.absorbedCount < MAX_ABSORBED_PROJECTILES) {
             List<Projectile> projectiles = serverLevel.getEntitiesOfClass(Projectile.class, sweepBox,
-                    p -> p.isAlive() && !p.isRemoved() && !p.getTags().contains(REDIRECTED_TAG));
+                    p -> p.isAlive() && !p.isRemoved() && !p.getPersistentData().getBooleanOr(REDIRECTED_TAG, false));
             for (Projectile proj : projectiles) {
                 if (barrier.absorbedCount >= MAX_ABSORBED_PROJECTILES) {
                     break;
@@ -315,7 +315,7 @@ public class GuidingThunderAbility extends Ability implements Ability.Cooldown {
                 }
 
                 float srcDmg = extractProjectileDamage(proj);
-                proj.addTag(REDIRECTED_TAG);
+                proj.getPersistentData().putBoolean(REDIRECTED_TAG, true);
                 proj.discard();
                 barrier.absorbedCount++;
 
@@ -348,8 +348,8 @@ public class GuidingThunderAbility extends Ability implements Ability.Cooldown {
     }
 
     private static float extractProjectileDamage(Projectile proj) {
-        if (proj instanceof AbstractArrow arrow) {
-            return (float) Math.max(4.0D, arrow.getBaseDamage() * Math.max(1.0D, proj.getDeltaMovement().length()));
+        if (proj instanceof AbstractArrow) {
+            return (float) Math.max(4.0D, 6.0D * Math.max(1.0D, proj.getDeltaMovement().length()));
         }
         return 12.0F;
     }

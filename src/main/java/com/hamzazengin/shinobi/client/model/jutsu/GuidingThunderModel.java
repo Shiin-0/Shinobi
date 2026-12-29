@@ -132,12 +132,12 @@ public class GuidingThunderModel extends Model<JutsuVisualModels.VisualState> {
     @Override
     public void setupAnim(JutsuVisualModels.VisualState state) {
         super.setupAnim(state);
-        float p = state.progress;
+        float p = state.progress();
         float scale = computeIrisScale(p);
         float spinBoost = 1.0F + computeCollapseGlow(p) * 3.0F;
 
-        this.outerSealRing.zRot = state.age * 0.045F * spinBoost;
-        this.innerFormulaRing.zRot = -state.age * 0.075F * spinBoost;
+        this.outerSealRing.zRot = state.age() * 0.045F * spinBoost;
+        this.innerFormulaRing.zRot = -state.age() * 0.075F * spinBoost;
         this.outerSealRing.xScale = scale;
         this.outerSealRing.yScale = scale;
         this.innerFormulaRing.xScale = scale;
