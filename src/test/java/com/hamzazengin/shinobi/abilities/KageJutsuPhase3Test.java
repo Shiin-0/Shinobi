@@ -3,7 +3,6 @@ package com.hamzazengin.shinobi.abilities;
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.jutsus.BrackenDanceAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.GuidingThunderAbility;
-import com.hamzazengin.shinobi.capabilities.ChakraElement;
 import com.hamzazengin.shinobi.capabilities.JutsuUnlockRules;
 import com.hamzazengin.shinobi.capabilities.NinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
@@ -52,8 +51,7 @@ class KageJutsuPhase3Test {
     @Test
     void brackenDanceUnlockRulesRequireKaguyaKageAndPrerequisites() {
         BrackenDanceAbility ability = new BrackenDanceAbility();
-        ability.configureFromData("bracken_dance", Ability.ActivationType.INSTANT,
-                NinjaRank.KAGE, ChakraElement.NONE, false, false);
+        ability.setRegistryName(BRACKEN_ID);
 
         NinjaData data = new NinjaData();
         data.setClan(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "kaguya"));
@@ -102,8 +100,7 @@ class KageJutsuPhase3Test {
         assertFalse(GuidingThunderAbility.isInsideBarrierPlane(center, forward, right, new Vec3(0.0D, 66.0D, 5.5D)));
 
         GuidingThunderAbility ability = new GuidingThunderAbility();
-        ability.configureFromData("guiding_thunder", Ability.ActivationType.INSTANT,
-                NinjaRank.KAGE, ChakraElement.NONE, false, false);
+        ability.setRegistryName(GUIDING_ID);
 
         NinjaData data = new NinjaData();
         data.setClan(Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "shinobi"));
@@ -118,7 +115,14 @@ class KageJutsuPhase3Test {
     }
 
     @Test
-    void phase3AnimationCurvesAreBoundedAndSmooth() {
+    void phase3HandSealRhythmsAndAnimationCurvesAreValid() {
+        var brackenSpec = HandSealRhythmProfile.resolve(
+                "bracken_dance", Ability.ActivationType.INSTANT, NinjaRank.KAGE, ChakraElement.NONE, false, false);
+        var guidingSpec = HandSealRhythmProfile.resolve(
+                "guiding_thunder", Ability.ActivationType.INSTANT, NinjaRank.KAGE, ChakraElement.NONE, false, false);
+        assertEquals(3, brackenSpec.beatCount());
+        assertEquals(3, guidingSpec.beatCount());
+
         assertEquals(0.0F, BrackenDanceModel.computeEruptionFactor(0.0F), 0.001F);
         assertEquals(1.0F, BrackenDanceModel.computeEruptionFactor(0.5F), 0.001F);
         assertEquals(0.0F, BrackenDanceModel.computeEruptionFactor(1.0F), 0.001F);
