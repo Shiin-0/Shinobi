@@ -443,8 +443,6 @@ public class ShinobiRenderEvents {
                 com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel::createLayer);
         event.registerLayerDefinition(com.hamzazengin.shinobi.client.model.jutsu.BrackenDanceModel.LAYER_LOCATION,
                 com.hamzazengin.shinobi.client.model.jutsu.BrackenDanceModel::createLayer);
-        event.registerLayerDefinition(com.hamzazengin.shinobi.client.model.jutsu.GuidingThunderModel.LAYER_LOCATION,
-                com.hamzazengin.shinobi.client.model.jutsu.GuidingThunderModel::createLayer);
     }
 
     @SubscribeEvent

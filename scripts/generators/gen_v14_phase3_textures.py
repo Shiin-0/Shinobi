@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """
-Generate crisp 256x256 RGBA textures for Shinobi v1.4 Phase 3 jutsus:
-  1. assets/shinobi/textures/entity/jutsu/bracken_dance.png (256x256)
-     - Organic ivory bone striations (#F4F0E6, #D8CFBE, #9C9282) with crisp ridge
-       shading and dark crimson marrow/crack accents (#7A1E2A) near the base.
-  2. assets/shinobi/textures/entity/jutsu/guiding_thunder.png (256x256)
-     - Gold-amber Hiraishin outer seal rings (#FFD166, #FFF3B0, #F59E0B), sharp
-       calligraphy dashes, translucent electric-cyan dimensional rift core (#38BDF8,
-       #E0F2FE), and 4 geometric corner anchor marks.
+Generate crisp 256x256 RGBA texture for Shinobi v1.4 Phase 3 jutsu:
+  - assets/shinobi/textures/entity/jutsu/bracken_dance.png (256x256)
+    Organic ivory bone striations (#F4F0E6, #D8CFBE, #9C9282) with crisp ridge
+    shading and dark crimson marrow/crack accents (#7A1E2A) near the base.
 
 Uses only Python stdlib (math, struct, zlib).
 """
@@ -104,70 +100,9 @@ def generate_bracken_dance_texture() -> Path:
     return out
 
 
-def generate_guiding_thunder_texture() -> Path:
-    size = 256
-    buf = bytearray(size * size * 4)
-
-    for y in range(size):
-        ny = (y / (size - 1)) * 2.0 - 1.0
-        for x in range(size):
-            nx = (x / (size - 1)) * 2.0 - 1.0
-            rad = math.hypot(nx, ny)
-            ang = math.atan2(ny, nx)
-
-            # Electric-cyan translucent dimensional rift core
-            swirl = 0.5 + 0.5 * math.sin(ang * 6.0 + rad * 18.0)
-            core = (1.0 - smoothstep(0.0, 0.78, rad))
-            core_a = core * (0.28 + 0.24 * swirl)
-
-            r = 0.22 * (1.0 - core * 0.4) + 0.88 * (core * 0.4)
-            g = 0.74 * (1.0 - core * 0.3) + 0.95 * (core * 0.3)
-            b = 0.98
-            a = core_a
-
-            # Outer gold Hiraishin seal ring (double ring)
-            ring_outer = 1.0 - smoothstep(0.012, 0.036, abs(rad - 0.88))
-            ring_mid = 1.0 - smoothstep(0.010, 0.028, abs(rad - 0.74))
-            ring_inner = 1.0 - smoothstep(0.008, 0.022, abs(rad - 0.44))
-
-            # Crisp geometric calligraphy dashes between outer and mid rings
-            dash_band = smoothstep(0.76, 0.78, rad) * (1.0 - smoothstep(0.84, 0.86, rad))
-            glyph = 1.0 if (math.sin(ang * 16.0) > 0.25 and math.cos(ang * 8.0 + rad * 20.0) > -0.3) else 0.0
-            dash = dash_band * glyph * 0.92
-
-            # 8 radial seal spokes
-            spoke_ang = abs(math.sin(ang * 4.0))
-            spoke = (1.0 - smoothstep(0.015, 0.055, spoke_ang)) * smoothstep(0.28, 0.34, rad) * (1.0 - smoothstep(0.86, 0.90, rad)) * 0.65
-
-            # 4 corner anchor diamond nodes
-            anchor = 0.0
-            for ax, ay in ((0.64, 0.64), (-0.64, 0.64), (0.64, -0.64), (-0.64, -0.64)):
-                d = abs(nx - ax) + abs(ny - ay)
-                anchor = max(anchor, 1.0 - smoothstep(0.04, 0.11, d))
-
-            gold_mask = clamp01(ring_outer + ring_mid * 0.92 + ring_inner * 0.85 + dash + spoke + anchor)
-            if gold_mask > 0.01:
-                # Warm gold-amber (#FFD166 -> #FFF3B0 highlight)
-                gr = 1.0
-                gg = 0.80 + 0.16 * ring_outer + 0.10 * anchor
-                gb = 0.38 + 0.32 * anchor
-                r = r * (1.0 - gold_mask) + gr * gold_mask
-                g = g * (1.0 - gold_mask) + gg * gold_mask
-                b = b * (1.0 - gold_mask) + gb * gold_mask
-                a = max(a, gold_mask * 0.96)
-
-            set_px(buf, size, x, y, r, g, b, clamp01(a))
-
-    out = JUTSU_DIR / "guiding_thunder.png"
-    write_png(out, size, size, buf)
-    return out
-
-
 def main() -> None:
     p1 = generate_bracken_dance_texture()
-    p2 = generate_guiding_thunder_texture()
     print(f"Generated: {p1.relative_to(REPO_ROOT)} ({p1.stat().st_size} bytes)")
-    print(f"Generated: {p2.relative_to(REPO_ROOT)} ({p2.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

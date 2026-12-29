@@ -127,10 +127,8 @@ public final class JutsuTreeModel {
             Ability ability = e.getValue();
             String clanPath = JutsuUnlockRules.getEffectiveRequiredClanPath(ability, id);
             clanPathMap.put(id, clanPath);
-            if (clanPath != null && !clanPath.isBlank() && !"shinobi".equals(clanPath)) {
+            if (clanPath != null && !clanPath.isBlank()) {
                 categoryMap.put(id, JutsuTreeCategory.CLAN);
-            } else if ("shinobi".equals(clanPath)) {
-                categoryMap.put(id, JutsuTreeCategory.CORE_AND_SPECIAL);
             } else if (ability.getChakraElement() != null && ability.getChakraElement() != ChakraElement.NONE) {
                 categoryMap.put(id, JutsuTreeCategory.ELEMENTAL);
             } else {
