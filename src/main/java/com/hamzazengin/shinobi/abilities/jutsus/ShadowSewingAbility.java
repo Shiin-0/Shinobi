@@ -267,8 +267,8 @@ public class ShadowSewingAbility extends Ability implements Ability.Cooldown {
         if (candidates.isEmpty()) {
             player.sendOverlayMessage(Component.translatable("jutsu.shadow_sewing.no_targets")
                     .withStyle(ChatFormatting.DARK_GRAY));
-            if (ninjaData != null && !player.getAbilities().instabuild) {
-                ninjaData.addChakra(this.getChakraCost());
+            if (ninjaData != null) {
+                this.refundActualChakraCost(player, ninjaData);
                 ninjaData.getCooldownEvents().remove(this.getTranslationKey());
             }
             return;

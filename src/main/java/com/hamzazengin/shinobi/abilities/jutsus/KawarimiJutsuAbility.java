@@ -206,10 +206,8 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
         Vec3 safePos = findSafeOpenPosition(serverLevel, player, candidateCenter, 6);
 
         if (safePos == null) {
-            // Cancel teleport and refund chakra so player is NEVER placed inside a wall
-            if (ninjaData != null) {
-                ninjaData.addChakra(getFinalChakraCost(player, ninjaData));
-            }
+            // Cancel teleport and refund exact deducted chakra so player is NEVER placed inside a wall
+            this.refundActualChakraCost(player, ninjaData);
             player.sendOverlayMessage(Component.translatable("jutsu.fail.notonground",
                     Component.translatable(this.getTranslationKey())).withStyle(ChatFormatting.GRAY));
             return;

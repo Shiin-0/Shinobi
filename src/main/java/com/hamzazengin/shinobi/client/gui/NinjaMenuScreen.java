@@ -186,6 +186,16 @@ public class NinjaMenuScreen extends Screen implements NinjaMenuTab.TabContext {
     }
 
     @Override
+    public void removed() {
+        this.setDragging(false);
+        if (this.activeTab >= 0 && this.activeTab < this.tabs.size()) {
+            this.tabs.get(this.activeTab).mouseReleased(this, -1.0D, -1.0D, 0);
+            this.tabs.get(this.activeTab).mouseReleased(this, -1.0D, -1.0D, 2);
+        }
+        super.removed();
+    }
+
+    @Override
     public boolean isPauseScreen() {
         return false;
     }
