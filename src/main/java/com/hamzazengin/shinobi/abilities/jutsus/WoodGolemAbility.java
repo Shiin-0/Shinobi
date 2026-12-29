@@ -161,7 +161,6 @@ public class WoodGolemAbility extends Ability implements Ability.Toggled, Abilit
         return getInitialChakraCost(ninjaData);
     }
 
-    @Override
     public float getActivationStaminaRequirement(@Nullable Player player, @Nullable INinjaData ninjaData) {
         return getStaminaCost();
     }
@@ -370,6 +369,11 @@ public class WoodGolemAbility extends Ability implements Ability.Toggled, Abilit
     }
 
     @Override
+    public void performToggleClient(Player player, INinjaData ninjaData) {
+        // Rendered via WoodGolemLayer driven by ToggleAbilityData.
+    }
+
+    @Override
     public void handleAbilityEnded(Player player, INinjaData ninjaData, int ticksActive) {
         removeKnockbackResistance(player);
         LAST_MELEE_HEAL_TICK.remove(player.getUUID());
@@ -378,7 +382,7 @@ public class WoodGolemAbility extends Ability implements Ability.Toggled, Abilit
             player.removeEffect(MobEffects.RESISTANCE);
         }
         if (player.level() instanceof ServerLevel serverLevel) {
-            JutsuLightManager.removeLight(serverLevel, player);
+            JutsuLightManager.removeLight(serverLevel, player.getUUID());
             serverLevel.playSound(null, player.blockPosition(),
                     SoundEvents.WOOD_BREAK, SoundSource.PLAYERS, 1.15F, 0.72F);
         }
