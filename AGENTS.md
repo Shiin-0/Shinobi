@@ -52,3 +52,12 @@ python3 scripts/checks/check_structures.py
 - `scripts/generators/` — Asset/structure generator scripts
 - `scripts/sync_lang_keys.py` — Add/update/sync translation keys across all 8 lang files
 - `docs/` — User guides (`docs/guide/`) and `docs/JUTSU_BALANCE.md`
+
+## Workflow & Facade Notes
+- **PR & CI:** `main` requires the `build` GitHub Actions check (`checkAllAssets`, `test`, `runGameTestServer`, `assemble`). Use a feature branch + PR instead of pushing code directly to `main`.
+- **Thin facades (edit the helpers, keep public API intact):**
+  - `NinjaData` → `NinjaSyncState`, `NinjaSyncedFields`, `capabilities/data/*`
+  - `JutsuTab` → `client/gui/tabs/jutsu/*` (`JutsuTabCanvasRenderer`, `JutsuTabDetailPanel`, `JutsuTabLoadoutController`)
+  - `StructureFoundationBuilder` / `AnchoredJigsawStructure` → `FoundationTerrainSampler`, `FoundationPillarPlacer`, `AnchoredJigsawPlacementHelper`
+  - `VillageDefenseManager` → `DefenseSessionState`, `DefenseWaveSpawner`, `DefenseHudAndRewards`
+
