@@ -46,7 +46,8 @@ public final class HandSealRhythmProfile {
             "susanoo_ribcage", "armored_susanoo", "rinnegan", "shinra_tensei",
             "deep_forest_emergence", "summoning", "hiraishin_level_two",
             "byakugo_seal", "eight_gates_death",
-            "eight_trigrams_64_palms", "shadow_sewing"
+            "eight_trigrams_64_palms", "shadow_sewing",
+            "wood_golem", "four_violet_flames"
     );
 
     private HandSealRhythmProfile() {

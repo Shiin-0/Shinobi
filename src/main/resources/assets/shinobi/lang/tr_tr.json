@@ -1237,5 +1237,11 @@
   "shinobi.subtitle.eight_trigrams_64_palms": "Bagua mühründe altmış dört avuç yankılanır",
   "shinobi.subtitle.shadow_sewing": "Gölge iğneleri yerden saplanır",
   "jutsu.shadow_sewing.no_targets": "Gölge menzilinde düşman yok!",
-  "jutsu.shadow_sewing.combo": "Gölge Dikişi Bitirici! (x1.3)"
+  "jutsu.shadow_sewing.combo": "Gölge Dikişi Bitirici! (x1.3)",
+  "shinobi:wood_golem": "Mokujin",
+  "shinobi:four_violet_flames": "Shishienjin",
+  "jutsu.shinobi.wood_golem": "Mokujin",
+  "jutsu.shinobi.four_violet_flames": "Shishienjin",
+  "shinobi.subtitle.wood_golem": "Ahşap Golem uyanıyor",
+  "shinobi.subtitle.four_violet_flames": "Dört Mor Alev bariyeri tutuşuyor"
 }

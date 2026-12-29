@@ -249,6 +249,18 @@
     ],
     "subtitle": "shinobi.subtitle.shadow_sewing"
   },
+  "jutsu.wood_golem": {
+    "sounds": [
+      "shinobi:jutsu/wood_golem"
+    ],
+    "subtitle": "shinobi.subtitle.wood_golem"
+  },
+  "jutsu.four_violet_flames": {
+    "sounds": [
+      "shinobi:jutsu/four_violet_flames"
+    ],
+    "subtitle": "shinobi.subtitle.four_violet_flames"
+  },
   "boss.uchiha.ambient": {
     "sounds": [
       "shinobi:boss/uchiha_boss_ambient"

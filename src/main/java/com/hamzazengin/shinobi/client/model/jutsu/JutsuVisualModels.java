@@ -185,4 +185,11 @@ public class JutsuVisualModels {
             return com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.createLayer();
         }
     }
+
+    public static class FourVioletFlamesModel extends com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel {
+        public FourVioletFlamesModel(ModelPart part) { super(part); }
+        public static LayerDefinition createLayer() {
+            return com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.createLayer();
+        }
+    }
 }

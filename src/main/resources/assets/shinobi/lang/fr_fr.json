@@ -1237,5 +1237,11 @@
   "shinobi.subtitle.eight_trigrams_64_palms": "Soixante-quatre paumes frappent le sceau Bagua",
   "shinobi.subtitle.shadow_sewing": "Les aiguilles d'ombre transpercent le sol",
   "jutsu.shadow_sewing.no_targets": "Aucun ennemi à portée d'ombre !",
-  "jutsu.shadow_sewing.combo": "Coup final Couture de l'Ombre ! (x1.3)"
+  "jutsu.shadow_sewing.combo": "Coup final Couture de l'Ombre ! (x1.3)",
+  "shinobi:wood_golem": "Mokujin",
+  "shinobi:four_violet_flames": "Shishienjin",
+  "jutsu.shinobi.wood_golem": "Mokujin",
+  "jutsu.shinobi.four_violet_flames": "Shishienjin",
+  "shinobi.subtitle.wood_golem": "Le Golem de Bois s'éveille",
+  "shinobi.subtitle.four_violet_flames": "La barrière des Quatre Flammes Violettes s'embrase"
 }

@@ -225,6 +225,8 @@ public final class ChakraStaminaLogic {
             chakraRegen *= getAccessoryRegenMultiplier(ShinobiArmorItem.getAccessoryChakraRegenBonus(player));
             chakraRegen *= com.hamzazengin.shinobi.entity.SummonSynergyHelper.getSlugChakraRegenMultiplier(
                     player.getUUID(), player.level().getGameTime());
+            chakraRegen *= com.hamzazengin.shinobi.abilities.jutsus.FourVioletFlamesAbility
+                    .getAllyChakraRegenMultiplier(player);
             chakraRegen *= Math.max(0.0f, ShinobiConfig.chakraRegenMultiplier);
             data.setRawChakra(data.getChakra() + chakraRegen);
         }

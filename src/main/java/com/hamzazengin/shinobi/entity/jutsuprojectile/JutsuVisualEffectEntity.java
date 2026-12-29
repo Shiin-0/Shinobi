@@ -56,6 +56,7 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
     public static final int TYPE_SUSANOO_SLASH = 20;
     public static final int TYPE_EIGHT_TRIGRAMS_64_PALMS = 21;
     public static final int TYPE_SHADOW_SEWING = 22;
+    public static final int TYPE_FOUR_VIOLET_FLAMES = 23;
 
     public static final float WATER_WALL_WIDTH = 5.2F;
     public static final float WATER_WALL_HEIGHT = 3.2F;
@@ -252,7 +253,7 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
             if (lightLevel <= 0) {
                 lightLevel = switch (type) {
                     case TYPE_HIRAISHIN_SLASH, TYPE_SHINRA_TENSEI, TYPE_SUSANOO_SLASH -> JutsuLightManager.LIGHT_FIRE_LIGHTNING;
-                    case TYPE_HAKKE_KAITEN, TYPE_CHAKRA_TRANSFER, TYPE_EIGHT_TRIGRAMS_64_PALMS -> JutsuLightManager.LIGHT_CHAKRA;
+                    case TYPE_HAKKE_KAITEN, TYPE_CHAKRA_TRANSFER, TYPE_EIGHT_TRIGRAMS_64_PALMS, TYPE_FOUR_VIOLET_FLAMES -> JutsuLightManager.LIGHT_CHAKRA;
                     default -> JutsuLightManager.LIGHT_NONE;
                 };
             }

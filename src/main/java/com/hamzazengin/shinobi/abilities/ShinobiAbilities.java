@@ -19,6 +19,7 @@ import com.hamzazengin.shinobi.abilities.jutsus.EightGatesAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.EightTrigrams64PalmsAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.EighthGateOfDeathAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.FireballJutsuAbility;
+import com.hamzazengin.shinobi.abilities.jutsus.FourVioletFlamesAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.HakkeKaitenAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.HiraishinAbility;
@@ -47,6 +48,7 @@ import com.hamzazengin.shinobi.abilities.jutsus.WaterBulletAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.WaterDragonAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.WaterEncampmentWallAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.WindBreakerAbility;
+import com.hamzazengin.shinobi.abilities.jutsus.WoodGolemAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.WoodPrisonAbility;
 import com.hamzazengin.shinobi.abilities.utility.ChakraChargeAbility;
 import com.hamzazengin.shinobi.abilities.utility.LeapAbility;
@@ -74,7 +76,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Central NeoForge {@link DeferredRegister} for all 50 Shinobi abilities,
+ * Central NeoForge {@link DeferredRegister} for all 52 Shinobi abilities,
  * O(1) ID lookup cache, client-to-server ability packet bridge, and player dōjutsu cycling.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
@@ -171,7 +173,7 @@ public class ShinobiAbilities {
     public static final DeferredHolder<Ability, SageModeAbility> SAGE_MODE =
             ABILITY.register("sage_mode", SageModeAbility::new);
 
-    // --- Clan / ANBU / Kage Jutsus (12) ---
+    // --- Clan / ANBU / Kage Jutsus (14) ---
     public static final DeferredHolder<Ability, HakkeKaitenAbility> HAKKE_KAITEN =
             ABILITY.register("hakke_kaiten", HakkeKaitenAbility::new);
     public static final DeferredHolder<Ability, EightTrigrams64PalmsAbility> EIGHT_TRIGRAMS_64_PALMS =
@@ -182,8 +184,12 @@ public class ShinobiAbilities {
             ABILITY.register("shadow_sewing", ShadowSewingAbility::new);
     public static final DeferredHolder<Ability, DeepForestEmergenceAbility> DEEP_FOREST_EMERGENCE =
             ABILITY.register("deep_forest_emergence", DeepForestEmergenceAbility::new);
+    public static final DeferredHolder<Ability, WoodGolemAbility> WOOD_GOLEM =
+            ABILITY.register("wood_golem", WoodGolemAbility::new);
     public static final DeferredHolder<Ability, ChakraTransferAbility> CHAKRA_TRANSFER =
             ABILITY.register("chakra_transfer", ChakraTransferAbility::new);
+    public static final DeferredHolder<Ability, FourVioletFlamesAbility> FOUR_VIOLET_FLAMES =
+            ABILITY.register("four_violet_flames", FourVioletFlamesAbility::new);
     public static final DeferredHolder<Ability, DigitalShrapnelAbility> DIGITAL_SHRAPNEL =
             ABILITY.register("digital_shrapnel", DigitalShrapnelAbility::new);
     public static final DeferredHolder<Ability, HiraishinLevelTwoAbility> HIRAISHIN_LEVEL_TWO =
