@@ -16,11 +16,12 @@ import net.minecraft.util.Mth;
 /**
  * Uzumaki Four Violet Flames Formation (Shishienjin) — Ornate 4-pillar seal cage:
  * <ul>
- *   <li>4 carved amethyst corner pillars (pillar_ne, pillar_nw, pillar_se, pillar_sw)</li>
+ *   <li>4 carved amethyst corner pillars with ground base plinths (pillar_base_*)</li>
  *   <li>4 counter-rotating upper seal rings &amp; flame crowns</li>
- *   <li>4 translucent runic barrier walls + translucent roof seal + ground seal frame</li>
+ *   <li>4 translucent runic barrier walls + roof seal with center Uzumaki seal + ground seal frame</li>
  * </ul>
- * 3-phase animation: 0–8% drop/rise ease-out, 8–92% rotating rings &amp; pulse, 92–100% collapse flare.
+ * 3-phase animation: 0–8% drop/rise ease-out, 8–93% rotating rings &amp; pulse,
+ * 93–100% inward collapse shrink + magenta flare.
  */
 public class FourVioletFlamesModel extends Model<JutsuVisualModels.VisualState> {
 
@@ -70,12 +71,19 @@ public class FourVioletFlamesModel extends Model<JutsuVisualModels.VisualState> 
 
         PartDefinition pNe = root.addOrReplaceChild("pillar_ne", createPillarCubes(h), PartPose.offset(c, 0.0F, -c));
         pNe.addOrReplaceChild("pillar_crown_ne", createCrownCubes(h), PartPose.ZERO);
+        pNe.addOrReplaceChild("pillar_base_ne", createBasePlinthCubes(), PartPose.ZERO);
+
         PartDefinition pNw = root.addOrReplaceChild("pillar_nw", createPillarCubes(h), PartPose.offset(-c, 0.0F, -c));
         pNw.addOrReplaceChild("pillar_crown_nw", createCrownCubes(h), PartPose.ZERO);
+        pNw.addOrReplaceChild("pillar_base_nw", createBasePlinthCubes(), PartPose.ZERO);
+
         PartDefinition pSe = root.addOrReplaceChild("pillar_se", createPillarCubes(h), PartPose.offset(c, 0.0F, c));
         pSe.addOrReplaceChild("pillar_crown_se", createCrownCubes(h), PartPose.ZERO);
+        pSe.addOrReplaceChild("pillar_base_se", createBasePlinthCubes(), PartPose.ZERO);
+
         PartDefinition pSw = root.addOrReplaceChild("pillar_sw", createPillarCubes(h), PartPose.offset(-c, 0.0F, c));
         pSw.addOrReplaceChild("pillar_crown_sw", createCrownCubes(h), PartPose.ZERO);
+        pSw.addOrReplaceChild("pillar_base_sw", createBasePlinthCubes(), PartPose.ZERO);
 
         PartDefinition rNe = root.addOrReplaceChild("pillar_ring_ne", CubeListBuilder.create(), PartPose.offset(c, -h + 4.0F, -c));
         addRingSegments(rNe, "pillar_ring_ne_seg_");
@@ -100,10 +108,13 @@ public class FourVioletFlamesModel extends Model<JutsuVisualModels.VisualState> 
                 CubeListBuilder.create().texOffs(0, 0).addBox(-0.5F, -h, -c, 1.0F, h, c * 2.0F),
                 PartPose.offset(-c, 0.0F, 0.0F));
 
-        // Translucent ceiling seal
-        root.addOrReplaceChild("roof_seal",
+        // Translucent ceiling seal + centered Uzumaki spiral seal plate
+        PartDefinition roof = root.addOrReplaceChild("roof_seal",
                 CubeListBuilder.create().texOffs(0, 0).addBox(-c, -0.5F, -c, c * 2.0F, 1.0F, c * 2.0F),
                 PartPose.offset(0.0F, -h, 0.0F));
+        roof.addOrReplaceChild("roof_center_seal",
+                CubeListBuilder.create().texOffs(0, 0).addBox(-11.0F, -0.9F, -11.0F, 22.0F, 0.6F, 22.0F),
+                PartPose.ZERO);
 
         // Ground seal frame (rendered slightly above y=0 to avoid z-fighting)
         PartDefinition frame = root.addOrReplaceChild("ground_seal_frame", CubeListBuilder.create(), PartPose.ZERO);
@@ -129,6 +140,11 @@ public class FourVioletFlamesModel extends Model<JutsuVisualModels.VisualState> 
                 .texOffs(32, 0).addBox(-4.8F, -4.0F, -4.8F, 9.6F, 4.0F, 9.6F);
     }
 
+    private static CubeListBuilder createBasePlinthCubes() {
+        return CubeListBuilder.create()
+                .texOffs(32, 24).addBox(-6.6F, -1.2F, -6.6F, 13.2F, 1.2F, 13.2F);
+    }
+
     private static CubeListBuilder createCrownCubes(float h) {
         return CubeListBuilder.create()
                 .texOffs(32, 16).addBox(-5.0F, -h - 4.0F, -5.0F, 10.0F, 4.0F, 10.0F);
@@ -143,8 +159,8 @@ public class FourVioletFlamesModel extends Model<JutsuVisualModels.VisualState> 
     /**
      * Pure 3-phase animation curve helper:
      * 0.00-0.08: rapid ease-out deploy (0.0 -> 1.0)
-     * 0.08-0.92: active barrier hold (~1.0 with subtle pulse)
-     * 0.92-1.00: collapse finale (1.0 -> 0.0)
+     * 0.08-0.93: active barrier hold (1.0)
+     * 0.93-1.00: collapse finale (1.0 -> 0.0)
      */
     public static float computeDeployFactor(float progress) {
         float p = Mth.clamp(progress, 0.0F, 1.0F);
@@ -152,22 +168,34 @@ public class FourVioletFlamesModel extends Model<JutsuVisualModels.VisualState> 
             float t = p / 0.08F;
             return 1.0F - (1.0F - t) * (1.0F - t) * (1.0F - t);
         }
-        if (p > 0.92F) {
-            float r = (p - 0.92F) / 0.08F;
+        if (p > 0.93F) {
+            float r = (p - 0.93F) / 0.07F;
             return Math.max(0.0F, 1.0F - r * r);
         }
         return 1.0F;
     }
 
     /**
-     * Pure finale glow factor peaking during the 92-100% collapse phase.
+     * Pure inward collapse shrink factor over the final ~14 ticks ({@code progress 0.93..1.00}).
+     */
+    public static float computeCollapseShrink(float progress) {
+        float p = Mth.clamp(progress, 0.0F, 1.0F);
+        if (p <= 0.93F) {
+            return 1.0F;
+        }
+        float r = (p - 0.93F) / 0.07F;
+        return Math.max(0.15F, 1.0F - 0.85F * r * r);
+    }
+
+    /**
+     * Pure finale glow factor peaking during the 93-100% collapse phase.
      */
     public static float computeFinaleGlow(float progress) {
         float p = Mth.clamp(progress, 0.0F, 1.0F);
-        if (p < 0.92F) {
+        if (p < 0.93F) {
             return 0.0F;
         }
-        return Mth.clamp((p - 0.92F) / 0.08F, 0.0F, 1.0F);
+        return Mth.clamp((p - 0.93F) / 0.07F, 0.0F, 1.0F);
     }
 
     @Override

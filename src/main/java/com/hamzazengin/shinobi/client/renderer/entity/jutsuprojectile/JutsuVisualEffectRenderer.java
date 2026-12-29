@@ -406,27 +406,30 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                 }
                 case JutsuVisualEffectEntity.TYPE_FOUR_VIOLET_FLAMES -> {
                     float deploy = com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.computeDeployFactor(state.progress);
+                    float shrink = com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.computeCollapseShrink(state.progress);
                     float finale = com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.computeFinaleGlow(state.progress);
+                    float finaleFade = 1.0F - finale * 0.72F;
                     float pulse = 0.5F + 0.5F * Mth.sin(state.age * 0.32F);
 
                     // Crisp ground Uzumaki seal disc at y + 0.04 (z-fighting protected)
                     poseStack.pushPose();
                     poseStack.translate(0.0D, 0.04D, 0.0D);
-                    float discAlpha = Mth.clamp((0.36F + pulse * 0.14F + finale * 0.38F) * deploy, 0.0F, 0.90F);
+                    float discAlpha = Mth.clamp((0.36F + pulse * 0.14F + finale * 0.42F) * deploy * finaleFade, 0.0F, 0.92F);
                     RenderType sealType = RenderTypes.entityTranslucent(TEX_FOUR_VIOLET_FLAMES);
                     submitNodeCollector.submitCustomGeometry(poseStack, sealType, (pose, vc) ->
-                            renderFlatGroundDisc(pose, vc, 8.0F * Math.max(0.1F, deploy), fullBright, OverlayTexture.NO_OVERLAY,
-                                    0.78F + finale * 0.20F, 0.49F + finale * 0.30F, 1.0F, discAlpha));
+                            renderFlatGroundDisc(pose, vc, 8.0F * Math.max(0.1F, deploy * shrink), fullBright, OverlayTexture.NO_OVERLAY,
+                                    0.78F + finale * 0.22F, 0.49F + finale * 0.34F, 1.0F, discAlpha));
                     poseStack.popPose();
 
                     // Ornate 4-pillar violet flame barrier scaled to exact ±8.0m footprint (model corner c=32 -> 4.0x)
+                    poseStack.scale(shrink, 1.0F, shrink);
                     RenderMathUtil.scaleEntityModel(poseStack, 4.0F);
-                    float wallAlpha = Mth.clamp((0.46F + pulse * 0.12F + finale * 0.34F), 0.0F, 0.92F);
-                    int wallColor = ColorUtil.argb(wallAlpha, 0.85F, 0.58F + finale * 0.28F, 1.0F);
+                    float wallAlpha = Mth.clamp((0.46F + pulse * 0.12F + finale * 0.36F) * finaleFade, 0.0F, 0.92F);
+                    int wallColor = ColorUtil.argb(wallAlpha, 0.85F, 0.58F + finale * 0.30F, 1.0F);
                     submitNodeCollector.submitModel(this.fourVioletFlamesModel, visualState, poseStack,
                             RenderTypes.entityTranslucent(TEX_FOUR_VIOLET_FLAMES), fullBright, OverlayTexture.NO_OVERLAY, wallColor, null, state.outlineColor);
-                    int glowColor = ColorUtil.argb(Mth.clamp(0.32F + pulse * 0.16F + finale * 0.45F, 0.0F, 0.95F),
-                            0.78F + finale * 0.22F, 0.42F + finale * 0.35F, 1.0F);
+                    int glowColor = ColorUtil.argb(Mth.clamp((0.32F + pulse * 0.16F + finale * 0.50F) * finaleFade, 0.0F, 0.95F),
+                            0.78F + finale * 0.22F, 0.42F + finale * 0.38F, 1.0F);
                     submitNodeCollector.order(1).submitModel(this.fourVioletFlamesModel, visualState, poseStack,
                             eyesType, fullBright, OverlayTexture.NO_OVERLAY, glowColor, null, state.outlineColor);
                 }
@@ -483,6 +486,45 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
             vc.addVertex(pose, x1 + wx1, y1, z1 + wz1).setColor(1.0F, 1.0F, 1.0F, alpha).setUv(1.0F, t1).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
             vc.addVertex(pose, x0 + wx0, y0, z0 + wz0).setColor(1.0F, 1.0F, 1.0F, alpha).setUv(1.0F, t0).setOverlay(overlay).setLight(light).setNormal(pose, 0.0F, 1.0F, 0.0F);
         }
+    }
+
+    /**
+     * Pure culling box resolver guaranteeing wide-area 3D jutsu visuals are never
+     * frustum-culled when the player stands inside or looks away from the entity center.
+     */
+    public static net.minecraft.world.phys.AABB computeCullingBox(int visualType,
+                                                                  net.minecraft.world.phys.Vec3 pos,
+                                                                  @javax.annotation.Nullable net.minecraft.world.phys.Vec3 originPos,
+                                                                  net.minecraft.world.phys.AABB defaultBox) {
+        return switch (visualType) {
+            case JutsuVisualEffectEntity.TYPE_FOUR_VIOLET_FLAMES -> new net.minecraft.world.phys.AABB(
+                    pos.x - 9.5D, pos.y - 1.0D, pos.z - 9.5D,
+                    pos.x + 9.5D, pos.y + 11.0D, pos.z + 9.5D);
+            case JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS -> new net.minecraft.world.phys.AABB(
+                    pos.x - 9.0D, pos.y - 1.0D, pos.z - 9.0D,
+                    pos.x + 9.0D, pos.y + 5.0D, pos.z + 9.0D);
+            case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING -> {
+                if (originPos != null && originPos.lengthSqr() > 1.0E-4D) {
+                    double minX = Math.min(pos.x, originPos.x) - 2.5D;
+                    double minY = Math.min(pos.y, originPos.y) - 2.5D;
+                    double minZ = Math.min(pos.z, originPos.z) - 2.5D;
+                    double maxX = Math.max(pos.x, originPos.x) + 2.5D;
+                    double maxY = Math.max(pos.y, originPos.y) + 4.5D;
+                    double maxZ = Math.max(pos.z, originPos.z) + 2.5D;
+                    yield new net.minecraft.world.phys.AABB(minX, minY, minZ, maxX, maxY, maxZ);
+                }
+                yield new net.minecraft.world.phys.AABB(
+                        pos.x - 2.5D, pos.y - 1.0D, pos.z - 2.5D,
+                        pos.x + 2.5D, pos.y + 4.5D, pos.z + 2.5D);
+            }
+            default -> defaultBox;
+        };
+    }
+
+    @Override
+    protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(JutsuVisualEffectEntity entity) {
+        return computeCullingBox(entity.getVisualType(), entity.position(), entity.getOriginPos(),
+                super.getBoundingBoxForCulling(entity));
     }
 
     @Override
