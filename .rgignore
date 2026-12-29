@@ -1,0 +1,20 @@
+# Exclude large 3D models, binary assets, and generated/build outputs from default text searches (ripgrep).
+# Use `rg --no-ignore` when intentionally searching inside models or binary-adjacent assets.
+
+*.obj
+*.mtl
+*.nbt
+*.png
+*.ogg
+*.jar
+
+src/main/resources/assets/shinobi/models/
+src/main/resources/assets/shinobi/textures/
+src/main/resources/assets/shinobi/sounds/
+src/main/resources/data/shinobi/structure/
+
+build/
+.gradle/
+run/
+out/
+logs/

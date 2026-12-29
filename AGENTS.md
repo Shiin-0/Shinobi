@@ -1,0 +1,54 @@
+# Shinobi — Agent Guide
+
+Minecraft NeoForge mod (`modid: shinobi`, Java 25, Minecraft `26.3`, NeoForge `26.3.0.83`).
+Root package: `com.hamzazengin.shinobi` (`src/main/java/com/hamzazengin/shinobi/`).
+
+## Token-Saving Rules (Important)
+- **Do not scan or read 3D models / assets** (`*.obj`, `*.mtl`, `src/main/resources/assets/shinobi/models/**`) unless the task is explicitly about models. `.rgignore` excludes them from default `rg` searches.
+- **Do not read entire large files** when a targeted `rg` + line-range read suffices. Largest files:
+  - `capabilities/NinjaData.java` (~1,200 lines)
+  - `worldgen/StructureFoundationBuilder.java` (~1,210 lines)
+  - `client/gui/tabs/JutsuTab.java` (~1,030 lines)
+  - `village/VillageDefenseManager.java` (~840 lines)
+  - `src/test/.../NinjaDataLogicTest.java` (~1,490 lines)
+- **Never edit all 8 `lang/*.json` files manually** (each is ~1,240 lines). Use `python3 scripts/sync_lang_keys.py` and verify with `python3 scripts/checks/check_lang.py`.
+- **Keep Gradle output quiet and targeted** using `--console=plain -q` and `--tests`.
+
+## Build & Verification Commands
+```bash
+# Run a single unit test class (preferred)
+./gradlew test --tests "*ClassName*" --console=plain -q
+
+# Run all unit tests
+./gradlew test --console=plain -q
+
+# Compile without running tests
+./gradlew compileJava compileTestJava --console=plain -q
+
+# Asset / data validation scripts (fast, no Gradle needed)
+python3 scripts/checks/check_lang.py
+python3 scripts/checks/check_data_json.py
+python3 scripts/checks/check_item_models.py
+python3 scripts/checks/check_sounds.py
+python3 scripts/checks/check_structures.py
+```
+
+## Package Map (`src/main/java/com/hamzazengin/shinobi/`)
+- `abilities/` — `Ability.java` base, `jutsus/`, `utility/`
+- `capabilities/` — `NinjaData.java`, `data/`, `toggleabilitydata/`
+- `registries/` — Deferred registers for items, blocks, entities, abilities, sounds, etc.
+- `entity/` — `mob/`, `jutsuprojectile/`, `projectile/`, `ai/`, `item/`, summons & clones
+- `item/` — `weapons/`, `armor/`, `interfaces/`
+- `block/` — Custom blocks & `weapons/`
+- `client/` — `gui/` (e.g. `tabs/JutsuTab.java`, `ShinobiGuideScreen.java`), `renderer/`, `model/`, `keybinds/`, `events/`, `guide/`, `squad/`
+- `combat/`, `damagesource/`, `clans/`, `squad/`, `village/` — Core gameplay systems
+- `network/` — `c2s/`, `s2c/`, `sync/`
+- `worldgen/` — `AnchoredJigsawStructure.java`, `StructureFoundationBuilder.java`
+- `events/`, `commands/`, `config/`, `gamerules/`, `loot/`, `mixin/`, `datagen/`, `compat/jei/`
+
+## Resources & Scripts
+- `src/main/resources/assets/shinobi/lang/` — 8 locales: `en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`
+- `scripts/checks/` — Fast Python audit scripts for lang, JSON data, models, sounds, structures, balance
+- `scripts/generators/` — Asset/structure generator scripts
+- `scripts/sync_lang_keys.py` — Add/update/sync translation keys across all 8 lang files
+- `docs/` — User guides (`docs/guide/`) and `docs/JUTSU_BALANCE.md`
