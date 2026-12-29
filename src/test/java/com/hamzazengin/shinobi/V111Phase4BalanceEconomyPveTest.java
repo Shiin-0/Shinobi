@@ -32,15 +32,15 @@ class V111Phase4BalanceEconomyPveTest {
                 Path.of("src/main/resources/data/shinobi/jutsus/amaterasu.json"))).getAsJsonObject();
         AmaterasuAbility ability = new AmaterasuAbility();
 
-        assertEquals(28.0f, json.get("base_damage").getAsFloat(), 0.001f);
-        assertEquals(200, json.get("cooldown_ticks").getAsInt());
+        assertEquals(30.0f, json.get("base_damage").getAsFloat(), 0.001f);
+        assertEquals(240, json.get("cooldown_ticks").getAsInt());
         assertEquals(ability.getDefaultDamage(), json.get("base_damage").getAsFloat(), 0.001f);
         assertEquals(ability.getDefaultCooldown(), json.get("cooldown_ticks").getAsInt());
 
-        float effDamage = 28.0f * 1.5f; // direct + black fire burn
-        float dps = effDamage / (200.0f / 20.0f);
-        assertEquals(42.0f, effDamage, 0.001f);
-        assertEquals(4.20f, dps, 0.01f);
+        float effDamage = 30.0f * 1.5f; // direct + black fire burn
+        float dps = effDamage / (240.0f / 20.0f);
+        assertEquals(45.0f, effDamage, 0.001f);
+        assertEquals(3.75f, dps, 0.01f);
     }
 
     @Test

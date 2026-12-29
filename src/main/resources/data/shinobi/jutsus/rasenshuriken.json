@@ -1,8 +1,8 @@
 {
-  "chakra_cost": 100.0,
+  "chakra_cost": 125.0,
   "stamina_cost": 0.0,
-  "cooldown_ticks": 400,
-  "base_damage": 5.5,
+  "cooldown_ticks": 420,
+  "base_damage": 7.5,
   "extra_params": {
     "cast_cooldown_ticks": 60.0
   },

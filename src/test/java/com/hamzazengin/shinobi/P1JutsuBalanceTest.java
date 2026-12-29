@@ -313,12 +313,12 @@ class P1JutsuBalanceTest {
 
         KirinAbility kirin = new KirinAbility();
         kirin.setRegistryName(kirinId);
-        assertEquals(50.0f, kirin.getDefaultDamage(), 0.001f);
-        assertEquals(80.0f, kirin.getDamage(data), 0.001f);
-        // Default "shinobi" clan receives -10% chakra cost discount (130 * 0.90 = 117)
-        assertEquals(117.0f, kirin.getActivationChakraRequirement(null, data), 0.001f);
+        assertEquals(64.0f, kirin.getDefaultDamage(), 0.001f);
+        assertEquals(102.4f, kirin.getDamage(data), 0.001f);
+        // Default "shinobi" clan receives -10% chakra cost discount (145 * 0.90 = 130.5)
+        assertEquals(130.5f, kirin.getActivationChakraRequirement(null, data), 0.001f);
         data.forceSetClan(id("uchiha"));
-        assertEquals(130.0f, kirin.getActivationChakraRequirement(null, data), 0.001f);
+        assertEquals(145.0f, kirin.getActivationChakraRequirement(null, data), 0.001f);
 
         ShadowPossessionAbility shadow = new ShadowPossessionAbility();
         shadow.setRegistryName(shadowId);

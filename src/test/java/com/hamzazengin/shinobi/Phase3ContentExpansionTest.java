@@ -45,9 +45,9 @@ public class Phase3ContentExpansionTest {
 
         assertEquals(ChakraElement.FIRE, ash.getChakraElement());
         assertEquals(NinjaRank.JONIN, ash.getRequiredRank());
-        assertEquals(36.0f, ash.getDefaultChakraCost());
+        assertEquals(45.0f, ash.getDefaultChakraCost());
         assertEquals(180, ash.getDefaultCooldown());
-        assertEquals(20.0f, ash.getDefaultDamage());
+        assertEquals(34.0f, ash.getDefaultDamage());
         assertFalse(ash.requiresScroll());
         assertNull(ash.getRequiredClanPath());
         assertEquals(80, AshPileBurningAbility.getScaledDuration(0));

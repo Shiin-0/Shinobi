@@ -56,7 +56,7 @@ public class HiraishinLevelTwoAbility extends Ability implements Ability.Cooldow
 
     @Override
     public float getDefaultChakraCost() {
-        return 70.0F;
+        return 80.0F;
     }
 
     @Override
@@ -66,12 +66,12 @@ public class HiraishinLevelTwoAbility extends Ability implements Ability.Cooldow
 
     @Override
     public int getDefaultCooldown() {
-        return 10 * 20;
+        return 220;
     }
 
     @Override
     public float getDefaultDamage() {
-        return 18.0f;
+        return 44.0f;
     }
 
     public static Vec3 resolveSafeDestination(net.minecraft.world.level.Level level, Vec3 candidate, Vec3 fallback) {
@@ -139,7 +139,8 @@ public class HiraishinLevelTwoAbility extends Ability implements Ability.Cooldow
 
         // Critical strike on primary target + shockwave around landing
         if (target != null && target.isAlive()) {
-            target.hurtServer(serverLevel, serverPlayer.damageSources().playerAttack(serverPlayer), damage);
+            target.hurtServer(serverLevel, serverPlayer.damageSources().playerAttack(serverPlayer),
+                    com.hamzazengin.shinobi.abilities.JutsuCombatHelper.scalePvpDamage(damage, target));
             target.setDeltaMovement(0.0D, -0.8D, 0.0D);
             target.needsSync = true;
         }
@@ -149,7 +150,8 @@ public class HiraishinLevelTwoAbility extends Ability implements Ability.Cooldow
         List<LivingEntity> nearby = serverLevel.getEntitiesOfClass(LivingEntity.class, shockBox,
                 e -> e.isAlive() && e != serverPlayer && e != target && !ShadowCloneEntity.areAllies(serverPlayer, e));
         for (LivingEntity foe : nearby) {
-            foe.hurtServer(serverLevel, serverPlayer.damageSources().playerAttack(serverPlayer), damage * 0.55f);
+            foe.hurtServer(serverLevel, serverPlayer.damageSources().playerAttack(serverPlayer),
+                    com.hamzazengin.shinobi.abilities.JutsuCombatHelper.scalePvpDamage(damage * 0.55f, foe));
             Vec3 push = foe.position().subtract(destPos);
             if (push.lengthSqr() > 1.0E-4D) {
                 foe.push(push.normalize().x * 1.1D, 0.4D, push.normalize().z * 1.1D);

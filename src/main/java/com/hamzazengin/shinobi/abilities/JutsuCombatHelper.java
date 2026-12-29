@@ -114,4 +114,80 @@ public final class JutsuCombatHelper {
         }
         return false;
     }
+
+    // --- PvP Damage Scaling (Soft-Cap) & Multi-Hit i-Frame Reset ---
+
+    public static final float PVP_STANDARD_RATIO = 0.55F;
+    public static final float PVP_STANDARD_KNEE = 12.0F;
+    public static final float PVP_STANDARD_EXCESS_SLOPE = 0.25F;
+    public static final float PVP_STANDARD_MAX = 16.0F;
+
+    public static final float PVP_FORBIDDEN_RATIO = 0.65F;
+    public static final float PVP_FORBIDDEN_KNEE = 16.0F;
+    public static final float PVP_FORBIDDEN_EXCESS_SLOPE = 0.35F;
+    public static final float PVP_FORBIDDEN_MAX = 22.0F;
+
+    private static final java.lang.reflect.Field INVULNERABLE_TIME_FIELD = resolveInvulnerableTimeField();
+
+    @Nullable
+    private static java.lang.reflect.Field resolveInvulnerableTimeField() {
+        try {
+            java.lang.reflect.Field field = Entity.class.getDeclaredField("invulnerableTime");
+            field.setAccessible(true);
+            return field;
+        } catch (ReflectiveOperationException e) {
+            com.hamzazengin.shinobi.ShinobiMod.LOGGER.warn(
+                    "Could not access Entity.invulnerableTime for multi-hit jutsu reset", e);
+            return null;
+        }
+    }
+
+    /**
+     * Soft-caps high-burst jutsu damage against {@link Player} targets while keeping PvE at 100%.
+     * Standard Kage ultimates land in the threatening but non-oneshot band ({@code <= 16.0 HP});
+     * forbidden techniques (e.g. {@code eight_gates_death}) keep a higher critical ceiling ({@code <= 22.0 HP}).
+     */
+    public static float scalePvpDamage(float rawDamage, boolean isTargetPlayer, boolean isForbidden) {
+        if (!Float.isFinite(rawDamage) || rawDamage <= 0.0F) {
+            return 0.0F;
+        }
+        if (!isTargetPlayer) {
+            return rawDamage;
+        }
+        if (isForbidden) {
+            float scaled = rawDamage * PVP_FORBIDDEN_RATIO;
+            if (scaled > PVP_FORBIDDEN_KNEE) {
+                scaled = Math.min(PVP_FORBIDDEN_MAX, PVP_FORBIDDEN_KNEE + (scaled - PVP_FORBIDDEN_KNEE) * PVP_FORBIDDEN_EXCESS_SLOPE);
+            }
+            return scaled;
+        }
+        float scaled = rawDamage * PVP_STANDARD_RATIO;
+        if (scaled > PVP_STANDARD_KNEE) {
+            scaled = Math.min(PVP_STANDARD_MAX, PVP_STANDARD_KNEE + (scaled - PVP_STANDARD_KNEE) * PVP_STANDARD_EXCESS_SLOPE);
+        }
+        return scaled;
+    }
+
+    public static float scalePvpDamage(float rawDamage, @Nullable LivingEntity target, boolean isForbidden) {
+        return scalePvpDamage(rawDamage, target instanceof Player, isForbidden);
+    }
+
+    public static float scalePvpDamage(float rawDamage, @Nullable LivingEntity target) {
+        return scalePvpDamage(rawDamage, target instanceof Player, false);
+    }
+
+    /**
+     * Clears {@code Entity.invulnerableTime} so scheduled multi-hit/DoT jutsu ticks are not swallowed.
+     */
+    public static void resetInvulnerableTime(@Nullable LivingEntity target) {
+        if (target == null || INVULNERABLE_TIME_FIELD == null) {
+            return;
+        }
+        try {
+            INVULNERABLE_TIME_FIELD.setInt(target, 0);
+        } catch (IllegalAccessException e) {
+            com.hamzazengin.shinobi.ShinobiMod.LOGGER.debug(
+                    "Failed to reset invulnerableTime on {}", target.getName().getString(), e);
+        }
+    }
 }

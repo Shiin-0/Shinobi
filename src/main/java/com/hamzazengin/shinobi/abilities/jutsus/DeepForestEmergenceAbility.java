@@ -66,17 +66,17 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
 
     @Override
     public float getDefaultChakraCost() {
-        return 85.0f;
+        return 120.0f;
     }
 
     @Override
     public int getDefaultCooldown() {
-        return 16 * 20;
+        return 380;
     }
 
     @Override
     public float getDefaultDamage() {
-        return 14.0f;
+        return 27.0f;
     }
 
     @Override
@@ -170,7 +170,8 @@ public class DeepForestEmergenceAbility extends Ability implements Ability.Coold
                     e -> e.isAlive() && e != player && !ShadowCloneEntity.areAllies(player, e));
             for (LivingEntity target : targets) {
                 if (hitIds.add(target.getId())) {
-                    target.hurtServer(serverLevel, player.damageSources().playerAttack(player), damage);
+                    target.hurtServer(serverLevel, player.damageSources().playerAttack(player),
+                            com.hamzazengin.shinobi.abilities.JutsuCombatHelper.scalePvpDamage(damage, target));
                     target.setDeltaMovement(forward.scale(0.65D).add(0.0D, 0.85D, 0.0D));
                     target.needsSync = true;
                     target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, rootDuration, 4, false, true));

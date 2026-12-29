@@ -93,7 +93,8 @@ public class BindAndAuraVisualBehavior implements JutsuVisualBehavior {
                                 && e.position().distanceToSqr(center) <= radiusSq);
                 DamageSource chidoriDamage = entity.createChidoriLightningDamage(serverLevel, fieldOwner);
                 for (LivingEntity victim : shocked) {
-                    victim.hurtServer(serverLevel, chidoriDamage, pulseDmg);
+                    JutsuCombatHelper.resetInvulnerableTime(victim);
+                    victim.hurtServer(serverLevel, chidoriDamage, JutsuCombatHelper.scalePvpDamage(pulseDmg, victim));
                     victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, 2));
                     Vec3 away = victim.position().subtract(center);
                     double horiz = Math.hypot(away.x, away.z);

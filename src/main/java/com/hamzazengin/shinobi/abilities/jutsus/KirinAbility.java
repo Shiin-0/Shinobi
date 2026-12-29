@@ -61,7 +61,7 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultChakraCost() {
-        return 130.0f;
+        return 145.0f;
     }
 
     @Override
@@ -71,7 +71,7 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public float getDefaultDamage() {
-        return 50.0f;
+        return 64.0f;
     }
 
     @Override
@@ -185,7 +185,8 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
 
         // Direct damage if mob directly struck: getDamage(ninjaData)
         if (directEntity != null) {
-            directEntity.hurtServer(serverLevel, kirinDamage, directDamage);
+            directEntity.hurtServer(serverLevel, kirinDamage,
+                    com.hamzazengin.shinobi.abilities.JutsuCombatHelper.scalePvpDamage(directDamage, directEntity));
             directEntity.setRemainingFireTicks(140);
             directEntity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 3)); // Slowness IV
         }
@@ -199,7 +200,8 @@ public class KirinAbility extends Ability implements Ability.Cooldown {
                 e -> e != player && e != finalDirectTarget && e.isAlive() && !ShadowCloneEntity.areAllies(player, e));
 
         for (LivingEntity victim : victims) {
-            victim.hurtServer(serverLevel, kirinDamage, directDamage * 0.56f);
+            victim.hurtServer(serverLevel, kirinDamage,
+                    com.hamzazengin.shinobi.abilities.JutsuCombatHelper.scalePvpDamage(directDamage * 0.56f, victim));
             Vec3 knockback = victim.position().subtract(targetPos).normalize().scale(2.2);
             victim.push(knockback.x, 0.85, knockback.z);
             victim.setRemainingFireTicks(80);

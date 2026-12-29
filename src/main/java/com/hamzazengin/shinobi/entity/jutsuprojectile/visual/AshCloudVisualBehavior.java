@@ -111,7 +111,8 @@ public class AshCloudVisualBehavior implements JutsuVisualBehavior {
             if (entity.isOwnedByAlly(victim)) {
                 continue;
             }
-            victim.hurtServer(serverLevel, source, burstDmg);
+            JutsuCombatHelper.resetInvulnerableTime(victim);
+            victim.hurtServer(serverLevel, source, JutsuCombatHelper.scalePvpDamage(burstDmg, victim));
             victim.setRemainingFireTicks(100);
             Vec3 away = victim.position().subtract(entity.position());
             double horiz = Math.hypot(away.x, away.z);

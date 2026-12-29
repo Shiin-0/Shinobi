@@ -81,7 +81,7 @@ public class ArmoredSusanooAbility extends Ability implements Ability.Toggled, A
 
     @Override
     public float getDefaultDamage() {
-        return 24.0f;
+        return 42.0f;
     }
 
     public float getInitialChakraCost(INinjaData ninjaData) {
@@ -295,7 +295,8 @@ public class ArmoredSusanooAbility extends Ability implements Ability.Toggled, A
                     e -> e.isAlive() && e != player && !ShadowCloneEntity.areAllies(player, e));
             for (LivingEntity target : targets) {
                 if (hitIds.add(target.getId())) {
-                    target.hurtServer(serverLevel, player.damageSources().playerAttack(player), damage);
+                    target.hurtServer(serverLevel, player.damageSources().playerAttack(player),
+                            com.hamzazengin.shinobi.abilities.JutsuCombatHelper.scalePvpDamage(damage, target));
                     target.setDeltaMovement(look.scale(2.4D * powerMult).add(0.0D, 0.65D, 0.0D));
                     target.needsSync = true;
                 }
