@@ -302,7 +302,7 @@ class P1JutsuBalanceTest {
         Identifier summonId = id("summoning");
 
         JutsuDataManager.applySynced(Map.of(
-                kirinId, new JutsuDataManager.JutsuStats(130.0f, 0.0f, 500, 80.0f, null, Map.of()),
+                kirinId, new JutsuDataManager.JutsuStats(145.0f, 0.0f, 500, 80.0f, null, Map.of()),
                 shadowId, new JutsuDataManager.JutsuStats(32.0f, 0.0f, 240, 6.0f, null, Map.of()),
                 boneId, new JutsuDataManager.JutsuStats(60.0f, 0.0f, 240, 12.0f, null, Map.of()),
                 woodId, new JutsuDataManager.JutsuStats(28.0f, 0.0f, 280, 9.0f, null, Map.of()),
@@ -314,7 +314,7 @@ class P1JutsuBalanceTest {
         KirinAbility kirin = new KirinAbility();
         kirin.setRegistryName(kirinId);
         assertEquals(64.0f, kirin.getDefaultDamage(), 0.001f);
-        assertEquals(102.4f, kirin.getDamage(data), 0.001f);
+        assertEquals(80.0f, kirin.getDamage(data), 0.001f);
         // Default "shinobi" clan receives -10% chakra cost discount (145 * 0.90 = 130.5)
         assertEquals(130.5f, kirin.getActivationChakraRequirement(null, data), 0.001f);
         data.forceSetClan(id("uchiha"));

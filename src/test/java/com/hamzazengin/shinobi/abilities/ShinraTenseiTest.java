@@ -70,18 +70,19 @@ public class ShinraTenseiTest {
     }
 
     @Test
-    @DisplayName("computeScaledDamage scales base 22.0F into the 55-60 God Tier range at max mastery")
+    @DisplayName("computeScaledDamage scales base 52.0F with standardized 1.00x -> 1.60x mastery curve")
     void testComputeScaledDamageAndChakraCost() {
-        assertEquals(22.0F, ShinraTenseiShockwave.computeScaledDamage(22.0F, 0), 1.0E-4F);
-        assertEquals(22.0F, ShinraTenseiShockwave.computeScaledDamage(22.0F, -10), 1.0E-4F);
-        assertEquals(40.15F, ShinraTenseiShockwave.computeScaledDamage(22.0F, 350), 1.0E-4F);
-        float maxDamage = ShinraTenseiShockwave.computeScaledDamage(22.0F, 700);
-        assertEquals(58.3F, maxDamage, 1.0E-4F);
-        assertTrue(maxDamage >= 55.0F && maxDamage <= 60.0F);
-        assertEquals(58.3F, ShinraTenseiShockwave.computeScaledDamage(22.0F, 1500), 1.0E-4F);
+        assertEquals(52.0F, ShinraTenseiShockwave.computeScaledDamage(52.0F, 0), 1.0E-4F);
+        assertEquals(52.0F, ShinraTenseiShockwave.computeScaledDamage(52.0F, -10), 1.0E-4F);
+        assertEquals(67.6F, ShinraTenseiShockwave.computeScaledDamage(52.0F, 350), 1.0E-3F);
+        float maxDamage = ShinraTenseiShockwave.computeScaledDamage(52.0F, 700);
+        assertEquals(83.2F, maxDamage, 1.0E-3F);
+        assertEquals(83.2F, ShinraTenseiShockwave.computeScaledDamage(52.0F, 1500), 1.0E-3F);
 
         ShinraTenseiAbility ability = new ShinraTenseiAbility();
         assertEquals(160.0F, ability.getDefaultChakraCost(), 1.0E-4F);
+        assertEquals(52.0F, ability.getDefaultDamage(), 1.0E-4F);
+        assertEquals(540, ability.getDefaultCooldown());
     }
 
     @Test
