@@ -57,11 +57,13 @@ final class NinjaSyncedFields {
 
     NinjaSyncedFields(NinjaSyncState syncState) {
         this.syncState = syncState;
-        this.jutsuMastery = new TrackedMasteryMap(() -> {
-            this.syncState.markSelfDirty(NinjaSyncFields.SELF_JUTSU_MASTERY);
-            this.syncState.recomputeDerivedVisualStages(this.jutsuMastery, true);
-        });
+        this.jutsuMastery = new TrackedMasteryMap(this::onMasteryChanged);
         this.toggleAbilityData = createTrackedToggleData();
+    }
+
+    private void onMasteryChanged() {
+        this.syncState.markSelfDirty(NinjaSyncFields.SELF_JUTSU_MASTERY);
+        this.syncState.recomputeDerivedVisualStages(this.jutsuMastery, true);
     }
 
     private ToggleAbilityData createTrackedToggleData() {
