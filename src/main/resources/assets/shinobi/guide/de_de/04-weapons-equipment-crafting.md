@@ -1,7 +1,7 @@
 # Waffen, Ausrüstung und Herstellung
 
 ## Chakraleitendes Metall
-- **Erz:** Entsteht in der Oberwelt von `Y = -48` bis `Y = 112` (8 pro Chunk). Roherz zu **Chakraleitendes Metall** schmelzen.
+- **Erz:** Seltenes Erz in Diamantentiefe von `Y = -64` bis `Y = 16` (6 Versuche pro Chunk, Dreiecksverteilung im Tiefenschiefer, Glück/Behutsamkeit). Roherz zu **Chakraleitendes Metall** schmelzen.
 - **Rezept (formlos):** 1 Eisenbarren + 1 Lapislazuli + 1 Amethystscherbe → 2 **Chakraleitendes Metall**.
 
 ## Zwillings-Tantō (Moduswechsel)

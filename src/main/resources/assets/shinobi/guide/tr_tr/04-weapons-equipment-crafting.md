@@ -1,7 +1,7 @@
 # Silahlar, Ekipmanlar ve Üretim
 
 ## Çakra İletken Metal
-- **Cevher:** Normal dünyada `Y = -48` ile `Y = 112` arasında oluşur (chunk başına 8). Ham cevheri fırında eriterek **Çakra İletken Metal** elde edilir.
+- **Cevher:** Elmas derinliğinde nadir oluşur (`Y = -64` ile `Y = 16`, chunk başına 6 deneme, deepslate üçgen dağılımı, Servet/İpeksi Dokunuş uyumlu). Ham cevheri fırında eriterek **Çakra İletken Metal** elde edilir.
 - **Üretim (Şekilsiz):** 1 Demir Külçesi + 1 Lapis Lazuli + 1 Ametist Parçası → 2 **Çakra İletken Metal**.
 
 ## İkili Tantō (Tek Eşya Mod Değiştirme)

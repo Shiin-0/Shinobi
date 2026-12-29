@@ -1,7 +1,7 @@
 # Armas, Equipo y Fabricación
 
 ## Metal Conductor de Chakra
-- **Mena:** Se genera entre `Y = -48` y `Y = 112` (8 por chunk). Funde la mena para obtener **Metal Conductor de Chakra**.
+- **Mena:** Mena rara a profundidad de diamante entre `Y = -64` y `Y = 16` (6 intentos por chunk, distribución triangular en pizarra profunda, Fortuna/Toque de seda). Funde la mena para obtener **Metal Conductor de Chakra**.
 - **Receta (sin forma):** 1 Lingote de hierro + 1 Lapislázuli + 1 Fragmento de amatista → 2 **Metal Conductor de Chakra**.
 
 ## Tantō Gemelo (Cambio de Modo)

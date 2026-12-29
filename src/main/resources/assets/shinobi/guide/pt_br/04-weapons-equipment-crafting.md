@@ -1,7 +1,7 @@
 # Armas, Equipamentos e Fabricação
 
 ## Metal Condutor de Chakra
-- **Minério:** Gerado entre `Y = -48` e `Y = 112` (8 por chunk). Funda o minério bruto.
+- **Minério:** Minério raro na profundidade de diamante entre `Y = -64` e `Y = 16` (6 tentativas por chunk, distribuição triangular em ardósia profunda, Fortuna/Toque suave). Funda o minério bruto.
 - **Receita (sem forma):** 1 Barra de ferro + 1 Lápis-lazúli + 1 Fragmento de ametista → 2 **Metal Condutor de Chakra**.
 
 ## Tantō Gêmeo (Troca de Modo)
