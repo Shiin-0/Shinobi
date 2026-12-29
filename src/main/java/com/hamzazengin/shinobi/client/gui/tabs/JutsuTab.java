@@ -288,8 +288,8 @@ public class JutsuTab implements NinjaMenuTab {
             }
             return false;
         }
-        if (button == 0) {
-            this.viewport.beginPointer(mouseX, mouseY);
+        if (button == 0 || button == 2) {
+            this.viewport.beginPointer(mouseX, mouseY, button);
             return true;
         }
         return false;
@@ -297,7 +297,7 @@ public class JutsuTab implements NinjaMenuTab {
 
     @Override
     public boolean mouseDragged(TabContext context, double mouseX, double mouseY, int button, double dragX, double dragY) {
-        if (!this.viewport.isPointerDown() || button != 0 || this.currentLayout == null) {
+        if (!this.viewport.isPointerDown() || button != this.viewport.getPointerButton() || this.currentLayout == null) {
             return false;
         }
         return this.viewport.dragPointer(mouseX, mouseY, dragX, dragY,
@@ -307,9 +307,9 @@ public class JutsuTab implements NinjaMenuTab {
 
     @Override
     public boolean mouseReleased(TabContext context, double mouseX, double mouseY, int button) {
-        if (this.viewport.isPointerDown() && button == 0) {
+        if (this.viewport.isPointerDown() && button == this.viewport.getPointerButton()) {
             boolean wasDrag = this.viewport.endPointer();
-            if (!wasDrag && this.currentLayout != null) {
+            if (!wasDrag && button == 0 && this.currentLayout != null) {
                 JutsuTreeNode hit = findNodeAtViewport(this.currentLayout, mouseX, mouseY);
                 if (hit != null) {
                     this.selectedNodeId = hit.id();

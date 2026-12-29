@@ -548,6 +548,33 @@ public abstract class Ability {
         return handleCost(player, ninjaData, 0);
     }
 
+    /**
+     * Pure helper guaranteeing a cancelled cast can never refund more chakra than
+     * was actually deducted, and never refunds chakra in creative mode.
+     */
+    public static float computeRefundAmount(float actualDeducted, boolean isCreative) {
+        if (isCreative || actualDeducted <= 0.0F) {
+            return 0.0F;
+        }
+        return actualDeducted;
+    }
+
+    /**
+     * Safely refunds the exact discounted chakra cost charged by {@link #handleCost},
+     * never exceeding what was deducted and skipping creative-mode players.
+     */
+    protected float refundActualChakraCost(@Nullable Player player, @Nullable INinjaData ninjaData) {
+        if (ninjaData == null) {
+            return 0.0F;
+        }
+        boolean isCreative = ninjaData.isCreativeMode() || (player != null && player.getAbilities().instabuild);
+        float refund = computeRefundAmount(getFinalChakraCost(player, ninjaData), isCreative);
+        if (refund > 0.0F) {
+            ninjaData.addChakra(refund);
+        }
+        return refund;
+    }
+
     public boolean tryConsume(@Nullable Player player, @Nullable INinjaData ninjaData,
                               float chakraCost, float staminaCost, int regenDelay) {
         if (ninjaData == null) {

@@ -172,13 +172,11 @@ public class HiraishinAbility extends Ability implements Ability.Cooldown {
         INinjaData effectiveData = ninjaData != null ? ninjaData : serverPlayer.getData(NinjaCapabilityHandler.NINJA_DATA);
         Vec3 safePos = validateActiveMarkerTarget(serverPlayer, effectiveData, true);
         if (safePos == null) {
-            // Refund resource cost if marker expired or moved out of range during activation delay
+            // Refund exact resource cost if marker expired or moved out of range during activation delay
             if (effectiveData != null) {
-                float chakraRefund = getFinalChakraCost(player, effectiveData);
-                float staminaRefund = getStaminaCost();
-                if (chakraRefund > 0f) {
-                    effectiveData.addChakra(chakraRefund);
-                }
+                this.refundActualChakraCost(player, effectiveData);
+                boolean isCreative = effectiveData.isCreativeMode() || serverPlayer.getAbilities().instabuild;
+                float staminaRefund = computeRefundAmount(getStaminaCost(), isCreative);
                 if (staminaRefund > 0f) {
                     effectiveData.addStamina(staminaRefund);
                 }

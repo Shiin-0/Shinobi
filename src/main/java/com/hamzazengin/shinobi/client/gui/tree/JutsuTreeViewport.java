@@ -18,6 +18,7 @@ public final class JutsuTreeViewport {
     private float zoom = 1.0F;
 
     private boolean pointerDown = false;
+    private int pointerButton = -1;
     private double downX = 0.0D;
     private double downY = 0.0D;
     private double lastX = 0.0D;
@@ -42,6 +43,10 @@ public final class JutsuTreeViewport {
 
     public boolean isPointerDown() {
         return this.pointerDown;
+    }
+
+    public int getPointerButton() {
+        return this.pointerButton;
     }
 
     public boolean didDrag() {
@@ -115,18 +120,23 @@ public final class JutsuTreeViewport {
         this.zoom = 1.0F;
         this.panX = 0.0D;
         this.panY = 0.0D;
-        this.pointerDown = false;
-        this.didDrag = false;
+        cancelPointer();
         clampPan(viewW, viewH, contentW, contentH);
     }
 
     public void beginPointer(double mouseX, double mouseY) {
+        beginPointer(mouseX, mouseY, 0);
+    }
+
+    public void beginPointer(double mouseX, double mouseY, int button) {
         this.pointerDown = true;
+        this.pointerButton = button;
         this.downX = mouseX;
         this.downY = mouseY;
         this.lastX = mouseX;
         this.lastY = mouseY;
-        this.didDrag = false;
+        // Middle-click (button 2) immediately engages free 2D pan without threshold.
+        this.didDrag = (button == 2);
     }
 
     public boolean dragPointer(double mouseX, double mouseY, double dragX, double dragY,
@@ -144,16 +154,16 @@ public final class JutsuTreeViewport {
         if (this.didDrag) {
             double stepX;
             double stepY;
-            if (Math.abs(dragX) > 1e-6D || Math.abs(dragY) > 1e-6D) {
-                stepX = dragX;
-                stepY = dragY;
+            if (crossedThreshold) {
+                stepX = totalDx;
+                stepY = totalDy;
             } else {
                 stepX = mouseX - this.lastX;
                 stepY = mouseY - this.lastY;
-            }
-            if (crossedThreshold && Math.abs(stepX) < 1e-6D && Math.abs(stepY) < 1e-6D) {
-                stepX = totalDx;
-                stepY = totalDy;
+                if (Math.abs(stepX) < 1e-6D && Math.abs(stepY) < 1e-6D) {
+                    stepX = dragX;
+                    stepY = dragY;
+                }
             }
             this.panX -= stepX / this.zoom;
             this.panY -= stepY / this.zoom;
@@ -165,12 +175,22 @@ public final class JutsuTreeViewport {
     }
 
     /**
+     * Cancels any active pointer gesture (e.g. when closing the screen or switching tabs).
+     */
+    public void cancelPointer() {
+        this.pointerDown = false;
+        this.pointerButton = -1;
+        this.didDrag = false;
+    }
+
+    /**
      * Ends a pointer gesture and returns {@code true} if it was a drag (suppress click selection),
      * or {@code false} if it was a short click.
      */
     public boolean endPointer() {
         boolean wasDrag = this.didDrag;
         this.pointerDown = false;
+        this.pointerButton = -1;
         this.didDrag = false;
         return wasDrag;
     }
