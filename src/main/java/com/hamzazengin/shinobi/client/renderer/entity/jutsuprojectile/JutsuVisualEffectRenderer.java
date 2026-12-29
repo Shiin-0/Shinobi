@@ -522,9 +522,9 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
     }
 
     @Override
-    protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(JutsuVisualEffectEntity entity) {
+    protected net.minecraft.world.phys.AABB getBoundingBoxForCulling(JutsuVisualEffectEntity entity, float partialTick) {
         return computeCullingBox(entity.getVisualType(), entity.position(), entity.getOriginPos(),
-                super.getBoundingBoxForCulling(entity));
+                super.getBoundingBoxForCulling(entity, partialTick));
     }
 
     @Override
