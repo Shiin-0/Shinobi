@@ -261,6 +261,18 @@
     ],
     "subtitle": "shinobi.subtitle.four_violet_flames"
   },
+  "jutsu.bracken_dance": {
+    "sounds": [
+      "shinobi:jutsu/bracken_dance"
+    ],
+    "subtitle": "shinobi.subtitle.bracken_dance"
+  },
+  "jutsu.guiding_thunder": {
+    "sounds": [
+      "shinobi:jutsu/guiding_thunder"
+    ],
+    "subtitle": "shinobi.subtitle.guiding_thunder"
+  },
   "boss.uchiha.ambient": {
     "sounds": [
       "shinobi:boss/uchiha_boss_ambient"

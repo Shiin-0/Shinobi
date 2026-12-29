@@ -40,6 +40,7 @@ public final class JutsuUnlockRules {
                 || path.equals("eight_trigrams_64_palms")
                 || path.equals("bone_dance")
                 || path.equals("digital_shrapnel")
+                || path.equals("bracken_dance")
                 || path.equals("wood_prison")
                 || path.equals("deep_forest_emergence")
                 || path.equals("wood_golem")
@@ -48,7 +49,8 @@ public final class JutsuUnlockRules {
                 || path.equals("shadow_sewing")
                 || path.equals("adamantine_chains")
                 || path.equals("chakra_transfer")
-                || path.equals("four_violet_flames");
+                || path.equals("four_violet_flames")
+                || path.equals("guiding_thunder");
     }
 
     @javax.annotation.Nullable
@@ -57,10 +59,11 @@ public final class JutsuUnlockRules {
         return switch (id.getPath()) {
             case "amaterasu", "susanoo_ribcage", "armored_susanoo", "sharingan", "tsukuyomi", "rinnegan", "shinra_tensei" -> "uchiha";
             case "byakugan", "hakke_kusho", "hakke_kaiten", "eight_trigrams_64_palms" -> "hyuga";
-            case "bone_dance", "digital_shrapnel" -> "kaguya";
+            case "bone_dance", "digital_shrapnel", "bracken_dance" -> "kaguya";
             case "wood_prison", "deep_forest_emergence", "wood_golem" -> "senju";
             case "shadow_possession", "shadow_strangle", "shadow_sewing" -> "nara";
             case "adamantine_chains", "chakra_transfer", "four_violet_flames" -> "uzumaki";
+            case "guiding_thunder" -> "shinobi";
             default -> null;
         };
     }

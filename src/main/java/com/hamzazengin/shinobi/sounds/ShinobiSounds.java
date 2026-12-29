@@ -52,6 +52,8 @@ public class ShinobiSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SHADOW_SEWING = register("jutsu.shadow_sewing");
     public static final DeferredHolder<SoundEvent, SoundEvent> WOOD_GOLEM = register("jutsu.wood_golem");
     public static final DeferredHolder<SoundEvent, SoundEvent> FOUR_VIOLET_FLAMES = register("jutsu.four_violet_flames");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BRACKEN_DANCE = register("jutsu.bracken_dance");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GUIDING_THUNDER = register("jutsu.guiding_thunder");
 
     // --- Boss Audio (15) ---
     public static final DeferredHolder<SoundEvent, SoundEvent> UCHIHA_BOSS_AMBIENT = register("boss.uchiha.ambient");

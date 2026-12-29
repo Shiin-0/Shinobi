@@ -173,7 +173,7 @@ public class ShinobiAbilities {
     public static final DeferredHolder<Ability, SageModeAbility> SAGE_MODE =
             ABILITY.register("sage_mode", SageModeAbility::new);
 
-    // --- Clan / ANBU / Kage Jutsus (14) ---
+    // --- Clan / ANBU / Kage Jutsus (16) ---
     public static final DeferredHolder<Ability, HakkeKaitenAbility> HAKKE_KAITEN =
             ABILITY.register("hakke_kaiten", HakkeKaitenAbility::new);
     public static final DeferredHolder<Ability, EightTrigrams64PalmsAbility> EIGHT_TRIGRAMS_64_PALMS =
@@ -192,8 +192,12 @@ public class ShinobiAbilities {
             ABILITY.register("four_violet_flames", FourVioletFlamesAbility::new);
     public static final DeferredHolder<Ability, DigitalShrapnelAbility> DIGITAL_SHRAPNEL =
             ABILITY.register("digital_shrapnel", DigitalShrapnelAbility::new);
+    public static final DeferredHolder<Ability, BrackenDanceAbility> BRACKEN_DANCE =
+            ABILITY.register("bracken_dance", BrackenDanceAbility::new);
     public static final DeferredHolder<Ability, HiraishinLevelTwoAbility> HIRAISHIN_LEVEL_TWO =
             ABILITY.register("hiraishin_level_two", HiraishinLevelTwoAbility::new);
+    public static final DeferredHolder<Ability, GuidingThunderAbility> GUIDING_THUNDER =
+            ABILITY.register("guiding_thunder", GuidingThunderAbility::new);
     public static final DeferredHolder<Ability, ByakugoSealAbility> BYAKUGO_SEAL =
             ABILITY.register("byakugo_seal", ByakugoSealAbility::new);
     public static final DeferredHolder<Ability, ArmoredSusanooAbility> ARMORED_SUSANOO =
