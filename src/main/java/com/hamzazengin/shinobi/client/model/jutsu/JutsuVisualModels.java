@@ -192,4 +192,18 @@ public class JutsuVisualModels {
             return com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.createLayer();
         }
     }
+
+    public static class BrackenDanceModel extends com.hamzazengin.shinobi.client.model.jutsu.BrackenDanceModel {
+        public BrackenDanceModel(ModelPart part) { super(part); }
+        public static LayerDefinition createLayer() {
+            return com.hamzazengin.shinobi.client.model.jutsu.BrackenDanceModel.createLayer();
+        }
+    }
+
+    public static class GuidingThunderModel extends com.hamzazengin.shinobi.client.model.jutsu.GuidingThunderModel {
+        public GuidingThunderModel(ModelPart part) { super(part); }
+        public static LayerDefinition createLayer() {
+            return com.hamzazengin.shinobi.client.model.jutsu.GuidingThunderModel.createLayer();
+        }
+    }
 }

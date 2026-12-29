@@ -314,6 +314,16 @@ final class PlayerCombatEventHandler {
                     }
                 }
             }
+
+            if (isDirectMelee && com.hamzazengin.shinobi.abilities.jutsus.BrackenDanceAbility
+                    .isOwnerInsideActiveForest(attacker)) {
+                boolean holdingBoneOrKaguya = attacker.getMainHandItem().getItem()
+                        instanceof com.hamzazengin.shinobi.item.weapons.BoneSwordItem
+                        || (attackerData.getClan() != null
+                        && "kaguya".equals(attackerData.getClan().getPath()));
+                amount = com.hamzazengin.shinobi.abilities.jutsus.BrackenDanceAbility
+                        .applyBoneMeleeSynergyBonus(amount, true, holdingBoneOrKaguya);
+            }
         }
 
         // --- Summon Contract Synergy Modifiers (owner + owner's shadow clones) ---
