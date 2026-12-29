@@ -73,8 +73,8 @@ class V111Phase4BalanceEconomyPveTest {
 
         JsonObject placed = JsonParser.parseString(Files.readString(
                 Path.of("src/main/resources/data/shinobi/worldgen/placed_feature/ore_chakra_metal_placed.json"))).getAsJsonObject();
-        assertEquals(4, placed.getAsJsonArray("placement").get(0).getAsJsonObject().get("count").getAsInt());
-        assertEquals(64, placed.getAsJsonArray("placement").get(2).getAsJsonObject()
+        assertEquals(6, placed.getAsJsonArray("placement").get(0).getAsJsonObject().get("count").getAsInt());
+        assertEquals(16, placed.getAsJsonArray("placement").get(2).getAsJsonObject()
                 .getAsJsonObject("height").getAsJsonObject("max_inclusive").get("absolute").getAsInt());
 
         // Catalyst must NOT have a crafting recipe of its own

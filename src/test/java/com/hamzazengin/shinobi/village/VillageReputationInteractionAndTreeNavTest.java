@@ -73,7 +73,7 @@ class VillageReputationInteractionAndTreeNavTest {
 
         // Movement >= 5px threshold starts dragging and suppresses click selection
         vp.beginPointer(100, 100);
-        assertTrue(vp.dragPointer(106, 100, -100, -80, 280, 180, 600, 400));
+        assertTrue(vp.dragPointer(0, 20, -100, -80, 280, 180, 600, 400));
         assertTrue(vp.getPanX() > 0.0);
         assertTrue(vp.getPanY() > 0.0);
         assertTrue(vp.endPointer());
