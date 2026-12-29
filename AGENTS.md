@@ -6,11 +6,11 @@ Root package: `com.hamzazengin.shinobi` (`src/main/java/com/hamzazengin/shinobi/
 ## Token-Saving Rules (Important)
 - **Do not scan or read 3D models / assets** (`*.obj`, `*.mtl`, `src/main/resources/assets/shinobi/models/**`) unless the task is explicitly about models. `.rgignore` excludes them from default `rg` searches.
 - **Do not read entire large files** when a targeted `rg` + line-range read suffices. Largest files:
-  - `capabilities/NinjaData.java` (~1,200 lines)
-  - `worldgen/StructureFoundationBuilder.java` (~1,210 lines)
-  - `client/gui/tabs/JutsuTab.java` (~1,030 lines)
-  - `village/VillageDefenseManager.java` (~840 lines)
-  - `src/test/.../NinjaDataLogicTest.java` (~1,490 lines)
+  - `src/test/.../worldgen/AnchoredJigsawStructureTest.java` (~1,110 lines)
+  - `src/test/.../WorldgenStructureAuditTest.java` (~790 lines)
+  - `entity/ShadowCloneEntity.java` (~700 lines)
+  - `client/gui/ShinobiGuideScreen.java` (~670 lines)
+  - `entity/mob/UchihaGuardianBossEntity.java` (~660 lines)
 - **Never edit all 8 `lang/*.json` files manually** (each is ~1,240 lines). Use `python3 scripts/sync_lang_keys.py` and verify with `python3 scripts/checks/check_lang.py`.
 - **Keep Gradle output quiet and targeted** using `--console=plain -q` and `--tests`.
 
