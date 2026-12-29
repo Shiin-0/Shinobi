@@ -21,7 +21,6 @@ import com.hamzazengin.shinobi.abilities.jutsus.EightTrigrams64PalmsAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.EighthGateOfDeathAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.FireballJutsuAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.FourVioletFlamesAbility;
-import com.hamzazengin.shinobi.abilities.jutsus.GuidingThunderAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.HakkeKaitenAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.HakkeKushoAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.HiraishinAbility;
@@ -175,7 +174,7 @@ public class ShinobiAbilities {
     public static final DeferredHolder<Ability, SageModeAbility> SAGE_MODE =
             ABILITY.register("sage_mode", SageModeAbility::new);
 
-    // --- Clan / ANBU / Kage Jutsus (16) ---
+    // --- Clan / ANBU / Kage Jutsus (15) ---
     public static final DeferredHolder<Ability, HakkeKaitenAbility> HAKKE_KAITEN =
             ABILITY.register("hakke_kaiten", HakkeKaitenAbility::new);
     public static final DeferredHolder<Ability, EightTrigrams64PalmsAbility> EIGHT_TRIGRAMS_64_PALMS =
@@ -198,8 +197,6 @@ public class ShinobiAbilities {
             ABILITY.register("bracken_dance", BrackenDanceAbility::new);
     public static final DeferredHolder<Ability, HiraishinLevelTwoAbility> HIRAISHIN_LEVEL_TWO =
             ABILITY.register("hiraishin_level_two", HiraishinLevelTwoAbility::new);
-    public static final DeferredHolder<Ability, GuidingThunderAbility> GUIDING_THUNDER =
-            ABILITY.register("guiding_thunder", GuidingThunderAbility::new);
     public static final DeferredHolder<Ability, ByakugoSealAbility> BYAKUGO_SEAL =
             ABILITY.register("byakugo_seal", ByakugoSealAbility::new);
     public static final DeferredHolder<Ability, ArmoredSusanooAbility> ARMORED_SUSANOO =

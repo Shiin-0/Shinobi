@@ -49,8 +49,7 @@ public final class JutsuUnlockRules {
                 || path.equals("shadow_sewing")
                 || path.equals("adamantine_chains")
                 || path.equals("chakra_transfer")
-                || path.equals("four_violet_flames")
-                || path.equals("guiding_thunder");
+                || path.equals("four_violet_flames");
     }
 
     @javax.annotation.Nullable
@@ -63,7 +62,6 @@ public final class JutsuUnlockRules {
             case "wood_prison", "deep_forest_emergence", "wood_golem" -> "senju";
             case "shadow_possession", "shadow_strangle", "shadow_sewing" -> "nara";
             case "adamantine_chains", "chakra_transfer", "four_violet_flames" -> "uzumaki";
-            case "guiding_thunder" -> "shinobi";
             default -> null;
         };
     }

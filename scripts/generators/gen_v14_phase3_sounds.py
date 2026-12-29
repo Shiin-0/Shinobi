@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate original layered mono 44.1 kHz OGG Vorbis audio assets for Shinobi v1.4 Phase 3:
-  1. src/main/resources/assets/shinobi/sounds/jutsu/bracken_dance.ogg
-     - Deep ground-splitting sub-bass + staggered sharp bone eruptions/cracks + crisp bone resonance.
-  2. src/main/resources/assets/shinobi/sounds/jutsu/guiding_thunder.ogg
-     - Sharp Hiraishin dimensional tear + harmonic gold-seal hum + crisp electric snap discharge.
+Generate original layered mono 44.1 kHz OGG Vorbis audio asset for Shinobi v1.4 Phase 3:
+  - src/main/resources/assets/shinobi/sounds/jutsu/bracken_dance.ogg
+    Deep ground-splitting sub-bass + staggered sharp bone eruptions/cracks + crisp bone resonance.
 """
 
 from pathlib import Path
@@ -25,7 +23,6 @@ from sound_dsp import (
     env_ar,
     master_sound,
     mix,
-    pink_noise,
     white_noise,
 )
 
@@ -78,59 +75,11 @@ def synth_bracken_dance() -> list[float]:
     return master_sound(combined, target_peak_db=LEVEL_ULTIMATE, fade_in_s=0.01, fade_out_s=0.16)
 
 
-def synth_guiding_thunder() -> list[float]:
-    dur = 2.05
-    n = int(SR * dur)
-
-    # Layer 1: Sharp Hiraishin dimensional tear (sweeping bandpass burst)
-    tear_noise = biquad_filter(white_noise(n, 7201), "bandpass", 1900.0, q=1.4)
-    tear = [0.0] * n
-    for i in range(n):
-        t = i / SR
-        e = math.exp(-t * 6.5) * env_ar(t, dur, 0.008, 0.9)
-        zip_tone = math.sin(2.0 * math.pi * (180.0 + 1320.0 * math.exp(-t * 8.5)) * t)
-        tear[i] = (tear_noise[i] * 0.80 + zip_tone * 0.72) * e
-
-    # Layer 2: Harmonic gold-seal humming barrier
-    hum_noise = biquad_filter(pink_noise(n, 7202), "bandpass", 620.0, q=1.6)
-    hum = [0.0] * n
-    for i in range(n):
-        t = i / SR
-        e = env_ar(t, dur, 0.14, 1.35)
-        mod = 0.78 + 0.22 * math.sin(2.0 * math.pi * 7.5 * t)
-        chord = (
-            0.46 * math.sin(2.0 * math.pi * 440.0 * t)
-            + 0.34 * math.sin(2.0 * math.pi * 659.25 * t)
-            + 0.20 * math.sin(2.0 * math.pi * 880.0 * t)
-        )
-        hum[i] = (chord * 0.65 + hum_noise[i] * 0.45) * e * mod
-
-    # Layer 3: Crisp electric snap crackles
-    crackle_src = biquad_filter(white_noise(n, 7203), "highpass", 2400.0, q=1.0)
-    snap = [0.0] * n
-    for t0 in (0.02, 0.22, 0.52, 0.96, 1.34):
-        start = int(t0 * SR)
-        seg = int(0.09 * SR)
-        for k in range(seg):
-            pos = start + k
-            if pos >= n:
-                break
-            dt = k / SR
-            snap[pos] += crackle_src[pos] * math.exp(-dt * 42.0) * 0.75
-
-    combined = mix(tear, hum, snap, weights=[0.95, 0.68, 0.62])
-    combined = early_reflections(combined)
-    return master_sound(combined, target_peak_db=LEVEL_ULTIMATE, fade_in_s=0.008, fade_out_s=0.14)
-
-
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     p1 = OUT_DIR / "bracken_dance.ogg"
-    p2 = OUT_DIR / "guiding_thunder.ogg"
     encode_ogg(synth_bracken_dance(), p1)
-    encode_ogg(synth_guiding_thunder(), p2)
     print(f"Generated: {p1.relative_to(REPO_ROOT)} ({p1.stat().st_size} bytes)")
-    print(f"Generated: {p2.relative_to(REPO_ROOT)} ({p2.stat().st_size} bytes)")
 
 
 if __name__ == "__main__":

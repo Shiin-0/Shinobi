@@ -185,7 +185,7 @@ public class P2AssetsAndLocalizationTest {
 
         Map<String, String> en = loadLang("en_us");
         List<String> enKeys = new ArrayList<>(en.keySet());
-        Assertions.assertEquals(1251, enKeys.size(), "Expected 1251 total keys in en_us.json");
+        Assertions.assertEquals(1248, enKeys.size(), "Expected 1248 total keys in en_us.json");
 
         for (String key : P2_KEYS) {
             Assertions.assertTrue(en.containsKey(key), "Missing P2 key in en_us.json: " + key);
@@ -283,7 +283,7 @@ public class P2AssetsAndLocalizationTest {
         while (m.find()) {
             abilityPaths.add(m.group(1));
         }
-        Assertions.assertEquals(54, abilityPaths.size(), "Expected 54 registered abilities in ShinobiAbilities");
+        Assertions.assertEquals(53, abilityPaths.size(), "Expected 53 registered abilities in ShinobiAbilities");
 
         List<String> allLangs = new ArrayList<>();
         allLangs.add("en_us");
