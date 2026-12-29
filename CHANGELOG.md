@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-30
+
+### Added
+- **Clan Endgame Parity — 5 New Non-Uchiha Kage Jutsus (48 → 53 abilities):**
+  - **Hyūga — `eight_trigrams_64_palms` (*Hakke Rokujūyon Shō*, #94, #97):** 6-wave rhythmic Gentle Fist sequence (`~2.9s`, `8.0m` radius, `52.0` base piercing damage, `85 CP` PvP chakra burn, `130 CP / 20 SP / 440t` CD) with a multi-layered 3D Bagua circle (`256×256` texture) and expanding shock rings.
+  - **Nara — `shadow_sewing` (*Kage Nui*, #94, #97):** 2-stage piercing shadow execution (`20.0m`, up to `8` targets, `28.0 + 22.0 = 50.0` base damage, `×1.30` combo finisher on slowed/possessed targets using a pre-cast snapshot, `120 CP / 400t` CD) with branching 3D shadow needles (`64×64` texture).
+  - **Senju — `wood_golem` (*Mokujin*, #99):** Kage `TOGGLE` armor shell (`135 CP / 15 SP`, `1.35 CP/t` drain, `480t` CD) with `6.0m` awakening shock (`14.0`), `Resistance II` + `+20%` mitigation + `+0.80` knockback resistance, `+6.5` melee bonus with `25t` sustain cooldown (`+1.5 HP`), periodic `55t` root pulse (`12.0`), Susanoo mutual exclusion, and 3D `WoodGolemLayer` (`128×128` texture).
+  - **Uzumaki — `four_violet_flames` (*Shishienjin*, #99):** 10-second `±8.0m` 3-stage bidirectional seal barrier (`140 CP / 15 SP / 520t` CD, `12.0 + 7×4.0 + 16.0 = 56.0` base damage, `15t` wall-bounce cooldown, `×1.60` ally passive chakra regen sanctuary) with ornate 4-pillar 3D `FourVioletFlamesModel` (`256×256` texture).
+  - **Kaguya — `bracken_dance` (*Sawarabi no Mai*, #101, #102):** 6-second `9.0m` 3-stage bone forest (`135 CP / 20 SP / 460t` CD, `22.0 + 5×4.5 + 13.5 = 58.0` base damage, owner `Speed II` + `+5.0` `BoneSword` / Kaguya melee synergy) with 3-stage tapered 3D bone spires (`256×256` texture).
+- **Audio & Localization:** Added 5 original mono 44.1 kHz `.ogg` jutsu sounds (`54` `SoundEvent`s / `59` `.ogg` files) and brought all 8 locales (`en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`) to **`1248`-key parity**.
+- **Developer Tooling:** Added `AGENTS.md`, `.rgignore`, and `scripts/sync_lang_keys.py` to streamline maintenance and lang synchronization.
+
+### Changed & Improved
+- **5-Tier Apex Jutsu Rebalance & PvP Scaling (#98):** Standardized Elit Jonin, ANBU, Kage, apex `TOGGLE`, and Forbidden (`eight_gates_death`) power budgets with centralized `JutsuCombatHelper.scalePvpDamage` soft-caps (PvE 100%) and `resetInvulnerableTime` multi-hit fixes; updated `docs/JUTSU_BALANCE.md`.
+- **Chakra Metal Ore Moved to Diamond Depth (#103):** Updated `ore_chakra_metal` worldgen to `Y = -64..16` (triangle distribution in deepslate, `count: 6`, `discard_chance_on_air_exposure: 0.5`, verified `mineable/pickaxe`, `needs_iron_tool`, `Silk Touch` + `Fortune` loot tables) and synced `04-weapons-equipment-crafting.md` across all 8 in-game guide locales.
+- **Architectural Refactors (#95, #96):** Split `NinjaData`, `JutsuTab`, `StructureFoundationBuilder`, `AnchoredJigsawStructure`, `VillageDefenseManager`, and large worldgen audit tests into focused helper classes while keeping public facades intact.
+
+### Fixed
+- **Wide-Area 3D Frustum Culling & Model Polish (#100, #102):** Overrode `JutsuVisualEffectRenderer#getBoundingBoxForCulling(entity, partialTick)` with expanded AABBs for `FourVioletFlames` (`±9.5m`), `EightTrigrams64Palms` (`±9.0m`), `ShadowSewing` (caster-target union), and `BrackenDance` (`±10.5m`); added barrier collapse shrink/fade, pillar base plinths, roof center seal, and `WoodGolemModel` silhouette polish.
+- **`BrackenDance` Inverted Y-Axis (#102):** Fixed missing X/Y sign inversion in `JutsuVisualEffectRenderer` so bone spires rise skyward (`+Y`) instead of growing underground; cleanly removed experimental `guiding_thunder` (zero residue).
+- **`ShadowSewing` Chakra Refund Exploit (#103):** Fixed over-refunding undiscounted base cost (`120 CP`) instead of actual deducted `getFinalChakraCost(...)` on empty casts via `Ability.refundActualChakraCost`, and added creative-mode (`instabuild`) refund guards across `ShadowSewing`, `Kawarimi`, and `Hiraishin`.
+- **Jutsu Tree Free 2D Pan & Sensei Unlock Checks (#93, #103):** Enabled both left-click drag (`>= 5 px` threshold; `< 5 px` selects node) and immediate middle-click (`button == 2`) drag panning in `JutsuTab` / `JutsuTreeViewport`, fixed drag delta consistency, added `NinjaMenuScreen.removed()` cleanup, and fixed Sensei training unlock checks.
+
 ## [1.3.0] - 2026-12-28
 
 ### Added
@@ -163,7 +186,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - World generation for 5 hidden villages and 5 landmarks, plus rank-based missions and rogue shinobi/boss encounters.
 - Complete 8-language localization, clean procedural assets, and automated unit/GameTest suites.
 
-[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Shiin-0/Shinobi/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Shiin-0/Shinobi/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Shiin-0/Shinobi/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Shiin-0/Shinobi/compare/v1.1.0...v1.1.1

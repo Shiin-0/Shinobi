@@ -1,7 +1,7 @@
 # Weapons, Equipment & Crafting
 
 ## Chakra Conductive Metal
-- **Ore:** Generates in the Overworld from `Y = -48` to `Y = 112` (8 per chunk). Smelt raw ore into **Chakra Conductive Metal**.
+- **Ore:** Rare diamond-depth ore from `Y = -64` to `Y = 16` (6 attempts per chunk, deepslate triangle distribution, Fortune/Silk Touch). Smelt raw ore into **Chakra Conductive Metal**.
 - **Recipe (Shapeless):** 1 Iron Ingot + 1 Lapis Lazuli + 1 Amethyst Shard → 2 **Chakra Conductive Metal**.
 
 ## Twin Tantō (Single-Item Mode Toggle)

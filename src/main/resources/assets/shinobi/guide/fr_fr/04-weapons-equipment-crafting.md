@@ -1,7 +1,7 @@
 # Armes, Équipement et Fabrication
 
 ## Métal conducteur de Chakra
-- **Minerai :** Généré entre `Y = -48` et `Y = 112` (8 par chunk). Faire fondre le minerai brut.
+- **Minerai :** Minerai rare à profondeur de diamant entre `Y = -64` et `Y = 16` (6 essais par chunk, distribution triangulaire en ardoise des abîmes, Fortune/Toucher de soie). Faire fondre le minerai brut.
 - **Recette (sans forme) :** 1 Lingot de fer + 1 Lapis-lazuli + 1 Éclat d'améthyste → 2 **Métal conducteur de Chakra**.
 
 ## Tantō Jumeaux (Changement de Mode)
