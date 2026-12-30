@@ -699,7 +699,7 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                             float ringAlpha = alpha * (1.0F - t * 0.30F) * 0.52F;
                             poseStack.pushPose();
                             poseStack.translate(rx, ry, rz);
-                            poseStack.mulPose(axisRot);
+                            poseStack.mulPose(new org.joml.Matrix4f().rotation(axisRot));
                             submitNodeCollector.submitCustomGeometry(poseStack,
                                     RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
                                             com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
