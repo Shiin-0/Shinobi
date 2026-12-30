@@ -188,6 +188,10 @@ public final class TwinTantoLifecycleHandler {
         }
     }
 
+    public static void clearAll() {
+        COMBO_STATES.clear();
+    }
+
     @SubscribeEvent
     public static void onAttackEntity(AttackEntityEvent event) {
         Player player = event.getEntity();

@@ -287,6 +287,7 @@ public class PlayerEvents {
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearWallJumpState(id);
         com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(id);
         com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearOwnerClones(id, true);
+        com.hamzazengin.shinobi.item.weapons.ChakraReceiverRodItem.clearPlayerCooldown(id);
         if (player instanceof ServerPlayer serverPlayer) {
             com.hamzazengin.shinobi.village.VillageDefenseManager.onPlayerLoggedOut(serverPlayer);
             com.hamzazengin.shinobi.bingo.BingoHuntManager.onPlayerLoggedOut(serverPlayer);
@@ -303,10 +304,14 @@ public class PlayerEvents {
         com.hamzazengin.shinobi.village.VillageReputationService.clearAll();
         com.hamzazengin.shinobi.village.VillageDefenseManager.clearAll();
         com.hamzazengin.shinobi.bingo.BingoHuntManager.clearAll();
+        com.hamzazengin.shinobi.endgame.ValleyArenaManager.clearAll();
+        RankExamDuelManager.clearAll();
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearAll();
         com.hamzazengin.shinobi.abilities.utility.DoubleJumpHelper.clearAllState();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
         com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearAllGrace();
         com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearAll();
+        com.hamzazengin.shinobi.item.weapons.TwinTantoLifecycleHandler.clearAll();
+        com.hamzazengin.shinobi.item.weapons.ChakraReceiverRodItem.clearCooldowns();
     }
 }

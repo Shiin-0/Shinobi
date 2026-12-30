@@ -32,13 +32,25 @@ public abstract class ServerGamePacketListenerImplMixin {
     @Shadow
     public abstract void resetFlyingTicks();
 
+    @Unique
+    private boolean shinobi$isEligibleForAntiKick() {
+        return this.player != null && WaterWalkAbility.isEligibleForAntiKickGuard(
+                this.player.getAbilities().flying,
+                this.player.isSpectator(),
+                this.player.isPassenger(),
+                this.player.isAlive(),
+                this.player.isDeadOrDying(),
+                this.player.isSleeping()
+        );
+    }
+
     /**
      * Protects Suimen Hoko (water surface walking), Ki Nobori (wall climbing), and post-Kawarimi
      * safe-surface landings from triggering false "standing on air" block-resync warnings.
      */
     @Inject(method = "forceSendPlayerSupportBlocks", at = @At("HEAD"), cancellable = true)
     private void shinobi$preventFalseStandingOnAir(CallbackInfo ci) {
-        if (this.player == null || this.player.getAbilities().flying) {
+        if (!shinobi$isEligibleForAntiKick()) {
             return;
         }
         // Only cancel vanilla support-block resync when the player is actively supported by a Shinobi surface.
@@ -98,7 +110,7 @@ public abstract class ServerGamePacketListenerImplMixin {
 
     @Unique
     private void shinobi$resetAuthorizedFloatingTicks() {
-        if (this.player == null || this.player.getAbilities().flying) {
+        if (!shinobi$isEligibleForAntiKick()) {
             return;
         }
         long gameTime = this.player.level().getGameTime();

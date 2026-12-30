@@ -259,6 +259,10 @@ tasks.register('checkStructureLanterns', Exec) {
     commandLine 'python3', 'scripts/checks/check_structure_lanterns.py'
 }
 
+tasks.register('checkStructures', Exec) {
+    commandLine 'python3', 'scripts/checks/check_structures.py'
+}
+
 tasks.register('checkDataJson', Exec) {
     commandLine 'python3', 'scripts/checks/check_data_json.py'
 }
@@ -268,7 +272,7 @@ tasks.register('checkBalanceParity', Exec) {
 }
 
 tasks.register('checkAllAssets') {
-    dependsOn 'checkModelParts', 'checkLang', 'checkSounds', 'checkItemModels', 'checkUnusedTextures', 'checkStructureLanterns', 'checkDataJson', 'checkBalanceParity'
+    dependsOn 'checkModelParts', 'checkLang', 'checkSounds', 'checkItemModels', 'checkUnusedTextures', 'checkStructureLanterns', 'checkStructures', 'checkDataJson', 'checkBalanceParity'
 }
 
 tasks.named('check').configure {

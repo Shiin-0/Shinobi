@@ -426,6 +426,15 @@ public class WaterWalkAbility extends Ability implements Ability.Toggled {
                 waterWalkToggleActive, touchingClimbableWall, activelyClingingOnServer, creativeMode, recentChakraConsumed);
     }
 
+    public static boolean isEligibleForAntiKickGuard(boolean flying,
+                                                     boolean spectator,
+                                                     boolean passenger,
+                                                     boolean alive,
+                                                     boolean deadOrDying,
+                                                     boolean sleeping) {
+        return !flying && !spectator && !passenger && alive && !deadOrDying && !sleeping;
+    }
+
     public static boolean hasServerAuthoritativeWallWalkForgiveness(@Nullable Player player) {
         return WallWalkPhysicsHelper.hasServerAuthoritativeWallWalkForgiveness(player);
     }
