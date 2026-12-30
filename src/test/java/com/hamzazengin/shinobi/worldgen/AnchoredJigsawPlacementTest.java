@@ -24,6 +24,8 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.structure.placement.ConcentricRingsStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -308,6 +310,17 @@ public class AnchoredJigsawPlacementTest {
                 return Optional.of(HolderSet.emptyNamed(this, tagKey));
             }
         };
+        HolderGetter<Biome> biomeGetter = new HolderGetter<>() {
+            @Override
+            public Optional<Holder.Reference<Biome>> get(ResourceKey<Biome> key) {
+                return Optional.of(Holder.Reference.createStandAlone(this, key));
+            }
+
+            @Override
+            public Optional<HolderSet.Named<Biome>> get(TagKey<Biome> tagKey) {
+                return Optional.of(HolderSet.emptyNamed(this, tagKey));
+            }
+        };
         RegistryOps<JsonElement> registryOps = RegistryOps.create(JsonOps.INSTANCE, new RegistryOps.RegistryInfoLookup() {
             @SuppressWarnings("unchecked")
             @Override
@@ -317,6 +330,9 @@ public class AnchoredJigsawPlacementTest {
                 }
                 if (Registries.STRUCTURE_SET.equals(registryKey)) {
                     return Optional.of((HolderGetter<T>) structureSetGetter);
+                }
+                if (Registries.BIOME.equals(registryKey)) {
+                    return Optional.of((HolderGetter<T>) biomeGetter);
                 }
                 return Optional.empty();
             }
@@ -331,7 +347,7 @@ public class AnchoredJigsawPlacementTest {
         Assertions.assertEquals(5, villages.structures().size());
         Assertions.assertInstanceOf(RandomSpreadStructurePlacement.class, villages.placement());
         RandomSpreadStructurePlacement villagePlacement = (RandomSpreadStructurePlacement) villages.placement();
-        Assertions.assertEquals(40, villagePlacement.spacing());
+        Assertions.assertEquals(46, villagePlacement.spacing());
         Assertions.assertEquals(20, villagePlacement.separation());
         JsonObject villageExclusion = villagesJson.getAsJsonObject().getAsJsonObject("placement").getAsJsonObject("exclusion_zone");
         Assertions.assertEquals(10, villageExclusion.get("chunk_count").getAsInt());
@@ -343,14 +359,29 @@ public class AnchoredJigsawPlacementTest {
                 "Failed to decode shinobi_landmarks.json via StructureSet.DIRECT_CODEC: "
                         + landmarksResult.error().map(DataResult.Error::message).orElse(""));
         StructureSet landmarks = landmarksResult.result().get();
-        Assertions.assertEquals(5, landmarks.structures().size());
+        Assertions.assertEquals(4, landmarks.structures().size());
         Assertions.assertInstanceOf(RandomSpreadStructurePlacement.class, landmarks.placement());
         RandomSpreadStructurePlacement landmarkPlacement = (RandomSpreadStructurePlacement) landmarks.placement();
-        Assertions.assertEquals(36, landmarkPlacement.spacing());
-        Assertions.assertEquals(18, landmarkPlacement.separation());
+        Assertions.assertEquals(52, landmarkPlacement.spacing());
+        Assertions.assertEquals(22, landmarkPlacement.separation());
         JsonObject landmarkExclusion = landmarksJson.getAsJsonObject().getAsJsonObject("placement").getAsJsonObject("exclusion_zone");
         Assertions.assertEquals(12, landmarkExclusion.get("chunk_count").getAsInt());
         Assertions.assertEquals("shinobi:shinobi_villages", landmarkExclusion.get("other_set").getAsString());
+
+        Path valleyPath = setDir.resolve("valley_of_the_end.json");
+        Assertions.assertTrue(Files.isRegularFile(valleyPath), "Expected valley_of_the_end.json at " + valleyPath);
+        JsonElement valleyJson = JsonParser.parseString(Files.readString(valleyPath));
+        DataResult<StructureSet> valleyResult = StructureSet.DIRECT_CODEC.parse(registryOps, valleyJson);
+        Assertions.assertTrue(valleyResult.result().isPresent(),
+                "Failed to decode valley_of_the_end.json via StructureSet.DIRECT_CODEC: "
+                        + valleyResult.error().map(DataResult.Error::message).orElse(""));
+        StructureSet valley = valleyResult.result().get();
+        Assertions.assertEquals(1, valley.structures().size());
+        Assertions.assertInstanceOf(ConcentricRingsStructurePlacement.class, valley.placement());
+        ConcentricRingsStructurePlacement valleyPlacement = (ConcentricRingsStructurePlacement) valley.placement();
+        Assertions.assertEquals(32, valleyPlacement.distance());
+        Assertions.assertEquals(3, valleyPlacement.spread());
+        Assertions.assertEquals(128, valleyPlacement.count());
     }
 
     @Test

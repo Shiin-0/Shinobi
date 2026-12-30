@@ -80,6 +80,18 @@ class ValleyOfTheEndArenaTest {
         JsonArray structValues = GSON.fromJson(Files.readString(structureTagPath, StandardCharsets.UTF_8), JsonObject.class)
                 .getAsJsonArray("values");
         assertTrue(structValues.toString().contains("shinobi:valley_of_the_end"));
+
+        assertEquals(200, com.hamzazengin.shinobi.item.ValleySealMapItem.SEARCH_RADIUS_CHUNKS,
+                "ValleySealMapItem must search 200 chunks to reliably locate Stronghold-rarity Valley of the End");
+
+        Path setPath = Path.of("src/main/resources/data/shinobi/worldgen/structure_set/valley_of_the_end.json");
+        assertTrue(Files.exists(setPath), "valley_of_the_end structure_set must exist");
+        JsonObject placement = GSON.fromJson(Files.readString(setPath, StandardCharsets.UTF_8), JsonObject.class)
+                .getAsJsonObject("placement");
+        assertEquals("minecraft:concentric_rings", placement.get("type").getAsString());
+        assertEquals(32, placement.get("distance").getAsInt());
+        assertEquals(3, placement.get("spread").getAsInt());
+        assertEquals(128, placement.get("count").getAsInt());
     }
 
     @Test
