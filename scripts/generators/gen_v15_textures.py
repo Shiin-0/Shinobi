@@ -30,12 +30,18 @@ def write_png(path: str, width: int, height: int, rows: list[list[tuple[int, int
         f.write(png)
 
 
-def render_grid(grid: list[str], palette: dict[str, tuple[int, int, int, int]]) -> list[list[tuple[int, int, int, int]]]:
+def render_grid(grid: list[str], palette: dict[str, tuple[int, int, int, int]], scale: int = 4) -> list[list[tuple[int, int, int, int]]]:
     assert len(grid) == 16
     rows = []
     for line in grid:
         assert len(line) == 16, f"Expected 16 chars, got {len(line)}: {line}"
-        rows.append([palette[ch] for ch in line])
+        scaled_row = []
+        for ch in line:
+            px = palette[ch]
+            for _ in range(scale):
+                scaled_row.append(px)
+        for _ in range(scale):
+            rows.append(scaled_row)
     return rows
 
 
@@ -68,7 +74,7 @@ def generate_crimson_seal_fragment() -> None:
         "................",
     ]
     out = os.path.join(OUT_DIR, "crimson_seal_fragment.png")
-    write_png(out, 16, 16, render_grid(grid, palette))
+    write_png(out, 64, 64, render_grid(grid, palette))
     print(f"Wrote {os.path.relpath(out, REPO_ROOT)}")
 
 
@@ -104,7 +110,7 @@ def generate_crimson_summoning_seal() -> None:
         "......kkkk......",
     ]
     out = os.path.join(OUT_DIR, "crimson_summoning_seal.png")
-    write_png(out, 16, 16, render_grid(grid, palette))
+    write_png(out, 64, 64, render_grid(grid, palette))
     print(f"Wrote {os.path.relpath(out, REPO_ROOT)}")
 
 
