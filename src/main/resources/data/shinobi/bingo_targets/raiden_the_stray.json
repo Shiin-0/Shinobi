@@ -1,0 +1,17 @@
+{
+  "id": "raiden_the_stray",
+  "minRank": "ANBU",
+  "entityArchetype": "ROGUE_CAPTAIN",
+  "element": "LIGHTNING",
+  "maxHealth": 250.0,
+  "armor": 8.0,
+  "xpReward": 180,
+  "reputationReward": 65,
+  "emeraldReward": 7,
+  "preferredBiomes": [
+    "minecraft:windswept_hills",
+    "minecraft:plains",
+    "minecraft:stony_peaks"
+  ],
+  "sealFragmentCount": 1
+}

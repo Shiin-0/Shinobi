@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "FSF",
+    "C C"
+  ],
+  "key": {
+    "F": "shinobi:crimson_seal_fragment",
+    "S": "shinobi:blank_jutsu_scroll",
+    "C": "shinobi:chakra_metal"
+  },
+  "result": {
+    "id": "shinobi:crimson_summoning_seal",
+    "count": 1
+  }
+}

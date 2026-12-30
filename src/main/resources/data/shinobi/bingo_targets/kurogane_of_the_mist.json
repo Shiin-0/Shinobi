@@ -1,0 +1,17 @@
+{
+  "id": "kurogane_of_the_mist",
+  "minRank": "JONIN",
+  "entityArchetype": "ROGUE_CAPTAIN",
+  "element": "WATER",
+  "maxHealth": 170.0,
+  "armor": 6.0,
+  "xpReward": 120,
+  "reputationReward": 50,
+  "emeraldReward": 5,
+  "preferredBiomes": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:river"
+  ],
+  "sealFragmentCount": 1
+}

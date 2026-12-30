@@ -81,6 +81,7 @@ public class ShinobiMod {
         NeoForge.EVENT_BUS.addListener(MissionDataManager::onDatapackSync);
         NeoForge.EVENT_BUS.addListener(com.hamzazengin.shinobi.village.VillagerTradeDataManager::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(com.hamzazengin.shinobi.village.SenseiTradeDataManager::onAddReloadListeners);
+        NeoForge.EVENT_BUS.addListener(com.hamzazengin.shinobi.bingo.BingoTargetDataManager::onAddReloadListeners);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStarting);
         NeoForge.EVENT_BUS.addListener(ShinobiMod::onServerStopping);
     }
@@ -107,6 +108,7 @@ public class ShinobiMod {
         TemporaryLightManager.clearAll();
         com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearAll();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
+        com.hamzazengin.shinobi.bingo.BingoHuntManager.ensureDefenseHooksRegistered();
     }
 
     public static void onServerStopping(@Nullable ServerStoppingEvent event) {
@@ -123,6 +125,7 @@ public class ShinobiMod {
         com.hamzazengin.shinobi.village.VillagePopulationManager.clearAll();
         com.hamzazengin.shinobi.village.VillageSenseiAnchorHelper.clearAll();
         com.hamzazengin.shinobi.village.VillageDefenseManager.onServerStopping(server);
+        com.hamzazengin.shinobi.bingo.BingoHuntManager.onServerStopping(server);
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearAll();
         com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();
         com.hamzazengin.shinobi.worldgen.StructureFoundationBuilder.clearCache();

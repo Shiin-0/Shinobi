@@ -153,6 +153,7 @@ public class SenseiScreen extends Screen {
             INinjaData playerData = mc.player.getData(NinjaCapabilityHandler.NINJA_DATA);
             VillageReputationTier tier = VillageReputationTier.fromScore(this.reputationScore);
             var activeDef = com.hamzazengin.shinobi.capabilities.MissionDataManager.get(playerData.getActiveMissionId());
+            int bottomBtnX = left + 12;
             if (activeDef != null
                     && activeDef.targetType() == com.hamzazengin.shinobi.capabilities.NinjaMission.TargetType.DEFEND_VILLAGE
                     && com.hamzazengin.shinobi.capabilities.NinjaMission.MissionStatus.fromString(playerData.getMissionStatus())
@@ -165,7 +166,20 @@ public class SenseiScreen extends Screen {
                                     ServerSenseiActionPacket.Action.START_DEFENSE, this.senseiEntityId, ""));
                             this.onClose();
                         }
-                ).bounds(left + 12, top + ph - 24, 96, 18).build());
+                ).bounds(bottomBtnX, top + ph - 24, 90, 18).build());
+                bottomBtnX += 94;
+            }
+            NinjaRank playerRank = NinjaRank.fromString(playerData.getRank());
+            if (playerRank.getLevel() >= NinjaRank.JONIN.getLevel()
+                    && tier.ordinal() >= VillageReputationTier.ALLY.ordinal()) {
+                this.addRenderableWidget(Button.builder(
+                        Component.translatable("shinobi.gui.sensei.btn.bingo"),
+                        b -> {
+                            ClientPacketDistributor.sendToServer(new ServerSenseiActionPacket(
+                                    ServerSenseiActionPacket.Action.START_BINGO_HUNT, this.senseiEntityId, ""));
+                            this.onClose();
+                        }
+                ).bounds(bottomBtnX, top + ph - 24, 88, 18).build());
             }
         }
 

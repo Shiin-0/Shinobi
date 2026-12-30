@@ -82,8 +82,21 @@ public class ShinobiItems {
             "chakra_metal", props -> props.rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> RAW_CHAKRA_METAL = ITEMS.registerSimpleItem(
             "raw_chakra_metal", props -> props.rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<Item> CHAKRA_RELIC_CORE = ITEMS.registerSimpleItem(
-            "chakra_relic_core", props -> props.rarity(Rarity.RARE));
+    public static final DeferredItem<Item> CHAKRA_RELIC_CORE = ITEMS.registerItem(
+            "chakra_relic_core",
+            props -> new TooltipSimpleItem(
+                    props.rarity(Rarity.RARE),
+                    "item.shinobi.chakra_relic_core.desc",
+                    "item.shinobi.chakra_relic_core.hint"));
+    public static final DeferredItem<Item> CRIMSON_SEAL_FRAGMENT = ITEMS.registerItem(
+            "crimson_seal_fragment",
+            props -> new TooltipSimpleItem(
+                    props.stacksTo(16).rarity(Rarity.RARE),
+                    "item.shinobi.crimson_seal_fragment.desc",
+                    "item.shinobi.crimson_seal_fragment.hint"));
+    public static final DeferredItem<Item> CRIMSON_SUMMONING_SEAL = ITEMS.registerItem(
+            "crimson_summoning_seal",
+            props -> new CrimsonSummoningSealItem(props.stacksTo(1).rarity(Rarity.EPIC)));
 
     // --- Jutsu Scrolls & Utility Books (16) ---
     public static final DeferredItem<Item> SCROLL_RASENGAN = registerJutsuScroll("scroll_rasengan", "rasengan", Rarity.RARE);
@@ -252,6 +265,8 @@ public class ShinobiItems {
                         output.accept(CHAKRA_METAL.get());
                         output.accept(RAW_CHAKRA_METAL.get());
                         output.accept(CHAKRA_RELIC_CORE.get());
+                        output.accept(CRIMSON_SEAL_FRAGMENT.get());
+                        output.accept(CRIMSON_SUMMONING_SEAL.get());
                         output.accept(CHAKRA_PAPER.get());
                         // Melee Weapons
                         output.accept(ANBU_TANTO.get());

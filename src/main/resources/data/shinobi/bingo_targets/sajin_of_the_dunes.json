@@ -1,0 +1,17 @@
+{
+  "id": "sajin_of_the_dunes",
+  "minRank": "JONIN",
+  "entityArchetype": "ROGUE_CAPTAIN",
+  "element": "WIND",
+  "maxHealth": 185.0,
+  "armor": 5.0,
+  "xpReward": 130,
+  "reputationReward": 55,
+  "emeraldReward": 5,
+  "preferredBiomes": [
+    "minecraft:desert",
+    "minecraft:badlands",
+    "minecraft:savanna"
+  ],
+  "sealFragmentCount": 1
+}

@@ -46,6 +46,9 @@ final class DefenseSessionState {
         long outOfRangeStartTick = -1L;
         boolean waitingNextWave = false;
         long lastGlowTick = -1L;
+        @Nullable
+        UUID wave3LeaderUuid = null;
+        boolean bingoIntelAwarded = false;
 
         DefenseSession(ShinobiVillage village, ResourceKey<Level> dimension, BlockPos anchorPos,
                        NinjaRank highestRank, ServerBossEvent bossBar) {

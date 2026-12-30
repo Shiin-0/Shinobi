@@ -47,6 +47,13 @@ public class ShinobiCommands {
         return SharedSuggestionProvider.suggest(suggestions, builder);
     };
 
+    private static final SuggestionProvider<CommandSourceStack> BINGO_TARGET_SUGGESTIONS = (ctx, builder) -> {
+        for (String id : com.hamzazengin.shinobi.bingo.BingoTargetDataManager.getIds()) {
+            builder.suggest(id);
+        }
+        return builder.buildFuture();
+    };
+
     private static final SuggestionProvider<CommandSourceStack> VILLAGE_SUGGESTIONS = (ctx, builder) -> {
         List<String> suggestions = new ArrayList<>();
         for (com.hamzazengin.shinobi.village.ShinobiVillage village : com.hamzazengin.shinobi.village.ShinobiVillage.values()) {
@@ -343,6 +350,30 @@ public class ShinobiCommands {
                         .then(Commands.argument("village", StringArgumentType.word()).suggests(VILLAGE_SUGGESTIONS)
                                 .executes(ctx -> AdminUtilityCommandHandlers.defenseClearCooldown(
                                         ctx.getSource(), StringArgumentType.getString(ctx, "village"))))));
+
+        // /shinobi bingo <status|assign|clear|complete> <player> [targetId]
+        root.then(Commands.literal("bingo")
+                .then(Commands.literal("status")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ctx -> AdminUtilityCommandHandlers.bingoStatus(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))))
+                .then(Commands.literal("assign")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ctx -> AdminUtilityCommandHandlers.bingoAssign(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target"), null))
+                                .then(Commands.argument("targetId", StringArgumentType.word()).suggests(BINGO_TARGET_SUGGESTIONS)
+                                        .executes(ctx -> AdminUtilityCommandHandlers.bingoAssign(
+                                                ctx.getSource(),
+                                                EntityArgument.getPlayer(ctx, "target"),
+                                                StringArgumentType.getString(ctx, "targetId"))))))
+                .then(Commands.literal("clear")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ctx -> AdminUtilityCommandHandlers.bingoClear(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target")))))
+                .then(Commands.literal("complete")
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ctx -> AdminUtilityCommandHandlers.bingoComplete(
+                                        ctx.getSource(), EntityArgument.getPlayer(ctx, "target"))))));
 
         event.getDispatcher().register(root);
 

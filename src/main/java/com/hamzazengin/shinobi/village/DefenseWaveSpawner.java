@@ -76,6 +76,9 @@ final class DefenseWaveSpawner {
             if (leader != null) {
                 session.activeRaiders.add(leader.getUUID());
                 raiderToVillage.put(leader.getUUID(), session.village);
+                if (session.currentWave >= VillageDefenseManager.TOTAL_WAVES) {
+                    session.wave3LeaderUuid = leader.getUUID();
+                }
                 spawned++;
                 for (DefenseLeaderSpawnListener listener : listeners) {
                     listener.onLeaderSpawned(level, session.village, leader, plan.eliteAkatsukiLeader());

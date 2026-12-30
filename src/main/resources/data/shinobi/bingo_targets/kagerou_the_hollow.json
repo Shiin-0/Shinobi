@@ -1,0 +1,17 @@
+{
+  "id": "kagerou_the_hollow",
+  "minRank": "KAGE",
+  "entityArchetype": "AKATSUKI_VANGUARD",
+  "element": "LIGHTNING",
+  "maxHealth": 390.0,
+  "armor": 14.0,
+  "xpReward": 280,
+  "reputationReward": 80,
+  "emeraldReward": 12,
+  "preferredBiomes": [
+    "minecraft:pale_garden",
+    "minecraft:dark_forest",
+    "minecraft:swamp"
+  ],
+  "sealFragmentCount": 1
+}
