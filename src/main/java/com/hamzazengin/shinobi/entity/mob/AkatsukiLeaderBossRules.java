@@ -128,4 +128,19 @@ public final class AkatsukiLeaderBossRules {
     public static boolean canSpawnMoreEchoes(int aliveEchoCount) {
         return aliveEchoCount < MAX_ACTIVE_PATH_ECHOES;
     }
+
+    public static final int STUCK_CHECK_TICKS = 18;
+    public static final double STUCK_MIN_DIST_SQ = 0.35D * 0.35D;
+    public static final int STUCK_RECOVERY_COOLDOWN_TICKS = 40;
+
+    /**
+     * Pure deterministic check for anti-spin/stuck recovery while chasing a target.
+     */
+    public static boolean shouldTriggerStuckRecovery(int ticksWithoutProgress, double horizontalDistSqMoved,
+                                                     int cooldownRemaining, boolean hasLiveTarget) {
+        if (!hasLiveTarget || cooldownRemaining > 0) {
+            return false;
+        }
+        return ticksWithoutProgress >= STUCK_CHECK_TICKS && horizontalDistSqMoved < STUCK_MIN_DIST_SQ;
+    }
 }

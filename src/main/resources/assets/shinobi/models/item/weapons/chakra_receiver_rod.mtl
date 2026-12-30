@@ -1,0 +1,9 @@
+# Single-piece Chakra Receiver Rod material
+newmtl chakra_receiver_rod_mat
+Ka 1.000 1.000 1.000
+Kd 1.000 1.000 1.000
+Ks 0.250 0.250 0.300
+Ns 32.0
+d 1.0
+illum 2
+map_Kd shinobi:item/weapons/chakra_receiver_rod_3d

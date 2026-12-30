@@ -1,0 +1,43 @@
+{
+  "loader": "neoforge:obj",
+  "model": "shinobi:models/item/weapons/chakra_receiver_rod.obj",
+  "flip_v": true,
+  "automatic_culling": false,
+  "shade_quads": true,
+  "textures": {
+    "particle": "shinobi:item/chakra_receiver_rod",
+    "texture": "shinobi:item/weapons/chakra_receiver_rod_3d"
+  },
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [12, 90, 0],
+      "translation": [0, 1.5, 0.8],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [12, -90, 0],
+      "translation": [0, 1.5, 0.8],
+      "scale": [1.0, 1.0, 1.0]
+    },
+    "firstperson_righthand": {
+      "rotation": [-14, 85, 6],
+      "translation": [1.8, 1.2, -1.0],
+      "scale": [0.85, 0.85, 0.85]
+    },
+    "firstperson_lefthand": {
+      "rotation": [-14, -85, -6],
+      "translation": [1.8, 1.2, -1.0],
+      "scale": [0.85, 0.85, 0.85]
+    },
+    "ground": {
+      "rotation": [0, 0, 45],
+      "translation": [0, 2.5, 0],
+      "scale": [0.65, 0.65, 0.65]
+    },
+    "fixed": {
+      "rotation": [0, 0, -45],
+      "translation": [0, -1.0, 0],
+      "scale": [0.78, 0.78, 0.78]
+    }
+  }
+}
