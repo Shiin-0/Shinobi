@@ -163,8 +163,8 @@ class SummoningAndArchetypesTest {
         assertTrue(villagePlacement.has("exclusion_zone"));
 
         JsonObject landmarksJson = JsonParser.parseString(Files.readString(landmarks)).getAsJsonObject();
-        assertTrue(landmarksJson.has("structures") && landmarksJson.getAsJsonArray("structures").size() == 5,
-                "shinobi_landmarks.json must contain all 5 landmark structures");
+        assertTrue(landmarksJson.has("structures") && landmarksJson.getAsJsonArray("structures").size() == 4,
+                "shinobi_landmarks.json must contain the 4 non-Valley landmark structures");
         JsonObject landmarkPlacement = landmarksJson.getAsJsonObject("placement");
         assertTrue(landmarkPlacement != null && landmarkPlacement.get("spacing").getAsInt() >= 36);
         assertTrue(landmarkPlacement.get("separation").getAsInt() >= 18);
