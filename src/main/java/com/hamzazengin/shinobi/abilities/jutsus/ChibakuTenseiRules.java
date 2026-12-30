@@ -2,15 +2,20 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 
 import net.minecraft.util.Mth;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 /**
  * Pure deterministic rules for the unified 3-stage Chibaku Tensei system
  * shared between the player Kage jutsu ({@code chibaku_tensei}) and
  * {@code AkatsukiLeaderBossEntity} Phase 3.
  *
  * <ul>
- *   <li>Stage 1 (0..20t): Black core launches forward (8-10 blocks for player) and rises (+10-12 blocks).</li>
- *   <li>Stage 2 (20..90t): Smooth sphere grows from 0.6m to 3.2m while pulling enemies and biome spiral debris.</li>
- *   <li>Stage 3 (90..110t): Gravity snaps downward for a meteor slam and shockwave shatter (Option A).</li>
+ *   <li>Stage 1 (0..20t): Black singularity core launches forward and rises (+12..16 blocks).</li>
+ *   <li>Stage 2 (20..90t): Hybrid solid + real-block meteor grows to 3.0m..7.5m radius (6m..15m diameter).</li>
+ *   <li>Stage 3 Drop (90..110t): Meteor descends intact to touch the ground exactly at t=110 (impact tick).</li>
+ *   <li>Impact Burst (110..140t): Shockwave ring + scattered real blocks fade out smoothly over 1.5s.</li>
  * </ul>
  */
 public final class ChibakuTenseiRules {
@@ -18,15 +23,19 @@ public final class ChibakuTenseiRules {
     public static final int STAGE1_END_TICK = 20;
     public static final int STAGE2_END_TICK = 90;
     public static final int TOTAL_LIFE_TICKS = 110;
+    public static final int VISUAL_TOTAL_TICKS = 140;
     public static final int PULSE_INTERVAL_TICKS = 20;
+    public static final int CRATER_SHELL_TICKS = 5;
 
     public static final float CORE_START_RADIUS = 0.6F;
     public static final float CORE_MAX_RADIUS = 3.2F;
-    public static final float METEOR_MIN_RADIUS = 2.8F;
-    public static final float METEOR_MAX_RADIUS = 4.6F;
+    public static final float METEOR_MIN_RADIUS = 3.0F;
+    public static final float METEOR_MAX_RADIUS = 7.5F;
 
     public static final double PLAYER_LAUNCH_DISTANCE = 9.0D;
-    public static final double CORE_RISE_HEIGHT = 11.0D;
+    public static final double CORE_RISE_HEIGHT = 12.0D;
+    public static final double MIN_RISE_HEIGHT = 12.0D;
+    public static final double MAX_RISE_HEIGHT = 16.0D;
     public static final double PLAYER_BASE_PULL_RADIUS = 14.0D;
     public static final double PLAYER_MAX_PULL_RADIUS = 22.0D;
     public static final double PLAYER_BASE_SLAM_RADIUS = 10.0D;
@@ -39,9 +48,14 @@ public final class ChibakuTenseiRules {
     public static final int MAX_BROKEN_BLOCKS_BUDGET = 180;
     public static final int MIN_BROKEN_BLOCKS_BUDGET = 140;
     public static final int TOP_BROKEN_BLOCKS_BUDGET = 260;
-    public static final double MIN_CRATER_RADIUS = 4.5D;
-    public static final double MAX_CRATER_RADIUS = 7.5D;
+    public static final double MIN_CRATER_RADIUS = 6.0D;
+    public static final double MAX_CRATER_RADIUS = 14.0D;
+    public static final int MIN_CRATER_DEPTH = 4;
+    public static final int MAX_CRATER_DEPTH = 9;
     public static final float MAX_BREAKABLE_HARDNESS = 5.0F;
+
+    public static final double DEBRIS_CULL_DIST = 1.1D;
+    public static final double DEBRIS_FADE_START_DIST = 1.8D;
 
     private ChibakuTenseiRules() {
     }
@@ -54,6 +68,11 @@ public final class ChibakuTenseiRules {
     public static float computeMeteorRadius(int mastery) {
         float p = (float) Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
         return Mth.lerp(p, METEOR_MIN_RADIUS, METEOR_MAX_RADIUS);
+    }
+
+    public static double computeRiseHeight(int mastery) {
+        double p = Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
+        return MIN_RISE_HEIGHT + (MAX_RISE_HEIGHT - MIN_RISE_HEIGHT) * p;
     }
 
     public static double computeSlamRadius(int mastery) {
@@ -69,6 +88,58 @@ public final class ChibakuTenseiRules {
     public static double computeCraterRadius(int mastery) {
         double p = Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
         return MIN_CRATER_RADIUS + (MAX_CRATER_RADIUS - MIN_CRATER_RADIUS) * p;
+    }
+
+    public static int computeCraterDepth(int mastery) {
+        double p = Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
+        return (int) Math.round(MIN_CRATER_DEPTH + (MAX_CRATER_DEPTH - MIN_CRATER_DEPTH) * p);
+    }
+
+    /**
+     * Near-camera debris fade/cull to prevent flying blocks from clipping into the player's camera:
+     * 0.0 at &lt; 1.1m, smooth linear ramp 1.1m..1.8m, 1.0 at &gt;= 1.8m.
+     */
+    public static float computeDebrisCameraAlpha(double distanceToCamera) {
+        if (distanceToCamera <= DEBRIS_CULL_DIST) {
+            return 0.0F;
+        }
+        if (distanceToCamera >= DEBRIS_FADE_START_DIST) {
+            return 1.0F;
+        }
+        return (float) ((distanceToCamera - DEBRIS_CULL_DIST) / (DEBRIS_FADE_START_DIST - DEBRIS_CULL_DIST));
+    }
+
+    /**
+     * Builds a 360-degree 4-quadrant symmetric list of crater column offsets {@code (dx, dz)},
+     * sorted radially from center outward and partitioned evenly into {@code shells} concentric ticks.
+     * Prevents half-circle linear-loop cutoffs and checkerboard holes.
+     */
+    public static List<List<int[]>> computeCraterColumnsByShell(double radius, int shells) {
+        int safeShells = Math.max(1, shells);
+        int maxR = (int) Math.ceil(radius);
+        double rSq = radius * radius;
+        List<int[]> allCols = new ArrayList<>();
+        for (int dx = -maxR; dx <= maxR; dx++) {
+            for (int dz = -maxR; dz <= maxR; dz++) {
+                double dSq = dx * dx + dz * dz;
+                if (dSq <= rSq) {
+                    allCols.add(new int[]{dx, dz, (int) Math.round(dSq * 100.0D)});
+                }
+            }
+        }
+        allCols.sort(Comparator.comparingInt(a -> a[2]));
+
+        List<List<int[]>> result = new ArrayList<>(safeShells);
+        for (int i = 0; i < safeShells; i++) {
+            result.add(new ArrayList<>());
+        }
+        double rSafe = Math.max(0.001D, radius);
+        for (int[] col : allCols) {
+            double dist = Math.sqrt(col[0] * col[0] + col[1] * col[1]);
+            int shellIdx = Math.min(safeShells - 1, (int) Math.floor((dist / rSafe) * safeShells));
+            result.get(shellIdx).add(new int[]{col[0], col[1]});
+        }
+        return result;
     }
 
     public enum Stage {
@@ -133,27 +204,34 @@ public final class ChibakuTenseiRules {
     }
 
     /**
-     * Vertical Y offset relative to the elevated apex:
-     * - Stage 1 (0..20t): rises from -CORE_RISE_HEIGHT to 0
-     * - Stage 2 (20..90t): hovers at apex (0)
-     * - Stage 3 (90..103t, progress 0.82..0.94): accelerates downward intact into the ground (-CORE_RISE_HEIGHT)
-     * - Impact shatter (progress 0.94..1.00): remains at ground (-CORE_RISE_HEIGHT)
+     * Exact tick-synced vertical offset relative to the apex:
+     * - 0..20t: rises from -riseHeight to 0
+     * - 20..90t: hovers at apex (0)
+     * - 90..110t: accelerates downward intact, touching ground (-riseHeight) at EXACTLY t=110
+     * - 110..140t: rests at ground (-riseHeight) while burst/shockwave fades
+     */
+    public static float computeSyncedVerticalOffset(float elapsedTick, double riseHeight) {
+        if (elapsedTick < STAGE1_END_TICK) {
+            float u = Mth.clamp(elapsedTick / (float) STAGE1_END_TICK, 0.0F, 1.0F);
+            float eased = 1.0F - (1.0F - u) * (1.0F - u);
+            return (float) (-riseHeight * (1.0F - eased));
+        }
+        if (elapsedTick <= STAGE2_END_TICK) {
+            return 0.0F;
+        }
+        if (elapsedTick <= TOTAL_LIFE_TICKS) {
+            float fallT = Mth.clamp((elapsedTick - STAGE2_END_TICK) / (float) (TOTAL_LIFE_TICKS - STAGE2_END_TICK), 0.0F, 1.0F);
+            return (float) (-riseHeight * (fallT * fallT));
+        }
+        return (float) -riseHeight;
+    }
+
+    /**
+     * Legacy normalized vertical offset helper (progress 0..1 over TOTAL_LIFE_TICKS).
      */
     public static float computeVerticalOffset(float progress) {
         float clamped = Mth.clamp(progress, 0.0F, 1.0F);
-        float t = clamped * TOTAL_LIFE_TICKS;
-        if (t < STAGE1_END_TICK) {
-            float u = t / (float) STAGE1_END_TICK;
-            float eased = 1.0F - (1.0F - u) * (1.0F - u);
-            return (float) (-CORE_RISE_HEIGHT * (1.0F - eased));
-        }
-        if (t <= STAGE2_END_TICK) {
-            return 0.0F;
-        }
-        float impactEnd = TOTAL_LIFE_TICKS * 0.94F;
-        float fallT = Mth.clamp((t - STAGE2_END_TICK) / (impactEnd - STAGE2_END_TICK), 0.0F, 1.0F);
-        float accel = fallT * fallT;
-        return (float) (-CORE_RISE_HEIGHT * accel);
+        return computeSyncedVerticalOffset(clamped * TOTAL_LIFE_TICKS, CORE_RISE_HEIGHT);
     }
 
     /**

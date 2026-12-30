@@ -44,9 +44,9 @@ class ChibakuTenseiReworkTest {
         assertEquals(3.2F, ChibakuTenseiRules.computeSphereRadius(90.0F / 110.0F), 0.001F);
         assertEquals(3.2F, ChibakuTenseiRules.computeSphereRadius(1.0F), 0.001F);
 
-        assertEquals(-11.0F, ChibakuTenseiRules.computeVerticalOffset(0.0F), 0.01F);
+        assertEquals(-12.0F, ChibakuTenseiRules.computeVerticalOffset(0.0F), 0.01F);
         assertEquals(0.0F, ChibakuTenseiRules.computeVerticalOffset(0.5F), 0.01F);
-        assertEquals(-11.0F, ChibakuTenseiRules.computeVerticalOffset(1.0F), 0.01F);
+        assertEquals(-12.0F, ChibakuTenseiRules.computeVerticalOffset(1.0F), 0.01F);
         assertTrue(ChibakuTenseiRules.computeFadeAlpha(1.0F) < 0.01F);
     }
 
@@ -92,9 +92,9 @@ class ChibakuTenseiReworkTest {
 
         AABB box = JutsuVisualEffectRenderer.computeCullingBox(
                 JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE, new Vec3(0, 70, 0), null, new AABB(0, 0, 0, 1, 1, 1));
-        assertEquals(-18.0D, box.minX, 0.001D);
-        assertEquals(18.0D, box.maxX, 0.001D);
-        assertEquals(68.0D, box.minY, 0.001D);
-        assertEquals(96.0D, box.maxY, 0.001D);
+        assertEquals(-22.0D, box.minX, 0.001D);
+        assertEquals(22.0D, box.maxX, 0.001D);
+        assertEquals(66.0D, box.minY, 0.001D);
+        assertEquals(102.0D, box.maxY, 0.001D);
     }
 }
