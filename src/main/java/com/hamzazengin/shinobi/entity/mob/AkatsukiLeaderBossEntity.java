@@ -517,8 +517,11 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
         this.entityData.set(DATA_CHIBAKU_CHANNELING, true);
         this.chibakuCooldown = AkatsukiLeaderBossRules.CHIBAKU_COOLDOWN_TICKS;
 
-        spawnVisualEffect(level, JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE,
-                this.chibakuCenter, AkatsukiLeaderBossRules.CHIBAKU_CHANNEL_TICKS + 12);
+        JutsuVisualEffectEntity fx = spawnVisualEffect(level, JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE,
+                this.chibakuCenter, com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.VISUAL_TOTAL_TICKS);
+        if (fx != null) {
+            fx.setVisualScale(4.2F);
+        }
         level.playSound(null, this.blockPosition(), ShinobiSounds.AKATSUKI_LEADER_CHIBAKU.get(),
                 SoundSource.HOSTILE, 1.5F, 0.9F);
         notifyArenaPlayers(level, Component.translatable("shinobi.boss.akatsuki_leader.chibaku_start")
@@ -584,7 +587,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
                 level, this, target, com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility.GUIDED_PULL_TICKS);
     }
 
-    private void spawnVisualEffect(ServerLevel level, int visualType, Vec3 pos, int maxLife) {
+    private JutsuVisualEffectEntity spawnVisualEffect(ServerLevel level, int visualType, Vec3 pos, int maxLife) {
         JutsuVisualEffectEntity fx = ShinobiEntities.JUTSU_VISUAL_EFFECT.get().create(level, EntitySpawnReason.EVENT);
         if (fx != null) {
             fx.setPos(pos.x, pos.y, pos.z);
@@ -594,6 +597,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             fx.setEffectDamage(0.0F);
             level.addFreshEntity(fx);
         }
+        return fx;
     }
 
     private void notifyArenaPlayers(ServerLevel level, Component msg) {

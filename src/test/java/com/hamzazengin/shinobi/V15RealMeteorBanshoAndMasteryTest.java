@@ -29,31 +29,31 @@ class V15RealMeteorBanshoAndMasteryTest {
     @Test
     void chibakuMasteryScalesMeteorPullSlamBudgetAndCraterSafely() {
         assertFalse(ShinobiConfig.chibakuBreakBlocks, "chibakuBreakBlocks must remain false by default");
-        assertEquals(2.8F, ChibakuTenseiRules.computeMeteorRadius(0), 0.001F);
-        assertEquals(4.6F, ChibakuTenseiRules.computeMeteorRadius(700), 0.001F);
+        assertEquals(3.0F, ChibakuTenseiRules.computeMeteorRadius(0), 0.001F);
+        assertEquals(7.5F, ChibakuTenseiRules.computeMeteorRadius(700), 0.001F);
         assertEquals(14.0D, ChibakuTenseiRules.computePullRadius(0), 0.001D);
         assertEquals(22.0D, ChibakuTenseiRules.computePullRadius(700), 0.001D);
         assertEquals(10.0D, ChibakuTenseiRules.computeSlamRadius(0), 0.001D);
         assertEquals(16.0D, ChibakuTenseiRules.computeSlamRadius(700), 0.001D);
         assertEquals(140, ChibakuTenseiRules.computeBlockBreakBudget(0));
         assertEquals(260, ChibakuTenseiRules.computeBlockBreakBudget(700));
-        assertEquals(4.5D, ChibakuTenseiRules.computeCraterRadius(0), 0.001D);
-        assertEquals(7.5D, ChibakuTenseiRules.computeCraterRadius(700), 0.001D);
+        assertEquals(6.0D, ChibakuTenseiRules.computeCraterRadius(0), 0.001D);
+        assertEquals(14.0D, ChibakuTenseiRules.computeCraterRadius(700), 0.001D);
 
         assertFalse(ChibakuTenseiRules.canBreakBlock(true, true, false, false, false, 1.0F, 0, 260),
                 "Boss must NEVER break blocks even when config is enabled");
         assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, 1.0F, 260, 260));
         assertTrue(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, 1.0F, 259, 260));
 
-        // Intact drop until 0.94, shatter after 0.94
+        // Intact drop hitting ground at exact t=110
         assertEquals(1.0F, ChibakuTenseiRules.computeFadeAlpha(0.90F), 0.001F);
         assertTrue(ChibakuTenseiRules.computeFadeAlpha(0.97F) < 1.0F);
-        assertEquals(-11.0F, ChibakuTenseiRules.computeVerticalOffset(0.94F), 0.01F);
+        assertEquals(-12.0F, ChibakuTenseiRules.computeVerticalOffset(1.0F), 0.01F);
 
         AABB box = JutsuVisualEffectRenderer.computeCullingBox(
                 JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE, new Vec3(0, 64, 0), null, new AABB(0, 0, 0, 1, 1, 1));
-        assertEquals(36.0D, box.getXsize(), 0.001D);
-        assertEquals(28.0D, box.getYsize(), 0.001D);
+        assertEquals(44.0D, box.getXsize(), 0.001D);
+        assertEquals(36.0D, box.getYsize(), 0.001D);
     }
 
     @Test
