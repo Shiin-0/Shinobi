@@ -295,7 +295,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             Vec3 h = new Vec3(away.x, 0.0D, away.z);
             Vec3 dir = h.lengthSqr() > 1.0E-4D ? h.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
             player.push(dir.x * 1.15D, 0.42D, dir.z * 1.15D);
-            player.hurtMarked = true;
+            player.needsSync = true;
         }
 
         if (nextPhase == 3) {
@@ -489,7 +489,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             Vec3 toCenter = center.subtract(player.position());
             Vec3 pull = toCenter.lengthSqr() > 1.0E-4D ? toCenter.normalize().scale(0.55D) : Vec3.ZERO;
             player.push(pull.x, 0.16D, pull.z);
-            player.hurtMarked = true;
+            player.needsSync = true;
             player.hurtServer(level, this.damageSources().mobAttack(this), AkatsukiLeaderBossRules.CHIBAKU_PULSE_DAMAGE);
         }
     }
@@ -514,7 +514,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             Vec3 horiz = new Vec3(delta.x, 0.0D, delta.z);
             Vec3 dir = horiz.lengthSqr() > 1.0E-4D ? horiz.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
             player.push(dir.x * 1.45D, 0.48D, dir.z * 1.45D);
-            player.hurtMarked = true;
+            player.needsSync = true;
             player.hurtServer(level, this.damageSources().mobAttack(this), AkatsukiLeaderBossRules.SHINRA_DAMAGE);
         }
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getY() + 1.0D, this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
@@ -526,7 +526,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
         if (toBoss.lengthSqr() > 1.0E-4D) {
             Vec3 pull = toBoss.normalize().scale(1.65D);
             target.push(pull.x, 0.35D, pull.z);
-            target.hurtMarked = true;
+            target.needsSync = true;
         }
         target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0));
         if (target.distanceTo(this) <= 10.0D) {
@@ -551,7 +551,10 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
         JutsuVisualEffectEntity fx = ShinobiEntities.JUTSU_VISUAL_EFFECT.get().create(level, EntitySpawnReason.EVENT);
         if (fx != null) {
             fx.setPos(pos.x, pos.y, pos.z);
-            fx.configure(visualType, maxLife, this.getYRot(), this, null, 0.0F, 1.0F);
+            fx.setVisualType(visualType);
+            fx.setMaxLife(maxLife);
+            fx.setEffectYaw(this.getYRot());
+            fx.setEffectDamage(0.0F);
             level.addFreshEntity(fx);
         }
     }

@@ -117,7 +117,7 @@ public class ChibakuCoreModel extends Model<JutsuVisualModels.VisualState> {
     @Override
     public void setupAnim(JutsuVisualModels.VisualState state) {
         super.setupAnim(state);
-        float age = state.age;
+        float age = state.age();
         this.coreSphere.yRot = age * 0.05F;
         this.coreSphere.xRot = age * 0.03F;
 

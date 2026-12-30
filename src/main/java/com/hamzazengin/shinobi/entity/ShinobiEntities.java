@@ -1,5 +1,8 @@
 package com.hamzazengin.shinobi.entity;
 
+import com.hamzazengin.shinobi.entity.mob.AkatsukiLeaderBossEntity;
+import com.hamzazengin.shinobi.entity.mob.PathEchoEntity;
+
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.entity.item.PaperBombEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.BoneShrapnelEntity;
