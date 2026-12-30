@@ -621,10 +621,11 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                                                     0.46F, 0.22F, 0.70F, 0.26F * bodyFade);
                                         });
                             } else {
+                                int skyLit = RenderMathUtil.clampMinLight(state.lightCoords, 0x00D000D0);
                                 submitNodeCollector.submitCustomGeometry(poseStack,
                                         RenderTypes.entityTranslucent(TEX_STONE_SPIKES), (pose, vc) ->
-                                                com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                                        pose, vc, sphereR, 22, 14, solidLight,
+                                                com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderDirectionalSphere(
+                                                        pose, vc, sphereR, 22, 14, skyLit,
                                                         cr, cg, cb, 0.99F * bodyFade));
                                 submitNodeCollector.submitCustomGeometry(poseStack,
                                         RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->

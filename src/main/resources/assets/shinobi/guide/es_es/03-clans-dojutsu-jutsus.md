@@ -53,3 +53,7 @@
 - **Serpiente (`snake`):** Veneno (5s **×1.18** daño cuerpo a cuerpo del dueño).
 - **Babosa (`slug`):** Pulso cura y da **+8 CP** (**+5 CP** aliados) + 4s **×1.25** regen de chakra.
 - **Ninken (`ninken`):** Marca presa (6s **Brillo** + **×1.15** daño del dueño).
+
+## v1.5.0 Camino Deva del Rinnegan (**56/56** Maestría)
+
+Los **56 jutsus** escalan en **T1–T5**. Tras desbloquear **Rinnegan** (`KAGE` + `Susanoo: Armored T4+` + `defeat_akatsuki_leader`), con bloqueo de `100t` (5s): **`shinra`** (`7.5→11.5m`), **`bansho_tenin`** (`22→34m`) → **`shinra_tensei`** → **`chibaku_tensei`** (`78.0` daño, `chibakuBreakBlocks = false`).

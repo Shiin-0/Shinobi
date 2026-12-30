@@ -91,12 +91,15 @@ class V15ChibakuMassiveAndPerfTest {
         assertFalse(ChibakuTenseiRules.shouldClearFloatingFoliage(false, true, true, false), "BlockEntities never cleared");
         assertFalse(ChibakuTenseiRules.shouldClearFloatingFoliage(false, true, false, true), "Protected blocks never cleared");
 
-        // Rock core colors must NOT be bright purple
+        // Rock core colors must NOT be bright purple or muddy black
         for (ChibakuTenseiRules.BiomePalette pal : ChibakuTenseiRules.BiomePalette.values()) {
             float[] rgb = ChibakuTenseiRules.computeMeteorCoreColor(pal);
             assertEquals(3, rgb.length);
             boolean isBrightPurple = rgb[2] > rgb[0] + 0.12F && rgb[2] > rgb[1] + 0.12F;
             assertFalse(isBrightPurple, "Meteor rock core color must not be purple for palette " + pal);
+            float luminance = 0.2126F * rgb[0] + 0.7152F * rgb[1] + 0.0722F * rgb[2];
+            assertTrue(luminance >= 0.30F,
+                    "Meteor rock core color must have natural daylight luminance >= 0.30 for " + pal + ", got " + luminance);
         }
 
         // Impact fade duration stays in 24..28 tick cinematic window

@@ -13,7 +13,7 @@ license="${mod_license}"
     logoBlur=false
     description='''
 A standalone Shinobi Universe mod for Minecraft 26.3 NeoForge.
-Features 48 data-driven jutsus, 7 ninja clans, chakra/stamina movement (water walking & 360 wall walking), 3D weapons (Twin Tanto, Kunai, Senbon, Flash Bomb, Samehada, Kusanagi, Chakra Metal), dispenser support, 5 Living Villages with reputation, SenseiScreen elemental training, and 3-wave DEFEND_VILLAGE raids, 11 Japanese building blocks, boss encounters, 54 original mono 3D sound effects with subtitles, and an 8-language in-game guide.
+Features 56 data-driven jutsus with full T1-T5 mastery scaling, 7 ninja clans, chakra/stamina movement (water walking & 360 wall walking), 3D weapons (OBJ Chakra Receiver Rod, Twin Tanto, Kunai, Senbon, Flash Bomb, Samehada, Kusanagi, Chakra Metal), dispenser support, 5 Living Villages with reputation, SenseiScreen elemental training, 3-wave DEFEND_VILLAGE raids, Active Bingo Hunts, Valley of the End monument, the 3-phase Akatsuki Leader boss, Rinnegan Deva Path jutsus (Shinra, Bansho Ten'in, Shinra Tensei, Chibaku Tensei), 11 Japanese building blocks, 57 original mono 3D sound effects with subtitles, and an 8-language in-game guide.
 '''
 
 [[mixins]]

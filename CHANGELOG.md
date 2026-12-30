@@ -6,6 +6,44 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-31
+
+### Added
+- **Active Bingo Hunt System (`BingoHuntManager`, `BingoTargetDefinition`, `BingoTargetDataManager`, #105):**
+  - Added 6 data-driven S-Rank rogue targets (`data/shinobi/bingo_targets/*.json`) spanning `JONIN`, `ANBU`, and `KAGE` tiers with TPS-friendly lazy proximity spawning (`180–320` blocks), `BingoBookItem` 8-direction compass pulse (`40t` anti-spam), `24000t` timeout cleanup, squad contribution sharing (`>= 20.0F` damage or final hit within `64m`), and OP Level 2 `/shinobi bingo <status|assign|clear|complete>`.
+  - Connected the v1.3 `DEFEND_VILLAGE` Wave 3 leader hook to grant bonus intel (`+6000t` hunt time + coordinate hint) to active Bingo hunters.
+  - Added `shinobi:crimson_seal_fragment` and `shinobi:crimson_summoning_seal` with sharp `16×16` RGBA textures, MC 26.3 item models, and 8-locale tooltips (plus a localized tooltip for `shinobi:chakra_relic_core`).
+- **Valley of the End Monument & Arena (`valley_of_the_end`, `ValleyAltarBlock`, `ValleyArenaManager`, #106, #110, #111):**
+  - Added the modular `valley_of_the_end` monument with twin carved stone shinobi statues, rear waterfall cliff, seamless `minecraft:water[level=0]` battle river, indestructible `shinobi:valley_altar` summoning altar (`ACTIVE` light `7 → 14`), `±48m` arena anti-grief protection, `6000t` arena cooldown, and OP Level 2 `/shinobi arena <status|reset>`.
+  - Matched `valley_of_the_end` placement to vanilla Stronghold rarity (`minecraft:concentric_rings`: `distance: 32`, `spread: 3`, `count: 128`) and rebalanced `shinobi_villages` (`46/20`) and `shinobi_landmarks` (`52/22`).
+  - Added `shinobi:valley_seal_map` (`HONORED+` Sensei trade, `200`-chunk search radius) turning into a marked `FILLED_MAP`.
+- **3-Phase Akatsuki Leader Boss (`AkatsukiLeaderBossEntity`, #107, #108, #109, #111, #114):**
+  - `1000..1750` scaled HP, `12.0` Armor, `6.0` Toughness, `0.85` Knockback Resistance, `135.0` single-hit cap, forced `66%/33%` phase locks (`40t` shield), active water walking, deterministic stuck recovery, zero block griefing, arena leash/reset, high-contrast `ServerBossEvent` bar, and 3 original mono 44.1 kHz `.ogg` boss sounds (`57` `SoundEvent`s / `62` `.ogg` files).
+  - Phase 1: Chakra rod volley + telegraphed `Shinra` push (`14t` telegraph). Phase 2: Direct guided `Banshō Ten'in` pull combos + 5-rod fan volley. Phase 3: Interruptible `Chibaku Tensei` planetary collapse (`>= 90` total damage on either boss or airborne core cancels slam and stuns `40t`).
+  - Guaranteed loot table (`1× chakra_relic_core`, `50/50` `chakra_receiver_rod` or `akatsuki_leader_cloak`, emeralds & `chakra_metal`) plus anti-AFK (`>= 50.0F` damage or final hit within `64m`) **`+100` reputation across all 5 villages**.
+- **Endgame Signature Rewards (#108, #109, #111):**
+  - **`shinobi:chakra_receiver_rod`:** Single-piece `neoforge:obj` S-Rank weapon with Better Combat katana preset and chakra-disrupting passive (`-14 CP` + `Slowness I` on PvP, `Weakness I` + `Slowness I` on PvE, `40t` target CD); strictly forbidden in villager/Sensei trades.
+  - **`shinobi:akatsuki_leader_cloak`:** Endgame cloak with valid MC 26.3 `EquipmentAsset` humanoid texture (`+12%` max chakra, `+15%` knockback resistance, `-6%` jutsu CP efficiency); strictly forbidden in villager/Sensei trades.
+- **3 New Rinnegan Deva Path Player Jutsus (`53 → 56` abilities, #112, #113, #114, #115, #116, #117):**
+  - **`shinra`:** Non-destructive tactical repulsion (`7.5 → 11.5m`, `10.0` base damage, `1.35 → 1.85` push speed, `1.25× → 1.65×` enemy projectile reflection, `45 CP / 5 SP / 140t` CD) with smooth shock ring and ultra-translucent air dome.
+  - **`bansho_tenin`:** Guided `10`-tick pull (`22 → 34m`, `2 → 4` secondary targets within `3 → 5m`, `14.0` base damage, `Slowness II` / `Weakness I` `30 → 48t`, `55 CP / 8 SP / 160t` CD) with axis-aligned tapering indigo pull rings (no bowling ball sphere).
+  - **`chibaku_tensei`:** Kage ultimate (`160 CP / 25 SP / 580t` CD, `78.0` base damage = `3×8.0 + 54.0`) with a massive hybrid T1–T5 real-block meteor (`3.0m → 7.5m` radius = `6m → 15m` diameter, `+12m → +16m` rise), synced `138t` lifecycle (exact `t=110` impact + `ClientCameraShakePacket` + `28t` eased burst fade), optional `chibakuBreakBlocks` server config (`default: false`; boss never breaks blocks), contiguous radial Stage 2 peel, and 360° 4-quadrant symmetric 5-shell crater (`6m → 14m` radius, `4 → 9` depth, flag `18` inner shells, zero `ItemEntity` drops).
+  - Enforced `100t` (`5s`) shared Deva Path lockout (`DevaPathLockoutHelper`) across `shinra`, `bansho_tenin`, `shinra_tensei`, and `chibaku_tensei`, and strict post-Rinnegan prerequisite ladder: `KAGE` + `rinnegan` → (`shinra`, `bansho_tenin`) → `shinra_tensei` → `chibaku_tensei`.
+- **5 New Advancements & Full 8-Locale Parity:** Added `bingo_hunt_complete`, `craft_crimson_summoning_seal`, `discover_valley_of_the_end`, `defeat_akatsuki_leader`, and `interrupt_chibaku`; synced all 8 locales (`1353` keys) and 8 in-game guide chapters.
+
+### Changed
+- **Full `56/56` T1–T5 Mastery Scaling (#115):** Added monotonic mastery scaling helpers to the new Deva Path jutsus and previously fixed-stat abilities (`BrackenDanceAbility`, `FourVioletFlamesAbility`, `ShadowSewingAbility`, `EightTrigrams64PalmsAbility`, `ByakuganAbility`, `WoodGolemAbility`).
+- **Naming Standardization (#114):** Standardized standalone `"Chibaku"` strings across all 8 locales to **`"Chibaku Tensei"`** and replaced raw `shinobi:...` IDs in `JutsuCommandHandlers` with localized `Component.translatable(...)`.
+- **Removed `PathEcho` (#114):** Completely removed `PathEchoEntity`, `PathEchoRenderer`, `path_echo.png`, `entity.shinobi.path_echo`, and generator/doc residue in favor of direct Phase II gravity combos.
+
+### Fixed
+- **Push/Pull Physics (#114):** Applied damage before velocity with `needsSync = true` and ground-friction lift so `Shinra`, `Banshō Ten'in`, and `Chibaku Tensei` reliably move targets.
+- **Boss Visuals, Water Walk & Arena Lake (#109, #111):** Fixed `AkatsukiLeaderModel` UV alignment, lowered collar, natural rod grip, smooth orbiting spheres, water walk, stuck recovery, missing `akatsuki_leader_cloak` equipment texture, and Valley lake jigsaw `final_state="minecraft:water"`.
+- **Chibaku Tensei Polish & Daylight Shading (#116, #117):** Fixed half-circle crater cutoff, checkerboard `1×1` holes, `0.5s` early disappearance, floating crater grass/flowers/snow (cleared silently with flag `18`), widened debris camera cull (`2.0m / 3.0m`), switched inner meteor sphere to neutral rock texture `TEX_STONE_SPIKES` with natural daylight biome tones and directional sunlit top / shaded bottom vertex shading (`SmoothMeshHelper.renderDirectionalSphere`).
+
+### Performance
+- **Zero-Allocation Chibaku Renderer & Shell Carving (#116):** Replaced per-frame allocations with precomputed static `float[]` tables, capped real `BlockState` draw calls (`32` shell + `24` spiral debris), sampled biome surface palette once at cast time, and carved crater shells across 5 ticks using `Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE` (flag `18`) with zero `ItemEntity` drops.
+
 ## [1.4.0] - 2026-12-30
 
 ### Added

@@ -11,7 +11,8 @@
 ## Özellikler
 
 ### Savaş, Jutsu ve İlerleme
-- **53 veri odaklı jutsu** (`data/shinobi/jutsus/`): el mührü kombinasyonları, çakra/dayanıklılık bedelleri, element yatkınlıkları, **`0–700` ustalık kademeleri** ve 53/53 Java ↔ JSON paritesi.
+- **56 veri odaklı jutsu** (`data/shinobi/jutsus/`): el mührü kombinasyonları, çakra/dayanıklılık bedelleri, element yatkınlıkları, **`0–700` ustalık kademeleri** ve **56/56** Java ↔ JSON paritesi + T1–T5 ustalık ölçeklemesi.
+- **v1.5.0 Endgame Zirvesi:** Aktif Bingo Avı (`BingoBookItem`, 6 S-Rank hedef, `crimson_summoning_seal`), End Portalı nadirliğinde **Son Vadi (`valley_of_the_end`)** anıtı (`concentric_rings 32/3/128`), 3 fazlı **Akatsuki Lideri** bossu (tek parça `.obj` `chakra_receiver_rod`, `akatsuki_leader_cloak`, 5 köy `+100` itibar), Rinnegan Deva Yolu teknikleri (`shinra`, `bansho_tenin`, `chibaku_tensei` hibrit gerçek-blok meteoru) ve 5 yeni başarım.
 - **v1.4.0 Klan Son-Oyun Eşitliği:** Özel 3B modeller ve özgün mono seslerle 5 yeni Uchiha dışı Kage jutsusu (`eight_trigrams_64_palms`, `shadow_sewing`, `wood_golem`, `four_violet_flames`, `bracken_dance`), PvP ölçek korumalı 5 kademeli zirve dengeleme ve Görsel Jutsu Ağacı'nda serbest 2D pan/zoom.
 - **7 ninja klanı** (Uchiha, **Hyūga** Gentle Fist pasifi ve çakra çekme, Uzumaki, Senju, **Nara** kondisyon/bekleme süresi pasifleri, Kaguya, Gezgin Shinobi), dojutsu ilerlemesi, rütbe sistemi ve 5 köyün tamamında görev panoları.
 - **Gölge klonu taktik komutları**, oyuncu başına küresel klon sınırı, senkronize klon komboları, rütbeye göre ölçeklenen pusular, kalıcı çok oyunculu **Takım (Squad)** sistemi ve ortak görevler, ölümcül olmayan 1v1 **PvP ve Chūnin Sınavı düelloları** (`/shinobi duel`).
@@ -35,8 +36,8 @@
 - **11 Japon/shinobi yapı ve dekorasyon bloğu**: `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall` (X/Y/Z eksenli), `shoji_door`, `paper_lantern` (tavan/duvar/zemin, waterloggable, ışık 14), `chabudai_table`, `zabuton_cushion` (oturulabilir), `scroll_shelf` ve `noren_curtain` (içinden geçilebilir).
 
 ### Ses, Yerelleştirme ve Oyun İçi Rehber
-- **59 özgün mono 44.1 kHz OGG Vorbis** ses efekti (`scripts/generators/sound_dsp.py`): el mühürleri, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Su Mermisi, İkili Tantō çekme/kılıflama, Işık Bombası ve boss sesleri; `sounds.json` varyasyonları ve 8 dilde altyazılar.
-- **8 dilde tam yerelleştirme** (**1248 anahtar** birebir eşitlik): `tr_tr`, `en_us`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
+- **62 özgün mono 44.1 kHz OGG Vorbis** ses efekti (`57` `SoundEvent`, `scripts/generators/sound_dsp.py`): el mühürleri, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Su Mermisi, İkili Tantō çekme/kılıflama, Işık Bombası ve boss sesleri; `sounds.json` varyasyonları ve 8 dilde altyazılar.
+- **8 dilde tam yerelleştirme** (**1353 anahtar** birebir eşitlik): `tr_tr`, `en_us`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
 - **Oyun içi rehber** (8 dilde 7 doğrulanmış bölüm, tek kaynak: `assets/shinobi/guide/`): otomatik dil algılama, dil değiştirme butonu ve canlı `{{key:...}}` tuş ataması gösterimi. Erişim için **`H`** (`key.shinobi.guide`) tuşuna basın veya Ninja Menüsündeki rehber butonunu kullanın.
 
 ## Gereksinimler ve Kurulum
@@ -47,7 +48,7 @@
 - **Bağımlılık:** Yok (bağımsız — yalnızca NeoForge ve Minecraft gerekir).
 
 1. Minecraft `26.3` için [NeoForge](https://neoforged.net/) kurun.
-2. [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.4.0.jar` dosyasını indirin.
+2. [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.5.0.jar` dosyasını indirin.
 3. JAR dosyasını `.minecraft/mods/` klasörüne koyun ve oyunu başlatın.
 4. Oyun içinde **`H`** tuşuna basarak Shinobi Rehberini açabilirsiniz.
 

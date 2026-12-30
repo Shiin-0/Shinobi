@@ -55,3 +55,11 @@ Only one eye technique can be active at a time; press `{{key:key.shinobi.dojutsu
 - **Snake (`snake`):** Venom opens enemies (**×1.18** owner melee/weapon damage for 5s).
 - **Slug (`slug`):** Heal Pulse restores **+8 CP** to owner (**+5 CP** squad allies) and grants **×1.25** passive chakra regen for 4s.
 - **Ninken (`ninken`):** Strikes mark prey (**Glowing** + **×1.15** damage from owner for 6s).
+
+## v1.5.0 Rinnegan Deva Path Ladder (**56/56** Mastery Scaling)
+
+All **56 jutsus** now scale monotonically across **T1–T5 mastery**. After unlocking **Rinnegan** (`KAGE` + `Susanoo: Armored T4+` + `defeat_akatsuki_leader`), progress through the Deva Path ladder (shared `100t` / 5s lockout):
+- **`shinra`:** Non-destructive push (`7.5→11.5m`) & projectile deflection (`1.25×→1.65×`).
+- **`bansho_tenin`:** Guided 10t pull (`22→34m`, `2→4` secondary targets).
+- **`shinra_tensei`:** Requires `shinra` + `bansho_tenin` (`T3+`).
+- **`chibaku_tensei`:** Requires `shinra_tensei` (`T4+`) + `interrupt_chibaku`; `78.0` base damage, hybrid real-block meteor (`6→15m` diameter), `chibakuBreakBlocks` server config (`default: false`).

@@ -53,3 +53,7 @@
 - **Serpent (`snake`) :** Venin (5s **×1.18** dégâts mêlée du maître).
 - **Limace (`slug`) :** Onde rend **+8 CP** (**+5 CP** alliés) + 4s **×1.25** régén chakra.
 - **Ninken (`ninken`) :** Marque la proie (6s **Surbrillance** + **×1.15** dégâts).
+
+## v1.5.0 Voie Deva du Rinnegan (**56/56** Maîtrise)
+
+Les **56 jutsus** évoluent sur **T1–T5**. Après **Rinnegan** (`KAGE` + `Susanoo: Armored T4+` + `defeat_akatsuki_leader`), verrou partagé `100t` (5s) : **`shinra`** (`7.5→11.5m`), **`bansho_tenin`** (`22→34m`) → **`shinra_tensei`** → **`chibaku_tensei`** (`78.0` dégâts, `chibakuBreakBlocks = false`).

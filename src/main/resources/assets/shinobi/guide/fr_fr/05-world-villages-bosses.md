@@ -37,3 +37,10 @@ Les 5 Grands Villages Shinobi suivent chacun leur réputation (`-100` à `+1000`
 
 ### Défense du Village (`DEFEND_VILLAGE`)
 Dès `Genin+` avec le rang `Allié+`, lancez une défense en **3 vagues** (recharge de 15 min, contribution active requise, `+65`/`+90` de réputation).
+
+## v1.5.0 Endgame : Chasse Bingo Active, Vallée de la Fin et Chef Akatsuki
+
+- **Chasse Bingo Active (`JONIN+`) :** Utilisez `BingoBookItem` pour traquer **6 cibles Rang S** (`180–320` blocs, `24000t`). La vague 3 de `DEFEND_VILLAGE` donne un bonus (`+6000t`). Assemblez 3× `crimson_seal_fragment` en **`crimson_summoning_seal`**.
+- **Vallée de la Fin (`valley_of_the_end`) :** Rareté Stronghold (`concentric_rings` : `32 / 3 / 128`). Achetez **`valley_seal_map`** (`200` chunks) auprès des Senseis `HONORED+`. Invoquez sur `valley_altar` (`±48m` protégé, `6000t` CD).
+- **Chef Akatsuki (3 Phases) :** `1000..1750` PV, plafond `135.0`/coup, boucliers `66%/33%` (`40t`), zéro destruction. Phase II : combos `Banshō Ten'in`. Phase III : **`Chibaku Tensei`** interruptible (`>= 90` dégâts étourdit `40t`).
+- **Récompenses :** `chakra_relic_core`, `50/50` **`chakra_receiver_rod`** ou **`akatsuki_leader_cloak`**, et **`+100` réputation dans les 5 villages** (`>= 50.0` contribution). Succès : `bingo_hunt_complete`, `craft_crimson_summoning_seal`, `discover_valley_of_the_end`, `defeat_akatsuki_leader`, `interrupt_chibaku`.

@@ -51,3 +51,13 @@ Accept the C-Rank **Village Defense** mission (`Genin+`) inside a village (or pr
 - Scales with squad size and highest participant rank (Wave 3 spawns a **Rogue Captain** for Genin/Chunin or an **Akatsuki** vanguard for Jonin+).
 - Requires active combat contribution (`>= 1` kill or `>= 20` damage) to earn victory reputation (`+65` / `+90`) and mission progress.
 - Villages have a **15-minute cooldown** between defenses.
+
+## v1.5.0 Endgame: Active Bingo Hunts, Valley of the End & Akatsuki Leader
+
+- **Active Bingo Hunts (`JONIN+`):** Open `BingoBookItem` to track 1 of **6 S-Rank rogue targets** (`180–320` blocks away, lazy proximity spawn, `24000t` timeout). Wave 3 of `DEFEND_VILLAGE` grants bonus intel (`+6000t` + coordinates). Defeating targets drops `crimson_seal_fragment`; combine 3 to craft **`crimson_summoning_seal`**.
+- **Valley of the End (`valley_of_the_end`):** Rare Stronghold-tier monument (`concentric_rings`: `32 / 3 / 128`). Buy **`valley_seal_map`** (`200`-chunk search) from `HONORED+` Senseis. Right-click `valley_altar` with `crimson_summoning_seal` inside the `±48m` protected arena (`6000t` cooldown).
+- **Akatsuki Leader Boss (3 Phases):** `1000..1750` HP, `135.0` single-hit cap, forced `66%/33%` shields (`40t`), water walking, zero block griefing.
+  - Phase I: Chakra rod volley & telegraphed `Shinra` push.
+  - Phase II: Guided `Banshō Ten'in` pull combos & 5-rod fan volley.
+  - Phase III: Interruptible **`Chibaku Tensei`** (`>= 90` total damage on boss or core stuns `40t`).
+- **Rewards & Advancements:** Guaranteed `chakra_relic_core`, `50/50` **`chakra_receiver_rod`** (OBJ S-Rank weapon) or **`akatsuki_leader_cloak`**, and **`+100` reputation across all 5 villages** (`>= 50.0` contribution). New advancements: `bingo_hunt_complete`, `craft_crimson_summoning_seal`, `discover_valley_of_the_end`, `defeat_akatsuki_leader`, `interrupt_chibaku`.

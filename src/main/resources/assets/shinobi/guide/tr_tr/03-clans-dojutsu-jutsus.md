@@ -55,3 +55,11 @@ Aynı anda tek bir göz tekniği aktif olur; `{{key:key.shinobi.dojutsu}}` ile s
 - **Yılan (`snake`):** Zehir açık verir (5s boyunca **×1.18** sahip yakın dövüş hasarı).
 - **Sümüklüböcek (`slug`):** İyileştirme Nabzı sahibine **+8 CP** (takım arkadaşlarına **+5 CP**) ve 4s **×1.25** pasif chakra yenilenmesi verir.
 - **Ninken (`ninken`):** Saldırıları avı işaretler (6s **Parlama** + sahibinden **×1.15** hasar).
+
+## v1.5.0 Rinnegan Deva Yolu Merdiveni (**56/56** Ustalık Ölçeklemesi)
+
+Toplam **56 jutsunun tamamı** **T1–T5 ustalık kademelerinde** ölçeklenir. **Rinnegan** açıldıktan sonra (`KAGE` + `Susanoo: Armored T4+` + `defeat_akatsuki_leader`) paylaşımlı `100t` (5s) kilitle şu sıra açılır:
+- **`shinra`:** Yıkımsız itme (`7.5→11.5m`) ve mermi saptırma (`1.25×→1.65×`).
+- **`bansho_tenin`:** 10t güdümlü çekim (`22→34m`, `2→4` ikincil hedef).
+- **`shinra_tensei`:** `shinra` + `bansho_tenin` (`T3+`) gerektirir.
+- **`chibaku_tensei`:** `shinra_tensei` (`T4+`) + `interrupt_chibaku` gerektirir; `78.0` taban hasar, hibrit gerçek-blok meteoru (`6→15m` çap), `chibakuBreakBlocks` sunucu configi (varsayılan `false`).

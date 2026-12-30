@@ -11,7 +11,8 @@
 ## Features
 
 ### Combat, Jutsu & Progression
-- **53 data-driven jutsus** (`data/shinobi/jutsus/`) with hand-seal combinations, chakra and stamina costs, elemental affinities, **`0–700` mastery tiers**, and 53/53 Java ↔ JSON parity.
+- **56 data-driven jutsus** (`data/shinobi/jutsus/`) with hand-seal combinations, chakra and stamina costs, elemental affinities, **`0–700` mastery tiers**, and **56/56** Java ↔ JSON parity + T1–T5 mastery scaling.
+- **v1.5.0 Endgame Pinnacle:** Active Bingo Hunts (`BingoBookItem`, 6 S-Rank targets, `crimson_summoning_seal`), Stronghold-rarity **Valley of the End** monument (`concentric_rings 32/3/128`), the 3-phase **Akatsuki Leader** boss (`chakra_receiver_rod` OBJ weapon, `akatsuki_leader_cloak`, `+100` 5-village reputation), Rinnegan Deva Path jutsus (`shinra`, `bansho_tenin`, `chibaku_tensei` hybrid real-block meteor), and 5 new endgame advancements.
 - **v1.4.0 Clan Endgame Parity:** 5 new non-Uchiha Kage jutsus (`eight_trigrams_64_palms`, `shadow_sewing`, `wood_golem`, `four_violet_flames`, `bracken_dance`) with custom 3D models and mono audio, 5-tier apex balance with PvP soft-cap scaling, and free 2D pan/zoom in the visual Jutsu Tree.
 - **7 ninja clans** (Uchiha, **Hyūga** Gentle Fist passive & chakra drain, Uzumaki, Senju, **Nara** stamina/cooldown passives, Kaguya, Wandering Shinobi), dojutsu progression, ninja ranks, and mission boards placed in all 5 hidden villages.
 - **Shadow Clone tactical commands**, global per-player clone caps, synchronized clone combos, rank-scaled ambushes, persistent multiplayer **Squad** system with shared missions, and non-lethal 1v1 **PvP & Chūnin Exam duels** (`/shinobi duel`).
@@ -35,8 +36,8 @@
 - **11 Japanese/shinobi building & decoration blocks**: `kawara_tiles`, `kawara_stairs`, `kawara_slab`, `shikkui_plaster`, `shikkui_timber_wall` (X/Y/Z axes), `shoji_door`, `paper_lantern` (ceiling/wall/floor, waterloggable, light 14), `chabudai_table`, `zabuton_cushion` (sittable), `scroll_shelf`, and `noren_curtain` (walk-through).
 
 ### Audio, Localization & In-Game Guide
-- **59 original mono 44.1 kHz OGG Vorbis** sound effects (`scripts/generators/sound_dsp.py`) covering hand seals, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Water Bullet, Twin Tantō draw/sheathe, Flash Bomb, and bosses, with `sounds.json` variations and subtitles across all 8 languages.
-- **8 languages** at exact key parity (**1248 keys**): `en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
+- **62 original mono 44.1 kHz OGG Vorbis** sound effects (`57` `SoundEvent`s via `scripts/generators/sound_dsp.py`) covering hand seals, Chidori, Rasengan, Sharingan, Shinra Tensei, Suiton Water Bullet, Twin Tantō draw/sheathe, Flash Bomb, and bosses, with `sounds.json` variations and subtitles across all 8 languages.
+- **8 languages** at exact key parity (**1353 keys**): `en_us`, `tr_tr`, `de_de`, `es_es`, `fr_fr`, `ja_jp`, `pt_br`, `ru_ru`.
 - **In-game guide** (7 code-verified chapters in all 8 languages, canonical source at `assets/shinobi/guide/`) with auto-detected locale, language switcher, and live `{{key:...}}` keybind display. Press **`H`** (`key.shinobi.guide`) or click the guide button in the Ninja Menu. (The standalone Markdown player guide under [`docs/guide/`](docs/guide/README.md) is currently available in Turkish.)
 
 ## Requirements & Installation
@@ -47,7 +48,7 @@
 - **Dependencies:** None (standalone — requires only NeoForge and Minecraft).
 
 1. Install [NeoForge](https://neoforged.net/) for Minecraft `26.3`.
-2. Download `shinobi-1.4.0.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases).
+2. Download `shinobi-1.5.0.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases).
 3. Place the JAR in `.minecraft/mods/` and launch the game.
 4. In-game, press **`H`** to open the Shinobi Guide.
 
