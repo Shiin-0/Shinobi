@@ -41,6 +41,8 @@ public class ShinobiModGameTests {
             ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("phase4a_sound_events"));
     private static final ResourceKey<Consumer<GameTestHelper>> FN_V15_PHASE1_BINGO_SMOKE =
             ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase1_bingo_smoke"));
+    private static final ResourceKey<Consumer<GameTestHelper>> FN_V15_PHASE2_VALLEY_ARENA_SMOKE =
+            ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase2_valley_arena_smoke"));
 
     public static boolean isGameTestEnabled() {
         return isGameTestEnabled(
@@ -77,6 +79,7 @@ public class ShinobiModGameTests {
             helper.register(FN_PHASE3A_BUILDING_MATERIALS, AssetsAndAudioGameTests::testPhase3ABuildingMaterials);
             helper.register(FN_PHASE4A_SOUND_EVENTS, AssetsAndAudioGameTests::phase4aSoundEventsRegistered);
             helper.register(FN_V15_PHASE1_BINGO_SMOKE, ShinobiModGameTests::testV15Phase1BingoSmoke);
+            helper.register(FN_V15_PHASE2_VALLEY_ARENA_SMOKE, ShinobiModGameTests::testV15Phase2ValleyArenaSmoke);
         });
     }
 
@@ -117,6 +120,10 @@ public class ShinobiModGameTests {
                 ShinobiGameTestSupport.modId("v15_phase1_bingo_smoke"),
                 new FunctionGameTestInstance(FN_V15_PHASE1_BINGO_SMOKE, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
         );
+        event.registerTest(
+                ShinobiGameTestSupport.modId("v15_phase2_valley_arena_smoke"),
+                new FunctionGameTestInstance(FN_V15_PHASE2_VALLEY_ARENA_SMOKE, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
+        );
     }
 
     private static void testV15Phase1BingoSmoke(GameTestHelper helper) {
@@ -142,6 +149,30 @@ public class ShinobiModGameTests {
         for (String sub : java.util.List.of("status", "assign", "clear", "complete")) {
             if (dispatcher.findNode(java.util.List.of("shinobi", "bingo", sub)) == null) {
                 helper.fail("Missing /shinobi bingo " + sub + " command node");
+                return;
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void testV15Phase2ValleyArenaSmoke(GameTestHelper helper) {
+        var altarBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                .getOptional(ShinobiGameTestSupport.modId("valley_altar")).orElse(null);
+        var sealMapItem = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getOptional(ShinobiGameTestSupport.modId("valley_seal_map")).orElse(null);
+        if (altarBlock == null || sealMapItem == null) {
+            helper.fail("Missing valley_altar block or valley_seal_map item registration");
+            return;
+        }
+        var server = helper.getLevel().getServer();
+        if (server == null) {
+            helper.fail("Server is null during Valley Arena smoke test");
+            return;
+        }
+        var dispatcher = server.getCommands().getDispatcher();
+        for (String sub : java.util.List.of("status", "reset")) {
+            if (dispatcher.findNode(java.util.List.of("shinobi", "arena", sub)) == null) {
+                helper.fail("Missing /shinobi arena " + sub + " command node");
                 return;
             }
         }

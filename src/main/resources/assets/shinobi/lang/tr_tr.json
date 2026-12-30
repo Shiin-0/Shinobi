@@ -1302,5 +1302,22 @@
   "shinobi.command.bingo.assigned": "%1$s oyuncusuna %2$s Bingo hedefi atandı.",
   "shinobi.command.bingo.assign_failed": "%s oyuncusuna Bingo kontratı atanamadı (%s).",
   "shinobi.command.bingo.cleared": "%s oyuncusunun Bingo kontratı temizlendi.",
-  "shinobi.command.bingo.completed": "%s oyuncusunun Bingo kontratı tamamlandı."
+  "shinobi.command.bingo.completed": "%s oyuncusunun Bingo kontratı tamamlandı.",
+  "block.shinobi.valley_altar": "Son Vadi Sunağı",
+  "item.shinobi.valley_seal_map": "Son Vadi Mühür Haritası",
+  "item.shinobi.valley_seal_map.filled": "Son Vadi Haritası",
+  "item.shinobi.valley_seal_map.desc": "En yakın Son Vadi anıtını işaretlemek için Overworld'de sağ tıkla.",
+  "item.shinobi.valley_seal_map.hint": "Yakında anıt bulunamazsa tüketilmez.",
+  "item.shinobi.valley_seal_map.wrong_dimension": "Son Vadi Mühür Haritası yalnızca Overworld'de çalışır.",
+  "item.shinobi.valley_seal_map.not_found": "Menzilde Son Vadi bulunamadı. Harita korunuyor.",
+  "item.shinobi.valley_seal_map.found": "En yakın Son Vadi haritada işaretlendi!",
+  "shinobi.valley.altar.preview": "Kızıl Mühür Son Vadi Sunağı ile yankılanıyor... Akatsuki Lideri yakında.",
+  "shinobi.valley.altar.need_seal": "Kızıl Çağrı Mührü gerekir (Jonin+).",
+  "shinobi.valley.altar.wrong_dimension": "Bu ritüel yalnızca Overworld'de yapılabilir.",
+  "shinobi.valley.altar.rank_too_low": "Son Vadi Sunağı'nı uyandırmak için en az Jonin rütbesinde olmalısın.",
+  "shinobi.valley.altar.active": "Bu Son Vadi Sunağı'nda zaten aktif bir savaş sürüyor!",
+  "shinobi.valley.altar.cooldown": "Son Vadi Sunağı güç topluyor (%s kaldı).",
+  "shinobi.command.arena.status": "Son Vadi Arenaları: %s aktif, %s soğuma süresinde.",
+  "shinobi.command.arena.status_entry": "  - (%s, %s, %s) @ %s",
+  "shinobi.command.arena.reset": "%s Son Vadi Arena kilidi / soğuma süresi sıfırlandı."
 }

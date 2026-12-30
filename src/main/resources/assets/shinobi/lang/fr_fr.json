@@ -1302,5 +1302,22 @@
   "shinobi.command.bingo.assigned": "Cible Bingo %2$s assignée à %1$s.",
   "shinobi.command.bingo.assign_failed": "Impossible d'assigner un contrat Bingo à %s (%s).",
   "shinobi.command.bingo.cleared": "Contrat Bingo de %s effacé.",
-  "shinobi.command.bingo.completed": "Contrat Bingo de %s terminé."
+  "shinobi.command.bingo.completed": "Contrat Bingo de %s terminé.",
+  "block.shinobi.valley_altar": "Autel de la Vallée de la Fin",
+  "item.shinobi.valley_seal_map": "Carte du Sceau de la Vallée",
+  "item.shinobi.valley_seal_map.filled": "Carte de la Vallée de la Fin",
+  "item.shinobi.valley_seal_map.desc": "Clic droit dans l'Overworld pour cartographier la Vallée de la Fin la plus proche.",
+  "item.shinobi.valley_seal_map.hint": "Non consommé si aucun monument n'est trouvé à proximité.",
+  "item.shinobi.valley_seal_map.wrong_dimension": "La carte de la vallée ne résonne que dans l'Overworld.",
+  "item.shinobi.valley_seal_map.not_found": "Aucune Vallée de la Fin trouvée à portée. Carte conservée.",
+  "item.shinobi.valley_seal_map.found": "La Vallée de la Fin la plus proche a été cartographiée !",
+  "shinobi.valley.altar.preview": "Le Sceau Cramoisi résonne sur l'Autel... Le Chef de l'Akatsuki arrive bientôt.",
+  "shinobi.valley.altar.need_seal": "Nécessite un Sceau d'Invocation Cramoisi (Jonin+).",
+  "shinobi.valley.altar.wrong_dimension": "Ce rituel ne peut être accompli que dans l'Overworld.",
+  "shinobi.valley.altar.rank_too_low": "Vous devez être au moins Jonin pour éveiller l'Autel de la Vallée.",
+  "shinobi.valley.altar.active": "Un combat fait déjà rage à cet Autel de la Vallée !",
+  "shinobi.valley.altar.cooldown": "L'Autel de la Vallée se recharge (%s restant).",
+  "shinobi.command.arena.status": "Arènes de la Vallée : %s actives, %s en recharge.",
+  "shinobi.command.arena.status_entry": "  - (%s, %s, %s) dans %s",
+  "shinobi.command.arena.reset": "%s verrou(s) / recharge(s) d'Arène de la Vallée réinitialisés."
 }

@@ -1302,5 +1302,22 @@
   "shinobi.command.bingo.assigned": "Assigned Bingo target %2$s to %1$s.",
   "shinobi.command.bingo.assign_failed": "Could not assign Bingo contract to %s (%s).",
   "shinobi.command.bingo.cleared": "Cleared Bingo contract for %s.",
-  "shinobi.command.bingo.completed": "Force-completed Bingo contract for %s."
+  "shinobi.command.bingo.completed": "Force-completed Bingo contract for %s.",
+  "block.shinobi.valley_altar": "Valley of the End Altar",
+  "item.shinobi.valley_seal_map": "Valley Seal Map",
+  "item.shinobi.valley_seal_map.filled": "Valley of the End Map",
+  "item.shinobi.valley_seal_map.desc": "Right-click in the Overworld to chart the nearest Valley of the End.",
+  "item.shinobi.valley_seal_map.hint": "Unconsumed if no monument is found nearby.",
+  "item.shinobi.valley_seal_map.wrong_dimension": "The Valley Seal Map only resonates in the Overworld.",
+  "item.shinobi.valley_seal_map.not_found": "No Valley of the End found within range. Map preserved.",
+  "item.shinobi.valley_seal_map.found": "Charted the nearest Valley of the End!",
+  "shinobi.valley.altar.preview": "The Crimson Seal echoes across the Valley Altar... The Akatsuki Leader approaches soon.",
+  "shinobi.valley.altar.need_seal": "Requires a Crimson Summoning Seal (Jonin+).",
+  "shinobi.valley.altar.wrong_dimension": "This ritual can only be performed in the Overworld.",
+  "shinobi.valley.altar.rank_too_low": "You must be at least Jonin rank to awaken the Valley Altar.",
+  "shinobi.valley.altar.active": "A battle is already raging at this Valley Altar!",
+  "shinobi.valley.altar.cooldown": "The Valley Altar is recovering (%s remaining).",
+  "shinobi.command.arena.status": "Valley Arenas: %s active, %s cooling down.",
+  "shinobi.command.arena.status_entry": "  - (%s, %s, %s) in %s",
+  "shinobi.command.arena.reset": "Reset %s Valley Arena lock(s) / cooldown(s)."
 }

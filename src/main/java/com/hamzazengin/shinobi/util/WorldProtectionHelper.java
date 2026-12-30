@@ -66,6 +66,9 @@ public final class WorldProtectionHelper {
         if (!isJutsuGriefingRuleEnabled(serverLevel) || !ShinobiConfig.jutsuWorldDamage) {
             return false;
         }
+        if (com.hamzazengin.shinobi.endgame.ValleyArenaManager.isProtectedArenaPos(serverLevel, pos)) {
+            return false;
+        }
 
         Entity controller = resolveControllingEntity(serverLevel, source);
         if (source != null && controller == null) {
@@ -126,6 +129,9 @@ public final class WorldProtectionHelper {
         }
 
         if (!isJutsuGriefingRuleEnabled(serverLevel) || !ShinobiConfig.jutsuWorldDamage) {
+            return false;
+        }
+        if (com.hamzazengin.shinobi.endgame.ValleyArenaManager.isProtectedArenaPos(serverLevel, pos)) {
             return false;
         }
 

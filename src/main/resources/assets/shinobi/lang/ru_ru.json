@@ -1302,5 +1302,22 @@
   "shinobi.command.bingo.assigned": "Цель Бинго %2$s назначена игроку %1$s.",
   "shinobi.command.bingo.assign_failed": "Не удалось назначить контракт Бинго игроку %s (%s).",
   "shinobi.command.bingo.cleared": "Контракт Бинго игрока %s сброшен.",
-  "shinobi.command.bingo.completed": "Контракт Бинго игрока %s завершён."
+  "shinobi.command.bingo.completed": "Контракт Бинго игрока %s завершён.",
+  "block.shinobi.valley_altar": "Алтарь Долины Завершения",
+  "item.shinobi.valley_seal_map": "Карта Печати Долины",
+  "item.shinobi.valley_seal_map.filled": "Карта Долины Завершения",
+  "item.shinobi.valley_seal_map.desc": "ПКМ в обычном мире, чтобы отметить ближайшую Долину Завершения.",
+  "item.shinobi.valley_seal_map.hint": "Не расходуется, если поблизости не найден монумент.",
+  "item.shinobi.valley_seal_map.wrong_dimension": "Карта Долины работает только в обычном мире.",
+  "item.shinobi.valley_seal_map.not_found": "Долина Завершения не найдена в пределах досягаемости. Карта сохранена.",
+  "item.shinobi.valley_seal_map.found": "Ближайшая Долина Завершения отмечена на карте!",
+  "shinobi.valley.altar.preview": "Багровая Печать отзывается на Алтаре Долины... Лидер Акацуки скоро явится.",
+  "shinobi.valley.altar.need_seal": "Требуется Багровая Печать Призыва (Дзёнин+).",
+  "shinobi.valley.altar.wrong_dimension": "Этот ритуал можно провести только в обычном мире.",
+  "shinobi.valley.altar.rank_too_low": "Для пробуждения Алтаря Долины требуется ранг не ниже Дзёнина.",
+  "shinobi.valley.altar.active": "У этого Алтаря Долины уже идёт бой!",
+  "shinobi.valley.altar.cooldown": "Алтарь Долины восстанавливается (осталось %s).",
+  "shinobi.command.arena.status": "Арены Долины: %s активных, %s на перезарядке.",
+  "shinobi.command.arena.status_entry": "  - (%s, %s, %s) в %s",
+  "shinobi.command.arena.reset": "Сброшено блокировок / перезарядок Арены Долины: %s."
 }

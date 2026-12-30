@@ -126,6 +126,7 @@ public class ShinobiMod {
         com.hamzazengin.shinobi.village.VillageSenseiAnchorHelper.clearAll();
         com.hamzazengin.shinobi.village.VillageDefenseManager.onServerStopping(server);
         com.hamzazengin.shinobi.bingo.BingoHuntManager.onServerStopping(server);
+        com.hamzazengin.shinobi.endgame.ValleyArenaManager.onServerStopping(server);
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearAll();
         com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();
         com.hamzazengin.shinobi.worldgen.StructureFoundationBuilder.clearCache();
