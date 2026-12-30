@@ -1342,5 +1342,11 @@
   "item.shinobi.akatsuki_leader_cloak.desc": "Endgame-Umhang mit den karminroten Wolken des Tals.",
   "item.shinobi.akatsuki_leader_cloak.hint": "+12% Max-Chakra | +15% Rückstoßwiderstand | -6% Jutsu-CP-Kosten.",
   "shinobi.boss.akatsuki_leader.heroic_victory": "Akatsuki-Anführer besiegt! +%s Ruf in ALLEN 5 Großen Dörfern!",
-  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Unzureichender Kampfbeitrag (<50 Schaden) für heldenhaften Dorfruf."
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Unzureichender Kampfbeitrag (<50 Schaden) für heldenhaften Dorfruf.",
+  "shinobi:shinra": "Shinra",
+  "jutsu.shinobi.shinra": "Shinra",
+  "shinobi:bansho_tenin": "Bansho Ten'in",
+  "jutsu.shinobi.bansho_tenin": "Bansho Ten'in",
+  "jutsu.bansho_tenin.no_target": "Kein gültiges Ziel in Sichtweite.",
+  "jutsu.deva.shared_lockout": "Deva-Pfad-Resonanz aktiv (%ss verbleibend)."
 }

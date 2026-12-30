@@ -38,7 +38,8 @@ public final class HandSealRhythmProfile {
             "leap", "water_walk"
     );
     private static final Set<String> ONE_BEAT_PATHS = Set.of(
-            "kawarimi", "sharingan", "byakugan", "chakra_charge", "mystical_palm", "sage_mode"
+            "kawarimi", "sharingan", "byakugan", "chakra_charge", "mystical_palm", "sage_mode",
+            "shinra", "bansho_tenin"
     );
     private static final Set<String> THREE_BEAT_PATHS = Set.of(
             "stone_spikes", "water_dragon", "chidori_stream", "ash_pile_burning",

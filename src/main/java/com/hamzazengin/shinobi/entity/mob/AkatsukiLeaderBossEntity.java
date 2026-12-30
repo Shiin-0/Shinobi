@@ -569,11 +569,22 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             player.needsSync = true;
             player.hurtServer(level, this.damageSources().mobAttack(this), AkatsukiLeaderBossRules.SHINRA_DAMAGE);
         }
+        spawnVisualEffect(level, JutsuVisualEffectEntity.TYPE_SHINRA_SMOOTH_WAVE,
+                this.position(), com.hamzazengin.shinobi.abilities.jutsus.ShinraAbility.VISUAL_LIFE_TICKS);
         level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, this.getX(), this.getY() + 1.0D, this.getZ(), 1, 0.0D, 0.0D, 0.0D, 0.0D);
         level.playSound(null, this.blockPosition(), ShinobiSounds.SHINRA_TENSEI.get(), SoundSource.HOSTILE, 1.3F, 0.9F);
     }
 
     private void executeBanshoPull(ServerLevel level, LivingEntity target) {
+        JutsuVisualEffectEntity pullFx = JutsuVisualEffectEntity.create(
+                level, target.getX(), target.getY() + 0.9D, target.getZ(),
+                JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL,
+                com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility.VISUAL_LIFE_TICKS,
+                this.getYRot());
+        pullFx.setCasterUUID(this.getUUID());
+        pullFx.setOriginPos((float) this.getX(), (float) (this.getY() + 1.1D), (float) this.getZ());
+        level.addFreshEntity(pullFx);
+
         Vec3 toBoss = this.position().subtract(target.position());
         if (toBoss.lengthSqr() > 1.0E-4D) {
             Vec3 pull = toBoss.normalize().scale(1.65D);
@@ -670,6 +681,11 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             }
             com.hamzazengin.shinobi.village.VillageReputationService.syncToPlayer(player);
             player.giveExperiencePoints(AkatsukiLeaderBossRules.BONUS_VICTORY_XP);
+            var ninjaData = player.getData(com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler.NINJA_DATA);
+            if (ninjaData != null) {
+                ninjaData.unlockAbility(com.hamzazengin.shinobi.abilities.jutsus.ShinraAbility.SHINRA_ID);
+                ninjaData.unlockAbility(com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility.BANSHO_TENIN_ID);
+            }
             player.sendSystemMessage(Component.translatable(
                     "shinobi.boss.akatsuki_leader.heroic_victory",
                     AkatsukiLeaderBossRules.HEROIC_REPUTATION_REWARD)

@@ -141,7 +141,9 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         state.progress = Mth.clamp(age / maxLife, 0.0F, 1.0F);
         state.visualScale = entity.getVisualScale();
         var origin = entity.getOriginPos();
-        if (state.visualType == JutsuVisualEffectEntity.TYPE_SHADOW_SEWING && origin.lengthSqr() > 1.0E-4D) {
+        if ((state.visualType == JutsuVisualEffectEntity.TYPE_SHADOW_SEWING
+                || state.visualType == JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL)
+                && origin.lengthSqr() > 1.0E-4D) {
             state.dxOrigin = origin.x - entity.getX();
             state.dyOrigin = origin.y - entity.getY();
             state.dzOrigin = origin.z - entity.getZ();
@@ -513,6 +515,67 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                                                 0.68F, 0.24F, 0.92F, alpha));
                     }
                 }
+                case JutsuVisualEffectEntity.TYPE_SHINRA_SMOOTH_WAVE -> {
+                    double camDist = Math.sqrt(Math.max(0.0D, state.distanceToCameraSq));
+                    float nearFade = com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.computeNearCameraAlpha(camDist);
+                    float easeOut = 1.0F - (1.0F - state.progress) * (1.0F - state.progress);
+                    float fadeEnd = state.progress > 0.75F ? (1.0F - state.progress) / 0.25F : 1.0F;
+                    float alpha = Mth.clamp(fadeEnd, 0.0F, 1.0F) * nearFade;
+                    if (alpha > 0.01F) {
+                        float maxR = Math.max(4.0F, state.visualScale > 0.5F ? state.visualScale : 7.5F);
+                        float radius = maxR * (0.18F + 0.82F * easeOut);
+                        poseStack.translate(0.0D, 1.0D, 0.0D);
+                        submitNodeCollector.submitCustomGeometry(poseStack,
+                                RenderTypes.entityTranslucent(TEX_SHINRA_TENSEI), (pose, vc) -> {
+                                    com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                            pose, vc, radius * 0.92F, 18, 12, fullBright,
+                                            0.88F, 0.90F, 0.98F, 0.24F * alpha);
+                                    com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                            pose, vc, radius, 18, 12, fullBright,
+                                            0.76F, 0.68F, 0.96F, 0.14F * alpha);
+                                    com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
+                                            pose, vc, radius, 0.18F, 36, 8, fullBright,
+                                            0.92F, 0.92F, 1.0F, 0.68F * alpha);
+                                });
+                    }
+                }
+                case JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL -> {
+                    double camDist = Math.sqrt(Math.max(0.0D, state.distanceToCameraSq));
+                    float nearFade = com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.computeNearCameraAlpha(camDist);
+                    float fadeEnd = state.progress > 0.80F ? (1.0F - state.progress) / 0.20F : 1.0F;
+                    float alpha = Mth.clamp(fadeEnd, 0.0F, 1.0F) * nearFade;
+                    if (alpha > 0.01F) {
+                        for (int ring = 0; ring < 3; ring++) {
+                            float t = Mth.clamp((state.progress - ring * 0.14F) / 0.72F, 0.0F, 1.0F);
+                            if (t <= 0.0F || t >= 1.0F) {
+                                continue;
+                            }
+                            float rx = state.hasOriginOffset ? (float) (state.dxOrigin * t) : 0.0F;
+                            float ry = state.hasOriginOffset ? (float) (state.dyOrigin * t) : 0.0F;
+                            float rz = state.hasOriginOffset ? (float) (state.dzOrigin * t) : 0.0F;
+                            float ringR = 1.6F * (1.0F - t * 0.62F);
+                            float ringAlpha = alpha * (1.0F - t * 0.35F);
+                            poseStack.pushPose();
+                            poseStack.translate(rx, ry, rz);
+                            submitNodeCollector.submitCustomGeometry(poseStack,
+                                    RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                            com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
+                                                    pose, vc, ringR, 0.10F, 28, 8, fullBright,
+                                                    0.66F, 0.22F, 0.92F, 0.72F * ringAlpha));
+                            poseStack.popPose();
+                        }
+                        if (state.hasOriginOffset) {
+                            poseStack.pushPose();
+                            poseStack.translate(state.dxOrigin, state.dyOrigin, state.dzOrigin);
+                            submitNodeCollector.submitCustomGeometry(poseStack,
+                                    RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                            com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                                    pose, vc, 0.34F, 14, 10, fullBright,
+                                                    0.14F, 0.06F, 0.24F, 0.82F * alpha));
+                            poseStack.popPose();
+                        }
+                    }
+                }
             }
         } finally {
             poseStack.popPose();
@@ -593,19 +656,24 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                  JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH -> new net.minecraft.world.phys.AABB(
                     pos.x - 10.0D, pos.y - 1.0D, pos.z - 10.0D,
                     pos.x + 10.0D, pos.y + 4.0D, pos.z + 10.0D);
-            case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING -> {
+            case JutsuVisualEffectEntity.TYPE_SHINRA_SMOOTH_WAVE -> new net.minecraft.world.phys.AABB(
+                    pos.x - 10.5D, pos.y - 2.0D, pos.z - 10.5D,
+                    pos.x + 10.5D, pos.y + 10.0D, pos.z + 10.5D);
+            case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING,
+                 JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL -> {
                 if (originPos != null && originPos.lengthSqr() > 1.0E-4D) {
-                    double minX = Math.min(pos.x, originPos.x) - 2.5D;
-                    double minY = Math.min(pos.y, originPos.y) - 2.5D;
-                    double minZ = Math.min(pos.z, originPos.z) - 2.5D;
-                    double maxX = Math.max(pos.x, originPos.x) + 2.5D;
-                    double maxY = Math.max(pos.y, originPos.y) + 4.5D;
-                    double maxZ = Math.max(pos.z, originPos.z) + 2.5D;
+                    double pad = visualType == JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL ? 3.0D : 2.5D;
+                    double minX = Math.min(pos.x, originPos.x) - pad;
+                    double minY = Math.min(pos.y, originPos.y) - pad;
+                    double minZ = Math.min(pos.z, originPos.z) - pad;
+                    double maxX = Math.max(pos.x, originPos.x) + pad;
+                    double maxY = Math.max(pos.y, originPos.y) + pad + 2.0D;
+                    double maxZ = Math.max(pos.z, originPos.z) + pad;
                     yield new net.minecraft.world.phys.AABB(minX, minY, minZ, maxX, maxY, maxZ);
                 }
                 yield new net.minecraft.world.phys.AABB(
-                        pos.x - 2.5D, pos.y - 1.0D, pos.z - 2.5D,
-                        pos.x + 2.5D, pos.y + 4.5D, pos.z + 2.5D);
+                        pos.x - 3.0D, pos.y - 1.0D, pos.z - 3.0D,
+                        pos.x + 3.0D, pos.y + 4.5D, pos.z + 3.0D);
             }
             default -> defaultBox;
         };
@@ -666,8 +734,10 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
             case JutsuVisualEffectEntity.TYPE_FOUR_VIOLET_FLAMES -> TEX_FOUR_VIOLET_FLAMES;
             case JutsuVisualEffectEntity.TYPE_BRACKEN_DANCE -> TEX_BRACKEN_DANCE;
             case JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE,
-                 JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH -> TEX_CHIBAKU_CORE;
-            case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH -> TEX_SHINRA_TENSEI;
+                 JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH,
+                 JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL -> TEX_CHIBAKU_CORE;
+            case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH,
+                 JutsuVisualEffectEntity.TYPE_SHINRA_SMOOTH_WAVE -> TEX_SHINRA_TENSEI;
             default -> TEX_RASENGAN;
         };
     }

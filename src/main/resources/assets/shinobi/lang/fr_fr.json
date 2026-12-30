@@ -1342,5 +1342,11 @@
   "item.shinobi.akatsuki_leader_cloak.desc": "Manteau ultime arborant les nuages cramoisis de la Vallée.",
   "item.shinobi.akatsuki_leader_cloak.hint": "+12% Chakra max | +15% Résistance recul | -6% Coût CP jutsu.",
   "shinobi.boss.akatsuki_leader.heroic_victory": "Chef de l'Akatsuki vaincu ! +%s réputation dans les 5 Grands Villages !",
-  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Contribution insuffisante (<50 dégâts) pour la réputation héroïque."
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Contribution insuffisante (<50 dégâts) pour la réputation héroïque.",
+  "shinobi:shinra": "Shinra",
+  "jutsu.shinobi.shinra": "Shinra",
+  "shinobi:bansho_tenin": "Bansho Ten'in",
+  "jutsu.shinobi.bansho_tenin": "Bansho Ten'in",
+  "jutsu.bansho_tenin.no_target": "Aucune cible valide à portée de vue.",
+  "jutsu.deva.shared_lockout": "Résonance de la Voie de Deva active (%ss restantes)."
 }

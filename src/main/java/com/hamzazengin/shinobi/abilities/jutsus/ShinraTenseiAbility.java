@@ -170,5 +170,7 @@ public class ShinraTenseiAbility extends Ability implements Ability.Cooldown {
             target.setDeltaMovement(dir.scale(2.8D * powerMult * falloff).add(0.0D, 0.95D, 0.0D));
             target.needsSync = true;
         }
+
+        DevaPathLockoutHelper.applySiblingLockout(ninjaData, this.getTranslationKey());
     }
 }
