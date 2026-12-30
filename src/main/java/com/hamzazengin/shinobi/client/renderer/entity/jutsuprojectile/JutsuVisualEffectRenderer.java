@@ -473,31 +473,45 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     }
                 }
                 case JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE -> {
+                    double camDist = Math.sqrt(Math.max(0.0D, state.distanceToCameraSq));
+                    float nearFade = com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.computeNearCameraAlpha(camDist);
                     float growth = com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.computeGrowthFactor(state.progress);
-                    float fade = com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.computeFadeAlpha(state.progress);
-                    float s = 1.9F * growth;
-                    poseStack.scale(s, s, s);
-                    int tint = ColorUtil.argb(Mth.clamp(fade, 0.0F, 1.0F), 1.0F, 0.92F, 1.0F);
-                    submitNodeCollector.submitModel(this.chibakuCoreModel, visualState, poseStack,
-                            RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), fullBright, OverlayTexture.NO_OVERLAY, tint, null, state.outlineColor);
+                    float fade = com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.computeFadeAlpha(state.progress) * nearFade;
+                    if (fade > 0.01F) {
+                        float s = 1.9F * growth;
+                        poseStack.scale(s, s, s);
+                        int tint = ColorUtil.argb(Mth.clamp(fade, 0.0F, 1.0F), 1.0F, 0.92F, 1.0F);
+                        submitNodeCollector.submitModel(this.chibakuCoreModel, visualState, poseStack,
+                                RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), fullBright, OverlayTexture.NO_OVERLAY, tint, null, state.outlineColor);
+                    }
                 }
                 case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH -> {
-                    poseStack.translate(0.0D, 0.06D, 0.0D);
-                    float radius = 8.5F * Math.max(0.25F, state.progress);
-                    float alpha = Mth.clamp(0.45F + state.progress * 0.45F, 0.0F, 0.9F);
-                    submitNodeCollector.submitCustomGeometry(poseStack,
-                            RenderTypes.entityTranslucent(TEX_SHINRA_TENSEI), (pose, vc) ->
-                                    renderFlatGroundDisc(pose, vc, radius, fullBright,
-                                            OverlayTexture.NO_OVERLAY, 0.95F, 0.35F, 0.35F, alpha));
+                    double camDist = Math.sqrt(Math.max(0.0D, state.distanceToCameraSq));
+                    float nearFade = com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.computeNearCameraAlpha(camDist);
+                    float alpha = Mth.clamp(0.45F + state.progress * 0.40F, 0.0F, 0.85F) * nearFade;
+                    if (alpha > 0.01F) {
+                        poseStack.translate(0.0D, 0.08D, 0.0D);
+                        float radius = 8.5F * Math.max(0.25F, state.progress);
+                        submitNodeCollector.submitCustomGeometry(poseStack,
+                                RenderTypes.entityTranslucent(TEX_SHINRA_TENSEI), (pose, vc) ->
+                                        com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
+                                                pose, vc, radius, 0.14F, 36, 8, fullBright,
+                                                0.95F, 0.32F, 0.32F, alpha));
+                    }
                 }
                 case JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH -> {
-                    poseStack.translate(0.0D, 0.06D, 0.0D);
-                    float radius = 4.5F * Math.max(0.35F, 1.0F - state.progress * 0.65F);
-                    float alpha = Mth.clamp(0.45F + state.progress * 0.45F, 0.0F, 0.9F);
-                    submitNodeCollector.submitCustomGeometry(poseStack,
-                            RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
-                                    renderFlatGroundDisc(pose, vc, radius, fullBright,
-                                            OverlayTexture.NO_OVERLAY, 0.72F, 0.25F, 0.95F, alpha));
+                    double camDist = Math.sqrt(Math.max(0.0D, state.distanceToCameraSq));
+                    float nearFade = com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.computeNearCameraAlpha(camDist);
+                    float alpha = Mth.clamp(0.45F + state.progress * 0.40F, 0.0F, 0.85F) * nearFade;
+                    if (alpha > 0.01F) {
+                        poseStack.translate(0.0D, 0.08D, 0.0D);
+                        float radius = 4.5F * Math.max(0.35F, 1.0F - state.progress * 0.65F);
+                        submitNodeCollector.submitCustomGeometry(poseStack,
+                                RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                        com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
+                                                pose, vc, radius, 0.12F, 32, 8, fullBright,
+                                                0.68F, 0.24F, 0.92F, alpha));
+                    }
                 }
             }
         } finally {

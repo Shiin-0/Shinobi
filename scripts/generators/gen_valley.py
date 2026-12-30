@@ -605,10 +605,13 @@ def build_valley_waterfall():
 
     apply_water_containment_pass(sb, open_mouths=waterfall_open_mouths, is_waterfall_drop=waterfall_drop_face)
 
-    # 3 Outgoing Jigsaws (aligned at y=2)
-    sb.add_jigsaw(0, 2, 26, "west_up", "shinobi:out", "shinobi:entry", "shinobi:valley_hashirama_pool")
-    sb.add_jigsaw(29, 2, 0, "north_up", "shinobi:out", "shinobi:entry", "shinobi:valley_river_pool")
-    sb.add_jigsaw(58, 2, 26, "east_up", "shinobi:out", "shinobi:entry", "shinobi:valley_madara_pool")
+    # 3 Outgoing Jigsaws (aligned at y=2, water surface final_state prevents air gaps)
+    sb.add_jigsaw(0, 2, 26, "west_up", "shinobi:out", "shinobi:entry", "shinobi:valley_hashirama_pool",
+                  final_state="minecraft:water")
+    sb.add_jigsaw(29, 2, 0, "north_up", "shinobi:out", "shinobi:entry", "shinobi:valley_river_pool",
+                  final_state="minecraft:water")
+    sb.add_jigsaw(58, 2, 26, "east_up", "shinobi:out", "shinobi:entry", "shinobi:valley_madara_pool",
+                  final_state="minecraft:water")
 
     sb.save("valley_waterfall.nbt")
 
@@ -813,7 +816,8 @@ def build_valley_hashirama_monument():
     apply_water_containment_pass(sb, open_mouths=hashirama_open_mouths)
 
     # Jigsaws
-    sb.add_jigsaw(48, 2, 24, "east_up", "shinobi:entry", "shinobi:entry", "minecraft:empty")
+    sb.add_jigsaw(48, 2, 24, "east_up", "shinobi:entry", "shinobi:entry", "minecraft:empty",
+                  final_state="minecraft:water")
     sb.add_jigsaw(24, 2, 0, "north_up", "shinobi:out", "shinobi:entry", "shinobi:valley_of_the_end_addons")
 
     sb.save("valley_hashirama_statue.nbt")
@@ -940,7 +944,8 @@ def build_valley_madara_monument():
 
     apply_water_containment_pass(sb, open_mouths=madara_open_mouths)
 
-    sb.add_jigsaw(0, 2, 24, "west_up", "shinobi:entry", "shinobi:entry", "minecraft:empty")
+    sb.add_jigsaw(0, 2, 24, "west_up", "shinobi:entry", "shinobi:entry", "minecraft:empty",
+                  final_state="minecraft:water")
     sb.add_jigsaw(24, 2, 0, "north_up", "shinobi:out", "shinobi:entry", "shinobi:valley_of_the_end_addons")
 
     sb.save("valley_madara_statue.nbt")
@@ -1012,7 +1017,8 @@ def build_valley_lower_river():
 
     apply_water_containment_pass(sb, open_mouths=lower_river_open_mouths)
 
-    sb.add_jigsaw(26, 2, 44, "south_up", "shinobi:entry", "shinobi:entry", "minecraft:empty")
+    sb.add_jigsaw(26, 2, 44, "south_up", "shinobi:entry", "shinobi:entry", "minecraft:empty",
+                  final_state="minecraft:water")
     sb.add_jigsaw(26, 2, 0, "north_up", "shinobi:out", "shinobi:entry", "shinobi:valley_of_the_end_addons")
 
     sb.save("valley_lower_river.nbt")

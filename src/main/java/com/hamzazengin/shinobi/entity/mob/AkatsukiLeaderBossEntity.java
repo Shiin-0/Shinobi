@@ -91,6 +91,10 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
     @Nullable
     private Vec3 chibakuCenter = null;
     private final java.util.Map<java.util.UUID, Float> damageByPlayer = new java.util.HashMap<>();
+    private double lastCheckX = 0.0D;
+    private double lastCheckZ = 0.0D;
+    private int stuckTicks = 0;
+    private int stuckRecoveryCooldown = 0;
 
     public AkatsukiLeaderBossEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(
@@ -360,6 +364,41 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
         }
 
         tickAttacks(level);
+        if (this.chibakuChannelTicks <= 0) {
+            tickStuckRecovery();
+        }
+    }
+
+    private void tickStuckRecovery() {
+        if (this.stuckRecoveryCooldown > 0) {
+            this.stuckRecoveryCooldown--;
+        }
+        LivingEntity target = this.getTarget();
+        if (target == null || !target.isAlive() || this.distanceToSqr(target) < 6.25D) {
+            this.stuckTicks = 0;
+            this.lastCheckX = this.getX();
+            this.lastCheckZ = this.getZ();
+            return;
+        }
+        this.stuckTicks++;
+        if (this.stuckTicks < AkatsukiLeaderBossRules.STUCK_CHECK_TICKS) {
+            return;
+        }
+        double dx = this.getX() - this.lastCheckX;
+        double dz = this.getZ() - this.lastCheckZ;
+        double distSq = dx * dx + dz * dz;
+        if (AkatsukiLeaderBossRules.shouldTriggerStuckRecovery(this.stuckTicks, distSq, this.stuckRecoveryCooldown, true)) {
+            Vec3 toward = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
+            if (toward.lengthSqr() > 1.0E-4D) {
+                Vec3 dir = toward.normalize();
+                this.setDeltaMovement(dir.x * 0.48D, 0.40D, dir.z * 0.48D);
+                this.needsSync = true;
+            }
+            this.stuckRecoveryCooldown = AkatsukiLeaderBossRules.STUCK_RECOVERY_COOLDOWN_TICKS;
+        }
+        this.stuckTicks = 0;
+        this.lastCheckX = this.getX();
+        this.lastCheckZ = this.getZ();
     }
 
     private void updateBossBarPlayers(ServerLevel level) {

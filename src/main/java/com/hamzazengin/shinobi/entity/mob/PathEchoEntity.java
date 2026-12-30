@@ -40,6 +40,10 @@ public class PathEchoEntity extends PathfinderMob implements ChakraWaterWalker {
     private UUID ownerBossUuid = null;
     private int lifeTicks = 0;
     private static final int MAX_LIFE_TICKS = 900; // 45s safety cap
+    private double lastCheckX = 0.0D;
+    private double lastCheckZ = 0.0D;
+    private int stuckTicks = 0;
+    private int stuckRecoveryCooldown = 0;
 
     public PathEchoEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(type, level);
@@ -118,9 +122,44 @@ public class PathEchoEntity extends PathfinderMob implements ChakraWaterWalker {
                 Entity owner = serverLevel.getEntity(this.ownerBossUuid);
                 if (!(owner instanceof AkatsukiLeaderBossEntity boss) || !boss.isAlive()) {
                     this.discard();
+                    return;
                 }
             }
+            tickStuckRecovery();
         }
+    }
+
+    private void tickStuckRecovery() {
+        if (this.stuckRecoveryCooldown > 0) {
+            this.stuckRecoveryCooldown--;
+        }
+        var target = this.getTarget();
+        if (target == null || !target.isAlive() || this.distanceToSqr(target) < 6.25D) {
+            this.stuckTicks = 0;
+            this.lastCheckX = this.getX();
+            this.lastCheckZ = this.getZ();
+            return;
+        }
+        this.stuckTicks++;
+        if (this.stuckTicks < AkatsukiLeaderBossRules.STUCK_CHECK_TICKS) {
+            return;
+        }
+        double dx = this.getX() - this.lastCheckX;
+        double dz = this.getZ() - this.lastCheckZ;
+        double distSq = dx * dx + dz * dz;
+        if (AkatsukiLeaderBossRules.shouldTriggerStuckRecovery(this.stuckTicks, distSq, this.stuckRecoveryCooldown, true)) {
+            double tx = target.getX() - this.getX();
+            double tz = target.getZ() - this.getZ();
+            double hLen = Math.sqrt(tx * tx + tz * tz);
+            if (hLen > 1.0E-4D) {
+                this.setDeltaMovement(tx / hLen * 0.42D, 0.36D, tz / hLen * 0.42D);
+                this.needsSync = true;
+            }
+            this.stuckRecoveryCooldown = AkatsukiLeaderBossRules.STUCK_RECOVERY_COOLDOWN_TICKS;
+        }
+        this.stuckTicks = 0;
+        this.lastCheckX = this.getX();
+        this.lastCheckZ = this.getZ();
     }
 
     @Override
