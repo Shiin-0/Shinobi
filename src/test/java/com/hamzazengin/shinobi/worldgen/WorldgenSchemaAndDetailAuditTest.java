@@ -298,16 +298,19 @@ public class WorldgenSchemaAndDetailAuditTest {
                     v + " start piece must embed both " + v + "_ninja and " + v + "_villager");
         }
 
-        // 5. Two cross-excluded structure_sets (villages + landmarks) preventing overlap and excluding vanilla villages
+        // 5. Three structure_sets (cross-excluded villages + landmarks, plus Stronghold-parity concentric_rings Valley of the End)
         Path setDir = DATA_DIR.resolve("shinobi/worldgen/structure_set");
         try (Stream<Path> walk = Files.walk(setDir)) {
             List<Path> sets = walk.filter(Files::isRegularFile).filter(p -> p.toString().endsWith(".json")).sorted().toList();
-            Assertions.assertEquals(2, sets.size(), "Expected 2 structure_sets (shinobi_villages.json + shinobi_landmarks.json)");
+            Assertions.assertEquals(3, sets.size(),
+                    "Expected 3 structure_sets (shinobi_villages.json + shinobi_landmarks.json + valley_of_the_end.json)");
 
             Path villagesPath = setDir.resolve("shinobi_villages.json");
             Path landmarksPath = setDir.resolve("shinobi_landmarks.json");
+            Path valleyPath = setDir.resolve("valley_of_the_end.json");
             Assertions.assertTrue(Files.isRegularFile(villagesPath), "Expected shinobi_villages.json");
             Assertions.assertTrue(Files.isRegularFile(landmarksPath), "Expected shinobi_landmarks.json");
+            Assertions.assertTrue(Files.isRegularFile(valleyPath), "Expected valley_of_the_end.json");
             Assertions.assertFalse(Files.exists(setDir.resolve("shinobi_structures.json")),
                     "Legacy unified shinobi_structures.json must be deleted");
 
@@ -324,8 +327,10 @@ public class WorldgenSchemaAndDetailAuditTest {
             }
             JsonObject villagePlacement = villagesRoot.getAsJsonObject("placement");
             Assertions.assertEquals("minecraft:random_spread", villagePlacement.get("type").getAsString());
-            Assertions.assertTrue(villagePlacement.get("spacing").getAsInt() >= 36, "Village spacing must be >= 36 chunks");
-            Assertions.assertTrue(villagePlacement.get("separation").getAsInt() >= 18, "Village separation must be >= 18 chunks");
+            int vSpacing = villagePlacement.get("spacing").getAsInt();
+            int vSep = villagePlacement.get("separation").getAsInt();
+            Assertions.assertTrue(vSpacing >= 36 && vSep >= 14 && vSep < vSpacing && vSep >= vSpacing * 0.35,
+                    "Village spacing/separation out of balanced bounds: " + vSpacing + "/" + vSep);
             Assertions.assertTrue(villagePlacement.has("exclusion_zone") && villagePlacement.get("exclusion_zone").isJsonObject(),
                     "shinobi_villages.json placement must specify exclusion_zone");
             JsonObject villageExclusion = villagePlacement.getAsJsonObject("exclusion_zone");
@@ -336,19 +341,23 @@ public class WorldgenSchemaAndDetailAuditTest {
 
             JsonObject landmarksRoot = JsonParser.parseString(Files.readString(landmarksPath)).getAsJsonObject();
             JsonArray landmarkStructs = landmarksRoot.getAsJsonArray("structures");
-            Assertions.assertEquals(5, landmarkStructs.size(), "shinobi_landmarks.json must contain all 5 landmarks");
+            Assertions.assertEquals(4, landmarkStructs.size(), "shinobi_landmarks.json must contain the 4 non-Valley landmarks");
             java.util.Set<String> presentLandmarks = new java.util.HashSet<>();
             for (JsonElement elem : landmarkStructs) {
                 presentLandmarks.add(elem.getAsJsonObject().get("structure").getAsString());
             }
-            for (String name : List.of("valley_of_the_end", "chunin_arena", "myobokuzan_shrine", "uchiha_shrine", "akatsuki_hideout")) {
+            for (String name : List.of("chunin_arena", "myobokuzan_shrine", "uchiha_shrine", "akatsuki_hideout")) {
                 Assertions.assertTrue(presentLandmarks.contains("shinobi:" + name),
                         "shinobi_landmarks.json missing shinobi:" + name);
             }
+            Assertions.assertFalse(presentLandmarks.contains("shinobi:valley_of_the_end"),
+                    "valley_of_the_end must live in its own concentric_rings structure_set");
             JsonObject landmarkPlacement = landmarksRoot.getAsJsonObject("placement");
             Assertions.assertEquals("minecraft:random_spread", landmarkPlacement.get("type").getAsString());
-            Assertions.assertTrue(landmarkPlacement.get("spacing").getAsInt() >= 36, "Landmark spacing must be >= 36 chunks");
-            Assertions.assertTrue(landmarkPlacement.get("separation").getAsInt() >= 18, "Landmark separation must be >= 18 chunks");
+            int lSpacing = landmarkPlacement.get("spacing").getAsInt();
+            int lSep = landmarkPlacement.get("separation").getAsInt();
+            Assertions.assertTrue(lSpacing >= 36 && lSep >= 14 && lSep < lSpacing && lSep >= lSpacing * 0.35,
+                    "Landmark spacing/separation out of balanced bounds: " + lSpacing + "/" + lSep);
             Assertions.assertTrue(landmarkPlacement.has("exclusion_zone") && landmarkPlacement.get("exclusion_zone").isJsonObject(),
                     "shinobi_landmarks.json placement must specify exclusion_zone");
             JsonObject landmarkExclusion = landmarkPlacement.getAsJsonObject("exclusion_zone");
@@ -356,6 +365,25 @@ public class WorldgenSchemaAndDetailAuditTest {
                     "shinobi_landmarks exclusion_zone.other_set must target shinobi:shinobi_villages");
             Assertions.assertTrue(landmarkExclusion.get("chunk_count").getAsInt() >= 12,
                     "shinobi_landmarks exclusion_zone.chunk_count must be >= 12");
+
+            JsonObject valleyRoot = JsonParser.parseString(Files.readString(valleyPath)).getAsJsonObject();
+            JsonArray valleyStructs = valleyRoot.getAsJsonArray("structures");
+            Assertions.assertEquals(1, valleyStructs.size(), "valley_of_the_end.json must contain exactly 1 structure");
+            Assertions.assertEquals("shinobi:valley_of_the_end",
+                    valleyStructs.get(0).getAsJsonObject().get("structure").getAsString());
+            JsonObject valleyPlacement = valleyRoot.getAsJsonObject("placement");
+            Assertions.assertEquals("minecraft:concentric_rings", valleyPlacement.get("type").getAsString());
+            Assertions.assertEquals(32, valleyPlacement.get("distance").getAsInt());
+            Assertions.assertEquals(3, valleyPlacement.get("spread").getAsInt());
+            Assertions.assertEquals(128, valleyPlacement.get("count").getAsInt());
+            Assertions.assertEquals("#shinobi:has_structure/valley_of_the_end",
+                    valleyPlacement.get("preferred_biomes").getAsString());
+
+            java.util.Set<Integer> salts = new java.util.HashSet<>();
+            salts.add(villagePlacement.get("salt").getAsInt());
+            salts.add(landmarkPlacement.get("salt").getAsInt());
+            salts.add(valleyPlacement.get("salt").getAsInt());
+            Assertions.assertEquals(3, salts.size(), "All 3 structure_set salts must be unique");
         }
 
         // 6. 3rd revision audits: zero glass_pane blocks in any .nbt, no fountain/plaza in village_addons, and no y>=2 water in fountains

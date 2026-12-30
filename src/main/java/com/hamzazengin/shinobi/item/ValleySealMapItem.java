@@ -33,7 +33,7 @@ import java.util.function.Consumer;
  */
 public class ValleySealMapItem extends Item {
 
-    public static final int SEARCH_RADIUS_CHUNKS = 100;
+    public static final int SEARCH_RADIUS_CHUNKS = 200;
     public static final int USE_COOLDOWN_TICKS = 40;
     public static final TagKey<Structure> VALLEY_STRUCTURE_TAG = TagKey.create(
             Registries.STRUCTURE,

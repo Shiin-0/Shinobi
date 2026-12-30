@@ -1,10 +1,6 @@
 {
   "structures": [
     {
-      "structure": "shinobi:valley_of_the_end",
-      "weight": 5
-    },
-    {
       "structure": "shinobi:chunin_arena",
       "weight": 4
     },
@@ -24,8 +20,8 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 21478399,
-    "spacing": 36,
-    "separation": 18,
+    "spacing": 52,
+    "separation": 22,
     "exclusion_zone": {
       "other_set": "shinobi:shinobi_villages",
       "chunk_count": 12
