@@ -53,11 +53,6 @@ class V15VisualAndEntityRegressionTest {
         // Verify face region (8..16, 8..16) in HumanoidModel UV space is opaque skin/hair/eyes, not empty
         assertTrue(((boss.getRGB(11, 12) >>> 24) & 0xFF) > 200, "Boss face center UV (11,12) must be opaque");
 
-        BufferedImage echo = readPng(ASSETS.resolve("textures/entity/path_echo.png"));
-        assertEquals(64, echo.getWidth());
-        assertEquals(64, echo.getHeight());
-        assertTrue(((echo.getRGB(11, 12) >>> 24) & 0xFF) > 200, "PathEcho face center UV (11,12) must be opaque");
-
         BufferedImage chibaku = readPng(ASSETS.resolve("textures/entity/chibaku_core.png"));
         assertEquals(256, chibaku.getWidth());
         assertEquals(256, chibaku.getHeight());
@@ -104,9 +99,5 @@ class V15VisualAndEntityRegressionTest {
         String setNameBlock = bossSrc.substring(setNameIdx, Math.min(bossSrc.length(), setNameIdx + 180));
         assertFalse(setNameBlock.contains("ChatFormatting.DARK_PURPLE") || setNameBlock.contains("ChatFormatting.DARK_RED"),
                 "Boss bar title must not revert to low-contrast DARK_PURPLE or DARK_RED");
-
-        String echoSrc = Files.readString(JAVA_SRC.resolve("entity/mob/PathEchoEntity.java"));
-        assertTrue(echoSrc.contains("ShinobiWaterWalkHelper.tickWaterWalk(this)"),
-                "PathEchoEntity must tick water walk helper so echoes walk cleanly on water");
     }
 }

@@ -29,11 +29,11 @@ public final class ChibakuTenseiRules {
     public static final double PLAYER_MAX_PULL_RADIUS = 17.0D;
 
     public static final float PLAYER_PULSE_DAMAGE = 8.0F;
-    public static final float PLAYER_SLAM_DAMAGE = 38.0F;
-    public static final float PLAYER_TOTAL_BASE_DAMAGE = 62.0F; // 3 * 8.0 + 38.0
+    public static final float PLAYER_SLAM_DAMAGE = 54.0F;
+    public static final float PLAYER_TOTAL_BASE_DAMAGE = 78.0F; // 3 * 8.0 + 54.0
 
-    public static final int MAX_BROKEN_BLOCKS_BUDGET = 28;
-    public static final float MAX_BREAKABLE_HARDNESS = 3.0F;
+    public static final int MAX_BROKEN_BLOCKS_BUDGET = 180;
+    public static final float MAX_BREAKABLE_HARDNESS = 5.0F;
 
     private ChibakuTenseiRules() {
     }

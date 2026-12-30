@@ -1,7 +1,6 @@
 package com.hamzazengin.shinobi.entity;
 
 import com.hamzazengin.shinobi.entity.mob.AkatsukiLeaderBossEntity;
-import com.hamzazengin.shinobi.entity.mob.PathEchoEntity;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.entity.item.PaperBombEntity;
@@ -165,10 +164,6 @@ public class ShinobiEntities {
             register("akatsuki_leader_boss", AkatsukiLeaderBossEntity::new, MobCategory.MONSTER,
                     b -> b.sized(0.75F, 2.1F).clientTrackingRange(16).fireImmune());
 
-    public static final DeferredHolder<EntityType<?>, EntityType<PathEchoEntity>> PATH_ECHO =
-            register("path_echo", PathEchoEntity::new, MobCategory.MONSTER,
-                    b -> b.sized(0.65F, 1.9F).clientTrackingRange(12));
-
     public static final DeferredHolder<EntityType<?>, EntityType<ChakraWolfEntity>> CHAKRA_WOLF =
             register("chakra_wolf", ChakraWolfEntity::new, MobCategory.MONSTER,
                     b -> b.sized(0.9F, 1.05F).clientTrackingRange(10));
@@ -249,7 +244,6 @@ public class ShinobiEntities {
         event.put(SAGE_TRIAL_BOSS.get(), SageTrialBossEntity.createAttributes().build());
         event.put(UCHIHA_BOSS.get(), UchihaGuardianBossEntity.createAttributes().build());
         event.put(AKATSUKI_LEADER_BOSS.get(), AkatsukiLeaderBossEntity.createAttributes().build());
-        event.put(PATH_ECHO.get(), PathEchoEntity.createAttributes().build());
         event.put(CHAKRA_WOLF.get(), ChakraWolfEntity.createAttributes().build());
 
         event.put(VILLAGE_NINJA.get(), VillageNinjaEntity.createAttributes().build());

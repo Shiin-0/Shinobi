@@ -316,7 +316,6 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
         }
 
         if (nextPhase == 3) {
-            PathEchoEntity.discardEchoesForBoss(this.getUUID());
             this.chibakuCooldown = 60;
         }
 
@@ -432,7 +431,6 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
 
         this.emptyArenaTicks++;
         if (AkatsukiLeaderBossRules.isEmptyArenaExpired(this.emptyArenaTicks)) {
-            PathEchoEntity.discardEchoesForBoss(this.getUUID());
             this.bossEvent.removeAllPlayers();
             ValleyArenaManager.completeArenaEncounter(level, this.arenaAltarPos, false);
             this.discard();
@@ -485,17 +483,10 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             return;
         }
 
-        // Start Phase 3 Chibaku
+        // Start Phase 3 Chibaku Tensei
         if (phase >= 3 && this.chibakuCooldown <= 0) {
             startChibaku(level);
             return;
-        }
-
-        // Phase 2 Path Echo summons
-        if (phase == 2 && this.echoCooldown <= 0
-                && AkatsukiLeaderBossRules.canSpawnMoreEchoes(PathEchoEntity.countEchoesForBoss(this.getUUID()))) {
-            spawnPathEcho(level, target);
-            this.echoCooldown = 260;
         }
 
         double dist = this.distanceTo(target);
@@ -562,12 +553,11 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
     private void executeShinraPush(ServerLevel level) {
         AABB box = this.getBoundingBox().inflate(AkatsukiLeaderBossRules.SHINRA_RADIUS);
         for (Player player : level.getEntitiesOfClass(Player.class, box, p -> p.isAlive() && !p.isSpectator())) {
-            Vec3 delta = player.position().subtract(this.position());
-            Vec3 horiz = new Vec3(delta.x, 0.0D, delta.z);
-            Vec3 dir = horiz.lengthSqr() > 1.0E-4D ? horiz.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
-            player.push(dir.x * 1.45D, 0.48D, dir.z * 1.45D);
-            player.needsSync = true;
             player.hurtServer(level, this.damageSources().mobAttack(this), AkatsukiLeaderBossRules.SHINRA_DAMAGE);
+            Vec3 push = com.hamzazengin.shinobi.abilities.jutsus.ShinraAbility.computePushVelocity(
+                    this.position(), player.position(), this.getLookAngle());
+            player.setDeltaMovement(push);
+            player.needsSync = true;
         }
         spawnVisualEffect(level, JutsuVisualEffectEntity.TYPE_SHINRA_SMOOTH_WAVE,
                 this.position(), com.hamzazengin.shinobi.abilities.jutsus.ShinraAbility.VISUAL_LIFE_TICKS);
@@ -585,29 +575,13 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
         pullFx.setOriginPos((float) this.getX(), (float) (this.getY() + 1.1D), (float) this.getZ());
         level.addFreshEntity(pullFx);
 
-        Vec3 toBoss = this.position().subtract(target.position());
-        if (toBoss.lengthSqr() > 1.0E-4D) {
-            Vec3 pull = toBoss.normalize().scale(1.65D);
-            target.push(pull.x, 0.35D, pull.z);
-            target.needsSync = true;
-        }
-        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 0));
         if (target.distanceTo(this) <= 10.0D) {
             target.hurtServer(level, this.damageSources().mobAttack(this), AkatsukiLeaderBossRules.BANSHO_FOLLOWUP_DAMAGE);
         }
-    }
-
-    private void spawnPathEcho(ServerLevel level, LivingEntity target) {
-        PathEchoEntity echo = ShinobiEntities.PATH_ECHO.get().create(level, EntitySpawnReason.EVENT);
-        if (echo == null) {
-            return;
-        }
-        double angle = this.random.nextDouble() * Math.PI * 2.0D;
-        echo.setPos(this.getX() + Math.cos(angle) * 3.5D, this.getY() + 0.2D, this.getZ() + Math.sin(angle) * 3.5D);
-        echo.setOwnerBossUuid(this.getUUID());
-        echo.setTarget(target);
-        level.addFreshEntity(echo);
-        level.sendParticles(ParticleTypes.SOUL, echo.getX(), echo.getY() + 1.0D, echo.getZ(), 16, 0.4D, 0.6D, 0.4D, 0.02D);
+        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1));
+        target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0));
+        com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility.startGuidedPull(
+                level, this, target, com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility.GUIDED_PULL_TICKS);
     }
 
     private void spawnVisualEffect(ServerLevel level, int visualType, Vec3 pos, int maxLife) {
@@ -645,7 +619,6 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
 
     @Override
     public void die(DamageSource source) {
-        PathEchoEntity.discardEchoesForBoss(this.getUUID());
         this.bossEvent.removeAllPlayers();
         if (this.level() instanceof ServerLevel serverLevel) {
             if (this.arenaAltarPos != null) {
@@ -711,7 +684,6 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
     @Override
     public void remove(RemovalReason reason) {
         this.bossEvent.removeAllPlayers();
-        PathEchoEntity.discardEchoesForBoss(this.getUUID());
         this.damageByPlayer.clear();
         super.remove(reason);
     }

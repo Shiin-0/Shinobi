@@ -49,7 +49,7 @@ public class ShinraTenseiAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public List<Identifier> getPrerequisites() {
-        return List.of(RinneganAbility.RINNEGAN_ID);
+        return List.of(ShinraAbility.SHINRA_ID, BanshoTeninAbility.BANSHO_TENIN_ID);
     }
 
     @Override

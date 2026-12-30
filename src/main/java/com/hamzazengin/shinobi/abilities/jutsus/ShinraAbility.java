@@ -21,9 +21,8 @@ import java.util.List;
 
 /**
  * Shinra (Non-destructive Tactical Repulsion & Projectile Deflection).
- * Unlocked natively for Uchiha ANBU+ shinobi or for any ANBU+ player who defeats
- * {@code AkatsukiLeaderBossEntity}. Zero block griefing. Triggers 5s (100t) shared
- * lockout on {@code bansho_tenin}.
+ * Unlocked after awakening Rinnegan at KAGE rank (or via boss defeat unlock).
+ * Zero block griefing. Applies velocity AFTER damage so hurt() never overwrites knockback.
  */
 public class ShinraAbility extends Ability implements Ability.Cooldown {
 
@@ -36,6 +35,8 @@ public class ShinraAbility extends Ability implements Ability.Cooldown {
     public static final float BASE_DAMAGE = 10.0F;
     public static final double BASE_RADIUS = 7.5D;
     public static final double MAX_RADIUS = 9.5D;
+    public static final double PUSH_HORIZONTAL_SPEED = 1.55D;
+    public static final double PUSH_VERTICAL_SPEED = 0.50D;
     public static final int VISUAL_LIFE_TICKS = 14;
 
     @Override
@@ -45,12 +46,17 @@ public class ShinraAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public NinjaRank getDefaultRequiredRank() {
-        return NinjaRank.ANBU;
+        return NinjaRank.KAGE;
     }
 
     @Override
     public String getRequiredClanPath() {
         return "uchiha";
+    }
+
+    @Override
+    public List<Identifier> getPrerequisites() {
+        return List.of(RinneganAbility.RINNEGAN_ID);
     }
 
     @Override
@@ -75,6 +81,22 @@ public class ShinraAbility extends Ability implements Ability.Cooldown {
 
     public static double computeRadius(int mastery) {
         return BASE_RADIUS + (MAX_RADIUS - BASE_RADIUS) * Ability.getMasteryProgress(mastery);
+    }
+
+    /**
+     * Applies outward radial velocity with upward lift to break ground friction.
+     */
+    public static Vec3 computePushVelocity(Vec3 sourcePos, Vec3 targetPos, Vec3 fallbackLook) {
+        Vec3 away = targetPos.subtract(sourcePos);
+        Vec3 h = new Vec3(away.x, 0.0D, away.z);
+        Vec3 dir;
+        if (h.lengthSqr() > 1.0E-4D) {
+            dir = h.normalize();
+        } else {
+            Vec3 lf = new Vec3(fallbackLook.x, 0.0D, fallbackLook.z);
+            dir = lf.lengthSqr() > 1.0E-4D ? lf.normalize() : new Vec3(1.0D, 0.0D, 0.0D);
+        }
+        return new Vec3(dir.x * PUSH_HORIZONTAL_SPEED, PUSH_VERTICAL_SPEED, dir.z * PUSH_HORIZONTAL_SPEED);
     }
 
     @Override
@@ -115,16 +137,14 @@ public class ShinraAbility extends Ability implements Ability.Cooldown {
             proj.needsSync = true;
         }
 
-        // Push back and damage non-ally enemies (zero block damage)
+        // Damage FIRST, then apply outward radial push + upward lift so hurt() never overwrites velocity
         List<LivingEntity> targets = serverLevel.getEntitiesOfClass(LivingEntity.class, area,
                 e -> e.isAlive() && e != player && !ShadowCloneEntity.areAllies(player, e));
         for (LivingEntity target : targets) {
-            Vec3 away = target.position().subtract(player.position());
-            Vec3 h = new Vec3(away.x, 0.0D, away.z);
-            Vec3 dir = h.lengthSqr() > 1.0E-4D ? h.normalize() : player.getLookAngle().multiply(1.0D, 0.0D, 1.0D).normalize();
             target.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player),
                     JutsuCombatHelper.scalePvpDamage(damage, target));
-            target.setDeltaMovement(dir.x * 1.35D, 0.38D, dir.z * 1.35D);
+            Vec3 pushVel = computePushVelocity(player.position(), target.position(), player.getLookAngle());
+            target.setDeltaMovement(pushVel);
             target.needsSync = true;
         }
 

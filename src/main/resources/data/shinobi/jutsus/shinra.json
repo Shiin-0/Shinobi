@@ -3,5 +3,5 @@
   "stamina_cost": 5.0,
   "cooldown_ticks": 140,
   "base_damage": 10.0,
-  "requiredRank": "ANBU"
+  "requiredRank": "KAGE"
 }

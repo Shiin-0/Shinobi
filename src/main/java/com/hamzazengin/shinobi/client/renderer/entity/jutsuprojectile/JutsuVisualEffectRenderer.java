@@ -495,77 +495,86 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                         float bg = state.biomeG;
                         float bb = state.biomeB;
 
-                        // Ground meteor slam telegraph & shockwave ring at base beneath apex
-                        if (state.progress >= 0.72F) {
-                            float slamT = Mth.clamp((state.progress - 0.72F) / 0.28F, 0.0F, 1.0F);
+                        // Subtle dark ground impact ring during Stage 3 meteor slam
+                        if (state.progress >= 0.78F) {
+                            float slamT = Mth.clamp((state.progress - 0.78F) / 0.22F, 0.0F, 1.0F);
                             poseStack.pushPose();
                             poseStack.translate(0.0D, -com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.CORE_RISE_HEIGHT + 0.12D, 0.0D);
-                            float ringR = state.progress < 0.90F ? 5.5F * (1.0F - slamT * 0.35F) : 3.5F + slamT * 10.5F;
+                            float ringR = state.progress < 0.90F ? 5.2F * (1.0F - slamT * 0.35F) : 3.5F + slamT * 11.0F;
                             submitNodeCollector.submitCustomGeometry(poseStack,
                                     RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
                                             com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
-                                                    pose, vc, ringR, 0.18F, 36, 8, fullBright,
-                                                    0.62F, 0.24F, 0.78F, 0.65F * fade));
+                                                    pose, vc, ringR, 0.12F, 36, 8, fullBright,
+                                                    br * 0.65F, bg * 0.62F, bb * 0.60F, 0.55F * fade));
                             poseStack.popPose();
                         }
 
                         poseStack.pushPose();
                         poseStack.translate(0.0D, yOff, 0.0D);
                         poseStack.rotateDegrees(Axis.YP, spin * 57.2958F);
-                        // 1. Growing smooth planetary sphere (pure dark core in Stage 1 -> biome-tinted cracked basalt in Stage 2-3)
-                        float coreMix = Mth.clamp((state.progress - 0.18F) / 0.50F, 0.0F, 1.0F);
-                        float cr = Mth.lerp(coreMix, 0.05F, br * 0.78F + 0.08F);
-                        float cg = Mth.lerp(coreMix, 0.04F, bg * 0.75F + 0.06F);
-                        float cb = Mth.lerp(coreMix, 0.09F, bb * 0.78F + 0.10F);
+
+                        // 1. Compact dense pure-black gravity singularity + thin dark rim
                         submitNodeCollector.submitCustomGeometry(poseStack,
                                 RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) -> {
+                                    float coreR = Math.min(0.82F, 0.45F + state.progress * 0.38F);
                                     com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                            pose, vc, radius, 20, 14, fullBright, cr, cg, cb, 0.98F * fade);
-                                    // Subtle indigo-crimson outer gravity aura
+                                            pose, vc, coreR, 18, 12, fullBright, 0.03F, 0.02F, 0.04F, 0.98F * fade);
                                     com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                            pose, vc, radius * 1.10F, 16, 12, fullBright,
-                                            0.38F, 0.14F, 0.52F, 0.26F * fade);
+                                            pose, vc, coreR * 1.14F, 14, 10, fullBright, 0.14F, 0.08F, 0.18F, 0.24F * fade);
                                 });
 
-                        // 2. Three tilted smooth orbital torus rings
-                        for (int rIdx = 0; rIdx < 3; rIdx++) {
-                            poseStack.pushPose();
-                            poseStack.rotateDegrees(Axis.XP, 28.0F + rIdx * 48.0F);
-                            poseStack.rotateDegrees(Axis.ZP, state.age * (rIdx == 1 ? -1.8F : 1.4F));
-                            float ringRadius = radius * (1.28F + rIdx * 0.18F);
-                            submitNodeCollector.submitCustomGeometry(poseStack,
-                                    RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
-                                            com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
-                                                    pose, vc, ringRadius, 0.09F, 32, 8, fullBright,
-                                                    0.56F, 0.22F, 0.78F, 0.52F * fade));
-                            poseStack.popPose();
+                        // 2. Layered rock/terrain meteor shell built from 24 accreting biome-colored chunks
+                        float shellGrow = Mth.clamp((state.progress - 0.12F) / 0.55F, 0.0F, 1.0F);
+                        if (shellGrow > 0.01F) {
+                            for (int k = 0; k < 24; k++) {
+                                float phi = (float) Math.acos(1.0D - 2.0D * ((k + 0.5D) / 24.0D));
+                                float theta = (float) (Math.PI * (1.0D + Math.sqrt(5.0D)) * k);
+                                float dist;
+                                if (state.progress < 0.88F) {
+                                    dist = radius * (0.68F + (k % 3) * 0.11F) * (0.35F + 0.65F * shellGrow);
+                                } else {
+                                    float blast = (state.progress - 0.88F) / 0.12F;
+                                    dist = radius * 0.82F + blast * 12.5F;
+                                }
+                                float sx = Mth.sin(phi) * Mth.cos(theta) * dist;
+                                float sy = Mth.cos(phi) * dist;
+                                float sz = Mth.sin(phi) * Mth.sin(theta) * dist;
+                                float shade = 0.72F + (k % 4) * 0.10F;
+                                float rockR = (0.48F + (k % 3) * 0.18F) * (0.45F + 0.55F * shellGrow);
+                                poseStack.pushPose();
+                                poseStack.translate(sx, sy, sz);
+                                poseStack.rotateDegrees(Axis.XP, (k * 37.0F) + spin * 28.0F);
+                                poseStack.rotateDegrees(Axis.YP, (k * 53.0F) - spin * 22.0F);
+                                submitNodeCollector.submitCustomGeometry(poseStack,
+                                        RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                                com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                                        pose, vc, rockR, 10, 7, fullBright,
+                                                        br * shade, bg * shade, bb * shade, 0.96F * fade));
+                                poseStack.popPose();
+                            }
                         }
 
-                        // 3. 20 spiraling biome debris chunks pulled inward (explode outward on Stage 3 shatter)
-                        for (int d = 0; d < 20; d++) {
-                            float phaseOffset = d / 20.0F;
-                            float cycle = (state.progress * 1.8F + phaseOffset) % 1.0F;
-                            float angle = spin * 2.4F + d * 1.15F;
-                            float dist;
-                            float dy;
-                            if (state.progress < 0.88F) {
-                                dist = radius * 1.1F + (1.0F - cycle) * 7.5F;
-                                dy = -(1.0F - cycle) * 9.5F;
-                            } else {
-                                float blast = (state.progress - 0.88F) / 0.12F;
-                                dist = radius + blast * 11.5F;
-                                dy = (d % 3 - 1) * blast * 3.5F;
+                        // 3. 18 spiraling debris rocks streaming up from the terrain into the meteor
+                        if (state.progress < 0.88F) {
+                            for (int d = 0; d < 18; d++) {
+                                float phaseOffset = d / 18.0F;
+                                float cycle = (state.progress * 2.1F + phaseOffset) % 1.0F;
+                                float angle = spin * 2.6F + d * 1.22F;
+                                float dist = radius * 0.95F + (1.0F - cycle) * 8.2F;
+                                float dy = -(1.0F - cycle) * 10.5F;
+                                float dx = Mth.cos(angle) * dist;
+                                float dz = Mth.sin(angle) * dist;
+                                float chunkR = 0.24F + (d % 3) * 0.10F;
+                                float shade = 0.68F + (d % 3) * 0.14F;
+                                poseStack.pushPose();
+                                poseStack.translate(dx, dy, dz);
+                                submitNodeCollector.submitCustomGeometry(poseStack,
+                                        RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                                com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                                        pose, vc, chunkR, 8, 6, fullBright,
+                                                        br * shade, bg * shade, bb * shade, 0.94F * fade));
+                                poseStack.popPose();
                             }
-                            float dx = Mth.cos(angle) * dist;
-                            float dz = Mth.sin(angle) * dist;
-                            float chunkR = 0.22F + (d % 3) * 0.09F;
-                            poseStack.pushPose();
-                            poseStack.translate(dx, dy, dz);
-                            submitNodeCollector.submitCustomGeometry(poseStack,
-                                    RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
-                                            com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                                    pose, vc, chunkR, 8, 6, fullBright, br, bg, bb, 0.92F * fade));
-                            poseStack.popPose();
                         }
                         poseStack.popPose();
                     }

@@ -36,9 +36,6 @@ public final class AkatsukiLeaderBossRules {
     public static final int CHIBAKU_STAGGER_TICKS = 40;
     public static final int CHIBAKU_COOLDOWN_TICKS = 360;
 
-    public static final int MAX_ACTIVE_PATH_ECHOES = 2;
-    public static final double PATH_ECHO_MAX_HEALTH = 90.0D;
-
     public static final double LEASH_RADIUS = 52.0D;
     public static final double DESPAWN_PLAYER_RADIUS = 96.0D;
     public static final int EMPTY_ARENA_RESET_TICKS = 400;
@@ -123,10 +120,6 @@ public final class AkatsukiLeaderBossRules {
         double effectiveTotalDps = Math.max(1.0D, totalDps * hitCapRatio);
         double shieldTimeSeconds = (PHASE_SHIELD_TICKS * 2.0D) / 20.0D;
         return (hp / effectiveTotalDps) + shieldTimeSeconds;
-    }
-
-    public static boolean canSpawnMoreEchoes(int aliveEchoCount) {
-        return aliveEchoCount < MAX_ACTIVE_PATH_ECHOES;
     }
 
     public static final int STUCK_CHECK_TICKS = 18;

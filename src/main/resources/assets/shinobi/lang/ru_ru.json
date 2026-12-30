@@ -1324,7 +1324,6 @@
   "entity.shinobi.akatsuki_leader_boss.phase1": "Лидер Акацуки — Фаза I",
   "entity.shinobi.akatsuki_leader_boss.phase2": "Лидер Акацуки — Фаза II",
   "entity.shinobi.akatsuki_leader_boss.phase3": "Лидер Акацуки — Фаза III",
-  "entity.shinobi.path_echo": "Эхо Пути",
   "item.shinobi.akatsuki_leader_spawn_egg": "Яйцо призыва Лидера Акацуки",
   "shinobi.boss.akatsuki_leader.summoned": "Долина содрогается... Лидер Акацуки явился!",
   "shinobi.boss.akatsuki_leader.phase2_start": "[Фаза II] Гравитация усиливается — просыпаются Эха Пути!",
@@ -1351,6 +1350,6 @@
   "jutsu.deva.shared_lockout": "Резонанс Пути Дэва (%s с осталось).",
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "Тибаку Тэнсэй",
-  "shinobi.configuration.chibakuBreakBlocks": "Chibaku Разрушение Блоков",
+  "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tensei Разрушение Блоков",
   "shinobi.configuration.chibakuBreakBlocks.tooltip": "Разрешает игроку притягивать до 28 незащищённых мягких блоков. Босс никогда не ломает блоки."
 }

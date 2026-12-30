@@ -20,19 +20,23 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Bansho Ten'in (Universal Pull).
- * Pre-validates a living non-ally target along the caster's gaze (22m..28m) before
- * charging chakra or triggering cooldown. Pulls primary + up to 2 nearby secondary
- * enemies safely in front of the caster (zero block grief) and applies 5s (100t)
- * shared lockout on {@code shinra}.
+ * Uses a 10-tick server-guided pull session so targets smoothly and reliably travel
+ * to 2.2 blocks in front of the caster (shared helper usable by AkatsukiLeaderBossEntity).
+ * Requires Rinnegan at KAGE rank (or explicit boss-defeat unlock).
  */
+@EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
 
     public static final Identifier BANSHO_TENIN_ID =
@@ -46,7 +50,84 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
     public static final double MAX_RANGE = 28.0D;
     public static final double SECONDARY_RADIUS = 3.0D;
     public static final int MAX_SECONDARY_TARGETS = 2;
+    public static final int GUIDED_PULL_TICKS = 10;
     public static final int VISUAL_LIFE_TICKS = 18;
+
+    private static final List<GuidedPullSession> ACTIVE_PULLS = new ArrayList<>();
+
+    private static final class GuidedPullSession {
+        final ServerLevel level;
+        final UUID casterUuid;
+        final UUID victimUuid;
+        final Vec3 destinationOffsetDir;
+        int ticksRemaining;
+
+        GuidedPullSession(ServerLevel level, UUID casterUuid, UUID victimUuid, Vec3 dir, int ticks) {
+            this.level = level;
+            this.casterUuid = casterUuid;
+            this.victimUuid = victimUuid;
+            this.destinationOffsetDir = dir;
+            this.ticksRemaining = ticks;
+        }
+    }
+
+    /**
+     * Starts a guided multi-tick pull session toward 2.2 blocks in front of {@code caster}.
+     * Shared by player {@link BanshoTeninAbility} and {@code AkatsukiLeaderBossEntity}.
+     */
+    public static void startGuidedPull(ServerLevel level, LivingEntity caster, LivingEntity victim, int ticks) {
+        Vec3 lookFlat = new Vec3(caster.getLookAngle().x, 0.0D, caster.getLookAngle().z);
+        Vec3 dir = lookFlat.lengthSqr() > 1.0E-4D ? lookFlat.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+        ACTIVE_PULLS.removeIf(s -> s.victimUuid.equals(victim.getUUID()));
+        ACTIVE_PULLS.add(new GuidedPullSession(level, caster.getUUID(), victim.getUUID(), dir, Math.max(1, ticks)));
+    }
+
+    /**
+     * Pure deterministic step velocity guiding a victim toward {@code destination}.
+     */
+    public static Vec3 computeGuidedPullVelocity(Vec3 victimPos, Vec3 destination) {
+        Vec3 delta = destination.subtract(victimPos);
+        double horizDist = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
+        double speed = Math.min(1.45D, Math.max(0.35D, horizDist * 0.42D));
+        double vx = horizDist > 1.0E-4D ? (delta.x / horizDist) * speed : 0.0D;
+        double vz = horizDist > 1.0E-4D ? (delta.z / horizDist) * speed : 0.0D;
+        double vy = Math.max(0.10D, Math.min(0.42D, delta.y * 0.30D + 0.14D));
+        return new Vec3(vx, vy, vz);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (ACTIVE_PULLS.isEmpty()) {
+            return;
+        }
+        for (int i = ACTIVE_PULLS.size() - 1; i >= 0; i--) {
+            GuidedPullSession s = ACTIVE_PULLS.get(i);
+            var caster = s.level.getEntity(s.casterUuid);
+            var victim = s.level.getEntity(s.victimUuid);
+            if (!(caster instanceof LivingEntity c) || !c.isAlive()
+                    || !(victim instanceof LivingEntity v) || !v.isAlive()) {
+                ACTIVE_PULLS.remove(i);
+                continue;
+            }
+            Vec3 dest = resolveSafePullPos(s.level, c.position(), s.destinationOffsetDir);
+            double distSq = v.position().distanceToSqr(dest);
+            if (distSq <= 1.2D || s.ticksRemaining <= 1) {
+                v.setDeltaMovement(0.0D, 0.08D, 0.0D);
+                v.needsSync = true;
+                ACTIVE_PULLS.remove(i);
+                continue;
+            }
+            Vec3 vel = computeGuidedPullVelocity(v.position(), dest);
+            v.fallDistance = 0.0F;
+            v.setDeltaMovement(vel);
+            v.needsSync = true;
+            s.ticksRemaining--;
+        }
+    }
+
+    public static void clearActivePulls() {
+        ACTIVE_PULLS.clear();
+    }
 
     @Override
     public ActivationType activationType() {
@@ -55,12 +136,17 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
 
     @Override
     public NinjaRank getDefaultRequiredRank() {
-        return NinjaRank.ANBU;
+        return NinjaRank.KAGE;
     }
 
     @Override
     public String getRequiredClanPath() {
         return "uchiha";
+    }
+
+    @Override
+    public List<Identifier> getPrerequisites() {
+        return List.of(RinneganAbility.RINNEGAN_ID);
     }
 
     @Override
@@ -104,8 +190,7 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
                     if (len < 1.0E-4D) {
                         return false;
                     }
-                    double dot = to.normalize().dot(look);
-                    return dot >= 0.72D;
+                    return to.normalize().dot(look) >= 0.72D;
                 })
                 .min(Comparator.comparingDouble(e -> {
                     Vec3 to = e.getEyePosition().subtract(eye).normalize();
@@ -157,7 +242,6 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
 
         Vec3 lookFlat = new Vec3(player.getLookAngle().x, 0.0D, player.getLookAngle().z);
         Vec3 dir = lookFlat.lengthSqr() > 1.0E-4D ? lookFlat.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
-        Vec3 destination = resolveSafePullPos(serverLevel, player.position(), dir);
 
         serverLevel.playSound(null, player.blockPosition(), ShinobiSounds.AKATSUKI_LEADER_GRAVITY_PULL.get(),
                 SoundSource.PLAYERS, 1.25F, 1.05F);
@@ -170,15 +254,13 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
         fx.setOriginPos((float) originPos.x, (float) originPos.y, (float) originPos.z);
         serverLevel.addFreshEntity(fx);
 
+        // Apply damage + debuffs FIRST, then start 10-tick guided pull session so hurt() never overrides pull
         for (LivingEntity victim : victims) {
-            Vec3 pull = destination.subtract(victim.position());
-            Vec3 pullVel = new Vec3(pull.x * 0.34D, Math.max(0.24D, Math.min(0.65D, pull.y * 0.25D + 0.24D)), pull.z * 0.34D);
-            victim.setDeltaMovement(pullVel);
-            victim.needsSync = true;
             victim.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player),
                     JutsuCombatHelper.scalePvpDamage(damage, victim));
             victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1, false, true));
             victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0, false, true));
+            startGuidedPull(serverLevel, player, victim, GUIDED_PULL_TICKS);
         }
 
         DevaPathLockoutHelper.applySiblingLockout(ninjaData, this.getTranslationKey());

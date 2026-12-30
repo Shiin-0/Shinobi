@@ -41,14 +41,14 @@ class DevaPathPlayerJutsusTest {
         assertEquals(ShinraAbility.STAMINA_COST, shinraJson.get("stamina_cost").getAsFloat(), 0.001F);
         assertEquals(ShinraAbility.COOLDOWN_TICKS, shinraJson.get("cooldown_ticks").getAsInt());
         assertEquals(ShinraAbility.BASE_DAMAGE, shinraJson.get("base_damage").getAsFloat(), 0.001F);
-        assertEquals("ANBU", shinraJson.get("requiredRank").getAsString());
+        assertEquals("KAGE", shinraJson.get("requiredRank").getAsString());
 
         JsonObject banshoJson = JsonParser.parseString(Files.readString(JUTSU_DIR.resolve("bansho_tenin.json"))).getAsJsonObject();
         assertEquals(BanshoTeninAbility.CHAKRA_COST, banshoJson.get("chakra_cost").getAsFloat(), 0.001F);
         assertEquals(BanshoTeninAbility.STAMINA_COST, banshoJson.get("stamina_cost").getAsFloat(), 0.001F);
         assertEquals(BanshoTeninAbility.COOLDOWN_TICKS, banshoJson.get("cooldown_ticks").getAsInt());
         assertEquals(BanshoTeninAbility.BASE_DAMAGE, banshoJson.get("base_damage").getAsFloat(), 0.001F);
-        assertEquals("ANBU", banshoJson.get("requiredRank").getAsString());
+        assertEquals("KAGE", banshoJson.get("requiredRank").getAsString());
     }
 
     @Test
@@ -78,27 +78,49 @@ class DevaPathPlayerJutsusTest {
     }
 
     @Test
-    void unlockRulesAllowUchihaAnbuOrExplicitBossVictoryUnlock() {
+    void pushAndGuidedPullPhysicsProduceExpectedImpulseVectors() {
+        Vec3 push = ShinraAbility.computePushVelocity(
+                new Vec3(0.0D, 64.0D, 0.0D),
+                new Vec3(4.0D, 64.0D, 0.0D),
+                new Vec3(1.0D, 0.0D, 0.0D));
+        assertTrue(push.x > 1.2D, "Shinra push must apply strong outward horizontal velocity");
+        assertTrue(push.y >= 0.45D, "Shinra push must lift target off the ground to break friction");
+
+        Vec3 pull = BanshoTeninAbility.computeGuidedPullVelocity(
+                new Vec3(10.0D, 64.0D, 0.0D),
+                new Vec3(2.0D, 64.5D, 0.0D));
+        assertTrue(pull.x < -0.5D, "Bansho Ten'in guided pull must pull target toward destination");
+    }
+
+    @Test
+    void unlockRulesRequireRinneganAndKageRank() {
         ShinraAbility shinra = new ShinraAbility();
         BanshoTeninAbility bansho = new BanshoTeninAbility();
+        Identifier rinneganId = Identifier.fromNamespaceAndPath("shinobi", "rinnegan");
 
-        // Non-Uchiha ANBU without unlock -> locked
+        // Non-Uchiha KAGE without rinnegan/unlock -> locked
         NinjaData nonUchiha = new NinjaData();
         nonUchiha.setClan(Identifier.fromNamespaceAndPath("shinobi", "hyuga"));
-        nonUchiha.setRank(NinjaRank.ANBU.name());
+        nonUchiha.setRank(NinjaRank.KAGE.name());
         assertFalse(JutsuUnlockRules.checkAbilityUnlocked(nonUchiha, shinra, ShinraAbility.SHINRA_ID));
         assertFalse(JutsuUnlockRules.checkAbilityUnlocked(nonUchiha, bansho, BanshoTeninAbility.BANSHO_TENIN_ID));
 
-        // Non-Uchiha ANBU with explicit unlock (boss defeat) -> unlocked
+        // Non-Uchiha KAGE with rinnegan + explicit unlock -> unlocked
+        nonUchiha.unlockAbility(rinneganId);
         nonUchiha.unlockAbility(ShinraAbility.SHINRA_ID);
         nonUchiha.unlockAbility(BanshoTeninAbility.BANSHO_TENIN_ID);
         assertTrue(JutsuUnlockRules.checkAbilityUnlocked(nonUchiha, shinra, ShinraAbility.SHINRA_ID));
         assertTrue(JutsuUnlockRules.checkAbilityUnlocked(nonUchiha, bansho, BanshoTeninAbility.BANSHO_TENIN_ID));
 
-        // Uchiha ANBU -> natively unlocked
+        // Uchiha KAGE without rinnegan -> locked until rinnegan prerequisite is met
         NinjaData uchiha = new NinjaData();
         uchiha.setClan(Identifier.fromNamespaceAndPath("shinobi", "uchiha"));
-        uchiha.setRank(NinjaRank.ANBU.name());
+        uchiha.setRank(NinjaRank.KAGE.name());
+        assertFalse(JutsuUnlockRules.checkAbilityUnlocked(uchiha, shinra, ShinraAbility.SHINRA_ID));
+        assertFalse(JutsuUnlockRules.checkAbilityUnlocked(uchiha, bansho, BanshoTeninAbility.BANSHO_TENIN_ID));
+
+        // Uchiha KAGE with rinnegan -> unlocked
+        uchiha.unlockAbility(rinneganId);
         assertTrue(JutsuUnlockRules.checkAbilityUnlocked(uchiha, shinra, ShinraAbility.SHINRA_ID));
         assertTrue(JutsuUnlockRules.checkAbilityUnlocked(uchiha, bansho, BanshoTeninAbility.BANSHO_TENIN_ID));
     }

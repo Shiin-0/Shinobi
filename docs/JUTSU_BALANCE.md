@@ -14,7 +14,7 @@
 - **Damaging Jutsus (`base_damage > 0`):** 41
 - **Utility, Mobility & Mode Jutsus (`base_damage == 0`):** 15
 - **Highest Effective DPS:** `phoenix_flower` (6.00 DPS, 30.0 eff. dmg / 5.00s)
-- **Highest Effective Total Damage:** `kirin` (64.0 eff. dmg, 145.0 chakra)
+- **Highest Effective Total Damage:** `chibaku_tensei` (78.0 eff. dmg, 160.0 chakra)
 - **Highest Chakra Cost:** `chibaku_tensei` (160.0 chakra)
 - **Jutsus Exceeding Starting Chakra (`>100`):** `amaterasu` (150.0 chakra), `armored_susanoo` (140.0 chakra), `bracken_dance` (135.0 chakra), `chibaku_tensei` (160.0 chakra), `deep_forest_emergence` (120.0 chakra), `eight_trigrams_64_palms` (130.0 chakra), `four_violet_flames` (140.0 chakra), `kirin` (145.0 chakra), `rasenshuriken` (125.0 chakra), `shadow_sewing` (120.0 chakra), `shinra_tensei` (160.0 chakra), `wood_golem` (135.0 chakra)
 - **Java ↔ JSON Parity Errors:** 0
@@ -39,6 +39,7 @@ Sorted by Effective DPS (descending).
 | `deep_forest_emergence` | `WATER/EARTH` | `JONIN` | 120.0 | 0.0 | 380t (19.00s) | 27.0 | 54.0 (wave + pillar impact) | 2.84 | 0.45 | 0 (requires >100 max chakra) |
 | `digital_shrapnel` | `NONE` | `CHUNIN` | 26.0 | 0.0 | 160t (8.00s) | 4.5 | 22.5 (5 bone bolts volley) | 2.81 | 0.87 | 3 |
 | `rasengan` | `NONE` | `CHUNIN` | 40.0 | 0.0 | 160t (8.00s) | 22.0 | 22.0 | 2.75 | 0.55 | 2 |
+| `chibaku_tensei` | `NONE` | `KAGE` | 160.0 | 25.0 | 580t (29.00s) | 78.0 | 78.0 | 2.69 | 0.49 | 0 (requires >100 max chakra) |
 | `kirin` | `LIGHTNING` | `JONIN` | 145.0 | 0.0 | 500t (25.00s) | 64.0 | 64.0 | 2.56 | 0.44 | 0 (requires >100 max chakra) |
 | `earth_dragon_bullet` | `EARTH` | `CHUNIN` | 28.0 | 0.0 | 110t (5.50s) | 14.0 | 14.0 | 2.55 | 0.50 | 3 |
 | `bracken_dance` | `NONE` | `KAGE` | 135.0 | 20.0 | 460t (23.00s) | 58.0 | 58.0 | 2.52 | 0.43 | 0 (requires >100 max chakra) |
@@ -47,17 +48,16 @@ Sorted by Effective DPS (descending).
 | `eight_trigrams_64_palms` | `NONE` | `KAGE` | 130.0 | 20.0 | 440t (22.00s) | 52.0 | 52.0 | 2.36 | 0.40 | 0 (requires >100 max chakra) |
 | `tsukuyomi` | `NONE` | `JONIN` | 95.0 | 0.0 | 360t (18.00s) | 40.0 | 40.0 | 2.22 | 0.42 | 1 |
 | `four_violet_flames` | `NONE` | `KAGE` | 140.0 | 15.0 | 520t (26.00s) | 56.0 | 56.0 | 2.15 | 0.40 | 0 (requires >100 max chakra) |
-| `chibaku_tensei` | `NONE` | `KAGE` | 160.0 | 25.0 | 580t (29.00s) | 62.0 | 62.0 | 2.14 | 0.39 | 0 (requires >100 max chakra) |
 | `wind_breaker` | `WIND` | `GENIN` | 20.0 | 0.0 | 80t (4.00s) | 8.0 | 8.0 | 2.00 | 0.40 | 5 |
 | `shinra_tensei` | `NONE` | `KAGE` | 160.0 | 0.0 | 540t (27.00s) | 52.0 | 52.0 | 1.93 | 0.33 | 0 (requires >100 max chakra) |
 | `bone_dance` | `NONE` | `GENIN` | 60.0 | 0.0 | 240t (12.00s) | 7.5 | 22.5 (3 expanding shockwaves) | 1.88 | 0.38 | 1 |
 | `hakke_kusho` | `NONE` | `GENIN` | 22.0 | 0.0 | 120t (6.00s) | 11.0 | 11.0 | 1.83 | 0.50 | 4 |
-| `bansho_tenin` | `NONE` | `ANBU` | 55.0 | 8.0 | 160t (8.00s) | 14.0 | 14.0 | 1.75 | 0.25 | 1 |
+| `bansho_tenin` | `NONE` | `KAGE` | 55.0 | 8.0 | 160t (8.00s) | 14.0 | 14.0 | 1.75 | 0.25 | 1 |
 | `armored_susanoo` | `NONE` | `KAGE` | 140.0 | 0.0 | 500t (25.00s) | 42.0 | 42.0 | 1.68 | 0.30 | 0 (requires >100 max chakra) |
 | `shadow_strangle` | `NONE` | `CHUNIN` | 32.0 | 0.0 | 240t (12.00s) | 10.0 | 20.0 (bind + strangle ticks) | 1.67 | 0.62 | 3 |
 | `wood_prison` | `WATER/EARTH` | `GENIN` | 28.0 | 0.0 | 280t (14.00s) | 3.5 | 21.0 (~6 root crush ticks) | 1.50 | 0.75 | 3 |
 | `adamantine_chains` | `NONE` | `CHUNIN` | 70.0 | 0.0 | 220t (11.00s) | 16.0 | 16.0 | 1.45 | 0.23 | 1 |
-| `shinra` | `NONE` | `ANBU` | 45.0 | 5.0 | 140t (7.00s) | 10.0 | 10.0 | 1.43 | 0.22 | 2 |
+| `shinra` | `NONE` | `KAGE` | 45.0 | 5.0 | 140t (7.00s) | 10.0 | 10.0 | 1.43 | 0.22 | 2 |
 | `water_encampment_wall` | `WATER` | `CHUNIN` | 28.0 | 0.0 | 160t (8.00s) | 10.0 | 10.0 | 1.25 | 0.36 | 3 |
 | `hakke_kaiten` | `NONE` | `CHUNIN` | 30.0 | 0.0 | 200t (10.00s) | 12.0 | 12.0 | 1.20 | 0.40 | 3 |
 | `chakra_scalpel` | `NONE` | `CHUNIN` | 26.0 | 0.0 | 180t (9.00s) | 9.0 | 9.0 | 1.00 | 0.35 | 3 |
