@@ -16,7 +16,6 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderNameTagEvent;
-import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 /**
@@ -28,11 +27,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  */
 @EventBusSubscriber(value = Dist.CLIENT, modid = ShinobiMod.MOD_ID)
 public class RenderEvents {
-
-    @SubscribeEvent
-    public static void playerRenderEvent(RenderPlayerEvent.Pre<?> event) {
-        // Reserved player pre-render hook for future pose/layer integration.
-    }
 
     @SubscribeEvent
     public static void renderNameplateEvent(RenderNameTagEvent.CanRender event) {
