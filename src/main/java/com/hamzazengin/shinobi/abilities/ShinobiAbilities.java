@@ -203,6 +203,10 @@ public class ShinobiAbilities {
             ABILITY.register("armored_susanoo", ArmoredSusanooAbility::new);
     public static final DeferredHolder<Ability, ShinraTenseiAbility> SHINRA_TENSEI =
             ABILITY.register("shinra_tensei", ShinraTenseiAbility::new);
+    public static final DeferredHolder<Ability, ShinraAbility> SHINRA =
+            ABILITY.register("shinra", ShinraAbility::new);
+    public static final DeferredHolder<Ability, BanshoTeninAbility> BANSHO_TENIN =
+            ABILITY.register("bansho_tenin", BanshoTeninAbility::new);
     public static final DeferredHolder<Ability, RinneganAbility> RINNEGAN =
             ABILITY.register("rinnegan", RinneganAbility::new);
 

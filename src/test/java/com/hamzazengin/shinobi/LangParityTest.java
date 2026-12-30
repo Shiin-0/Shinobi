@@ -47,7 +47,7 @@ public class LangParityTest {
                 .filter(k -> k.startsWith("shinobi:"))
                 .sorted()
                 .toList();
-        Assertions.assertEquals(53, jutsuNameKeys.size(), "Expected 53 canonical jutsu name keys");
+        Assertions.assertEquals(55, jutsuNameKeys.size(), "Expected 55 canonical jutsu name keys");
         Assertions.assertEquals("Kongo Fusa", enKeys.get("shinobi:adamantine_chains"),
                 "adamantine_chains must have canonical name 'Kongo Fusa'");
 

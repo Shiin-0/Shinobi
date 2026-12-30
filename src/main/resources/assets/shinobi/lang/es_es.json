@@ -1342,5 +1342,11 @@
   "item.shinobi.akatsuki_leader_cloak.desc": "Manto de final de juego con las nubes carmesíes del Valle.",
   "item.shinobi.akatsuki_leader_cloak.hint": "+12% Chakra máx. | +15% Resistencia al empuje | -6% Coste CP.",
   "shinobi.boss.akatsuki_leader.heroic_victory": "¡Líder de Akatsuki derrotado! ¡+%s reputación en las 5 Grandes Aldeas!",
-  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Contribución de combate insuficiente (<50 daño) para reputación heroica."
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Contribución de combate insuficiente (<50 daño) para reputación heroica.",
+  "shinobi:shinra": "Shinra",
+  "jutsu.shinobi.shinra": "Shinra",
+  "shinobi:bansho_tenin": "Bansho Ten'in",
+  "jutsu.shinobi.bansho_tenin": "Bansho Ten'in",
+  "jutsu.bansho_tenin.no_target": "No hay un objetivo válido a la vista.",
+  "jutsu.deva.shared_lockout": "Resonancia del Camino Deva activa (%ss restantes)."
 }

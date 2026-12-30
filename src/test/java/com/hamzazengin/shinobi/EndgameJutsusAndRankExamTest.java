@@ -41,7 +41,7 @@ class EndgameJutsusAndRankExamTest {
         try (Stream<Path> stream = Files.list(JUTSU_DIR)) {
             jsonFiles = stream.filter(p -> p.toString().endsWith(".json")).toList();
         }
-        assertEquals(53, jsonFiles.size(), "Expected 53 jutsu JSON definitions");
+        assertEquals(55, jsonFiles.size(), "Expected 55 jutsu JSON definitions");
 
         for (Path file : jsonFiles) {
             String content = Files.readString(file);

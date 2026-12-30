@@ -1342,5 +1342,11 @@
   "item.shinobi.akatsuki_leader_cloak.desc": "Endgame mantle bearing the crimson clouds of the Valley.",
   "item.shinobi.akatsuki_leader_cloak.hint": "+12% Max Chakra | +15% Knockback Resistance | -6% Jutsu CP Cost.",
   "shinobi.boss.akatsuki_leader.heroic_victory": "Akatsuki Leader defeated! +%s reputation in ALL 5 Great Villages!",
-  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Insufficient combat contribution (<50 damage) for heroic village reputation."
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Insufficient combat contribution (<50 damage) for heroic village reputation.",
+  "shinobi:shinra": "Shinra",
+  "jutsu.shinobi.shinra": "Shinra",
+  "shinobi:bansho_tenin": "Bansho Ten'in",
+  "jutsu.shinobi.bansho_tenin": "Bansho Ten'in",
+  "jutsu.bansho_tenin.no_target": "No valid target in sight range.",
+  "jutsu.deva.shared_lockout": "Deva Path resonance active (%ss remaining)."
 }
