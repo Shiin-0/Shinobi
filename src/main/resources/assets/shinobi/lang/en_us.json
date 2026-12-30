@@ -1319,5 +1319,20 @@
   "shinobi.valley.altar.cooldown": "The Valley Altar is recovering (%s remaining).",
   "shinobi.command.arena.status": "Valley Arenas: %s active, %s cooling down.",
   "shinobi.command.arena.status_entry": "  - (%s, %s, %s) in %s",
-  "shinobi.command.arena.reset": "Reset %s Valley Arena lock(s) / cooldown(s)."
+  "shinobi.command.arena.reset": "Reset %s Valley Arena lock(s) / cooldown(s).",
+  "entity.shinobi.akatsuki_leader_boss": "Akatsuki Leader",
+  "entity.shinobi.akatsuki_leader_boss.phase1": "Akatsuki Leader — Phase I",
+  "entity.shinobi.akatsuki_leader_boss.phase2": "Akatsuki Leader — Phase II",
+  "entity.shinobi.akatsuki_leader_boss.phase3": "Akatsuki Leader — Phase III",
+  "entity.shinobi.path_echo": "Path Echo",
+  "item.shinobi.akatsuki_leader_spawn_egg": "Akatsuki Leader Spawn Egg",
+  "shinobi.boss.akatsuki_leader.summoned": "The Valley trembles... The Akatsuki Leader has descended!",
+  "shinobi.boss.akatsuki_leader.phase2_start": "[Phase II] Gravity intensifies — Path Echoes awaken!",
+  "shinobi.boss.akatsuki_leader.phase3_start": "[Phase III] The sky fractures — prepare for Chibaku!",
+  "shinobi.boss.akatsuki_leader.chibaku_start": "[Chibaku] Deal 90 damage to shatter the gravity core!",
+  "shinobi.boss.akatsuki_leader.chibaku_interrupted": "[Chibaku] Core shattered! The Akatsuki Leader is staggered!",
+  "shinobi.boss.akatsuki_leader.defeated": "The Akatsuki Leader has fallen! Peace returns to the Valley of the End.",
+  "shinobi.subtitle.akatsuki_leader_summon": "Akatsuki Leader descends",
+  "shinobi.subtitle.akatsuki_leader_gravity_pull": "Gravitational pull",
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku core resonates"
 }

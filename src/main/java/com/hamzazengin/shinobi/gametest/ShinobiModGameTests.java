@@ -43,6 +43,8 @@ public class ShinobiModGameTests {
             ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase1_bingo_smoke"));
     private static final ResourceKey<Consumer<GameTestHelper>> FN_V15_PHASE2_VALLEY_ARENA_SMOKE =
             ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase2_valley_arena_smoke"));
+    private static final ResourceKey<Consumer<GameTestHelper>> FN_V15_PHASE3_BOSS_SMOKE =
+            ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase3_boss_smoke"));
 
     public static boolean isGameTestEnabled() {
         return isGameTestEnabled(
@@ -80,6 +82,7 @@ public class ShinobiModGameTests {
             helper.register(FN_PHASE4A_SOUND_EVENTS, AssetsAndAudioGameTests::phase4aSoundEventsRegistered);
             helper.register(FN_V15_PHASE1_BINGO_SMOKE, ShinobiModGameTests::testV15Phase1BingoSmoke);
             helper.register(FN_V15_PHASE2_VALLEY_ARENA_SMOKE, ShinobiModGameTests::testV15Phase2ValleyArenaSmoke);
+            helper.register(FN_V15_PHASE3_BOSS_SMOKE, ShinobiModGameTests::testV15Phase3BossSmoke);
         });
     }
 
@@ -123,6 +126,10 @@ public class ShinobiModGameTests {
         event.registerTest(
                 ShinobiGameTestSupport.modId("v15_phase2_valley_arena_smoke"),
                 new FunctionGameTestInstance(FN_V15_PHASE2_VALLEY_ARENA_SMOKE, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
+        );
+        event.registerTest(
+                ShinobiGameTestSupport.modId("v15_phase3_boss_smoke"),
+                new FunctionGameTestInstance(FN_V15_PHASE3_BOSS_SMOKE, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
         );
     }
 
@@ -173,6 +180,32 @@ public class ShinobiModGameTests {
         for (String sub : java.util.List.of("status", "reset")) {
             if (dispatcher.findNode(java.util.List.of("shinobi", "arena", sub)) == null) {
                 helper.fail("Missing /shinobi arena " + sub + " command node");
+                return;
+            }
+        }
+        helper.succeed();
+    }
+
+    private static void testV15Phase3BossSmoke(GameTestHelper helper) {
+        var bossType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getOptional(ShinobiGameTestSupport.modId("akatsuki_leader_boss")).orElse(null);
+        var echoType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                .getOptional(ShinobiGameTestSupport.modId("path_echo")).orElse(null);
+        if (bossType == null || echoType == null) {
+            helper.fail("Missing akatsuki_leader_boss or path_echo entity registration");
+            return;
+        }
+        if (!com.hamzazengin.shinobi.endgame.ValleyArenaManager.hasSummonHandler()) {
+            helper.fail("ValleyArenaManager summon handler not registered");
+            return;
+        }
+        for (String soundId : java.util.List.of(
+                "boss.akatsuki_leader.summon",
+                "boss.akatsuki_leader.gravity_pull",
+                "boss.akatsuki_leader.chibaku")) {
+            if (net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT
+                    .getOptional(ShinobiGameTestSupport.modId(soundId)).isEmpty()) {
+                helper.fail("Missing sound event: " + soundId);
                 return;
             }
         }

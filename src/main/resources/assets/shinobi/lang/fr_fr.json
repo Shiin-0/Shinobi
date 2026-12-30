@@ -1319,5 +1319,20 @@
   "shinobi.valley.altar.cooldown": "L'Autel de la Vallée se recharge (%s restant).",
   "shinobi.command.arena.status": "Arènes de la Vallée : %s actives, %s en recharge.",
   "shinobi.command.arena.status_entry": "  - (%s, %s, %s) dans %s",
-  "shinobi.command.arena.reset": "%s verrou(s) / recharge(s) d'Arène de la Vallée réinitialisés."
+  "shinobi.command.arena.reset": "%s verrou(s) / recharge(s) d'Arène de la Vallée réinitialisés.",
+  "entity.shinobi.akatsuki_leader_boss": "Chef de l'Akatsuki",
+  "entity.shinobi.akatsuki_leader_boss.phase1": "Chef de l'Akatsuki — Phase I",
+  "entity.shinobi.akatsuki_leader_boss.phase2": "Chef de l'Akatsuki — Phase II",
+  "entity.shinobi.akatsuki_leader_boss.phase3": "Chef de l'Akatsuki — Phase III",
+  "entity.shinobi.path_echo": "Écho du Chemin",
+  "item.shinobi.akatsuki_leader_spawn_egg": "Œuf d'apparition du Chef de l'Akatsuki",
+  "shinobi.boss.akatsuki_leader.summoned": "La vallée tremble... Le Chef de l'Akatsuki est apparu !",
+  "shinobi.boss.akatsuki_leader.phase2_start": "[Phase II] La gravité s'intensifie — les Échos du Chemin s'éveillent !",
+  "shinobi.boss.akatsuki_leader.phase3_start": "[Phase III] Le ciel se fissure — préparez-vous au Chibaku !",
+  "shinobi.boss.akatsuki_leader.chibaku_start": "[Chibaku] Infligez 90 dégâts pour briser le noyau gravitationnel !",
+  "shinobi.boss.akatsuki_leader.chibaku_interrupted": "[Chibaku] Noyau brisé ! Le Chef de l'Akatsuki est étourdi !",
+  "shinobi.boss.akatsuki_leader.defeated": "Le Chef de l'Akatsuki est tombé ! La paix revient dans la Vallée de la Fin.",
+  "shinobi.subtitle.akatsuki_leader_summon": "Le Chef de l'Akatsuki descend",
+  "shinobi.subtitle.akatsuki_leader_gravity_pull": "Attraction gravitationnelle",
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Le noyau Chibaku résonne"
 }

@@ -1319,5 +1319,20 @@
   "shinobi.valley.altar.cooldown": "Son Vadi Sunağı güç topluyor (%s kaldı).",
   "shinobi.command.arena.status": "Son Vadi Arenaları: %s aktif, %s soğuma süresinde.",
   "shinobi.command.arena.status_entry": "  - (%s, %s, %s) @ %s",
-  "shinobi.command.arena.reset": "%s Son Vadi Arena kilidi / soğuma süresi sıfırlandı."
+  "shinobi.command.arena.reset": "%s Son Vadi Arena kilidi / soğuma süresi sıfırlandı.",
+  "entity.shinobi.akatsuki_leader_boss": "Akatsuki Lideri",
+  "entity.shinobi.akatsuki_leader_boss.phase1": "Akatsuki Lideri — Faz I",
+  "entity.shinobi.akatsuki_leader_boss.phase2": "Akatsuki Lideri — Faz II",
+  "entity.shinobi.akatsuki_leader_boss.phase3": "Akatsuki Lideri — Faz III",
+  "entity.shinobi.path_echo": "Yol Yankısı",
+  "item.shinobi.akatsuki_leader_spawn_egg": "Akatsuki Lideri Çağırma Yumurtası",
+  "shinobi.boss.akatsuki_leader.summoned": "Son Vadi titriyor... Akatsuki Lideri indi!",
+  "shinobi.boss.akatsuki_leader.phase2_start": "[Faz II] Çekim güçleniyor — Yol Yankıları uyanıyor!",
+  "shinobi.boss.akatsuki_leader.phase3_start": "[Faz III] Gökyüzü çatlıyor — Chibaku'ya hazır ol!",
+  "shinobi.boss.akatsuki_leader.chibaku_start": "[Chibaku] Çekim çekirdeğini parçalamak için 90 hasar ver!",
+  "shinobi.boss.akatsuki_leader.chibaku_interrupted": "[Chibaku] Çekirdek parçalandı! Akatsuki Lideri sersemledi!",
+  "shinobi.boss.akatsuki_leader.defeated": "Akatsuki Lideri yenildi! Son Vadi'ye yeniden huzur çöktü.",
+  "shinobi.subtitle.akatsuki_leader_summon": "Akatsuki Lideri iniyor",
+  "shinobi.subtitle.akatsuki_leader_gravity_pull": "Kütleçekim çekişi",
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku çekirdeği yankılanıyor"
 }

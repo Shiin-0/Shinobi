@@ -109,6 +109,8 @@ public class ShinobiMod {
         com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearAll();
         com.hamzazengin.shinobi.abilities.utility.WaterWalkAbility.clearAllState();
         com.hamzazengin.shinobi.bingo.BingoHuntManager.ensureDefenseHooksRegistered();
+        com.hamzazengin.shinobi.endgame.ValleyArenaManager.registerSummonHandler(
+                com.hamzazengin.shinobi.entity.mob.AkatsukiLeaderBossEntity::summonFromAltar);
     }
 
     public static void onServerStopping(@Nullable ServerStoppingEvent event) {
@@ -126,6 +128,7 @@ public class ShinobiMod {
         com.hamzazengin.shinobi.village.VillageSenseiAnchorHelper.clearAll();
         com.hamzazengin.shinobi.village.VillageDefenseManager.onServerStopping(server);
         com.hamzazengin.shinobi.bingo.BingoHuntManager.onServerStopping(server);
+        com.hamzazengin.shinobi.entity.mob.PathEchoEntity.clearAllOnServerStop();
         com.hamzazengin.shinobi.endgame.ValleyArenaManager.onServerStopping(server);
         com.hamzazengin.shinobi.entity.SummonSynergyHelper.clearAll();
         com.hamzazengin.shinobi.worldgen.AnchoredJigsawStructure.clearSkyBridgeCache();

@@ -324,6 +324,10 @@ public class ShinobiRenderEvents {
         event.registerEntityRenderer(ShinobiEntities.CHUNIN_CHAMPION.get(), ctx -> new ShinobiMobRenderer<>(ctx, "konoha_ninja"));
         event.registerEntityRenderer(ShinobiEntities.SAGE_TRIAL_BOSS.get(), ToadSageBossRenderer::new);
         event.registerEntityRenderer(ShinobiEntities.UCHIHA_BOSS.get(), UchihaGuardianBossRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.AKATSUKI_LEADER_BOSS.get(),
+                com.hamzazengin.shinobi.client.renderer.entity.AkatsukiLeaderRenderer::new);
+        event.registerEntityRenderer(ShinobiEntities.PATH_ECHO.get(),
+                com.hamzazengin.shinobi.client.renderer.entity.PathEchoRenderer::new);
         event.registerEntityRenderer(ShinobiEntities.CHAKRA_WOLF.get(), ChakraWolfRenderer::new);
 
         // Village Defenders & Villagers (11)
@@ -380,6 +384,12 @@ public class ShinobiRenderEvents {
     public static void layerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
         // Armor, Headgear, Projectile & Aura Layers (20)
         event.registerLayerDefinition(ANBU_MASK_LAYER, () -> AnbuMaskModel.createLayer(true));
+        event.registerLayerDefinition(
+                com.hamzazengin.shinobi.client.model.AkatsukiLeaderModel.LAYER_LOCATION,
+                com.hamzazengin.shinobi.client.model.AkatsukiLeaderModel::createBodyLayer);
+        event.registerLayerDefinition(
+                com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.LAYER_LOCATION,
+                com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel::createBodyLayer);
         event.registerLayerDefinition(ANBU_MASK_WITHOUT_EARS_LAYER, () -> AnbuMaskModel.createLayer(false));
         event.registerLayerDefinition(HEADBAND_LAYER, HeadbandModel::createLayer);
         event.registerLayerDefinition(FIREBALL_LAYER, FireballJutsuModel::createLayer);

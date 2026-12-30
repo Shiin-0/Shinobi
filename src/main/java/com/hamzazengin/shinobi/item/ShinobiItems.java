@@ -133,6 +133,7 @@ public class ShinobiItems {
     public static final DeferredItem<Item> CHUNIN_CHAMPION_SPAWN_EGG = registerSpawnEgg("chunin_champion_spawn_egg", ShinobiEntities.CHUNIN_CHAMPION);
     public static final DeferredItem<Item> SAGE_TRIAL_BOSS_SPAWN_EGG = registerSpawnEgg("sage_trial_boss_spawn_egg", ShinobiEntities.SAGE_TRIAL_BOSS);
     public static final DeferredItem<Item> UCHIHA_BOSS_SPAWN_EGG = registerSpawnEgg("uchiha_boss_spawn_egg", ShinobiEntities.UCHIHA_BOSS);
+    public static final DeferredItem<Item> AKATSUKI_LEADER_SPAWN_EGG = registerSpawnEgg("akatsuki_leader_spawn_egg", ShinobiEntities.AKATSUKI_LEADER_BOSS);
     public static final DeferredItem<Item> CHAKRA_WOLF_SPAWN_EGG = registerSpawnEgg("chakra_wolf_spawn_egg", ShinobiEntities.CHAKRA_WOLF);
     public static final DeferredItem<Item> VILLAGE_NINJA_SPAWN_EGG = registerSpawnEgg("village_ninja_spawn_egg", ShinobiEntities.VILLAGE_NINJA);
     public static final DeferredItem<Item> KONOHA_NINJA_SPAWN_EGG = registerSpawnEgg("konoha_ninja_spawn_egg", ShinobiEntities.KONOHA_NINJA);
@@ -460,6 +461,7 @@ public class ShinobiItems {
             event.accept(CHUNIN_CHAMPION_SPAWN_EGG.get());
             event.accept(SAGE_TRIAL_BOSS_SPAWN_EGG.get());
             event.accept(UCHIHA_BOSS_SPAWN_EGG.get());
+            event.accept(AKATSUKI_LEADER_SPAWN_EGG.get());
             event.accept(CHAKRA_WOLF_SPAWN_EGG.get());
             event.accept(VILLAGE_NINJA_SPAWN_EGG.get());
             event.accept(KONOHA_NINJA_SPAWN_EGG.get());

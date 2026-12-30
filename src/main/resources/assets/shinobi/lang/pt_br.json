@@ -1319,5 +1319,20 @@
   "shinobi.valley.altar.cooldown": "O Altar do Vale está se recuperando (%s restante).",
   "shinobi.command.arena.status": "Arenas do Vale: %s ativas, %s em recarga.",
   "shinobi.command.arena.status_entry": "  - (%s, %s, %s) em %s",
-  "shinobi.command.arena.reset": "%s bloqueio(s) / recarga(s) de Arena do Vale redefinidos."
+  "shinobi.command.arena.reset": "%s bloqueio(s) / recarga(s) de Arena do Vale redefinidos.",
+  "entity.shinobi.akatsuki_leader_boss": "Líder da Akatsuki",
+  "entity.shinobi.akatsuki_leader_boss.phase1": "Líder da Akatsuki — Fase I",
+  "entity.shinobi.akatsuki_leader_boss.phase2": "Líder da Akatsuki — Fase II",
+  "entity.shinobi.akatsuki_leader_boss.phase3": "Líder da Akatsuki — Fase III",
+  "entity.shinobi.path_echo": "Eco do Caminho",
+  "item.shinobi.akatsuki_leader_spawn_egg": "Ovo Gerador do Líder da Akatsuki",
+  "shinobi.boss.akatsuki_leader.summoned": "O vale treme... O Líder da Akatsuki desceu!",
+  "shinobi.boss.akatsuki_leader.phase2_start": "[Fase II] A gravidade se intensifica — Ecos do Caminho despertam!",
+  "shinobi.boss.akatsuki_leader.phase3_start": "[Fase III] O céu se rompe — prepare-se para o Chibaku!",
+  "shinobi.boss.akatsuki_leader.chibaku_start": "[Chibaku] Cause 90 de dano para estilhaçar o núcleo gravitacional!",
+  "shinobi.boss.akatsuki_leader.chibaku_interrupted": "[Chibaku] Núcleo destruído! O Líder da Akatsuki está atordoado!",
+  "shinobi.boss.akatsuki_leader.defeated": "O Líder da Akatsuki caiu! A paz retorna ao Vale do Fim.",
+  "shinobi.subtitle.akatsuki_leader_summon": "Líder da Akatsuki desce",
+  "shinobi.subtitle.akatsuki_leader_gravity_pull": "Puxão gravitacional",
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Núcleo Chibaku ressoa"
 }

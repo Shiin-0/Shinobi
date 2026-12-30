@@ -58,6 +58,9 @@ public class JutsuVisualEffectEntity extends Entity implements JutsuProjectile {
     public static final int TYPE_SHADOW_SEWING = 22;
     public static final int TYPE_FOUR_VIOLET_FLAMES = 23;
     public static final int TYPE_BRACKEN_DANCE = 24;
+    public static final int TYPE_CHIBAKU_CORE = 25;
+    public static final int TYPE_BOSS_SHINRA_TELEGRAPH = 26;
+    public static final int TYPE_BOSS_BANSHO_TELEGRAPH = 27;
 
     public static final float WATER_WALL_WIDTH = 5.2F;
     public static final float WATER_WALL_HEIGHT = 3.2F;

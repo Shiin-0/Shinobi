@@ -77,7 +77,10 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
     private final EightTrigrams64PalmsModel eightTrigrams64PalmsModel;
     private final ShadowSewingModel shadowSewingModel;
     private final FourVioletFlamesModel fourVioletFlamesModel;
+    private static final Identifier TEX_CHIBAKU_CORE = Identifier.fromNamespaceAndPath(
+            ShinobiMod.MOD_ID, "textures/entity/chibaku_core.png");
     private final BrackenDanceModel brackenDanceModel;
+    private final com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel chibakuCoreModel;
 
     public static class VisualEffectRenderState extends EntityRenderState {
         public int visualType;
@@ -118,6 +121,8 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         this.shadowSewingModel = new ShadowSewingModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.LAYER_LOCATION));
         this.fourVioletFlamesModel = new FourVioletFlamesModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.LAYER_LOCATION));
         this.brackenDanceModel = new BrackenDanceModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.BrackenDanceModel.LAYER_LOCATION));
+        this.chibakuCoreModel = new com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel(
+                ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.LAYER_LOCATION));
     }
 
     @Override
@@ -467,6 +472,33 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                                 eyesType, fullBright, OverlayTexture.NO_OVERLAY, flareColor, null, state.outlineColor);
                     }
                 }
+                case JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE -> {
+                    float growth = com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.computeGrowthFactor(state.progress);
+                    float fade = com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.computeFadeAlpha(state.progress);
+                    float s = 1.9F * growth;
+                    poseStack.scale(s, s, s);
+                    int tint = ColorUtil.argb(Mth.clamp(fade, 0.0F, 1.0F), 1.0F, 0.92F, 1.0F);
+                    submitNodeCollector.submitModel(this.chibakuCoreModel, visualState, poseStack,
+                            RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), fullBright, OverlayTexture.NO_OVERLAY, tint, null, state.outlineColor);
+                }
+                case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH -> {
+                    poseStack.translate(0.0D, 0.06D, 0.0D);
+                    float radius = 8.5F * Math.max(0.25F, state.progress);
+                    float alpha = Mth.clamp(0.45F + state.progress * 0.45F, 0.0F, 0.9F);
+                    submitNodeCollector.submitCustomGeometry(poseStack,
+                            RenderTypes.entityTranslucent(TEX_SHINRA_TENSEI), (pose, vc) ->
+                                    renderFlatGroundDisc(pose, vc, radius, fullBright,
+                                            OverlayTexture.NO_OVERLAY, 0.95F, 0.35F, 0.35F, alpha));
+                }
+                case JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH -> {
+                    poseStack.translate(0.0D, 0.06D, 0.0D);
+                    float radius = 4.5F * Math.max(0.35F, 1.0F - state.progress * 0.65F);
+                    float alpha = Mth.clamp(0.45F + state.progress * 0.45F, 0.0F, 0.9F);
+                    submitNodeCollector.submitCustomGeometry(poseStack,
+                            RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                    renderFlatGroundDisc(pose, vc, radius, fullBright,
+                                            OverlayTexture.NO_OVERLAY, 0.72F, 0.25F, 0.95F, alpha));
+                }
             }
         } finally {
             poseStack.popPose();
@@ -540,6 +572,13 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
             case JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS -> new net.minecraft.world.phys.AABB(
                     pos.x - 9.0D, pos.y - 1.0D, pos.z - 9.0D,
                     pos.x + 9.0D, pos.y + 5.0D, pos.z + 9.0D);
+            case JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE -> new net.minecraft.world.phys.AABB(
+                    pos.x - 14.0D, pos.y - 2.0D, pos.z - 14.0D,
+                    pos.x + 14.0D, pos.y + 20.0D, pos.z + 14.0D);
+            case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH,
+                 JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH -> new net.minecraft.world.phys.AABB(
+                    pos.x - 10.0D, pos.y - 1.0D, pos.z - 10.0D,
+                    pos.x + 10.0D, pos.y + 4.0D, pos.z + 10.0D);
             case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING -> {
                 if (originPos != null && originPos.lengthSqr() > 1.0E-4D) {
                     double minX = Math.min(pos.x, originPos.x) - 2.5D;
@@ -612,6 +651,9 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
             case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING -> TEX_SHADOW_SEWING;
             case JutsuVisualEffectEntity.TYPE_FOUR_VIOLET_FLAMES -> TEX_FOUR_VIOLET_FLAMES;
             case JutsuVisualEffectEntity.TYPE_BRACKEN_DANCE -> TEX_BRACKEN_DANCE;
+            case JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE,
+                 JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH -> TEX_CHIBAKU_CORE;
+            case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH -> TEX_SHINRA_TENSEI;
             default -> TEX_RASENGAN;
         };
     }
