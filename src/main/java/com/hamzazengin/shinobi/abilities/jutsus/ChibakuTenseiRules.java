@@ -23,7 +23,8 @@ public final class ChibakuTenseiRules {
     public static final int STAGE1_END_TICK = 20;
     public static final int STAGE2_END_TICK = 90;
     public static final int TOTAL_LIFE_TICKS = 110;
-    public static final int VISUAL_TOTAL_TICKS = 140;
+    public static final int IMPACT_FADE_TICKS = 28;
+    public static final int VISUAL_TOTAL_TICKS = TOTAL_LIFE_TICKS + IMPACT_FADE_TICKS;
     public static final int PULSE_INTERVAL_TICKS = 20;
     public static final int CRATER_SHELL_TICKS = 5;
 
@@ -54,10 +55,32 @@ public final class ChibakuTenseiRules {
     public static final int MAX_CRATER_DEPTH = 9;
     public static final float MAX_BREAKABLE_HARDNESS = 5.0F;
 
-    public static final double DEBRIS_CULL_DIST = 1.1D;
-    public static final double DEBRIS_FADE_START_DIST = 1.8D;
+    public static final double DEBRIS_CULL_DIST = 2.0D;
+    public static final double DEBRIS_FADE_START_DIST = 3.0D;
 
     private ChibakuTenseiRules() {
+    }
+
+    /**
+     * Pure selector determining whether a block above a carved crater column should be cleared
+     * silently (flag 18, zero drops) to prevent floating grass, flowers, ferns, or thin snow layers.
+     */
+    public static boolean shouldClearFloatingFoliage(boolean isSolid, boolean isReplaceableOrFoliage,
+                                                     boolean hasBlockEntity, boolean isProtected) {
+        return !isSolid && isReplaceableOrFoliage && !hasBlockEntity && !isProtected;
+    }
+
+    /**
+     * Non-purple dark rock/basalt/biome RGB tint for the solid hybrid meteor inner sphere.
+     */
+    public static float[] computeMeteorCoreColor(BiomePalette palette) {
+        return switch (palette == null ? BiomePalette.STONE : palette) {
+            case GRASS -> new float[]{0.34F, 0.30F, 0.24F}; // dark stone-earth basalt
+            case SAND -> new float[]{0.58F, 0.48F, 0.34F};  // dark sandstone
+            case SNOW -> new float[]{0.46F, 0.52F, 0.58F};  // dark frosted stone
+            case NETHER -> new float[]{0.28F, 0.20F, 0.20F}; // dark volcanic basalt
+            default -> new float[]{0.32F, 0.31F, 0.30F};    // neutral dark basalt rock
+        };
     }
 
     public static double computePullRadius(int mastery) {

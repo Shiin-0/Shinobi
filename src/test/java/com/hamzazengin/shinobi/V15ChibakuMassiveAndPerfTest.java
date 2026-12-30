@@ -65,10 +65,11 @@ class V15ChibakuMassiveAndPerfTest {
     @Test
     void debrisCameraFadeAndWideCullingBoxPreventClippingAndPopOut() {
         assertEquals(0.0F, ChibakuTenseiRules.computeDebrisCameraAlpha(0.5D), 0.001F);
-        assertEquals(0.0F, ChibakuTenseiRules.computeDebrisCameraAlpha(1.1D), 0.001F);
-        float mid = ChibakuTenseiRules.computeDebrisCameraAlpha(1.45D);
-        assertTrue(mid > 0.45F && mid < 0.55F, "Midpoint camera fade should be ~0.5");
-        assertEquals(1.0F, ChibakuTenseiRules.computeDebrisCameraAlpha(1.8D), 0.001F);
+        assertEquals(0.0F, ChibakuTenseiRules.computeDebrisCameraAlpha(1.99D), 0.001F);
+        assertEquals(0.0F, ChibakuTenseiRules.computeDebrisCameraAlpha(2.0D), 0.001F);
+        float mid = ChibakuTenseiRules.computeDebrisCameraAlpha(2.5D);
+        assertEquals(0.5F, mid, 0.001F, "Midpoint camera fade between 2.0m and 3.0m should be 0.5");
+        assertEquals(1.0F, ChibakuTenseiRules.computeDebrisCameraAlpha(3.0D), 0.001F);
         assertEquals(1.0F, ChibakuTenseiRules.computeDebrisCameraAlpha(10.0D), 0.001F);
 
         AABB box = JutsuVisualEffectRenderer.computeCullingBox(
@@ -79,5 +80,28 @@ class V15ChibakuMassiveAndPerfTest {
         assertEquals(96.0D, box.maxY, 0.001D);
         assertEquals(-22.0D, box.minZ, 0.001D);
         assertEquals(22.0D, box.maxZ, 0.001D);
+    }
+
+    @Test
+    void floatingFoliageSelectorRockCoreColorsAndImpactFadeAreValid() {
+        // Floating foliage selector: clears only non-solid replaceable/foliage without BE or protection
+        assertTrue(ChibakuTenseiRules.shouldClearFloatingFoliage(false, true, false, false));
+        assertFalse(ChibakuTenseiRules.shouldClearFloatingFoliage(true, true, false, false), "Solid blocks never cleared");
+        assertFalse(ChibakuTenseiRules.shouldClearFloatingFoliage(false, false, false, false), "Non-foliage never cleared");
+        assertFalse(ChibakuTenseiRules.shouldClearFloatingFoliage(false, true, true, false), "BlockEntities never cleared");
+        assertFalse(ChibakuTenseiRules.shouldClearFloatingFoliage(false, true, false, true), "Protected blocks never cleared");
+
+        // Rock core colors must NOT be bright purple
+        for (ChibakuTenseiRules.BiomePalette pal : ChibakuTenseiRules.BiomePalette.values()) {
+            float[] rgb = ChibakuTenseiRules.computeMeteorCoreColor(pal);
+            assertEquals(3, rgb.length);
+            boolean isBrightPurple = rgb[2] > rgb[0] + 0.12F && rgb[2] > rgb[1] + 0.12F;
+            assertFalse(isBrightPurple, "Meteor rock core color must not be purple for palette " + pal);
+        }
+
+        // Impact fade duration stays in 24..28 tick cinematic window
+        assertTrue(ChibakuTenseiRules.IMPACT_FADE_TICKS >= 24 && ChibakuTenseiRules.IMPACT_FADE_TICKS <= 28);
+        assertEquals(ChibakuTenseiRules.TOTAL_LIFE_TICKS + ChibakuTenseiRules.IMPACT_FADE_TICKS,
+                ChibakuTenseiRules.VISUAL_TOTAL_TICKS);
     }
 }

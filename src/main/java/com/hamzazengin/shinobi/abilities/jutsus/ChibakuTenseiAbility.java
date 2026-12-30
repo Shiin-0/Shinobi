@@ -313,6 +313,34 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
         float speed = state.getDestroySpeed(level, pos);
         if (ChibakuTenseiRules.canBreakBlock(true, false, isProtected, hasBe, isLiquid, speed, 0, Integer.MAX_VALUE)) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), flags);
+            clearFloatingFoliageAbove(level, pos, caster, FAST_CARVE_FLAGS);
+        }
+    }
+
+    private static void clearFloatingFoliageAbove(ServerLevel level, BlockPos basePos, Player caster, int flags) {
+        for (int dy = 1; dy <= 2; dy++) {
+            BlockPos above = basePos.above(dy);
+            BlockState aboveState = level.getBlockState(above);
+            if (aboveState.isAir() || !aboveState.getFluidState().isEmpty()) {
+                break;
+            }
+            boolean isSolid = aboveState.isSolid();
+            boolean isReplaceableOrFoliage = aboveState.canBeReplaced()
+                    || aboveState.is(Blocks.SHORT_GRASS)
+                    || aboveState.is(Blocks.TALL_GRASS)
+                    || aboveState.is(Blocks.FERN)
+                    || aboveState.is(Blocks.LARGE_FERN)
+                    || aboveState.is(Blocks.DEAD_BUSH)
+                    || aboveState.is(Blocks.SNOW)
+                    || aboveState.is(Blocks.DANDELION)
+                    || aboveState.is(Blocks.POPPY);
+            boolean hasBe = level.getBlockEntity(above) != null;
+            boolean isProt = !WorldProtectionHelper.canModifyBlock(level, above, caster)
+                    || ValleyArenaManager.isProtectedArenaPos(level, above);
+            if (!ChibakuTenseiRules.shouldClearFloatingFoliage(isSolid, isReplaceableOrFoliage, hasBe, isProt)) {
+                break;
+            }
+            level.setBlock(above, Blocks.AIR.defaultBlockState(), flags);
         }
     }
 
