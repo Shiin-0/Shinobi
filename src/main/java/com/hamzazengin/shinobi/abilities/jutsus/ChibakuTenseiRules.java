@@ -22,20 +22,53 @@ public final class ChibakuTenseiRules {
 
     public static final float CORE_START_RADIUS = 0.6F;
     public static final float CORE_MAX_RADIUS = 3.2F;
+    public static final float METEOR_MIN_RADIUS = 2.8F;
+    public static final float METEOR_MAX_RADIUS = 4.6F;
 
     public static final double PLAYER_LAUNCH_DISTANCE = 9.0D;
     public static final double CORE_RISE_HEIGHT = 11.0D;
     public static final double PLAYER_BASE_PULL_RADIUS = 14.0D;
-    public static final double PLAYER_MAX_PULL_RADIUS = 17.0D;
+    public static final double PLAYER_MAX_PULL_RADIUS = 22.0D;
+    public static final double PLAYER_BASE_SLAM_RADIUS = 10.0D;
+    public static final double PLAYER_MAX_SLAM_RADIUS = 16.0D;
 
     public static final float PLAYER_PULSE_DAMAGE = 8.0F;
     public static final float PLAYER_SLAM_DAMAGE = 54.0F;
     public static final float PLAYER_TOTAL_BASE_DAMAGE = 78.0F; // 3 * 8.0 + 54.0
 
     public static final int MAX_BROKEN_BLOCKS_BUDGET = 180;
+    public static final int MIN_BROKEN_BLOCKS_BUDGET = 140;
+    public static final int TOP_BROKEN_BLOCKS_BUDGET = 260;
+    public static final double MIN_CRATER_RADIUS = 4.5D;
+    public static final double MAX_CRATER_RADIUS = 7.5D;
     public static final float MAX_BREAKABLE_HARDNESS = 5.0F;
 
     private ChibakuTenseiRules() {
+    }
+
+    public static double computePullRadius(int mastery) {
+        double p = Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
+        return PLAYER_BASE_PULL_RADIUS + (PLAYER_MAX_PULL_RADIUS - PLAYER_BASE_PULL_RADIUS) * p;
+    }
+
+    public static float computeMeteorRadius(int mastery) {
+        float p = (float) Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
+        return Mth.lerp(p, METEOR_MIN_RADIUS, METEOR_MAX_RADIUS);
+    }
+
+    public static double computeSlamRadius(int mastery) {
+        double p = Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
+        return PLAYER_BASE_SLAM_RADIUS + (PLAYER_MAX_SLAM_RADIUS - PLAYER_BASE_SLAM_RADIUS) * p;
+    }
+
+    public static int computeBlockBreakBudget(int mastery) {
+        double p = Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
+        return (int) Math.round(MIN_BROKEN_BLOCKS_BUDGET + (TOP_BROKEN_BLOCKS_BUDGET - MIN_BROKEN_BLOCKS_BUDGET) * p);
+    }
+
+    public static double computeCraterRadius(int mastery) {
+        double p = Mth.clamp(mastery / 700.0D, 0.0D, 1.0D);
+        return MIN_CRATER_RADIUS + (MAX_CRATER_RADIUS - MIN_CRATER_RADIUS) * p;
     }
 
     public enum Stage {
@@ -45,7 +78,7 @@ public final class ChibakuTenseiRules {
     }
 
     /**
-     * Visual debris palette sampled from the surface blocks under Chibaku (zero block breaking required).
+     * Visual debris palette sampled from the surface blocks under Chibaku Tensei (zero block breaking required).
      */
     public enum BiomePalette {
         GRASS(0.36F, 0.56F, 0.28F),
@@ -103,7 +136,8 @@ public final class ChibakuTenseiRules {
      * Vertical Y offset relative to the elevated apex:
      * - Stage 1 (0..20t): rises from -CORE_RISE_HEIGHT to 0
      * - Stage 2 (20..90t): hovers at apex (0)
-     * - Stage 3 (90..110t): accelerates downward into the ground (-CORE_RISE_HEIGHT)
+     * - Stage 3 (90..103t, progress 0.82..0.94): accelerates downward intact into the ground (-CORE_RISE_HEIGHT)
+     * - Impact shatter (progress 0.94..1.00): remains at ground (-CORE_RISE_HEIGHT)
      */
     public static float computeVerticalOffset(float progress) {
         float clamped = Mth.clamp(progress, 0.0F, 1.0F);
@@ -116,33 +150,41 @@ public final class ChibakuTenseiRules {
         if (t <= STAGE2_END_TICK) {
             return 0.0F;
         }
-        float fallT = Mth.clamp((t - STAGE2_END_TICK) / (float) (TOTAL_LIFE_TICKS - STAGE2_END_TICK), 0.0F, 1.0F);
+        float impactEnd = TOTAL_LIFE_TICKS * 0.94F;
+        float fallT = Mth.clamp((t - STAGE2_END_TICK) / (impactEnd - STAGE2_END_TICK), 0.0F, 1.0F);
         float accel = fallT * fallT;
         return (float) (-CORE_RISE_HEIGHT * accel);
     }
 
     /**
-     * Opacity fade curve (smooth fade-out only during the final 10% shatter window).
+     * Opacity fade curve (stays solid until ground impact at 0.94, fades during 0.94..1.00).
      */
     public static float computeFadeAlpha(float progress) {
         float clamped = Mth.clamp(progress, 0.0F, 1.0F);
-        if (clamped <= 0.88F) {
+        if (clamped <= 0.94F) {
             return 1.0F;
         }
-        return Mth.clamp((1.0F - clamped) / 0.12F, 0.0F, 1.0F);
+        return Mth.clamp((1.0F - clamped) / 0.06F, 0.0F, 1.0F);
     }
 
     /**
-     * Pure safety predicate for optional player Chibaku block pulling when {@code chibakuBreakBlocks == true}.
+     * Pure safety predicate for optional player Chibaku Tensei block pulling when {@code chibakuBreakBlocks == true}.
      * Boss mode ALWAYS returns false regardless of config.
      */
     public static boolean canBreakBlock(boolean configEnabled, boolean isBossMode, boolean isProtected,
                                         boolean hasBlockEntity, boolean isLiquid, float destroySpeed,
                                         int brokenSoFar) {
+        return canBreakBlock(configEnabled, isBossMode, isProtected, hasBlockEntity, isLiquid,
+                destroySpeed, brokenSoFar, MAX_BROKEN_BLOCKS_BUDGET);
+    }
+
+    public static boolean canBreakBlock(boolean configEnabled, boolean isBossMode, boolean isProtected,
+                                        boolean hasBlockEntity, boolean isLiquid, float destroySpeed,
+                                        int brokenSoFar, int maxBudget) {
         if (!configEnabled || isBossMode || isProtected || hasBlockEntity || isLiquid) {
             return false;
         }
-        if (brokenSoFar >= MAX_BROKEN_BLOCKS_BUDGET) {
+        if (brokenSoFar >= maxBudget) {
             return false;
         }
         return destroySpeed >= 0.0F && destroySpeed <= MAX_BREAKABLE_HARDNESS;
@@ -166,5 +208,21 @@ public final class ChibakuTenseiRules {
             return BiomePalette.GRASS;
         }
         return BiomePalette.STONE;
+    }
+
+    public static BiomePalette resolvePaletteFromRgb(float r, float g, float b) {
+        BiomePalette best = BiomePalette.STONE;
+        float bestDistSq = Float.MAX_VALUE;
+        for (BiomePalette pal : BiomePalette.values()) {
+            float dr = r - pal.r;
+            float dg = g - pal.g;
+            float db = b - pal.b;
+            float d = dr * dr + dg * dg + db * db;
+            if (d < bestDistSq) {
+                bestDistSq = d;
+                best = pal;
+            }
+        }
+        return best;
     }
 }

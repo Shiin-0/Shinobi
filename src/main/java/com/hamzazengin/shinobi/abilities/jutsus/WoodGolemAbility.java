@@ -78,6 +78,10 @@ public class WoodGolemAbility extends Ability implements Ability.Toggled, Abilit
     public static final double OPENING_RADIUS = 6.0D;
     public static final double PULSE_RADIUS = 5.5D;
     public static final int PULSE_INTERVAL_TICKS = 55;
+
+    public static double computePulseRadius(int mastery) {
+        return PULSE_RADIUS * (1.0D + 0.45D * Ability.getMasteryProgress(mastery));
+    }
     public static final float PULSE_BASE_DAMAGE = 12.0F;
     public static final float PULSE_CHAKRA_DRAIN_PVP = 12.0F;
     public static final float PULSE_HEAL_AMOUNT = 1.0F;

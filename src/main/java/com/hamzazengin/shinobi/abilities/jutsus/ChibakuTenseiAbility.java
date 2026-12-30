@@ -20,6 +20,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -35,8 +36,9 @@ import java.util.UUID;
  * - Prerequisite: {@code shinra_tensei} (post-Rinnegan ladder).
  * - Stage 1 (0..20t): Launch black singularity 9 blocks forward and rise +11 blocks.
  * - Stage 2 (20..90t): Continuous EVERY-TICK pull keeping enemies trapped around the growing
- *   real-block meteor (3x 8.0f crush pulses). Optional 180-block safe pull when chibakuBreakBlocks=true.
- * - Stage 3 (90..110t): Meteor slam for 54.0f base damage (total 78.0f base) + optional crater.
+ *   real-block meteor (3x 8.0f crush pulses). Optional mastery-scaled 140..260 block surface pull.
+ * - Stage 3 (90..110t): Intact meteor slams to the ground for 54.0f base damage (total 78.0f base)
+ *   + optional mastery-scaled 4.5..7.5m crater.
  */
 @EventBusSubscriber(modid = ShinobiMod.MOD_ID)
 public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
@@ -57,17 +59,24 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
         final Vec3 groundCenter;
         final Vec3 apexCenter;
         final double pullRadius;
+        final double slamRadius;
+        final double craterRadius;
+        final int blockBudget;
         final float powerMult;
         int elapsedTicks = 0;
         int brokenBlocks = 0;
 
         ActivePlayerChibaku(ServerLevel level, UUID casterUuid, Vec3 groundCenter,
-                            Vec3 apexCenter, double pullRadius, float powerMult) {
+                            Vec3 apexCenter, double pullRadius, double slamRadius,
+                            double craterRadius, int blockBudget, float powerMult) {
             this.level = level;
             this.casterUuid = casterUuid;
             this.groundCenter = groundCenter;
             this.apexCenter = apexCenter;
             this.pullRadius = pullRadius;
+            this.slamRadius = slamRadius;
+            this.craterRadius = craterRadius;
+            this.blockBudget = blockBudget;
             this.powerMult = powerMult;
         }
     }
@@ -113,9 +122,7 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
     }
 
     public static double computePullRadius(int mastery) {
-        return ChibakuTenseiRules.PLAYER_BASE_PULL_RADIUS
-                + (ChibakuTenseiRules.PLAYER_MAX_PULL_RADIUS - ChibakuTenseiRules.PLAYER_BASE_PULL_RADIUS)
-                * Ability.getMasteryProgress(mastery);
+        return ChibakuTenseiRules.computePullRadius(mastery);
     }
 
     @Override
@@ -124,7 +131,11 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
             return;
         }
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
-        double pullRadius = computePullRadius(mastery);
+        double pullRadius = ChibakuTenseiRules.computePullRadius(mastery);
+        double slamRadius = ChibakuTenseiRules.computeSlamRadius(mastery);
+        double craterRadius = ChibakuTenseiRules.computeCraterRadius(mastery);
+        int blockBudget = ChibakuTenseiRules.computeBlockBreakBudget(mastery);
+        float meteorRadius = ChibakuTenseiRules.computeMeteorRadius(mastery);
         float powerMult = getPowerMultiplier(mastery);
 
         Vec3 lookFlat = new Vec3(player.getLookAngle().x, 0.0D, player.getLookAngle().z);
@@ -150,14 +161,15 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
                 JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE,
                 ChibakuTenseiRules.TOTAL_LIFE_TICKS, player.getYRot());
         fx.setCasterUUID(player.getUUID());
-        fx.setVisualScale(1.0F);
+        fx.setVisualScale(meteorRadius);
         fx.setOriginPos(palette.r, palette.g, palette.b);
         serverLevel.addFreshEntity(fx);
 
         serverLevel.playSound(null, BlockPos.containing(apex), ShinobiSounds.AKATSUKI_LEADER_CHIBAKU.get(),
                 SoundSource.PLAYERS, 1.4F, 0.95F);
 
-        ACTIVE_CASTS.add(new ActivePlayerChibaku(serverLevel, player.getUUID(), ground, apex, pullRadius, powerMult));
+        ACTIVE_CASTS.add(new ActivePlayerChibaku(
+                serverLevel, player.getUUID(), ground, apex, pullRadius, slamRadius, craterRadius, blockBudget, powerMult));
         DevaPathLockoutHelper.applySiblingLockout(ninjaData, this.getTranslationKey());
     }
 
@@ -181,8 +193,11 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
                 boolean doDamage = (stageTick % ChibakuTenseiRules.PULSE_INTERVAL_TICKS == 0);
                 applyContinuousPull(cast, caster, doDamage);
                 if (ShinobiConfig.chibakuBreakBlocks) {
-                    for (int b = 0; b < 3; b++) {
-                        tryPullOneSoftBlock(cast, caster);
+                    int pulled = 0;
+                    for (int attempt = 0; attempt < 12 && pulled < 5; attempt++) {
+                        if (tryPullOneSurfaceBlock(cast, caster)) {
+                            pulled++;
+                        }
                     }
                 }
             } else if (cast.elapsedTicks >= ChibakuTenseiRules.TOTAL_LIFE_TICKS) {
@@ -215,20 +230,20 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
         }
     }
 
-    private static void tryPullOneSoftBlock(ActivePlayerChibaku cast, Player caster) {
-        if (cast.brokenBlocks >= ChibakuTenseiRules.MAX_BROKEN_BLOCKS_BUDGET) {
-            return;
+    private static boolean tryPullOneSurfaceBlock(ActivePlayerChibaku cast, Player caster) {
+        if (cast.brokenBlocks >= cast.blockBudget) {
+            return false;
         }
-        int r = 9;
+        int r = Math.max(8, (int) Math.round(cast.pullRadius * 0.65D));
         BlockPos base = BlockPos.containing(cast.groundCenter);
         var rand = cast.level.getRandom();
-        BlockPos candidate = base.offset(
-                rand.nextInt(r * 2 + 1) - r,
-                rand.nextInt(4) - 2,
-                rand.nextInt(r * 2 + 1) - r);
+        int tx = base.getX() + rand.nextInt(r * 2 + 1) - r;
+        int tz = base.getZ() + rand.nextInt(r * 2 + 1) - r;
+        int topY = cast.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, tx, tz) - 1;
+        BlockPos candidate = new BlockPos(tx, topY, tz);
         BlockState state = cast.level.getBlockState(candidate);
         if (state.isAir()) {
-            return;
+            return false;
         }
         boolean isProtected = !WorldProtectionHelper.canModifyBlock(cast.level, candidate, caster)
                 || ValleyArenaManager.isProtectedArenaPos(cast.level, candidate);
@@ -237,37 +252,48 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
         float speed = state.getDestroySpeed(cast.level, candidate);
 
         if (ChibakuTenseiRules.canBreakBlock(
-                ShinobiConfig.chibakuBreakBlocks, false, isProtected, hasBe, isLiquid, speed, cast.brokenBlocks)) {
+                ShinobiConfig.chibakuBreakBlocks, false, isProtected, hasBe, isLiquid, speed,
+                cast.brokenBlocks, cast.blockBudget)) {
             cast.level.destroyBlock(candidate, false);
             cast.brokenBlocks++;
+            return true;
         }
+        return false;
     }
 
     private static void executeMeteorSlam(ActivePlayerChibaku cast, Player caster) {
         if (ShinobiConfig.chibakuBreakBlocks) {
             BlockPos center = BlockPos.containing(cast.groundCenter);
-            for (int dx = -4; dx <= 4; dx++) {
-                for (int dz = -4; dz <= 4; dz++) {
-                    if (dx * dx + dz * dz > 16) continue;
-                    for (int dy = -2; dy <= 1; dy++) {
-                        if (cast.brokenBlocks >= ChibakuTenseiRules.MAX_BROKEN_BLOCKS_BUDGET) break;
-                        BlockPos bp = center.offset(dx, dy, dz);
+            int cr = (int) Math.ceil(cast.craterRadius);
+            double crSq = cast.craterRadius * cast.craterRadius;
+            int craterBroken = 0;
+            int craterBudget = Math.max(96, cast.blockBudget);
+            for (int dx = -cr; dx <= cr; dx++) {
+                for (int dz = -cr; dz <= cr; dz++) {
+                    double horizSq = dx * dx + dz * dz;
+                    if (horizSq > crSq) continue;
+                    int depth = (int) Math.round(2.5D * (1.0D - (horizSq / crSq)));
+                    int topY = cast.level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                            center.getX() + dx, center.getZ() + dz) - 1;
+                    for (int dy = 0; dy <= Math.max(1, depth); dy++) {
+                        if (craterBroken >= craterBudget) break;
+                        BlockPos bp = new BlockPos(center.getX() + dx, topY - dy, center.getZ() + dz);
                         BlockState st = cast.level.getBlockState(bp);
                         if (st.isAir()) continue;
                         boolean isProt = !WorldProtectionHelper.canModifyBlock(cast.level, bp, caster)
                                 || ValleyArenaManager.isProtectedArenaPos(cast.level, bp);
                         if (ChibakuTenseiRules.canBreakBlock(true, false, isProt,
                                 cast.level.getBlockEntity(bp) != null, !st.getFluidState().isEmpty(),
-                                st.getDestroySpeed(cast.level, bp), cast.brokenBlocks)) {
+                                st.getDestroySpeed(cast.level, bp), craterBroken, craterBudget)) {
                             cast.level.destroyBlock(bp, false);
-                            cast.brokenBlocks++;
+                            craterBroken++;
                         }
                     }
                 }
             }
         }
 
-        AABB box = new AABB(BlockPos.containing(cast.groundCenter)).inflate(cast.pullRadius * 0.92D);
+        AABB box = new AABB(BlockPos.containing(cast.groundCenter)).inflate(cast.slamRadius);
         List<LivingEntity> targets = cast.level.getEntitiesOfClass(LivingEntity.class, box,
                 e -> e.isAlive() && e != caster && !ShadowCloneEntity.areAllies(caster, e));
         float dmg = ChibakuTenseiRules.PLAYER_SLAM_DAMAGE * cast.powerMult;

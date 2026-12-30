@@ -199,6 +199,10 @@ public class FourVioletFlamesAbility extends Ability implements Ability.Cooldown
         return new Vec3(nx * sign * 0.72D, 0.22D, nz * sign * 0.72D);
     }
 
+    public static int computeDurationTicks(int mastery) {
+        return Ability.getScaledDurationTicks(DURATION_TICKS, mastery, 0.40D);
+    }
+
     /**
      * Hook called by {@code ChakraStaminaLogic}: returns {@value #ALLY_CHAKRA_REGEN_MULTIPLIER}
      * if {@code player} is currently inside an allied Four Violet Flames sanctuary.

@@ -31,6 +31,10 @@ public class ByakuganAbility extends Ability implements Ability.Toggled, Ability
 
     public static final int CHAKRA_LOCK_TICKS = 100; // 5 seconds (20 ticks/sec * 5)
 
+    public static int computeChakraLockTicks(int mastery) {
+        return Ability.getScaledDurationTicks(CHAKRA_LOCK_TICKS, mastery, 0.60D);
+    }
+
     @Override
     public ActivationType activationType() {
         return ActivationType.TOGGLE;

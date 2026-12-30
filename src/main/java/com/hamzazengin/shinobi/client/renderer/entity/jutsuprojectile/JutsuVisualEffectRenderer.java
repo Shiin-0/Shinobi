@@ -6,7 +6,9 @@ import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.client.model.jutsu.JutsuVisualModels.*;
 import com.hamzazengin.shinobi.client.renderer.ShinobiRenderEvents;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -19,6 +21,11 @@ import com.hamzazengin.shinobi.client.util.RenderMathUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Renders all 21 custom 3D Jutsu Models for JutsuVisualEffectEntity with
@@ -94,6 +101,11 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         public float biomeR = 0.42F;
         public float biomeG = 0.41F;
         public float biomeB = 0.45F;
+        public final MovingBlockRenderState[] chibakuBlocks = new MovingBlockRenderState[]{
+                new MovingBlockRenderState(),
+                new MovingBlockRenderState(),
+                new MovingBlockRenderState()
+        };
     }
 
     public JutsuVisualEffectRenderer(EntityRendererProvider.Context ctx) {
@@ -141,10 +153,38 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         state.progress = Mth.clamp(age / maxLife, 0.0F, 1.0F);
         state.visualScale = entity.getVisualScale();
         var origin = entity.getOriginPos();
-        if (state.visualType == JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE && origin.lengthSqr() > 1.0E-4D) {
-            state.biomeR = Mth.clamp((float) origin.x, 0.0F, 1.0F);
-            state.biomeG = Mth.clamp((float) origin.y, 0.0F, 1.0F);
-            state.biomeB = Mth.clamp((float) origin.z, 0.0F, 1.0F);
+        if (state.visualType == JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE) {
+            if (origin.lengthSqr() > 1.0E-4D) {
+                state.biomeR = Mth.clamp((float) origin.x, 0.0F, 1.0F);
+                state.biomeG = Mth.clamp((float) origin.y, 0.0F, 1.0F);
+                state.biomeB = Mth.clamp((float) origin.z, 0.0F, 1.0F);
+            } else {
+                state.biomeR = 0.42F;
+                state.biomeG = 0.41F;
+                state.biomeB = 0.45F;
+            }
+            var pal = com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.resolvePaletteFromRgb(
+                    state.biomeR, state.biomeG, state.biomeB);
+            BlockState[] blocks = switch (pal) {
+                case GRASS -> new BlockState[]{Blocks.GRASS_BLOCK.defaultBlockState(), Blocks.COARSE_DIRT.defaultBlockState(), Blocks.STONE.defaultBlockState()};
+                case SAND -> new BlockState[]{Blocks.SANDSTONE.defaultBlockState(), Blocks.SAND.defaultBlockState(), Blocks.SMOOTH_SANDSTONE.defaultBlockState()};
+                case SNOW -> new BlockState[]{Blocks.SNOW_BLOCK.defaultBlockState(), Blocks.PACKED_ICE.defaultBlockState(), Blocks.STONE.defaultBlockState()};
+                case NETHER -> new BlockState[]{Blocks.NETHERRACK.defaultBlockState(), Blocks.BASALT.defaultBlockState(), Blocks.BLACKSTONE.defaultBlockState()};
+                default -> new BlockState[]{Blocks.COBBLESTONE.defaultBlockState(), Blocks.DEEPSLATE.defaultBlockState(), Blocks.STONE.defaultBlockState()};
+            };
+            Level level = entity.level();
+            BlockPos bp = entity.blockPosition();
+            for (int i = 0; i < 3; i++) {
+                MovingBlockRenderState mbrs = state.chibakuBlocks[i];
+                mbrs.randomSeedPos = bp;
+                mbrs.blockPos = bp;
+                mbrs.blockState = blocks[i];
+                mbrs.biome = level.getBiome(bp);
+                if (level instanceof ClientLevel clientLevel) {
+                    mbrs.cardinalLighting = clientLevel.cardinalLighting();
+                }
+                mbrs.lightEngine = level.getLightEngine();
+            }
         } else {
             state.biomeR = 0.42F;
             state.biomeG = 0.41F;
@@ -488,24 +528,27 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     float nearFade = com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.computeNearCameraAlpha(camDist);
                     float fade = com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.computeFadeAlpha(state.progress) * nearFade;
                     if (fade > 0.01F) {
-                        float radius = com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.computeSphereRadius(state.progress);
+                        float maxMeteorR = state.visualScale >= 2.0F ? state.visualScale : com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.METEOR_MIN_RADIUS;
+                        float growth = com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.computeGrowthFactor(state.progress);
+                        float radius = Math.max(0.65F, maxMeteorR * growth);
                         float yOff = com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.computeVerticalOffset(state.progress);
-                        float spin = state.age * 0.045F;
+                        float spin = state.age * 0.042F;
                         float br = state.biomeR;
                         float bg = state.biomeG;
                         float bb = state.biomeB;
 
-                        // Subtle dark ground impact ring during Stage 3 meteor slam
-                        if (state.progress >= 0.78F) {
-                            float slamT = Mth.clamp((state.progress - 0.78F) / 0.22F, 0.0F, 1.0F);
+                        // Ground impact ring & burst shockwave at Stage 3 impact (0.82..1.00)
+                        if (state.progress >= 0.80F) {
+                            float slamT = Mth.clamp((state.progress - 0.80F) / 0.20F, 0.0F, 1.0F);
                             poseStack.pushPose();
-                            poseStack.translate(0.0D, -com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.CORE_RISE_HEIGHT + 0.12D, 0.0D);
-                            float ringR = state.progress < 0.90F ? 5.2F * (1.0F - slamT * 0.35F) : 3.5F + slamT * 11.0F;
+                            poseStack.translate(0.0D, -com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.CORE_RISE_HEIGHT + 0.14D, 0.0D);
+                            float ringR = state.progress < 0.94F ? (maxMeteorR * 1.4F) * (1.0F - slamT * 0.35F) : maxMeteorR + (slamT - 0.70F) * 42.0F;
+                            float ringAlpha = state.progress < 0.94F ? 0.55F * nearFade : Math.max(0.0F, (1.0F - state.progress) / 0.06F) * 0.78F * nearFade;
                             submitNodeCollector.submitCustomGeometry(poseStack,
                                     RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
                                             com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
-                                                    pose, vc, ringR, 0.12F, 36, 8, fullBright,
-                                                    br * 0.65F, bg * 0.62F, bb * 0.60F, 0.55F * fade));
+                                                    pose, vc, Math.max(1.0F, ringR), 0.11F, 40, 8, fullBright,
+                                                    br * 0.75F, bg * 0.72F, bb * 0.68F, ringAlpha));
                             poseStack.popPose();
                         }
 
@@ -516,63 +559,62 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                         // 1. Compact dense pure-black gravity singularity + thin dark rim
                         submitNodeCollector.submitCustomGeometry(poseStack,
                                 RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) -> {
-                                    float coreR = Math.min(0.82F, 0.45F + state.progress * 0.38F);
+                                    float coreR = Math.min(0.72F, 0.42F + growth * 0.30F);
                                     com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                            pose, vc, coreR, 18, 12, fullBright, 0.03F, 0.02F, 0.04F, 0.98F * fade);
+                                            pose, vc, coreR, 16, 10, fullBright, 0.02F, 0.02F, 0.03F, 0.98F * fade);
                                     com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                            pose, vc, coreR * 1.14F, 14, 10, fullBright, 0.14F, 0.08F, 0.18F, 0.24F * fade);
+                                            pose, vc, coreR * 1.15F, 14, 10, fullBright, 0.14F, 0.10F, 0.18F, 0.18F * fade);
                                 });
 
-                        // 2. Layered rock/terrain meteor shell built from 24 accreting biome-colored chunks
-                        float shellGrow = Mth.clamp((state.progress - 0.12F) / 0.55F, 0.0F, 1.0F);
-                        if (shellGrow > 0.01F) {
-                            for (int k = 0; k < 24; k++) {
-                                float phi = (float) Math.acos(1.0D - 2.0D * ((k + 0.5D) / 24.0D));
+                        // 2. Seamless rough meteor shell built from 36 REAL Minecraft BlockStates (intact during drop!)
+                        float shellGrow = Mth.clamp((state.progress - 0.10F) / 0.56F, 0.0F, 1.0F);
+                        if (shellGrow > 0.02F) {
+                            boolean shattering = state.progress >= 0.94F;
+                            float blast = shattering ? (state.progress - 0.94F) / 0.06F : 0.0F;
+                            for (int k = 0; k < 36; k++) {
+                                float phi = (float) Math.acos(1.0D - 2.0D * ((k + 0.5D) / 36.0D));
                                 float theta = (float) (Math.PI * (1.0D + Math.sqrt(5.0D)) * k);
-                                float dist;
-                                if (state.progress < 0.88F) {
-                                    dist = radius * (0.68F + (k % 3) * 0.11F) * (0.35F + 0.65F * shellGrow);
-                                } else {
-                                    float blast = (state.progress - 0.88F) / 0.12F;
-                                    dist = radius * 0.82F + blast * 12.5F;
-                                }
+                                float radialLayer = (k % 3 == 0) ? 0.58F : (k % 3 == 1 ? 0.78F : 0.92F);
+                                float dist = shattering
+                                        ? (radius * radialLayer + blast * (7.5F + (k % 4) * 2.2F))
+                                        : (radius * radialLayer * (0.28F + 0.72F * shellGrow));
                                 float sx = Mth.sin(phi) * Mth.cos(theta) * dist;
                                 float sy = Mth.cos(phi) * dist;
                                 float sz = Mth.sin(phi) * Mth.sin(theta) * dist;
-                                float shade = 0.72F + (k % 4) * 0.10F;
-                                float rockR = (0.48F + (k % 3) * 0.18F) * (0.45F + 0.55F * shellGrow);
+                                float blockScale = (1.15F + (k % 3) * 0.28F) * (0.45F + 0.55F * shellGrow)
+                                        * (shattering ? Math.max(0.05F, 1.0F - blast * 0.85F) : 1.0F);
+                                if (blockScale < 0.08F) {
+                                    continue;
+                                }
                                 poseStack.pushPose();
                                 poseStack.translate(sx, sy, sz);
-                                poseStack.rotateDegrees(Axis.XP, (k * 37.0F) + spin * 28.0F);
-                                poseStack.rotateDegrees(Axis.YP, (k * 53.0F) - spin * 22.0F);
-                                submitNodeCollector.submitCustomGeometry(poseStack,
-                                        RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
-                                                com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                                        pose, vc, rockR, 10, 7, fullBright,
-                                                        br * shade, bg * shade, bb * shade, 0.96F * fade));
+                                poseStack.rotateDegrees(Axis.XP, (k * 37.0F) + (shattering ? blast * 180.0F : 0.0F));
+                                poseStack.rotateDegrees(Axis.YP, (k * 53.0F) + (shattering ? blast * 220.0F : 0.0F));
+                                poseStack.scale(blockScale, blockScale, blockScale);
+                                poseStack.translate(-0.5D, -0.5D, -0.5D);
+                                submitNodeCollector.submitMovingBlock(poseStack, state.chibakuBlocks[k % 3], state.outlineColor);
                                 poseStack.popPose();
                             }
                         }
 
-                        // 3. 18 spiraling debris rocks streaming up from the terrain into the meteor
-                        if (state.progress < 0.88F) {
-                            for (int d = 0; d < 18; d++) {
-                                float phaseOffset = d / 18.0F;
-                                float cycle = (state.progress * 2.1F + phaseOffset) % 1.0F;
-                                float angle = spin * 2.6F + d * 1.22F;
-                                float dist = radius * 0.95F + (1.0F - cycle) * 8.2F;
-                                float dy = -(1.0F - cycle) * 10.5F;
+                        // 3. 20 real Minecraft blocks spiraling upward from the terrain into the meteor during Stage 2
+                        if (state.progress < 0.82F) {
+                            for (int d = 0; d < 20; d++) {
+                                float phaseOffset = d / 20.0F;
+                                float cycle = (state.progress * 2.2F + phaseOffset) % 1.0F;
+                                float angle = spin * 2.8F + d * 1.18F;
+                                float dist = radius * 0.85F + (1.0F - cycle) * 8.5F;
+                                float dy = -(1.0F - cycle) * 11.0F;
                                 float dx = Mth.cos(angle) * dist;
                                 float dz = Mth.sin(angle) * dist;
-                                float chunkR = 0.24F + (d % 3) * 0.10F;
-                                float shade = 0.68F + (d % 3) * 0.14F;
+                                float blockScale = 0.55F + (d % 3) * 0.16F;
                                 poseStack.pushPose();
                                 poseStack.translate(dx, dy, dz);
-                                submitNodeCollector.submitCustomGeometry(poseStack,
-                                        RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
-                                                com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                                        pose, vc, chunkR, 8, 6, fullBright,
-                                                        br * shade, bg * shade, bb * shade, 0.94F * fade));
+                                poseStack.rotateDegrees(Axis.XP, spin * 65.0F + d * 29.0F);
+                                poseStack.rotateDegrees(Axis.ZP, spin * 48.0F + d * 41.0F);
+                                poseStack.scale(blockScale, blockScale, blockScale);
+                                poseStack.translate(-0.5D, -0.5D, -0.5D);
+                                submitNodeCollector.submitMovingBlock(poseStack, state.chibakuBlocks[d % 3], state.outlineColor);
                                 poseStack.popPose();
                             }
                         }
@@ -611,23 +653,24 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     double camDist = Math.sqrt(Math.max(0.0D, state.distanceToCameraSq));
                     float nearFade = com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.computeNearCameraAlpha(camDist);
                     float easeOut = 1.0F - (1.0F - state.progress) * (1.0F - state.progress);
-                    float fadeEnd = state.progress > 0.75F ? (1.0F - state.progress) / 0.25F : 1.0F;
+                    float fadeEnd = state.progress > 0.72F ? (1.0F - state.progress) / 0.28F : 1.0F;
                     float alpha = Mth.clamp(fadeEnd, 0.0F, 1.0F) * nearFade;
                     if (alpha > 0.01F) {
                         float maxR = Math.max(4.0F, state.visualScale > 0.5F ? state.visualScale : 7.5F);
                         float radius = maxR * (0.18F + 0.82F * easeOut);
+                        // Fast ultra-translucent air dome during first ~7 ticks (progress <= 0.55F)
+                        float domeFade = state.progress <= 0.55F ? (1.0F - (state.progress / 0.55F)) : 0.0F;
                         poseStack.translate(0.0D, 1.0D, 0.0D);
                         submitNodeCollector.submitCustomGeometry(poseStack,
                                 RenderTypes.entityTranslucent(TEX_SHINRA_TENSEI), (pose, vc) -> {
-                                    com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                            pose, vc, radius * 0.92F, 18, 12, fullBright,
-                                            0.88F, 0.90F, 0.98F, 0.24F * alpha);
-                                    com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                            pose, vc, radius, 18, 12, fullBright,
-                                            0.76F, 0.68F, 0.96F, 0.14F * alpha);
+                                    if (domeFade > 0.01F) {
+                                        com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                                pose, vc, radius, 20, 12, fullBright,
+                                                0.90F, 0.93F, 1.0F, 0.18F * domeFade * nearFade);
+                                    }
                                     com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
-                                            pose, vc, radius, 0.18F, 36, 8, fullBright,
-                                            0.92F, 0.92F, 1.0F, 0.68F * alpha);
+                                            pose, vc, radius, 0.14F, 40, 8, fullBright,
+                                            0.94F, 0.94F, 1.0F, 0.72F * alpha);
                                 });
                     }
                 }
@@ -637,35 +680,34 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     float fadeEnd = state.progress > 0.80F ? (1.0F - state.progress) / 0.20F : 1.0F;
                     float alpha = Mth.clamp(fadeEnd, 0.0F, 1.0F) * nearFade;
                     if (alpha > 0.01F) {
-                        for (int ring = 0; ring < 3; ring++) {
-                            float t = Mth.clamp((state.progress - ring * 0.14F) / 0.72F, 0.0F, 1.0F);
+                        // Undo entity yaw so dxOrigin/dyOrigin/dzOrigin align strictly with world target->caster axis
+                        poseStack.pushPose();
+                        poseStack.rotateDegrees(Axis.YP, -(180.0F - state.effectYaw));
+                        double ax = state.hasOriginOffset ? state.dxOrigin : 0.0D;
+                        double ay = state.hasOriginOffset ? state.dyOrigin : 0.0D;
+                        double az = state.hasOriginOffset ? state.dzOrigin : 1.0D;
+                        Quaternionf axisRot = computePullAxisRotation(ax, ay, az);
+                        for (int ring = 0; ring < 4; ring++) {
+                            float t = Mth.clamp((state.progress - ring * 0.12F) / 0.64F, 0.0F, 1.0F);
                             if (t <= 0.0F || t >= 1.0F) {
                                 continue;
                             }
-                            float rx = state.hasOriginOffset ? (float) (state.dxOrigin * t) : 0.0F;
-                            float ry = state.hasOriginOffset ? (float) (state.dyOrigin * t) : 0.0F;
-                            float rz = state.hasOriginOffset ? (float) (state.dzOrigin * t) : 0.0F;
-                            float ringR = 1.6F * (1.0F - t * 0.62F);
-                            float ringAlpha = alpha * (1.0F - t * 0.35F);
+                            float rx = (float) (ax * t);
+                            float ry = (float) (ay * t);
+                            float rz = (float) (az * t);
+                            float ringR = Mth.lerp(t, 1.35F, 0.32F);
+                            float ringAlpha = alpha * (1.0F - t * 0.30F) * 0.52F;
                             poseStack.pushPose();
                             poseStack.translate(rx, ry, rz);
+                            poseStack.mulPose(axisRot);
                             submitNodeCollector.submitCustomGeometry(poseStack,
                                     RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
                                             com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
-                                                    pose, vc, ringR, 0.10F, 28, 8, fullBright,
-                                                    0.66F, 0.22F, 0.92F, 0.72F * ringAlpha));
+                                                    pose, vc, ringR, 0.045F, 32, 8, fullBright,
+                                                    0.48F, 0.16F, 0.78F, ringAlpha));
                             poseStack.popPose();
                         }
-                        if (state.hasOriginOffset) {
-                            poseStack.pushPose();
-                            poseStack.translate(state.dxOrigin, state.dyOrigin, state.dzOrigin);
-                            submitNodeCollector.submitCustomGeometry(poseStack,
-                                    RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
-                                            com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
-                                                    pose, vc, 0.34F, 14, 10, fullBright,
-                                                    0.14F, 0.06F, 0.24F, 0.82F * alpha));
-                            poseStack.popPose();
-                        }
+                        poseStack.popPose();
                     }
                 }
             }
@@ -724,6 +766,18 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
     }
 
     /**
+     * Pure quaternion rotating the torus ring normal (+Y) onto the normalized target-to-caster pull axis.
+     */
+    public static Quaternionf computePullAxisRotation(double dx, double dy, double dz) {
+        double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (len < 1.0E-5D) {
+            return new Quaternionf();
+        }
+        Vector3f target = new Vector3f((float) (dx / len), (float) (dy / len), (float) (dz / len));
+        return new Quaternionf().rotationTo(new Vector3f(0.0F, 1.0F, 0.0F), target);
+    }
+
+    /**
      * Pure culling box resolver guaranteeing wide-area 3D jutsu visuals are never
      * frustum-culled when the player stands inside or looks away from the entity center.
      */
@@ -742,15 +796,15 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     pos.x - 9.0D, pos.y - 1.0D, pos.z - 9.0D,
                     pos.x + 9.0D, pos.y + 5.0D, pos.z + 9.0D);
             case JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE -> new net.minecraft.world.phys.AABB(
-                    pos.x - 16.0D, pos.y - 2.0D, pos.z - 16.0D,
-                    pos.x + 16.0D, pos.y + 24.0D, pos.z + 16.0D);
+                    pos.x - 18.0D, pos.y - 2.0D, pos.z - 18.0D,
+                    pos.x + 18.0D, pos.y + 26.0D, pos.z + 18.0D);
             case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH,
                  JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH -> new net.minecraft.world.phys.AABB(
                     pos.x - 10.0D, pos.y - 1.0D, pos.z - 10.0D,
                     pos.x + 10.0D, pos.y + 4.0D, pos.z + 10.0D);
             case JutsuVisualEffectEntity.TYPE_SHINRA_SMOOTH_WAVE -> new net.minecraft.world.phys.AABB(
-                    pos.x - 10.5D, pos.y - 2.0D, pos.z - 10.5D,
-                    pos.x + 10.5D, pos.y + 10.0D, pos.z + 10.5D);
+                    pos.x - 12.5D, pos.y - 2.0D, pos.z - 12.5D,
+                    pos.x + 12.5D, pos.y + 12.5D, pos.z + 12.5D);
             case JutsuVisualEffectEntity.TYPE_SHADOW_SEWING,
                  JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL -> {
                 if (originPos != null && originPos.lengthSqr() > 1.0E-4D) {

@@ -92,9 +92,9 @@ class ChibakuTenseiReworkTest {
 
         AABB box = JutsuVisualEffectRenderer.computeCullingBox(
                 JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE, new Vec3(0, 70, 0), null, new AABB(0, 0, 0, 1, 1, 1));
-        assertEquals(-16.0D, box.minX, 0.001D);
-        assertEquals(16.0D, box.maxX, 0.001D);
+        assertEquals(-18.0D, box.minX, 0.001D);
+        assertEquals(18.0D, box.maxX, 0.001D);
         assertEquals(68.0D, box.minY, 0.001D);
-        assertEquals(94.0D, box.maxY, 0.001D);
+        assertEquals(96.0D, box.maxY, 0.001D);
     }
 }
