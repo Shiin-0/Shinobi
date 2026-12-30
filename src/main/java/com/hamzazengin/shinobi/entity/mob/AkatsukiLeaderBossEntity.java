@@ -89,6 +89,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
     private float chibakuInterruptDamage = 0.0F;
     @Nullable
     private Vec3 chibakuCenter = null;
+    private final java.util.Map<java.util.UUID, Float> damageByPlayer = new java.util.HashMap<>();
 
     public AkatsukiLeaderBossEntity(EntityType<? extends PathfinderMob> type, Level level) {
         super(
@@ -259,6 +260,11 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
         boolean hit = super.hurtServer(serverLevel, source, effectiveDamage);
         if (!hit) {
             return false;
+        }
+
+        java.util.UUID contributorId = resolveContributorUuid(source.getEntity());
+        if (contributorId != null && effectiveDamage > 0.0F) {
+            this.damageByPlayer.merge(contributorId, effectiveDamage, Float::sum);
         }
 
         if (this.chibakuChannelTicks > 0) {
@@ -566,6 +572,20 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
         }
     }
 
+    @Nullable
+    private static java.util.UUID resolveContributorUuid(@Nullable net.minecraft.world.entity.Entity entity) {
+        if (entity instanceof Player p) {
+            return p.getUUID();
+        }
+        if (entity instanceof com.hamzazengin.shinobi.entity.ShadowCloneEntity clone && clone.getOwnerUUID() != null) {
+            return clone.getOwnerUUID();
+        }
+        if (entity instanceof com.hamzazengin.shinobi.entity.ShinobiSummonEntity summon && summon.getOwnerUUID() != null) {
+            return summon.getOwnerUUID();
+        }
+        return null;
+    }
+
     @Override
     public void die(DamageSource source) {
         PathEchoEntity.discardEchoesForBoss(this.getUUID());
@@ -574,22 +594,48 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             if (this.arenaAltarPos != null) {
                 ValleyArenaManager.completeArenaEncounter(serverLevel, this.arenaAltarPos, true);
             }
-            this.spawnAtLocation(serverLevel, new ItemStack(Items.EMERALD, 16));
-            notifyArenaPlayers(serverLevel, Component.translatable("shinobi.boss.akatsuki_leader.defeated")
-                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+            java.util.UUID killerId = resolveContributorUuid(source.getEntity());
+            awardHeroicReputation(serverLevel, killerId);
             serverLevel.playSound(null, this.blockPosition(), ShinobiSounds.AKATSUKI_BOSS_DEATH.get(),
                     SoundSource.HOSTILE, 1.3F, 0.85F);
+            serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER,
+                    this.getX(), this.getY() + 1.2D, this.getZ(), 2, 1.0D, 0.8D, 1.0D, 0.0D);
             for (BossDefeatHook hook : DEFEAT_HOOKS) {
                 hook.onBossDefeated(serverLevel, this, this.arenaAltarPos);
             }
         }
+        this.damageByPlayer.clear();
         super.die(source);
+    }
+
+    private void awardHeroicReputation(ServerLevel serverLevel, @Nullable java.util.UUID killerId) {
+        AABB box = this.getBoundingBox().inflate(AkatsukiLeaderBossRules.REWARD_RADIUS);
+        for (ServerPlayer player : serverLevel.getEntitiesOfClass(ServerPlayer.class, box, LivingEntity::isAlive)) {
+            float dmg = this.damageByPlayer.getOrDefault(player.getUUID(), 0.0F);
+            boolean isKiller = player.getUUID().equals(killerId);
+            if (!AkatsukiLeaderBossRules.meetsRewardContribution(dmg, isKiller)) {
+                player.sendSystemMessage(Component.translatable("shinobi.boss.akatsuki_leader.insufficient_contribution")
+                        .withStyle(ChatFormatting.YELLOW));
+                continue;
+            }
+            for (com.hamzazengin.shinobi.village.ShinobiVillage village : com.hamzazengin.shinobi.village.ShinobiVillage.values()) {
+                com.hamzazengin.shinobi.village.VillageReputationService.modifyReputation(
+                        player, village, AkatsukiLeaderBossRules.HEROIC_REPUTATION_REWARD, false);
+            }
+            com.hamzazengin.shinobi.village.VillageReputationService.syncToPlayer(player);
+            player.giveExperiencePoints(AkatsukiLeaderBossRules.BONUS_VICTORY_XP);
+            player.sendSystemMessage(Component.translatable(
+                    "shinobi.boss.akatsuki_leader.heroic_victory",
+                    AkatsukiLeaderBossRules.HEROIC_REPUTATION_REWARD)
+                    .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
     }
 
     @Override
     public void remove(RemovalReason reason) {
         this.bossEvent.removeAllPlayers();
         PathEchoEntity.discardEchoesForBoss(this.getUUID());
+        this.damageByPlayer.clear();
         super.remove(reason);
     }
 

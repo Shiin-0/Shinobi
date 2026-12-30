@@ -1334,5 +1334,13 @@
   "shinobi.boss.akatsuki_leader.defeated": "Лидер Акацуки пал! Мир возвращается в Долину Завершения.",
   "shinobi.subtitle.akatsuki_leader_summon": "Лидер Акацуки спускается",
   "shinobi.subtitle.akatsuki_leader_gravity_pull": "Гравитационное притяжение",
-  "shinobi.subtitle.akatsuki_leader_chibaku": "Ядро Тибаку резонирует"
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Ядро Тибаку резонирует",
+  "item.shinobi.chakra_receiver_rod": "Штырь-приёмник чакры",
+  "item.shinobi.chakra_receiver_rod.desc": "Чёрный штырь ранга S, нарушающий поток чакры врага.",
+  "item.shinobi.chakra_receiver_rod.hint": "Удар (2с): PvP -14 CP и Замедление I | PvE Слабость I, Замедление I и задержка дзюцу.",
+  "item.shinobi.akatsuki_leader_cloak": "Плащ Лидера Акацуки",
+  "item.shinobi.akatsuki_leader_cloak.desc": "Финальный плащ с багровыми облаками Долины.",
+  "item.shinobi.akatsuki_leader_cloak.hint": "+12% макс. чакры | +15% сопр. отбрасыванию | -6% затраты CP.",
+  "shinobi.boss.akatsuki_leader.heroic_victory": "Лидер Акацуки повержен! +%s репутации во ВСЕХ 5 Великих Деревнях!",
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Недостаточный вклад в бой (<50 урона) для героической репутации."
 }

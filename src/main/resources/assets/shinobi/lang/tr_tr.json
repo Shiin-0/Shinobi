@@ -1334,5 +1334,13 @@
   "shinobi.boss.akatsuki_leader.defeated": "Akatsuki Lideri yenildi! Son Vadi'ye yeniden huzur çöktü.",
   "shinobi.subtitle.akatsuki_leader_summon": "Akatsuki Lideri iniyor",
   "shinobi.subtitle.akatsuki_leader_gravity_pull": "Kütleçekim çekişi",
-  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku çekirdeği yankılanıyor"
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku çekirdeği yankılanıyor",
+  "item.shinobi.chakra_receiver_rod": "Çakra Alıcı Çubuğu",
+  "item.shinobi.chakra_receiver_rod.desc": "Düşman çakra akışını bozmak için dövülmüş S-Rank kara çubuk.",
+  "item.shinobi.chakra_receiver_rod.hint": "İsabet (2s CD): PvP -14 CP ve Yavaşlık I | PvE Zayıflık I, Yavaşlık I ve jutsu gecikmesi.",
+  "item.shinobi.akatsuki_leader_cloak": "Akatsuki Lider Pelerini",
+  "item.shinobi.akatsuki_leader_cloak.desc": "Son Vadi'nin kızıl bulutlarını taşıyan son-oyun pelerini.",
+  "item.shinobi.akatsuki_leader_cloak.hint": "+%12 Maks. Çakra | +%15 Savrulma Direnci | -%6 Jutsu CP Maliyeti.",
+  "shinobi.boss.akatsuki_leader.heroic_victory": "Akatsuki Lideri yenildi! TÜM 5 Büyük Köyde +%s itibar kazandın!",
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Kahramanlık itibarı için yeterli savaş katkısı (<50 hasar) sağlanamadı."
 }

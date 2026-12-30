@@ -35,6 +35,8 @@ public record SenseiTradeOffer(
             "kusanagi_sword",
             "kubikiribocho",
             "akatsuki_cloak",
+            "akatsuki_leader_cloak",
+            "chakra_receiver_rod",
             "sage_cloak",
             "clan_rebirth_scroll",
             "scroll_rasenshuriken",

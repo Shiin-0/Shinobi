@@ -1334,5 +1334,13 @@
   "shinobi.boss.akatsuki_leader.defeated": "¡El Líder de Akatsuki ha caído! La paz regresa al Valle del Fin.",
   "shinobi.subtitle.akatsuki_leader_summon": "Líder de Akatsuki desciende",
   "shinobi.subtitle.akatsuki_leader_gravity_pull": "Atracción gravitatoria",
-  "shinobi.subtitle.akatsuki_leader_chibaku": "Núcleo Chibaku resuena"
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Núcleo Chibaku resuena",
+  "item.shinobi.chakra_receiver_rod": "Vara Receptora de Chakra",
+  "item.shinobi.chakra_receiver_rod.desc": "Vara negra de Rango S forjada para interrumpir el flujo de chakra.",
+  "item.shinobi.chakra_receiver_rod.hint": "Golpe (2s): PvP -14 CP y Lentitud I | PvE Debilidad I, Lentitud I y retraso de jutsu.",
+  "item.shinobi.akatsuki_leader_cloak": "Capa del Líder de Akatsuki",
+  "item.shinobi.akatsuki_leader_cloak.desc": "Manto de final de juego con las nubes carmesíes del Valle.",
+  "item.shinobi.akatsuki_leader_cloak.hint": "+12% Chakra máx. | +15% Resistencia al empuje | -6% Coste CP.",
+  "shinobi.boss.akatsuki_leader.heroic_victory": "¡Líder de Akatsuki derrotado! ¡+%s reputación en las 5 Grandes Aldeas!",
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Contribución de combate insuficiente (<50 daño) para reputación heroica."
 }

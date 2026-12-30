@@ -1334,5 +1334,13 @@
   "shinobi.boss.akatsuki_leader.defeated": "Der Akatsuki-Anführer ist gefallen! Frieden kehrt ins Tal des Endes zurück.",
   "shinobi.subtitle.akatsuki_leader_summon": "Akatsuki-Anführer erscheint",
   "shinobi.subtitle.akatsuki_leader_gravity_pull": "Gravitationszug",
-  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku-Kern resoniert"
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku-Kern resoniert",
+  "item.shinobi.chakra_receiver_rod": "Chakra-Empfängerstab",
+  "item.shinobi.chakra_receiver_rod.desc": "S-Rang-Stab, der den gegnerischen Chakrafluss stört.",
+  "item.shinobi.chakra_receiver_rod.hint": "Treffer (2s Abkl.): PvP -14 CP & Langsamkeit I | PvE Schwäche I & Jutsu-Verzögerung.",
+  "item.shinobi.akatsuki_leader_cloak": "Umhang des Akatsuki-Anführers",
+  "item.shinobi.akatsuki_leader_cloak.desc": "Endgame-Umhang mit den karminroten Wolken des Tals.",
+  "item.shinobi.akatsuki_leader_cloak.hint": "+12% Max-Chakra | +15% Rückstoßwiderstand | -6% Jutsu-CP-Kosten.",
+  "shinobi.boss.akatsuki_leader.heroic_victory": "Akatsuki-Anführer besiegt! +%s Ruf in ALLEN 5 Großen Dörfern!",
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Unzureichender Kampfbeitrag (<50 Schaden) für heldenhaften Dorfruf."
 }

@@ -24,6 +24,8 @@ public record VillagerTradeDefinition(
             "kusanagi_sword",
             "kubikiribocho",
             "akatsuki_cloak",
+            "akatsuki_leader_cloak",
+            "chakra_receiver_rod",
             "sage_cloak",
             "blank_jutsu_scroll",
             "clan_rebirth_scroll",

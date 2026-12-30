@@ -70,6 +70,8 @@ public class ShinobiItems {
     public static final DeferredItem<Item> TWIN_TANTO = ITEMS.registerItem("twin_tanto", TwinTantoItem::new);
     public static final DeferredItem<Item> TWIN_TANTO_OFFHAND = ITEMS.registerItem("twin_tanto_offhand", TwinTantoOffhandItem::new);
     public static final DeferredItem<Item> GUNBAI_UCHIWA = ITEMS.registerItem("gunbai_uchiwa", GunbaiUchiwaItem::new);
+    public static final DeferredItem<Item> CHAKRA_RECEIVER_ROD = ITEMS.registerItem(
+            "chakra_receiver_rod", com.hamzazengin.shinobi.item.weapons.ChakraReceiverRodItem::new);
     public static final DeferredItem<Item> SMOKE_BOMB = ITEMS.registerItem(
             "smoke_bomb", props -> new SmokeBombItem(props.stacksTo(16)));
     public static final DeferredItem<Item> FLASH_BOMB = ITEMS.registerItem(
@@ -164,6 +166,8 @@ public class ShinobiItems {
     public static final DeferredItem<Item> AKATSUKI_CLOAK = registerArmor(
             "akatsuki_cloak", ShinobiArmorMaterial.AKATSUKI_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.akatsuki_cloak.desc"));
+    public static final DeferredItem<Item> AKATSUKI_LEADER_CLOAK = ITEMS.registerItem(
+            "akatsuki_leader_cloak", com.hamzazengin.shinobi.item.armor.AkatsukiLeaderCloakItem::new);
     public static final DeferredItem<Item> JONIN_VEST = registerArmor(
             "jonin_vest", ShinobiArmorMaterial.JONIN_MAT, ArmorType.CHESTPLATE,
             armor -> armor.setTooltipKey("item.shinobi.jonin_vest.desc"));
@@ -282,6 +286,7 @@ public class ShinobiItems {
                         output.accept(KUBIKIRIBOCHO.get());
                         output.accept(BONE_SWORD.get());
                         output.accept(GUNBAI_UCHIWA.get());
+                        output.accept(CHAKRA_RECEIVER_ROD.get());
                         // Throwables & Tactical Tools
                         output.accept(KUNAI.get());
                         output.accept(EXPLOSIVE_KUNAI.get());
@@ -367,6 +372,7 @@ public class ShinobiItems {
                         output.accept(CHUNIN_VEST.get());
                         output.accept(ANBU_ARMOR.get());
                         output.accept(AKATSUKI_CLOAK.get());
+                        output.accept(AKATSUKI_LEADER_CLOAK.get());
                         output.accept(JONIN_VEST.get());
                         output.accept(SAND_JONIN_VEST.get());
                         output.accept(MIST_JONIN_VEST.get());

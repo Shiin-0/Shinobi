@@ -102,6 +102,29 @@ public final class AkatsukiLeaderBossRules {
         return emptyTicks >= EMPTY_ARENA_RESET_TICKS;
     }
 
+    public static final float MIN_REWARD_DAMAGE_CONTRIBUTION = 50.0F;
+    public static final double REWARD_RADIUS = 64.0D;
+    public static final int HEROIC_REPUTATION_REWARD = 100;
+    public static final int BONUS_VICTORY_XP = 350;
+
+    public static boolean meetsRewardContribution(float damageDealt, boolean isKiller) {
+        return isKiller || damageDealt >= MIN_REWARD_DAMAGE_CONTRIBUTION;
+    }
+
+    /**
+     * Deterministic TTK estimate (seconds) given effective DPS after armor mitigation,
+     * factoring in the two mandatory 40-tick (2.0s) phase shields and single-hit cap.
+     */
+    public static double simulateTtkSeconds(int playerCount, double perPlayerDps, double averageHitDamage) {
+        double hp = calculateScaledMaxHealth(playerCount);
+        double effectiveHit = Math.max(1.0D, clampSingleHitDamage((float) averageHitDamage));
+        double totalDps = Math.max(1.0D, perPlayerDps * Math.max(1, playerCount));
+        double hitCapRatio = averageHitDamage > 0.0D ? Math.min(1.0D, effectiveHit / averageHitDamage) : 1.0D;
+        double effectiveTotalDps = Math.max(1.0D, totalDps * hitCapRatio);
+        double shieldTimeSeconds = (PHASE_SHIELD_TICKS * 2.0D) / 20.0D;
+        return (hp / effectiveTotalDps) + shieldTimeSeconds;
+    }
+
     public static boolean canSpawnMoreEchoes(int aliveEchoCount) {
         return aliveEchoCount < MAX_ACTIVE_PATH_ECHOES;
     }
