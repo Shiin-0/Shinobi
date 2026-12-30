@@ -97,6 +97,9 @@ public class ShinobiItems {
     public static final DeferredItem<Item> CRIMSON_SUMMONING_SEAL = ITEMS.registerItem(
             "crimson_summoning_seal",
             props -> new CrimsonSummoningSealItem(props.stacksTo(1).rarity(Rarity.EPIC)));
+    public static final DeferredItem<Item> VALLEY_SEAL_MAP = ITEMS.registerItem(
+            "valley_seal_map",
+            props -> new ValleySealMapItem(props.stacksTo(1).rarity(Rarity.RARE)));
 
     // --- Jutsu Scrolls & Utility Books (16) ---
     public static final DeferredItem<Item> SCROLL_RASENGAN = registerJutsuScroll("scroll_rasengan", "rasengan", Rarity.RARE);
@@ -267,6 +270,8 @@ public class ShinobiItems {
                         output.accept(CHAKRA_RELIC_CORE.get());
                         output.accept(CRIMSON_SEAL_FRAGMENT.get());
                         output.accept(CRIMSON_SUMMONING_SEAL.get());
+                        output.accept(VALLEY_SEAL_MAP.get());
+                        output.accept(com.hamzazengin.shinobi.block.ShinobiBlocks.ITEM_VALLEY_ALTAR.get());
                         output.accept(CHAKRA_PAPER.get());
                         // Melee Weapons
                         output.accept(ANBU_TANTO.get());

@@ -284,4 +284,26 @@ final class AdminUtilityCommandHandlers {
                 target.getName()).withStyle(ChatFormatting.GOLD), true);
         return 1;
     }
+
+    static int arenaStatus(CommandSourceStack source) {
+        var active = com.hamzazengin.shinobi.endgame.ValleyArenaManager.getActiveArenaKeys();
+        var cooldowns = com.hamzazengin.shinobi.endgame.ValleyArenaManager.getArenaCooldownsSnapshot();
+        long now = source.getLevel().getGameTime();
+        long activeCooldowns = cooldowns.values().stream().filter(endsAt -> endsAt > now).count();
+        source.sendSuccess(() -> Component.translatable("shinobi.command.arena.status",
+                active.size(), activeCooldowns).withStyle(ChatFormatting.AQUA), false);
+        for (var key : active) {
+            source.sendSuccess(() -> Component.translatable("shinobi.command.arena.status_entry",
+                    key.altarPos().getX(), key.altarPos().getY(), key.altarPos().getZ(),
+                    key.dimension().identifier().toString()).withStyle(ChatFormatting.GRAY), false);
+        }
+        return active.size();
+    }
+
+    static int arenaReset(CommandSourceStack source) {
+        int cleared = com.hamzazengin.shinobi.endgame.ValleyArenaManager.resetAll(source.getServer());
+        source.sendSuccess(() -> Component.translatable("shinobi.command.arena.reset", cleared)
+                .withStyle(ChatFormatting.GREEN), true);
+        return Math.max(1, cleared);
+    }
 }

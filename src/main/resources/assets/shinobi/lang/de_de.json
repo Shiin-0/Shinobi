@@ -1302,5 +1302,22 @@
   "shinobi.command.bingo.assigned": "Bingo-Ziel %2$s an %1$s zugewiesen.",
   "shinobi.command.bingo.assign_failed": "Konnte %s keinen Bingo-Auftrag zuweisen (%s).",
   "shinobi.command.bingo.cleared": "Bingo-Auftrag für %s gelöscht.",
-  "shinobi.command.bingo.completed": "Bingo-Auftrag für %s abgeschlossen."
+  "shinobi.command.bingo.completed": "Bingo-Auftrag für %s abgeschlossen.",
+  "block.shinobi.valley_altar": "Altar des Tals des Endes",
+  "item.shinobi.valley_seal_map": "Siegelkarte des Tals",
+  "item.shinobi.valley_seal_map.filled": "Karte des Tals des Endes",
+  "item.shinobi.valley_seal_map.desc": "Rechtsklick in der Oberwelt, um das nächste Tal des Endes zu kartieren.",
+  "item.shinobi.valley_seal_map.hint": "Wird nicht verbraucht, wenn kein Bauwerk in der Nähe gefunden wird.",
+  "item.shinobi.valley_seal_map.wrong_dimension": "Die Siegelkarte wirkt nur in der Oberwelt.",
+  "item.shinobi.valley_seal_map.not_found": "Kein Tal des Endes in Reichweite gefunden. Karte behalten.",
+  "item.shinobi.valley_seal_map.found": "Das nächste Tal des Endes wurde kartiert!",
+  "shinobi.valley.altar.preview": "Das Karminrote Siegel hallt am Tal-Altar wider... Der Akatsuki-Anführer naht bald.",
+  "shinobi.valley.altar.need_seal": "Erfordert ein Karminrotes Beschwörungssiegel (Jonin+).",
+  "shinobi.valley.altar.wrong_dimension": "Dieses Ritual kann nur in der Oberwelt durchgeführt werden.",
+  "shinobi.valley.altar.rank_too_low": "Du musst mindestens Jonin sein, um den Tal-Altar zu erwecken.",
+  "shinobi.valley.altar.active": "An diesem Tal-Altar tobt bereits ein Kampf!",
+  "shinobi.valley.altar.cooldown": "Der Tal-Altar erholt sich (%s verbleibend).",
+  "shinobi.command.arena.status": "Tal-Arenen: %s aktiv, %s in Abklingzeit.",
+  "shinobi.command.arena.status_entry": "  - (%s, %s, %s) in %s",
+  "shinobi.command.arena.reset": "%s Tal-Arena-Sperre(n) / Abklingzeit(en) zurückgesetzt."
 }

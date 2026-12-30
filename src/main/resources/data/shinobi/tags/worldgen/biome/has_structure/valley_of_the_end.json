@@ -1,0 +1,11 @@
+{
+  "values": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_river",
+    "#minecraft:is_hill",
+    "minecraft:plains",
+    "minecraft:forest",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_gravelly_hills"
+  ]
+}

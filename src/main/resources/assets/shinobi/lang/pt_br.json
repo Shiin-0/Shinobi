@@ -1302,5 +1302,22 @@
   "shinobi.command.bingo.assigned": "Alvo Bingo %2$s atribuído a %1$s.",
   "shinobi.command.bingo.assign_failed": "Não foi possível atribuir contrato Bingo a %s (%s).",
   "shinobi.command.bingo.cleared": "Contrato Bingo de %s limpo.",
-  "shinobi.command.bingo.completed": "Contrato Bingo de %s concluído."
+  "shinobi.command.bingo.completed": "Contrato Bingo de %s concluído.",
+  "block.shinobi.valley_altar": "Altar do Vale do Fim",
+  "item.shinobi.valley_seal_map": "Mapa do Selo do Vale",
+  "item.shinobi.valley_seal_map.filled": "Mapa do Vale do Fim",
+  "item.shinobi.valley_seal_map.desc": "Clique direito no Overworld para marcar o Vale do Fim mais próximo.",
+  "item.shinobi.valley_seal_map.hint": "Não é consumido se nenhum monumento for encontrado por perto.",
+  "item.shinobi.valley_seal_map.wrong_dimension": "O mapa do vale só ressoa no Overworld.",
+  "item.shinobi.valley_seal_map.not_found": "Nenhum Vale do Fim encontrado ao alcance. Mapa preservado.",
+  "item.shinobi.valley_seal_map.found": "O Vale do Fim mais próximo foi marcado!",
+  "shinobi.valley.altar.preview": "O Selo Carmesim ecoa no Altar do Vale... O Líder da Akatsuki se aproxima.",
+  "shinobi.valley.altar.need_seal": "Requer um Selo de Invocação Carmesim (Jonin+).",
+  "shinobi.valley.altar.wrong_dimension": "Este ritual só pode ser realizado no Overworld.",
+  "shinobi.valley.altar.rank_too_low": "Você deve ser pelo menos Jonin para despertar o Altar do Vale.",
+  "shinobi.valley.altar.active": "Uma batalha já está ocorrendo neste Altar do Vale!",
+  "shinobi.valley.altar.cooldown": "O Altar do Vale está se recuperando (%s restante).",
+  "shinobi.command.arena.status": "Arenas do Vale: %s ativas, %s em recarga.",
+  "shinobi.command.arena.status_entry": "  - (%s, %s, %s) em %s",
+  "shinobi.command.arena.reset": "%s bloqueio(s) / recarga(s) de Arena do Vale redefinidos."
 }

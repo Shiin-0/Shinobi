@@ -374,6 +374,19 @@ public class ShinobiBlocks {
     public static final DeferredItem<BlockItem> ITEM_NOREN_CURTAIN =
             BLOCK_ITEMS.registerSimpleBlockItem("noren_curtain", NOREN_CURTAIN);
 
+    public static final DeferredBlock<Block> VALLEY_ALTAR = BLOCKS.registerBlock(
+            "valley_altar",
+            ValleyAltarBlock::new,
+            props -> props
+                    .mapColor(MapColor.DEEPSLATE)
+                    .strength(-1.0F, 3600000.0F)
+                    .noLootTable()
+                    .lightLevel(state -> state.getValue(ValleyAltarBlock.ACTIVE) ? 14 : 7)
+                    .sound(SoundType.DEEPSLATE)
+    );
+    public static final DeferredItem<BlockItem> ITEM_VALLEY_ALTAR =
+            BLOCK_ITEMS.registerSimpleBlockItem("valley_altar", VALLEY_ALTAR);
+
     public static void register(IEventBus eventBus) {
         BLOCKS.register(eventBus);
         BLOCK_ITEMS.register(eventBus);

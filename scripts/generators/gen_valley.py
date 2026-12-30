@@ -991,6 +991,21 @@ def build_valley_lower_river():
         sb.fill_air(38, 4, lz - 1, 40, 8, lz + 1)
         sb.add_lantern_post(39, 4, lz, "minecraft:stone_brick_wall", "minecraft:soul_lantern")
 
+    # Central octagonal Valley Altar island for boss rituals (surrounded by shallow Water Walk combat river)
+    altar_cx, altar_cz = 26, 22
+    for dx in range(-4, 5):
+        for dz in range(-4, 5):
+            manh = abs(dx) + abs(dz)
+            dist_sq = dx * dx + dz * dz
+            ax, az = altar_cx + dx, altar_cz + dz
+            if dist_sq <= 16 and manh <= 6:
+                sb.set(ax, 1, az, "minecraft:deepslate_bricks" if manh % 2 == 0 else "minecraft:polished_deepslate")
+                sb.set(ax, 2, az, "minecraft:polished_deepslate" if dist_sq <= 9 else "minecraft:chiseled_deepslate")
+            if dist_sq <= 5 and manh <= 3:
+                sb.set(ax, 3, az, "minecraft:deepslate_tiles" if (dx + dz) % 2 == 0 else "minecraft:polished_deepslate")
+    sb.fill_air(altar_cx - 2, 4, altar_cz - 2, altar_cx + 2, 8, altar_cz + 2)
+    sb.set(altar_cx, 4, altar_cz, "shinobi:valley_altar", {"active": "false"})
+
     # Leak-free water containment pass (only South Jigsaw river mouth at z=44, x=15..37 stays open)
     def lower_river_open_mouths(x, y, z, dx, dz):
         return z == sz - 1 and dz == 1 and 15 <= x <= 37 and 1 <= y <= 2

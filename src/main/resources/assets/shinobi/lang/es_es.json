@@ -1302,5 +1302,22 @@
   "shinobi.command.bingo.assigned": "Objetivo Bingo %2$s asignado a %1$s.",
   "shinobi.command.bingo.assign_failed": "No se pudo asignar contrato Bingo a %s (%s).",
   "shinobi.command.bingo.cleared": "Contrato Bingo de %s limpiado.",
-  "shinobi.command.bingo.completed": "Contrato Bingo de %s completado."
+  "shinobi.command.bingo.completed": "Contrato Bingo de %s completado.",
+  "block.shinobi.valley_altar": "Altar del Valle del Fin",
+  "item.shinobi.valley_seal_map": "Mapa del Sello del Valle",
+  "item.shinobi.valley_seal_map.filled": "Mapa del Valle del Fin",
+  "item.shinobi.valley_seal_map.desc": "Clic derecho en el Overworld para marcar el Valle del Fin más cercano.",
+  "item.shinobi.valley_seal_map.hint": "No se consume si no se encuentra un monumento cercano.",
+  "item.shinobi.valley_seal_map.wrong_dimension": "El mapa del valle solo resuena en el Overworld.",
+  "item.shinobi.valley_seal_map.not_found": "No se encontró el Valle del Fin en el alcance. Mapa conservado.",
+  "item.shinobi.valley_seal_map.found": "¡Se marcó el Valle del Fin más cercano!",
+  "shinobi.valley.altar.preview": "El Sello Carmesí resuena en el Altar del Valle... El Líder Akatsuki se acerca.",
+  "shinobi.valley.altar.need_seal": "Requiere un Sello de Invocación Carmesí (Jonin+).",
+  "shinobi.valley.altar.wrong_dimension": "Este ritual solo puede realizarse en el Overworld.",
+  "shinobi.valley.altar.rank_too_low": "Debes tener al menos rango Jonin para despertar el Altar del Valle.",
+  "shinobi.valley.altar.active": "¡Ya hay una batalla activa en este Altar del Valle!",
+  "shinobi.valley.altar.cooldown": "El Altar del Valle se está recuperando (%s restante).",
+  "shinobi.command.arena.status": "Arenas del Valle: %s activas, %s en enfriamiento.",
+  "shinobi.command.arena.status_entry": "  - (%s, %s, %s) en %s",
+  "shinobi.command.arena.reset": "Se restablecieron %s bloqueo(s) / enfriamiento(s) de Arena del Valle."
 }

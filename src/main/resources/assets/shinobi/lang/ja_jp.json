@@ -1302,5 +1302,22 @@
   "shinobi.command.bingo.assigned": "%1$s にビンゴ標的 %2$s を割り当てました。",
   "shinobi.command.bingo.assign_failed": "%s にビンゴ契約を割り当てられませんでした (%s)。",
   "shinobi.command.bingo.cleared": "%s のビンゴ契約をクリアしました。",
-  "shinobi.command.bingo.completed": "%s のビンゴ契約を完了しました。"
+  "shinobi.command.bingo.completed": "%s のビンゴ契約を完了しました。",
+  "block.shinobi.valley_altar": "終末の谷の祭壇",
+  "item.shinobi.valley_seal_map": "終末の谷の封印地図",
+  "item.shinobi.valley_seal_map.filled": "終末の谷の地図",
+  "item.shinobi.valley_seal_map.desc": "オーバーワールドで右クリックして最寄りの終末の谷を地図に記す。",
+  "item.shinobi.valley_seal_map.hint": "付近に遺跡が見つからない場合は消費されない。",
+  "item.shinobi.valley_seal_map.wrong_dimension": "終末の谷の封印地図はオーバーワールドでのみ反応する。",
+  "item.shinobi.valley_seal_map.not_found": "範囲内に終末の谷が見つかりませんでした。地図は保持されます。",
+  "item.shinobi.valley_seal_map.found": "最寄りの終末の谷を地図に記した！",
+  "shinobi.valley.altar.preview": "深紅の印が終末の祭壇に響く…暁の指導者の到来は近い。",
+  "shinobi.valley.altar.need_seal": "深紅の口寄せ印が必要（上忍以上）。",
+  "shinobi.valley.altar.wrong_dimension": "この儀式はオーバーワールドでのみ行えます。",
+  "shinobi.valley.altar.rank_too_low": "終末の祭壇を起動するには上忍以上である必要があります。",
+  "shinobi.valley.altar.active": "この終末の祭壇では既に戦闘が進行中です！",
+  "shinobi.valley.altar.cooldown": "終末の祭壇は回復中（残り %s）。",
+  "shinobi.command.arena.status": "終末の谷アリーナ: 有効 %s、クールダウン %s。",
+  "shinobi.command.arena.status_entry": "  - (%s, %s, %s) [%s]",
+  "shinobi.command.arena.reset": "%s 件の終末の谷アリーナロック／クールダウンをリセットしました。"
 }

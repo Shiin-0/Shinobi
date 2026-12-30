@@ -375,6 +375,13 @@ public class ShinobiCommands {
                                 .executes(ctx -> AdminUtilityCommandHandlers.bingoComplete(
                                         ctx.getSource(), EntityArgument.getPlayer(ctx, "target"))))));
 
+        // /shinobi arena <status|reset>
+        root.then(Commands.literal("arena")
+                .then(Commands.literal("status")
+                        .executes(ctx -> AdminUtilityCommandHandlers.arenaStatus(ctx.getSource())))
+                .then(Commands.literal("reset")
+                        .executes(ctx -> AdminUtilityCommandHandlers.arenaReset(ctx.getSource()))));
+
         event.getDispatcher().register(root);
 
         // Player-accessible /shinobi squad and /shinobi duel commands (no GM permission required)
