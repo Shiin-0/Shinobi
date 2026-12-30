@@ -580,7 +580,7 @@ public final class BingoHuntManager {
 
     private static void giveItemOrDrop(ServerPlayer player, ItemStack stack) {
         if (!player.getInventory().add(stack)) {
-            player.drop(stack, false);
+            player.spawnAtLocation(player.level(), stack);
         }
     }
 
