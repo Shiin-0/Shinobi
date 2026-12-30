@@ -42,12 +42,16 @@ public class ChakraReceiverRodItem extends Item {
 
     private static final Map<UUID, Long> TARGET_COOLDOWNS = new ConcurrentHashMap<>();
 
+    public static final net.minecraft.tags.TagKey<Item> CHAKRA_METAL_REPAIR_TAG =
+            net.minecraft.tags.ItemTags.create(net.minecraft.resources.Identifier.fromNamespaceAndPath(
+                    com.hamzazengin.shinobi.ShinobiMod.MOD_ID, "chakra_metal_repair"));
+
     public ChakraReceiverRodItem(Properties properties) {
         super(properties
                 .sword(ToolMaterial.NETHERITE, 4.0F, -2.2F)
                 .durability(MAX_DURABILITY)
                 .rarity(Rarity.EPIC)
-                .repairable(ShinobiItems.CHAKRA_METAL.get()));
+                .repairable(CHAKRA_METAL_REPAIR_TAG));
     }
 
     public static boolean isDisruptOnCooldown(long lastTick, long nowTick) {
