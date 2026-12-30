@@ -1319,5 +1319,20 @@
   "shinobi.valley.altar.cooldown": "Der Tal-Altar erholt sich (%s verbleibend).",
   "shinobi.command.arena.status": "Tal-Arenen: %s aktiv, %s in Abklingzeit.",
   "shinobi.command.arena.status_entry": "  - (%s, %s, %s) in %s",
-  "shinobi.command.arena.reset": "%s Tal-Arena-Sperre(n) / Abklingzeit(en) zurückgesetzt."
+  "shinobi.command.arena.reset": "%s Tal-Arena-Sperre(n) / Abklingzeit(en) zurückgesetzt.",
+  "entity.shinobi.akatsuki_leader_boss": "Akatsuki-Anführer",
+  "entity.shinobi.akatsuki_leader_boss.phase1": "Akatsuki-Anführer — Phase I",
+  "entity.shinobi.akatsuki_leader_boss.phase2": "Akatsuki-Anführer — Phase II",
+  "entity.shinobi.akatsuki_leader_boss.phase3": "Akatsuki-Anführer — Phase III",
+  "entity.shinobi.path_echo": "Pfad-Echo",
+  "item.shinobi.akatsuki_leader_spawn_egg": "Akatsuki-Anführer-Spawn-Ei",
+  "shinobi.boss.akatsuki_leader.summoned": "Das Tal bebt... Der Akatsuki-Anführer ist erschienen!",
+  "shinobi.boss.akatsuki_leader.phase2_start": "[Phase II] Schwerkraft verstärkt sich — Pfad-Echos erwachen!",
+  "shinobi.boss.akatsuki_leader.phase3_start": "[Phase III] Der Himmel zerbricht — bereite dich auf Chibaku vor!",
+  "shinobi.boss.akatsuki_leader.chibaku_start": "[Chibaku] Verursache 90 Schaden, um den Schwerkraftkern zu zerbrechen!",
+  "shinobi.boss.akatsuki_leader.chibaku_interrupted": "[Chibaku] Kern zersplittert! Der Akatsuki-Anführer wankt!",
+  "shinobi.boss.akatsuki_leader.defeated": "Der Akatsuki-Anführer ist gefallen! Frieden kehrt ins Tal des Endes zurück.",
+  "shinobi.subtitle.akatsuki_leader_summon": "Akatsuki-Anführer erscheint",
+  "shinobi.subtitle.akatsuki_leader_gravity_pull": "Gravitationszug",
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku-Kern resoniert"
 }

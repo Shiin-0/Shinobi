@@ -1,51 +1,131 @@
 {
   "kunai_thud": {
     "sounds": [
-      { "name": "shinobi:weapons/kunai_thud", "volume": 0.95, "pitch": 0.97 },
-      { "name": "shinobi:weapons/kunai_thud", "volume": 1.0, "pitch": 1.03 },
-      { "name": "shinobi:weapons/kunai_thud2", "volume": 0.96, "pitch": 0.98 },
-      { "name": "shinobi:weapons/kunai_thud2", "volume": 1.0, "pitch": 1.05 }
+      {
+        "name": "shinobi:weapons/kunai_thud",
+        "volume": 0.95,
+        "pitch": 0.97
+      },
+      {
+        "name": "shinobi:weapons/kunai_thud",
+        "volume": 1.0,
+        "pitch": 1.03
+      },
+      {
+        "name": "shinobi:weapons/kunai_thud2",
+        "volume": 0.96,
+        "pitch": 0.98
+      },
+      {
+        "name": "shinobi:weapons/kunai_thud2",
+        "volume": 1.0,
+        "pitch": 1.05
+      }
     ],
     "subtitle": "shinobi.subtitle.kunai_thud"
   },
   "needle_hit": {
     "sounds": [
-      { "name": "shinobi:weapons/needle_hit", "volume": 0.92, "pitch": 0.96 },
-      { "name": "shinobi:weapons/needle_hit", "volume": 0.98, "pitch": 1.03 },
-      { "name": "shinobi:weapons/needle_hit2", "volume": 0.95, "pitch": 0.97 },
-      { "name": "shinobi:weapons/needle_hit2", "volume": 1.0, "pitch": 1.04 }
+      {
+        "name": "shinobi:weapons/needle_hit",
+        "volume": 0.92,
+        "pitch": 0.96
+      },
+      {
+        "name": "shinobi:weapons/needle_hit",
+        "volume": 0.98,
+        "pitch": 1.03
+      },
+      {
+        "name": "shinobi:weapons/needle_hit2",
+        "volume": 0.95,
+        "pitch": 0.97
+      },
+      {
+        "name": "shinobi:weapons/needle_hit2",
+        "volume": 1.0,
+        "pitch": 1.04
+      }
     ],
     "subtitle": "shinobi.subtitle.needle_hit"
   },
   "seal_a": {
     "sounds": [
-      { "name": "shinobi:jutsu/seal_a", "volume": 0.95, "pitch": 0.96 },
-      { "name": "shinobi:jutsu/seal_a", "volume": 1.0, "pitch": 1.0 },
-      { "name": "shinobi:jutsu/seal_a", "volume": 0.96, "pitch": 1.04 }
+      {
+        "name": "shinobi:jutsu/seal_a",
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "shinobi:jutsu/seal_a",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "shinobi:jutsu/seal_a",
+        "volume": 0.96,
+        "pitch": 1.04
+      }
     ],
     "subtitle": "shinobi.subtitle.jutsu_seal"
   },
   "seal_b": {
     "sounds": [
-      { "name": "shinobi:jutsu/seal_b", "volume": 0.95, "pitch": 0.96 },
-      { "name": "shinobi:jutsu/seal_b", "volume": 1.0, "pitch": 1.0 },
-      { "name": "shinobi:jutsu/seal_b", "volume": 0.96, "pitch": 1.04 }
+      {
+        "name": "shinobi:jutsu/seal_b",
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "shinobi:jutsu/seal_b",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "shinobi:jutsu/seal_b",
+        "volume": 0.96,
+        "pitch": 1.04
+      }
     ],
     "subtitle": "shinobi.subtitle.jutsu_seal"
   },
   "seal_c": {
     "sounds": [
-      { "name": "shinobi:jutsu/seal_c", "volume": 0.95, "pitch": 0.96 },
-      { "name": "shinobi:jutsu/seal_c", "volume": 1.0, "pitch": 1.0 },
-      { "name": "shinobi:jutsu/seal_c", "volume": 0.96, "pitch": 1.04 }
+      {
+        "name": "shinobi:jutsu/seal_c",
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "shinobi:jutsu/seal_c",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "shinobi:jutsu/seal_c",
+        "volume": 0.96,
+        "pitch": 1.04
+      }
     ],
     "subtitle": "shinobi.subtitle.jutsu_seal"
   },
   "jutsu_cast": {
     "sounds": [
-      { "name": "shinobi:jutsu/jutsu_cast", "volume": 0.96, "pitch": 0.95 },
-      { "name": "shinobi:jutsu/jutsu_cast", "volume": 1.0, "pitch": 1.0 },
-      { "name": "shinobi:jutsu/jutsu_cast", "volume": 0.98, "pitch": 1.05 }
+      {
+        "name": "shinobi:jutsu/jutsu_cast",
+        "volume": 0.96,
+        "pitch": 0.95
+      },
+      {
+        "name": "shinobi:jutsu/jutsu_cast",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "shinobi:jutsu/jutsu_cast",
+        "volume": 0.98,
+        "pitch": 1.05
+      }
     ],
     "subtitle": "shinobi.subtitle.jutsu_cast"
   },
@@ -57,57 +137,141 @@
   },
   "leap": {
     "sounds": [
-      { "name": "shinobi:abilities/leap", "volume": 0.95, "pitch": 0.96 },
-      { "name": "shinobi:abilities/leap", "volume": 1.0, "pitch": 1.04 },
-      { "name": "shinobi:abilities/leap2", "volume": 0.96, "pitch": 0.97 },
-      { "name": "shinobi:abilities/leap2", "volume": 1.0, "pitch": 1.05 }
+      {
+        "name": "shinobi:abilities/leap",
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "shinobi:abilities/leap",
+        "volume": 1.0,
+        "pitch": 1.04
+      },
+      {
+        "name": "shinobi:abilities/leap2",
+        "volume": 0.96,
+        "pitch": 0.97
+      },
+      {
+        "name": "shinobi:abilities/leap2",
+        "volume": 1.0,
+        "pitch": 1.05
+      }
     ],
     "subtitle": "shinobi.subtitle.leap"
   },
   "twin_tanto_draw": {
     "sounds": [
-      { "name": "shinobi:weapons/twin_tanto_draw", "volume": 0.96, "pitch": 0.97 },
-      { "name": "shinobi:weapons/twin_tanto_draw", "volume": 1.0, "pitch": 1.03 },
-      { "name": "shinobi:weapons/twin_tanto_draw2", "volume": 0.96, "pitch": 0.98 },
-      { "name": "shinobi:weapons/twin_tanto_draw2", "volume": 1.0, "pitch": 1.04 }
+      {
+        "name": "shinobi:weapons/twin_tanto_draw",
+        "volume": 0.96,
+        "pitch": 0.97
+      },
+      {
+        "name": "shinobi:weapons/twin_tanto_draw",
+        "volume": 1.0,
+        "pitch": 1.03
+      },
+      {
+        "name": "shinobi:weapons/twin_tanto_draw2",
+        "volume": 0.96,
+        "pitch": 0.98
+      },
+      {
+        "name": "shinobi:weapons/twin_tanto_draw2",
+        "volume": 1.0,
+        "pitch": 1.04
+      }
     ],
     "subtitle": "shinobi.subtitle.twin_tanto_draw"
   },
   "twin_tanto_sheathe": {
     "sounds": [
-      { "name": "shinobi:weapons/twin_tanto_sheathe", "volume": 0.95, "pitch": 0.96 },
-      { "name": "shinobi:weapons/twin_tanto_sheathe", "volume": 1.0, "pitch": 1.03 },
-      { "name": "shinobi:weapons/twin_tanto_sheathe2", "volume": 0.95, "pitch": 0.97 },
-      { "name": "shinobi:weapons/twin_tanto_sheathe2", "volume": 1.0, "pitch": 1.05 }
+      {
+        "name": "shinobi:weapons/twin_tanto_sheathe",
+        "volume": 0.95,
+        "pitch": 0.96
+      },
+      {
+        "name": "shinobi:weapons/twin_tanto_sheathe",
+        "volume": 1.0,
+        "pitch": 1.03
+      },
+      {
+        "name": "shinobi:weapons/twin_tanto_sheathe2",
+        "volume": 0.95,
+        "pitch": 0.97
+      },
+      {
+        "name": "shinobi:weapons/twin_tanto_sheathe2",
+        "volume": 1.0,
+        "pitch": 1.05
+      }
     ],
     "subtitle": "shinobi.subtitle.twin_tanto_sheathe"
   },
   "flash_bomb_detonate": {
     "sounds": [
-      { "name": "shinobi:weapons/flash_bomb_detonate", "volume": 1.0, "pitch": 0.97 },
-      { "name": "shinobi:weapons/flash_bomb_detonate", "volume": 1.0, "pitch": 1.03 }
+      {
+        "name": "shinobi:weapons/flash_bomb_detonate",
+        "volume": 1.0,
+        "pitch": 0.97
+      },
+      {
+        "name": "shinobi:weapons/flash_bomb_detonate",
+        "volume": 1.0,
+        "pitch": 1.03
+      }
     ],
     "subtitle": "shinobi.subtitle.flash_bomb_detonate"
   },
   "chidori": {
     "sounds": [
-      { "name": "shinobi:jutsu/chidori", "volume": 1.0, "pitch": 0.96 },
-      { "name": "shinobi:jutsu/chidori", "volume": 1.0, "pitch": 1.04 }
+      {
+        "name": "shinobi:jutsu/chidori",
+        "volume": 1.0,
+        "pitch": 0.96
+      },
+      {
+        "name": "shinobi:jutsu/chidori",
+        "volume": 1.0,
+        "pitch": 1.04
+      }
     ],
     "subtitle": "shinobi.subtitle.chidori"
   },
   "rasengan": {
     "sounds": [
-      { "name": "shinobi:jutsu/rasengan", "volume": 1.0, "pitch": 0.96 },
-      { "name": "shinobi:jutsu/rasengan", "volume": 1.0, "pitch": 1.04 }
+      {
+        "name": "shinobi:jutsu/rasengan",
+        "volume": 1.0,
+        "pitch": 0.96
+      },
+      {
+        "name": "shinobi:jutsu/rasengan",
+        "volume": 1.0,
+        "pitch": 1.04
+      }
     ],
     "subtitle": "shinobi.subtitle.rasengan"
   },
   "clone_poof": {
     "sounds": [
-      { "name": "shinobi:jutsu/clone_poof", "volume": 0.95, "pitch": 0.95 },
-      { "name": "shinobi:jutsu/clone_poof", "volume": 1.0, "pitch": 1.0 },
-      { "name": "shinobi:jutsu/clone_poof", "volume": 0.96, "pitch": 1.05 }
+      {
+        "name": "shinobi:jutsu/clone_poof",
+        "volume": 0.95,
+        "pitch": 0.95
+      },
+      {
+        "name": "shinobi:jutsu/clone_poof",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "shinobi:jutsu/clone_poof",
+        "volume": 0.96,
+        "pitch": 1.05
+      }
     ],
     "subtitle": "shinobi.subtitle.clone_poof"
   },
@@ -125,25 +289,61 @@
   },
   "jutsu.fireball.cast": {
     "sounds": [
-      { "name": "shinobi:jutsu/fireball_cast", "volume": 0.97, "pitch": 0.94 },
-      { "name": "shinobi:jutsu/fireball_cast", "volume": 1.0, "pitch": 1.0 },
-      { "name": "shinobi:jutsu/fireball_cast", "volume": 0.98, "pitch": 1.06 }
+      {
+        "name": "shinobi:jutsu/fireball_cast",
+        "volume": 0.97,
+        "pitch": 0.94
+      },
+      {
+        "name": "shinobi:jutsu/fireball_cast",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "shinobi:jutsu/fireball_cast",
+        "volume": 0.98,
+        "pitch": 1.06
+      }
     ],
     "subtitle": "shinobi.subtitle.fireball_cast"
   },
   "jutsu.water_bullet.cast": {
     "sounds": [
-      { "name": "shinobi:jutsu/water_bullet_cast", "volume": 0.96, "pitch": 0.94 },
-      { "name": "shinobi:jutsu/water_bullet_cast", "volume": 1.0, "pitch": 1.0 },
-      { "name": "shinobi:jutsu/water_bullet_cast", "volume": 0.98, "pitch": 1.06 }
+      {
+        "name": "shinobi:jutsu/water_bullet_cast",
+        "volume": 0.96,
+        "pitch": 0.94
+      },
+      {
+        "name": "shinobi:jutsu/water_bullet_cast",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "shinobi:jutsu/water_bullet_cast",
+        "volume": 0.98,
+        "pitch": 1.06
+      }
     ],
     "subtitle": "shinobi.subtitle.water_bullet_cast"
   },
   "jutsu.water_bullet.impact": {
     "sounds": [
-      { "name": "shinobi:jutsu/water_bullet_impact", "volume": 0.96, "pitch": 0.94 },
-      { "name": "shinobi:jutsu/water_bullet_impact", "volume": 1.0, "pitch": 1.0 },
-      { "name": "shinobi:jutsu/water_bullet_impact", "volume": 0.98, "pitch": 1.05 }
+      {
+        "name": "shinobi:jutsu/water_bullet_impact",
+        "volume": 0.96,
+        "pitch": 0.94
+      },
+      {
+        "name": "shinobi:jutsu/water_bullet_impact",
+        "volume": 1.0,
+        "pitch": 1.0
+      },
+      {
+        "name": "shinobi:jutsu/water_bullet_impact",
+        "volume": 0.98,
+        "pitch": 1.05
+      }
     ],
     "subtitle": "shinobi.subtitle.water_bullet_impact"
   },
@@ -356,5 +556,35 @@
       "shinobi:boss/chunin_boss_death"
     ],
     "subtitle": "shinobi.subtitle.chunin_boss_death"
+  },
+  "boss.akatsuki_leader.summon": {
+    "sounds": [
+      {
+        "name": "shinobi:boss/akatsuki_leader_summon",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "shinobi.subtitle.akatsuki_leader_summon"
+  },
+  "boss.akatsuki_leader.gravity_pull": {
+    "sounds": [
+      {
+        "name": "shinobi:boss/akatsuki_leader_gravity_pull",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "shinobi.subtitle.akatsuki_leader_gravity_pull"
+  },
+  "boss.akatsuki_leader.chibaku": {
+    "sounds": [
+      {
+        "name": "shinobi:boss/akatsuki_leader_chibaku",
+        "volume": 1.0,
+        "pitch": 1.0
+      }
+    ],
+    "subtitle": "shinobi.subtitle.akatsuki_leader_chibaku"
   }
 }

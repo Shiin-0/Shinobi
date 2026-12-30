@@ -1319,5 +1319,20 @@
   "shinobi.valley.altar.cooldown": "終末の祭壇は回復中（残り %s）。",
   "shinobi.command.arena.status": "終末の谷アリーナ: 有効 %s、クールダウン %s。",
   "shinobi.command.arena.status_entry": "  - (%s, %s, %s) [%s]",
-  "shinobi.command.arena.reset": "%s 件の終末の谷アリーナロック／クールダウンをリセットしました。"
+  "shinobi.command.arena.reset": "%s 件の終末の谷アリーナロック／クールダウンをリセットしました。",
+  "entity.shinobi.akatsuki_leader_boss": "暁の指導者",
+  "entity.shinobi.akatsuki_leader_boss.phase1": "暁の指導者 — 第1段階",
+  "entity.shinobi.akatsuki_leader_boss.phase2": "暁の指導者 — 第2段階",
+  "entity.shinobi.akatsuki_leader_boss.phase3": "暁の指導者 — 第3段階",
+  "entity.shinobi.path_echo": "道の残響",
+  "item.shinobi.akatsuki_leader_spawn_egg": "暁の指導者のスポーンエッグ",
+  "shinobi.boss.akatsuki_leader.summoned": "終末の谷が震える…暁の指導者が降臨した！",
+  "shinobi.boss.akatsuki_leader.phase2_start": "[第2段階] 重力が増す——道の残響が覚醒する！",
+  "shinobi.boss.akatsuki_leader.phase3_start": "[第3段階] 天が裂ける——地爆天星に備えよ！",
+  "shinobi.boss.akatsuki_leader.chibaku_start": "[地爆天星] 重力核を砕くには 90 ダメージを与えろ！",
+  "shinobi.boss.akatsuki_leader.chibaku_interrupted": "[地爆天星] 核が砕けた！暁の指導者が怯んでいる！",
+  "shinobi.boss.akatsuki_leader.defeated": "暁の指導者は倒れた！終末の谷に静寂が戻る。",
+  "shinobi.subtitle.akatsuki_leader_summon": "暁の指導者の降臨",
+  "shinobi.subtitle.akatsuki_leader_gravity_pull": "重力の引き",
+  "shinobi.subtitle.akatsuki_leader_chibaku": "地爆天星の核が共鳴"
 }

@@ -74,6 +74,10 @@ public class ShinobiSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CHUNIN_BOSS_HURT = register("boss.chunin.hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> CHUNIN_BOSS_DEATH = register("boss.chunin.death");
 
+    public static final DeferredHolder<SoundEvent, SoundEvent> AKATSUKI_LEADER_SUMMON = register("boss.akatsuki_leader.summon");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AKATSUKI_LEADER_GRAVITY_PULL = register("boss.akatsuki_leader.gravity_pull");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AKATSUKI_LEADER_CHIBAKU = register("boss.akatsuki_leader.chibaku");
+
     // --- Phase 4A Suiton & Weapon/Equipment Audio (5) ---
     public static final DeferredHolder<SoundEvent, SoundEvent> WATER_BULLET_CAST = register("jutsu.water_bullet.cast");
     public static final DeferredHolder<SoundEvent, SoundEvent> WATER_BULLET_IMPACT = register("jutsu.water_bullet.impact");

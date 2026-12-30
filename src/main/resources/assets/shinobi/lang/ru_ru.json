@@ -1319,5 +1319,20 @@
   "shinobi.valley.altar.cooldown": "Алтарь Долины восстанавливается (осталось %s).",
   "shinobi.command.arena.status": "Арены Долины: %s активных, %s на перезарядке.",
   "shinobi.command.arena.status_entry": "  - (%s, %s, %s) в %s",
-  "shinobi.command.arena.reset": "Сброшено блокировок / перезарядок Арены Долины: %s."
+  "shinobi.command.arena.reset": "Сброшено блокировок / перезарядок Арены Долины: %s.",
+  "entity.shinobi.akatsuki_leader_boss": "Лидер Акацуки",
+  "entity.shinobi.akatsuki_leader_boss.phase1": "Лидер Акацуки — Фаза I",
+  "entity.shinobi.akatsuki_leader_boss.phase2": "Лидер Акацуки — Фаза II",
+  "entity.shinobi.akatsuki_leader_boss.phase3": "Лидер Акацуки — Фаза III",
+  "entity.shinobi.path_echo": "Эхо Пути",
+  "item.shinobi.akatsuki_leader_spawn_egg": "Яйцо призыва Лидера Акацуки",
+  "shinobi.boss.akatsuki_leader.summoned": "Долина содрогается... Лидер Акацуки явился!",
+  "shinobi.boss.akatsuki_leader.phase2_start": "[Фаза II] Гравитация усиливается — просыпаются Эха Пути!",
+  "shinobi.boss.akatsuki_leader.phase3_start": "[Фаза III] Небо раскалывается — готовьтесь к Тибаку!",
+  "shinobi.boss.akatsuki_leader.chibaku_start": "[Тибаку] Нанесите 90 урона, чтобы разрушить гравитационное ядро!",
+  "shinobi.boss.akatsuki_leader.chibaku_interrupted": "[Тибаку] Ядро разрушено! Лидер Акацуки оглушён!",
+  "shinobi.boss.akatsuki_leader.defeated": "Лидер Акацуки пал! Мир возвращается в Долину Завершения.",
+  "shinobi.subtitle.akatsuki_leader_summon": "Лидер Акацуки спускается",
+  "shinobi.subtitle.akatsuki_leader_gravity_pull": "Гравитационное притяжение",
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Ядро Тибаку резонирует"
 }
