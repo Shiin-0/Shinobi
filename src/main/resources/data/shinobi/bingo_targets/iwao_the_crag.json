@@ -1,0 +1,17 @@
+{
+  "id": "iwao_the_crag",
+  "minRank": "ANBU",
+  "entityArchetype": "ROGUE_CAPTAIN",
+  "element": "EARTH",
+  "maxHealth": 280.0,
+  "armor": 12.0,
+  "xpReward": 195,
+  "reputationReward": 70,
+  "emeraldReward": 7,
+  "preferredBiomes": [
+    "minecraft:badlands",
+    "minecraft:eroded_badlands",
+    "minecraft:jagged_peaks"
+  ],
+  "sealFragmentCount": 1
+}

@@ -53,7 +53,8 @@ public record ServerSenseiActionPacket(
     public enum Action {
         BUY_TRADE,
         TRAIN_JUTSU,
-        START_DEFENSE
+        START_DEFENSE,
+        START_BINGO_HUNT
     }
 
     public static final CustomPacketPayload.Type<ServerSenseiActionPacket> TYPE =
@@ -117,6 +118,16 @@ public record ServerSenseiActionPacket(
                 case START_DEFENSE -> {
                     var result = com.hamzazengin.shinobi.village.VillageDefenseManager.tryStartDefense(player, village);
                     if (result == com.hamzazengin.shinobi.village.VillageDefenseManager.StartRejectReason.NONE) {
+                        player.closeContainer();
+                    }
+                }
+                case START_BINGO_HUNT -> {
+                    if (tier.ordinal() < VillageReputationTier.ALLY.ordinal()) {
+                        sendRefresh(player, sensei, village, repScore, "shinobi.sensei.feedback.locked", true);
+                        return;
+                    }
+                    var result = com.hamzazengin.shinobi.bingo.BingoHuntManager.tryStartContract(player, village, null);
+                    if (result == com.hamzazengin.shinobi.bingo.BingoHuntManager.StartRejectReason.NONE) {
                         player.closeContainer();
                     }
                 }

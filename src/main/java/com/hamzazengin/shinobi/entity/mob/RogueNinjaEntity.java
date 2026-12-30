@@ -219,6 +219,19 @@ public class RogueNinjaEntity extends Monster implements NinjaJutsuUser, com.ham
         return profile;
     }
 
+    /**
+     * Applies an explicit Bingo profile (used by Active Bingo Hunt contracts) without
+     * overriding custom health/armor/name configured by the contract manager.
+     */
+    public void setBingoProfile(BingoBookProfile profile) {
+        this.entityData.set(DATA_IS_BINGO_TARGET, true);
+        this.entityData.set(DATA_BINGO_RANK, profile.rankTier().getCode());
+        this.bingoElement = profile.elementTheme().name();
+        this.bingoJutsuProfile = profile.jutsuProfile();
+        this.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(ShinobiItems.ANBU_TANTO.get()));
+        this.setDropChance(EquipmentSlot.MAINHAND, 0.05F);
+    }
+
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
         this.ensureDefaultEquipment(random);

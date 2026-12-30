@@ -451,6 +451,7 @@ final class PlayerCombatEventHandler {
         }
         if (synergyOwnerId != null && amount > 0.0F) {
             com.hamzazengin.shinobi.village.VillageDefenseManager.recordDamage(victim, synergyOwnerId, amount);
+            com.hamzazengin.shinobi.bingo.BingoHuntManager.recordDamage(victim, synergyOwnerId, amount);
         }
 
         event.setAmount(Math.max(0.0F, amount));
@@ -472,6 +473,7 @@ final class PlayerCombatEventHandler {
             killerOwnerId = summon.getOwnerUUID();
         }
         com.hamzazengin.shinobi.village.VillageDefenseManager.recordKill(victim, killerOwnerId);
+        com.hamzazengin.shinobi.bingo.BingoHuntManager.recordKill(victim, killerOwnerId);
         if (killerEntity instanceof Player killer) {
             ItemStack mainHand = killer.getMainHandItem();
             if (mainHand.getItem() instanceof KubikiribochoItem) {

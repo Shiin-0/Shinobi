@@ -224,4 +224,64 @@ final class AdminUtilityCommandHandlers {
                 .withStyle(ChatFormatting.GREEN), true);
         return Math.max(1, cleared);
     }
+
+    static int bingoStatus(CommandSourceStack source, ServerPlayer target) {
+        var hunt = com.hamzazengin.shinobi.bingo.BingoHuntManager.getActiveHunt(target.getUUID());
+        if (hunt == null) {
+            source.sendSuccess(() -> Component.translatable("shinobi.command.bingo.status_none",
+                    target.getName()).withStyle(ChatFormatting.GRAY), false);
+            return 0;
+        }
+        long gameTime = target.level().getGameTime();
+        long remSeconds = (hunt.getRemainingTicks(gameTime) + 19L) / 20L;
+        String timeStr = String.format("%d:%02d", remSeconds / 60L, remSeconds % 60L);
+        String stateKey = hunt.spawnedEntityId != null ? "shinobi.bingo.status.spawned" : "shinobi.bingo.status.tracking";
+        source.sendSuccess(() -> Component.translatable("shinobi.command.bingo.status_active",
+                target.getName(),
+                hunt.target.getDisplayNameComponent(),
+                Component.translatable(stateKey),
+                hunt.anchorPos.getX(),
+                hunt.anchorPos.getZ(),
+                timeStr).withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
+    static int bingoAssign(CommandSourceStack source, ServerPlayer target, @Nullable String targetId) {
+        var result = com.hamzazengin.shinobi.bingo.BingoHuntManager.tryStartContract(target, null, targetId);
+        if (result != com.hamzazengin.shinobi.bingo.BingoHuntManager.StartRejectReason.NONE) {
+            source.sendFailure(Component.translatable("shinobi.command.bingo.assign_failed",
+                    target.getName(), result.name()).withStyle(ChatFormatting.RED));
+            return 0;
+        }
+        var hunt = com.hamzazengin.shinobi.bingo.BingoHuntManager.getActiveHunt(target.getUUID());
+        Component targetName = hunt != null ? hunt.target.getDisplayNameComponent() : Component.literal(String.valueOf(targetId));
+        source.sendSuccess(() -> Component.translatable("shinobi.command.bingo.assigned",
+                target.getName(), targetName).withStyle(ChatFormatting.GREEN), true);
+        return 1;
+    }
+
+    static int bingoClear(CommandSourceStack source, ServerPlayer target) {
+        boolean cleared = com.hamzazengin.shinobi.bingo.BingoHuntManager.clearContract(
+                source.getServer(), target.getUUID());
+        if (!cleared) {
+            source.sendFailure(Component.translatable("shinobi.command.bingo.status_none",
+                    target.getName()).withStyle(ChatFormatting.YELLOW));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("shinobi.command.bingo.cleared",
+                target.getName()).withStyle(ChatFormatting.YELLOW), true);
+        return 1;
+    }
+
+    static int bingoComplete(CommandSourceStack source, ServerPlayer target) {
+        boolean completed = com.hamzazengin.shinobi.bingo.BingoHuntManager.forceCompleteContract(target);
+        if (!completed) {
+            source.sendFailure(Component.translatable("shinobi.command.bingo.status_none",
+                    target.getName()).withStyle(ChatFormatting.YELLOW));
+            return 0;
+        }
+        source.sendSuccess(() -> Component.translatable("shinobi.command.bingo.completed",
+                target.getName()).withStyle(ChatFormatting.GOLD), true);
+        return 1;
+    }
 }

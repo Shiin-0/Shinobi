@@ -39,6 +39,8 @@ public class ShinobiModGameTests {
             ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("phase3a_building_materials"));
     private static final ResourceKey<Consumer<GameTestHelper>> FN_PHASE4A_SOUND_EVENTS =
             ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("phase4a_sound_events"));
+    private static final ResourceKey<Consumer<GameTestHelper>> FN_V15_PHASE1_BINGO_SMOKE =
+            ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase1_bingo_smoke"));
 
     public static boolean isGameTestEnabled() {
         return isGameTestEnabled(
@@ -74,6 +76,7 @@ public class ShinobiModGameTests {
             helper.register(FN_EXPANSION_INTEGRATION, WorldAndEntityGameTests::testExpansionStructuresAndEntities);
             helper.register(FN_PHASE3A_BUILDING_MATERIALS, AssetsAndAudioGameTests::testPhase3ABuildingMaterials);
             helper.register(FN_PHASE4A_SOUND_EVENTS, AssetsAndAudioGameTests::phase4aSoundEventsRegistered);
+            helper.register(FN_V15_PHASE1_BINGO_SMOKE, ShinobiModGameTests::testV15Phase1BingoSmoke);
         });
     }
 
@@ -110,5 +113,38 @@ public class ShinobiModGameTests {
                 ShinobiGameTestSupport.modId("phase4a_sound_events"),
                 new FunctionGameTestInstance(FN_PHASE4A_SOUND_EVENTS, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
         );
+        event.registerTest(
+                ShinobiGameTestSupport.modId("v15_phase1_bingo_smoke"),
+                new FunctionGameTestInstance(FN_V15_PHASE1_BINGO_SMOKE, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
+        );
+    }
+
+    private static void testV15Phase1BingoSmoke(GameTestHelper helper) {
+        int loadedTargets = com.hamzazengin.shinobi.bingo.BingoTargetDataManager.size();
+        if (loadedTargets != 6) {
+            helper.fail("Expected 6 Bingo targets loaded, got " + loadedTargets);
+            return;
+        }
+        var fragment = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getOptional(ShinobiGameTestSupport.modId("crimson_seal_fragment")).orElse(null);
+        var seal = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getOptional(ShinobiGameTestSupport.modId("crimson_summoning_seal")).orElse(null);
+        if (fragment == null || seal == null) {
+            helper.fail("Missing crimson_seal_fragment or crimson_summoning_seal item registration");
+            return;
+        }
+        var server = helper.getLevel().getServer();
+        if (server == null) {
+            helper.fail("Server is null during Bingo smoke test");
+            return;
+        }
+        var dispatcher = server.getCommands().getDispatcher();
+        for (String sub : java.util.List.of("status", "assign", "clear", "complete")) {
+            if (dispatcher.findNode(java.util.List.of("shinobi", "bingo", sub)) == null) {
+                helper.fail("Missing /shinobi bingo " + sub + " command node");
+                return;
+            }
+        }
+        helper.succeed();
     }
 }

@@ -75,7 +75,8 @@ public final class WorldProtectionHelper {
 
         if (controller instanceof com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity
                 || controller instanceof com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity
-                || com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseRaider(controller)) {
+                || com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseRaider(controller)
+                || com.hamzazengin.shinobi.bingo.BingoHuntManager.isBingoTarget(controller)) {
             return false;
         }
 
@@ -135,7 +136,8 @@ public final class WorldProtectionHelper {
 
         if (controller instanceof com.hamzazengin.shinobi.entity.mob.VillageNinjaEntity
                 || controller instanceof com.hamzazengin.shinobi.entity.mob.VillageSenseiEntity
-                || com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseRaider(controller)) {
+                || com.hamzazengin.shinobi.village.VillageDefenseManager.isDefenseRaider(controller)
+                || com.hamzazengin.shinobi.bingo.BingoHuntManager.isBingoTarget(controller)) {
             return false;
         }
 

@@ -65,6 +65,7 @@ public final class VillageDefenseManager {
     private static final Map<ShinobiVillage, Long> VILLAGE_COOLDOWNS = new EnumMap<>(ShinobiVillage.class);
     private static final Map<UUID, ShinobiVillage> RAIDER_TO_VILLAGE = new HashMap<>();
     private static final List<DefenseLeaderSpawnListener> LEADER_SPAWN_LISTENERS = new CopyOnWriteArrayList<>();
+    private static final List<DefenseLeaderDefeatedListener> LEADER_DEFEATED_LISTENERS = new CopyOnWriteArrayList<>();
 
     private static int tickCounter = 0;
 
@@ -74,6 +75,12 @@ public final class VillageDefenseManager {
     @FunctionalInterface
     public interface DefenseLeaderSpawnListener {
         void onLeaderSpawned(ServerLevel level, ShinobiVillage village, LivingEntity leader, boolean elite);
+    }
+
+    @FunctionalInterface
+    public interface DefenseLeaderDefeatedListener {
+        void onLeaderDefeated(ServerLevel level, ShinobiVillage village, LivingEntity leader,
+                              boolean elite, Map<UUID, Float> damageByPlayer, @Nullable UUID killerPlayerId);
     }
 
     public enum StartRejectReason {
@@ -136,6 +143,16 @@ public final class VillageDefenseManager {
 
     public static void clearLeaderSpawnListeners() {
         LEADER_SPAWN_LISTENERS.clear();
+    }
+
+    public static void registerLeaderDefeatedListener(DefenseLeaderDefeatedListener listener) {
+        if (listener != null && !LEADER_DEFEATED_LISTENERS.contains(listener)) {
+            LEADER_DEFEATED_LISTENERS.add(listener);
+        }
+    }
+
+    public static void clearLeaderDefeatedListeners() {
+        LEADER_DEFEATED_LISTENERS.clear();
     }
 
     // --- Public Runtime Queries ---
@@ -288,6 +305,21 @@ public final class VillageDefenseManager {
         if (killerPlayerId != null) {
             session.participants.add(killerPlayerId);
             session.contributions.computeIfAbsent(killerPlayerId, k -> new Contribution()).kills++;
+        }
+        if (session.wave3LeaderUuid != null
+                && session.wave3LeaderUuid.equals(victim.getUUID())
+                && !session.bingoIntelAwarded
+                && victim.level() instanceof ServerLevel serverLevel
+                && !LEADER_DEFEATED_LISTENERS.isEmpty()) {
+            session.bingoIntelAwarded = true;
+            Map<UUID, Float> damageSnapshot = new HashMap<>();
+            for (Map.Entry<UUID, Contribution> entry : session.contributions.entrySet()) {
+                damageSnapshot.put(entry.getKey(), entry.getValue().damage);
+            }
+            for (DefenseLeaderDefeatedListener listener : LEADER_DEFEATED_LISTENERS) {
+                listener.onLeaderDefeated(serverLevel, session.village, victim,
+                        session.eliteWave, damageSnapshot, killerPlayerId);
+            }
         }
     }
 

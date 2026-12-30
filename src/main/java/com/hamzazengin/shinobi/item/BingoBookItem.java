@@ -41,6 +41,20 @@ public class BingoBookItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
+            if (serverPlayer.isShiftKeyDown()) {
+                var active = com.hamzazengin.shinobi.bingo.BingoHuntManager.getActiveHunt(serverPlayer.getUUID());
+                if (active != null) {
+                    com.hamzazengin.shinobi.bingo.BingoHuntManager.sendStatusMessage(
+                            serverPlayer, active, serverLevel.getGameTime());
+                } else {
+                    com.hamzazengin.shinobi.bingo.BingoHuntManager.tryStartContract(serverPlayer, null, null);
+                }
+                return InteractionResult.SUCCESS;
+            }
+            if (com.hamzazengin.shinobi.bingo.BingoHuntManager.hasActiveContract(serverPlayer.getUUID())) {
+                com.hamzazengin.shinobi.bingo.BingoHuntManager.triggerCompassPulse(serverPlayer);
+                return InteractionResult.SUCCESS;
+            }
             List<NearbyTargetEntry> targets = scanNearbyBingoTargets(serverLevel, player);
             serverLevel.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN,
                     SoundSource.PLAYERS, 0.9F, 1.0F);
@@ -104,6 +118,8 @@ public class BingoBookItem extends Item {
                                 Consumer<Component> tooltipAdder, TooltipFlag flag) {
         tooltipAdder.accept(Component.translatable("item.shinobi.bingo_book.desc")
                 .withStyle(ChatFormatting.GRAY));
+        tooltipAdder.accept(Component.translatable("item.shinobi.bingo_book.hunt_hint")
+                .withStyle(ChatFormatting.DARK_GRAY));
         super.appendHoverText(stack, context, display, tooltipAdder, flag);
     }
 }
