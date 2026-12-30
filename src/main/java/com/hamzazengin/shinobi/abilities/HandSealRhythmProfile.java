@@ -48,7 +48,7 @@ public final class HandSealRhythmProfile {
             "deep_forest_emergence", "summoning", "hiraishin_level_two",
             "byakugo_seal", "eight_gates_death",
             "eight_trigrams_64_palms", "shadow_sewing",
-            "wood_golem", "four_violet_flames"
+            "wood_golem", "four_violet_flames", "chibaku_tensei"
     );
 
     private HandSealRhythmProfile() {

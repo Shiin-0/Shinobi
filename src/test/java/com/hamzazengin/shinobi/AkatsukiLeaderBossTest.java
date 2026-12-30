@@ -2,7 +2,7 @@ package com.hamzazengin.shinobi;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel;
+import com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules;
 import com.hamzazengin.shinobi.client.renderer.entity.jutsuprojectile.JutsuVisualEffectRenderer;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiLeaderBossRules;
@@ -72,9 +72,9 @@ class AkatsukiLeaderBossTest {
         assertFalse(AkatsukiLeaderBossRules.isEmptyArenaExpired(399));
         assertTrue(AkatsukiLeaderBossRules.isEmptyArenaExpired(400));
 
-        assertTrue(ChibakuCoreModel.computeGrowthFactor(0.0F) < ChibakuCoreModel.computeGrowthFactor(0.12F));
-        assertEquals(1.0F, ChibakuCoreModel.computeGrowthFactor(0.5F), 0.001F);
-        assertTrue(ChibakuCoreModel.computeFadeAlpha(1.0F) < 0.05F);
+        assertTrue(ChibakuTenseiRules.computeGrowthFactor(0.0F) < ChibakuTenseiRules.computeGrowthFactor(0.5F));
+        assertEquals(1.0F, ChibakuTenseiRules.computeGrowthFactor(0.9F), 0.001F);
+        assertTrue(ChibakuTenseiRules.computeFadeAlpha(1.0F) < 0.05F);
     }
 
     @Test
@@ -82,12 +82,12 @@ class AkatsukiLeaderBossTest {
         Vec3 center = new Vec3(100.0, 74.0, 200.0);
         AABB box = JutsuVisualEffectRenderer.computeCullingBox(
                 JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE, center, null, new AABB(0, 0, 0, 1, 1, 1));
-        assertEquals(86.0, box.minX, 0.001);
-        assertEquals(114.0, box.maxX, 0.001);
+        assertEquals(84.0, box.minX, 0.001);
+        assertEquals(116.0, box.maxX, 0.001);
         assertEquals(72.0, box.minY, 0.001);
-        assertEquals(94.0, box.maxY, 0.001);
-        assertEquals(186.0, box.minZ, 0.001);
-        assertEquals(214.0, box.maxZ, 0.001);
+        assertEquals(98.0, box.maxY, 0.001);
+        assertEquals(184.0, box.minZ, 0.001);
+        assertEquals(216.0, box.maxZ, 0.001);
     }
 
     @Test

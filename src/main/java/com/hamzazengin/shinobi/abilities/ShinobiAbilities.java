@@ -1,6 +1,7 @@
 package com.hamzazengin.shinobi.abilities;
 
 import com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility;
+import com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.ShinraAbility;
 
 import com.hamzazengin.shinobi.ShinobiMod;
@@ -210,6 +211,8 @@ public class ShinobiAbilities {
             ABILITY.register("shinra", ShinraAbility::new);
     public static final DeferredHolder<Ability, BanshoTeninAbility> BANSHO_TENIN =
             ABILITY.register("bansho_tenin", BanshoTeninAbility::new);
+    public static final DeferredHolder<Ability, ChibakuTenseiAbility> CHIBAKU_TENSEI =
+            ABILITY.register("chibaku_tensei", ChibakuTenseiAbility::new);
     public static final DeferredHolder<Ability, RinneganAbility> RINNEGAN =
             ABILITY.register("rinnegan", RinneganAbility::new);
 

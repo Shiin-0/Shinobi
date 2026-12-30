@@ -1348,5 +1348,9 @@
   "shinobi:bansho_tenin": "Bansho Ten'in",
   "jutsu.shinobi.bansho_tenin": "Bansho Ten'in",
   "jutsu.bansho_tenin.no_target": "Nenhum alvo válido no alcance de visão.",
-  "jutsu.deva.shared_lockout": "Ressonância do Caminho Deva ativa (%ss restantes)."
+  "jutsu.deva.shared_lockout": "Ressonância do Caminho Deva ativa (%ss restantes).",
+  "shinobi:chibaku_tensei": "Chibaku Tensei",
+  "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
+  "shinobi.configuration.chibakuBreakBlocks": "Chibaku Quebrar Blocos",
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Permite que Chibaku Tensei do jogador puxe até 28 blocos suaves desprotegidos. O chefe nunca quebra blocos."
 }

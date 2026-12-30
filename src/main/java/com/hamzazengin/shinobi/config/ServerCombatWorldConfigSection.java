@@ -37,6 +37,7 @@ final class ServerCombatWorldConfigSection {
     final ModConfigSpec.BooleanValue jutsuWorldDamage;
     final ModConfigSpec.DoubleValue jutsuDamageMultiplier;
     final ModConfigSpec.BooleanValue amaterasuPlaceFire;
+    final ModConfigSpec.BooleanValue chibakuBreakBlocks;
     final ModConfigSpec.IntValue amaterasuDurationTicks;
 
     final ModConfigSpec.DoubleValue kawarimiMinDistance;
@@ -123,6 +124,9 @@ final class ServerCombatWorldConfigSection {
                 .defineInRange("jutsuDamageMultiplier", 1.0D, 0.1D, 5.0D);
         amaterasuPlaceFire = builder.comment("Allow Amaterasu to place black fire blocks")
                 .define("amaterasuPlaceFire", true);
+        chibakuBreakBlocks = builder.comment("Allow player-cast Chibaku Tensei to pull up to 28 unprotected soft surface blocks (boss NEVER breaks blocks)")
+                .translation("shinobi.configuration.chibakuBreakBlocks")
+                .define("chibakuBreakBlocks", false);
         amaterasuDurationTicks = builder.comment("Lifetime in ticks of Amaterasu black fire blocks")
                 .defineInRange("amaterasuDurationTicks", 200, 1, 24000);
 
@@ -193,6 +197,7 @@ final class ServerCombatWorldConfigSection {
         ShinobiConfig.jutsuWorldDamage = jutsuWorldDamage.get();
         ShinobiConfig.jutsuDamageMultiplier = jutsuDamageMultiplier.get().floatValue();
         ShinobiConfig.amaterasuPlaceFire = amaterasuPlaceFire.get();
+        ShinobiConfig.chibakuBreakBlocks = chibakuBreakBlocks.get();
         ShinobiConfig.amaterasuDurationTicks = amaterasuDurationTicks.get();
 
         ShinobiConfig.kawarimiMinDistance = kawarimiMinDistance.get();
@@ -244,6 +249,7 @@ final class ServerCombatWorldConfigSection {
         ShinobiConfig.jutsuWorldDamage = true;
         ShinobiConfig.jutsuDamageMultiplier = 1.0F;
         ShinobiConfig.amaterasuPlaceFire = true;
+        ShinobiConfig.chibakuBreakBlocks = false;
         ShinobiConfig.amaterasuDurationTicks = 200;
 
         ShinobiConfig.kawarimiMinDistance = 4.0D;

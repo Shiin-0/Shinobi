@@ -387,9 +387,6 @@ public class ShinobiRenderEvents {
         event.registerLayerDefinition(
                 com.hamzazengin.shinobi.client.model.AkatsukiLeaderModel.LAYER_LOCATION,
                 com.hamzazengin.shinobi.client.model.AkatsukiLeaderModel::createBodyLayer);
-        event.registerLayerDefinition(
-                com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.LAYER_LOCATION,
-                com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel::createBodyLayer);
         event.registerLayerDefinition(ANBU_MASK_WITHOUT_EARS_LAYER, () -> AnbuMaskModel.createLayer(false));
         event.registerLayerDefinition(HEADBAND_LAYER, HeadbandModel::createLayer);
         event.registerLayerDefinition(FIREBALL_LAYER, FireballJutsuModel::createLayer);

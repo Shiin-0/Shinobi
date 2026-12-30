@@ -10,16 +10,16 @@
 
 ## Summary Statistics
 
-- **Total Jutsus:** 55
-- **Damaging Jutsus (`base_damage > 0`):** 40
+- **Total Jutsus:** 56
+- **Damaging Jutsus (`base_damage > 0`):** 41
 - **Utility, Mobility & Mode Jutsus (`base_damage == 0`):** 15
 - **Highest Effective DPS:** `phoenix_flower` (6.00 DPS, 30.0 eff. dmg / 5.00s)
 - **Highest Effective Total Damage:** `kirin` (64.0 eff. dmg, 145.0 chakra)
-- **Highest Chakra Cost:** `shinra_tensei` (160.0 chakra)
-- **Jutsus Exceeding Starting Chakra (`>100`):** `amaterasu` (150.0 chakra), `armored_susanoo` (140.0 chakra), `bracken_dance` (135.0 chakra), `deep_forest_emergence` (120.0 chakra), `eight_trigrams_64_palms` (130.0 chakra), `four_violet_flames` (140.0 chakra), `kirin` (145.0 chakra), `rasenshuriken` (125.0 chakra), `shadow_sewing` (120.0 chakra), `shinra_tensei` (160.0 chakra), `wood_golem` (135.0 chakra)
+- **Highest Chakra Cost:** `chibaku_tensei` (160.0 chakra)
+- **Jutsus Exceeding Starting Chakra (`>100`):** `amaterasu` (150.0 chakra), `armored_susanoo` (140.0 chakra), `bracken_dance` (135.0 chakra), `chibaku_tensei` (160.0 chakra), `deep_forest_emergence` (120.0 chakra), `eight_trigrams_64_palms` (130.0 chakra), `four_violet_flames` (140.0 chakra), `kirin` (145.0 chakra), `rasenshuriken` (125.0 chakra), `shadow_sewing` (120.0 chakra), `shinra_tensei` (160.0 chakra), `wood_golem` (135.0 chakra)
 - **Java ↔ JSON Parity Errors:** 0
 
-## Damaging Jutsus (40)
+## Damaging Jutsus (41)
 
 Sorted by Effective DPS (descending).
 
@@ -47,6 +47,7 @@ Sorted by Effective DPS (descending).
 | `eight_trigrams_64_palms` | `NONE` | `KAGE` | 130.0 | 20.0 | 440t (22.00s) | 52.0 | 52.0 | 2.36 | 0.40 | 0 (requires >100 max chakra) |
 | `tsukuyomi` | `NONE` | `JONIN` | 95.0 | 0.0 | 360t (18.00s) | 40.0 | 40.0 | 2.22 | 0.42 | 1 |
 | `four_violet_flames` | `NONE` | `KAGE` | 140.0 | 15.0 | 520t (26.00s) | 56.0 | 56.0 | 2.15 | 0.40 | 0 (requires >100 max chakra) |
+| `chibaku_tensei` | `NONE` | `KAGE` | 160.0 | 25.0 | 580t (29.00s) | 62.0 | 62.0 | 2.14 | 0.39 | 0 (requires >100 max chakra) |
 | `wind_breaker` | `WIND` | `GENIN` | 20.0 | 0.0 | 80t (4.00s) | 8.0 | 8.0 | 2.00 | 0.40 | 5 |
 | `shinra_tensei` | `NONE` | `KAGE` | 160.0 | 0.0 | 540t (27.00s) | 52.0 | 52.0 | 1.93 | 0.33 | 0 (requires >100 max chakra) |
 | `bone_dance` | `NONE` | `GENIN` | 60.0 | 0.0 | 240t (12.00s) | 7.5 | 22.5 (3 expanding shockwaves) | 1.88 | 0.38 | 1 |

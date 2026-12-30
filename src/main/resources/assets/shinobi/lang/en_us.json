@@ -1348,5 +1348,9 @@
   "shinobi:bansho_tenin": "Bansho Ten'in",
   "jutsu.shinobi.bansho_tenin": "Bansho Ten'in",
   "jutsu.bansho_tenin.no_target": "No valid target in sight range.",
-  "jutsu.deva.shared_lockout": "Deva Path resonance active (%ss remaining)."
+  "jutsu.deva.shared_lockout": "Deva Path resonance active (%ss remaining).",
+  "shinobi:chibaku_tensei": "Chibaku Tensei",
+  "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
+  "shinobi.configuration.chibakuBreakBlocks": "Chibaku Break Blocks",
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Allow player-cast Chibaku Tensei to pull up to 28 unprotected soft surface blocks. Boss never breaks blocks."
 }
