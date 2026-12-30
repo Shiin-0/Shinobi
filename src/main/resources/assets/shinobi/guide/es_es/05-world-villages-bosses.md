@@ -37,3 +37,10 @@ Cada una de las 5 Grandes Aldeas Shinobi gestiona su reputación (`-100` a `+100
 
 ### Defensa de Aldea (`DEFEND_VILLAGE`)
 Desde `Genin+` con reputación `Aliado+`, inicia una defensa de **3 oleadas** (recarga de 15 min, requiere participación activa, `+65`/`+90` de reputación).
+
+## v1.5.0 Endgame: Caza Bingo Activa, Valle del Fin y Líder Akatsuki
+
+- **Caza Bingo Activa (`JONIN+`):** Usa `BingoBookItem` para rastrear **6 objetivos Rango S** (`180–320` bloques, `24000t`). La oleada 3 de `DEFEND_VILLAGE` da intel extra (`+6000t`). Une 3× `crimson_seal_fragment` para **`crimson_summoning_seal`**.
+- **Valle del Fin (`valley_of_the_end`):** Rareza tipo Stronghold (`concentric_rings`: `32 / 3 / 128`). Consigue **`valley_seal_map`** (`200` chunks) en Senseis `HONORED+`. Invoca en `valley_altar` (arena protegida `±48m`, `6000t` CD).
+- **Líder Akatsuki (3 Fases):** `1000..1750` HP, límite `135.0`/golpe, escudos `66%/33%` (`40t`), cero daño a bloques. Fase II: combos de `Banshō Ten'in`. Fase III: **`Chibaku Tensei`** interrumpible (`>= 90` de daño aturde `40t`).
+- **Recompensas:** `chakra_relic_core`, `50/50` **`chakra_receiver_rod`** o **`akatsuki_leader_cloak`**, y **`+100` reputación en las 5 aldeas** (`>= 50.0` daño). Logros: `bingo_hunt_complete`, `craft_crimson_summoning_seal`, `discover_valley_of_the_end`, `defeat_akatsuki_leader`, `interrupt_chibaku`.

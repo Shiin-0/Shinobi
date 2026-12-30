@@ -37,3 +37,10 @@ Jedes der 5 Großen Shinobi-Dörfer verfolgt seinen eigenen Ruf (`-100` bis `+10
 
 ### Dorfverteidigung (`DEFEND_VILLAGE`)
 Mit `Genin+` und Ruf `Verbündeter+` kannst du eine **3-Wellen-Verteidigung** starten (15 Min. Abklingzeit, aktive Kampfbeteiligung erforderlich, `+65`/`+90` Ruf).
+
+## v1.5.0 Endgame: Aktive Bingo-Jagd, Tal des Endes & Akatsuki-Anführer
+
+- **Aktive Bingo-Jagd (`JONIN+`):** Nutze `BingoBookItem` für **6 S-Rang-Ziele** (`180–320` Blöcke, `24000t` Zeitlimit). Welle 3 von `DEFEND_VILLAGE` liefert Bonus-Infos (`+6000t`). 3× `crimson_seal_fragment` ergeben **`crimson_summoning_seal`**.
+- **Tal des Endes (`valley_of_the_end`):** Stronghold-Seltenheit (`concentric_rings`: `32 / 3 / 128`). Kaufe **`valley_seal_map`** (`200` Chunks) beim `HONORED+` Sensei. Beschwöre am `valley_altar` (`±48m` Schutz, `6000t` CD).
+- **Akatsuki-Anführer (3 Phasen):** `1000..1750` HP, `135.0` Trefferdeckel, `66%/33%` Schilde (`40t`), kein Blockschaden. Phase II nutzt direkte `Banshō Ten'in`-Zugkombos; Phase III **`Chibaku Tensei`** ist bei `>= 90` Schaden unterbrechbar (`40t` Betäubung).
+- **Belohnungen:** `chakra_relic_core`, `50/50` **`chakra_receiver_rod`** oder **`akatsuki_leader_cloak`**, **`+100` Ruf in allen 5 Dörfern** (`>= 50.0` Beitrag). Neue Erfolge: `bingo_hunt_complete`, `craft_crimson_summoning_seal`, `discover_valley_of_the_end`, `defeat_akatsuki_leader`, `interrupt_chibaku`.

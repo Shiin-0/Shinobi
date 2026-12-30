@@ -54,3 +54,7 @@ Nur ein Dōjutsu kann aktiv sein:
 - **Schlange (`snake`):** Gift öffnet Ziele (5s **×1.18** Nahkampfschaden des Besitzers).
 - **Schnecke (`slug`):** Heilpuls gibt **+8 CP** (**+5 CP** Verbündete) & 4s **×1.25** Chakra-Regeneration.
 - **Ninken (`ninken`):** Markiert Beute (6s **Leuchten** + **×1.15** Schaden vom Besitzer).
+
+## v1.5.0 Rinnegan Deva-Pfad (**56/56** Meisterschaft)
+
+Alle **56 Jutsus** skalieren über **T1–T5**. Nach dem **Rinnegan** (`KAGE` + `Susanoo: Armored T4+` + `defeat_akatsuki_leader`), mit `100t` (5s) Sperre: **`shinra`** (`7.5→11.5m`), **`bansho_tenin`** (`22→34m`) → **`shinra_tensei`** → **`chibaku_tensei`** (`78.0` Schaden, `chibakuBreakBlocks = false`).

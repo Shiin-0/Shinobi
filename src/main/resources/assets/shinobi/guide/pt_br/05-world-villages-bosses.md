@@ -37,3 +37,10 @@ Cada uma das 5 Grandes Vilas Shinobi mantém sua reputação (`-100` a `+1000`):
 
 ### Defesa da Vila (`DEFEND_VILLAGE`)
 Com `Genin+` e reputação `Aliado+`, inicie uma defesa de **3 ondas** (recarga de 15 min, requer contribuição ativa, `+65`/`+90` de reputação).
+
+## v1.5.0 Endgame: Caça Bingo Ativa, Vale do Fim e Líder Akatsuki
+
+- **Caça Bingo Ativa (`JONIN+`):** Use `BingoBookItem` para rastrear **6 alvos Rank S** (`180–320` blocos, `24000t`). A onda 3 de `DEFEND_VILLAGE` dá intel bônus (`+6000t`). Combine 3× `crimson_seal_fragment` em **`crimson_summoning_seal`**.
+- **Vale do Fim (`valley_of_the_end`):** Raridade de Stronghold (`concentric_rings`: `32 / 3 / 128`). Compre **`valley_seal_map`** (`200` chunks) com Senseis `HONORED+`. Invoque no `valley_altar` (`±48m` protegido, `6000t` CD).
+- **Líder Akatsuki (3 Fases):** `1000..1750` HP, teto `135.0`/golpe, escudos `66%/33%` (`40t`), zero destruição. Fase II: combos de `Banshō Ten'in`. Fase III: **`Chibaku Tensei`** interrompível (`>= 90` de dano atordoa `40t`).
+- **Recompensas:** `chakra_relic_core`, `50/50` **`chakra_receiver_rod`** ou **`akatsuki_leader_cloak`**, e **`+100` reputação nas 5 vilas** (`>= 50.0` contribuição). Conquistas: `bingo_hunt_complete`, `craft_crimson_summoning_seal`, `discover_valley_of_the_end`, `defeat_akatsuki_leader`, `interrupt_chibaku`.

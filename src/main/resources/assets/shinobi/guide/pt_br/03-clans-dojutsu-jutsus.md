@@ -53,3 +53,7 @@
 - **Cobra (`snake`):** Veneno (5s **×1.18** dano corpo a corpo do dono).
 - **Lesma (`slug`):** Pulso restaura **+8 CP** (**+5 CP** aliados) + 4s **×1.25** regen chakra.
 - **Ninken (`ninken`):** Marca presa (6s **Brilho** + **×1.15** dano do dono).
+
+## v1.5.0 Caminho Deva do Rinnegan (**56/56** Maestria)
+
+Todos os **56 jutsus** escalam em **T1–T5**. Após o **Rinnegan** (`KAGE` + `Susanoo: Armored T4+` + `defeat_akatsuki_leader`), com trava de `100t` (5s): **`shinra`** (`7.5→11.5m`), **`bansho_tenin`** (`22→34m`) → **`shinra_tensei`** → **`chibaku_tensei`** (`78.0` dano, `chibakuBreakBlocks = false`).

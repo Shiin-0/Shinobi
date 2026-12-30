@@ -2,7 +2,6 @@
 """
 Generates Phase 3 entity, Chibaku core, and spawn egg textures:
 - assets/shinobi/textures/entity/akatsuki_leader_boss.png (128x128 RGBA)
-- assets/shinobi/textures/entity/path_echo.png (64x64 RGBA)
 - assets/shinobi/textures/entity/chibaku_core.png (256x256 RGBA)
 - assets/shinobi/textures/item/akatsuki_leader_spawn_egg.png (64x64 RGBA)
 """
@@ -224,48 +223,6 @@ def gen_akatsuki_leader_boss() -> None:
 
     write_png(os.path.join(ENTITY_DIR, "akatsuki_leader_boss.png"), w, h, px)
 
-
-def gen_path_echo() -> None:
-    w, h = 64, 64
-    px = new_canvas(w, h, (0, 0, 0, 0))
-    skin = (158, 148, 178, 238)
-    hair = (72, 54, 96, 238)
-    cloak = (36, 28, 52, 235)
-    cloak_hi = (54, 42, 76, 235)
-    crimson_echo = (152, 48, 92, 225)
-    eye = (224, 188, 255, 255)
-    pupil = (88, 42, 148, 255)
-    sandal = (24, 20, 36, 240)
-
-    # Head (8x8x8 at 0,0)
-    fill_rect(px, 8, 0, 16, 8, hair)
-    fill_rect(px, 0, 8, 8, 16, hair)
-    fill_rect(px, 16, 8, 24, 16, hair)
-    fill_rect(px, 24, 8, 32, 16, hair)
-    fill_rect(px, 8, 8, 16, 16, skin)
-    fill_rect(px, 8, 8, 16, 10, hair)
-    for ex in (9, 13):
-        fill_rect(px, ex, 11, ex + 2, 13, eye)
-        px[12][(ex + 1) * 4:(ex + 1) * 4 + 4] = bytes(pupil)
-
-    # Body (8x12x4 at 16,16)
-    fill_rect(px, 20, 16, 28, 20, crimson_echo)
-    fill_rect(px, 16, 20, 40, 32, cloak)
-    fill_rect(px, 21, 20, 23, 32, cloak_hi)
-    fill_rect(px, 25, 20, 27, 32, cloak_hi)
-    fill_rect(px, 22, 24, 26, 26, crimson_echo)
-
-    # Arms (4x12x4 at 40,16)
-    fill_rect(px, 44, 16, 52, 20, cloak_hi)
-    fill_rect(px, 40, 20, 56, 30, cloak)
-    fill_rect(px, 40, 30, 56, 32, skin)
-
-    # Legs (4x12x4 at 0,16)
-    fill_rect(px, 4, 16, 12, 20, cloak)
-    fill_rect(px, 0, 20, 16, 30, cloak)
-    fill_rect(px, 0, 30, 16, 32, sandal)
-
-    write_png(os.path.join(ENTITY_DIR, "path_echo.png"), w, h, px)
 
 
 def gen_chibaku_core() -> None:

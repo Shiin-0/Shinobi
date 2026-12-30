@@ -1326,7 +1326,7 @@
   "entity.shinobi.akatsuki_leader_boss.phase3": "Chef de l'Akatsuki — Phase III",
   "item.shinobi.akatsuki_leader_spawn_egg": "Œuf d'apparition du Chef de l'Akatsuki",
   "shinobi.boss.akatsuki_leader.summoned": "La vallée tremble... Le Chef de l'Akatsuki est apparu !",
-  "shinobi.boss.akatsuki_leader.phase2_start": "[Phase II] La gravité s'intensifie — les Échos du Chemin s'éveillent !",
+  "shinobi.boss.akatsuki_leader.phase2_start": "[Phase II] La gravité s'intensifie — les combos de Bansho Ten'in commencent !",
   "shinobi.boss.akatsuki_leader.phase3_start": "[Phase III] Le ciel se fissure — préparez-vous au Chibaku Tensei !",
   "shinobi.boss.akatsuki_leader.chibaku_start": "[Chibaku Tensei] Infligez 90 dégâts pour briser le noyau gravitationnel !",
   "shinobi.boss.akatsuki_leader.chibaku_interrupted": "[Chibaku Tensei] Noyau brisé ! Le Chef de l'Akatsuki est étourdi !",

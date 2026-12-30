@@ -51,7 +51,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /**
  * Three-phase endgame Valley of the End boss ({@code shinobi:akatsuki_leader_boss}).
  * Features 1000..1750 scaled HP, 135.0 single-hit cap, 66%/33% forced phase locks with
- * 40t shields, water walking, Path Echo summons, telegraphed Shinra/Bansho attacks,
+ * 40t shields, water walking, telegraphed Shinra/Bansho pull combos & 5-rod volleys,
  * interruptible Phase 3 Chibaku planetary collapse (zero block grief), arena leash/reset,
  * and a clean Phase 4 defeat callback.
  */

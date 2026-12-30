@@ -71,15 +71,15 @@ public final class ChibakuTenseiRules {
     }
 
     /**
-     * Non-purple dark rock/basalt/biome RGB tint for the solid hybrid meteor inner sphere.
+     * Non-purple natural daylight rock/basalt/biome RGB tint for the solid hybrid meteor inner sphere.
      */
     public static float[] computeMeteorCoreColor(BiomePalette palette) {
         return switch (palette == null ? BiomePalette.STONE : palette) {
-            case GRASS -> new float[]{0.34F, 0.30F, 0.24F}; // dark stone-earth basalt
-            case SAND -> new float[]{0.58F, 0.48F, 0.34F};  // dark sandstone
-            case SNOW -> new float[]{0.46F, 0.52F, 0.58F};  // dark frosted stone
-            case NETHER -> new float[]{0.28F, 0.20F, 0.20F}; // dark volcanic basalt
-            default -> new float[]{0.32F, 0.31F, 0.30F};    // neutral dark basalt rock
+            case GRASS -> new float[]{0.54F, 0.48F, 0.39F};  // mid-light stone-earth
+            case SAND -> new float[]{0.76F, 0.65F, 0.48F};   // light sandstone
+            case SNOW -> new float[]{0.68F, 0.74F, 0.80F};   // light frosted stone
+            case NETHER -> new float[]{0.46F, 0.34F, 0.32F}; // mid-dark volcanic basalt
+            default -> new float[]{0.52F, 0.50F, 0.48F};     // natural daylight stone
         };
     }
 

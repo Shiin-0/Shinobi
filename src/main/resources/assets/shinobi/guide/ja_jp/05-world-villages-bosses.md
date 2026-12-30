@@ -37,3 +37,10 @@
 
 ### 里の防衛 (`DEFEND_VILLAGE`)
 `下忍以上` かつ評判 `同盟以上` で **3波の防衛戦** を開始できます（クールダウン15分、貢献度条件あり、勝利で評判 `+65`/`+90`）。
+
+## v1.5.0 エンドゲーム：ビンゴ討伐・終末の谷・暁のリーダー
+
+- **アクティブ・ビンゴ討伐（`JONIN+`）：** `BingoBookItem` で **6体のSランク標的** を追跡（`180–320`ブロック、`24000t`制限）。`DEFEND_VILLAGE` 第3波勝利で追加情報（`+6000t`）。`crimson_seal_fragment` 3個で **`crimson_summoning_seal`** を作成。
+- **終末の谷（`valley_of_the_end`）：** 要塞同等の希少度（`concentric_rings`: `32 / 3 / 128`）。`HONORED+` の先生から **`valley_seal_map`**（`200`チャンク検索）を入手し、`valley_altar`（`±48m`保護、`6000t` CD）で召喚。
+- **暁のリーダー（3段階）：** `1000..1750` HP、単発上限 `135.0`、`66%/33%` シールド（`40t`）、ブロック破壊なし。第2段階は `Banshō Ten'in` 連撃、第3段階 **`Chibaku Tensei`** は `>= 90` ダメージで中断可能（`40t`硬直）。
+- **報酬・進捗：** `chakra_relic_core`、**`chakra_receiver_rod`** または **`akatsuki_leader_cloak`**（50/50）、**全5里で `+100` 名声**（`>= 50.0` 貢献）。新進捗：`bingo_hunt_complete`, `craft_crimson_summoning_seal`, `discover_valley_of_the_end`, `defeat_akatsuki_leader`, `interrupt_chibaku`。

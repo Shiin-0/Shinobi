@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Regression tests for Shinobi v1.5 PR 1:
  * - Valley river jigsaw final_state = minecraft:water (no air gaps on lake surface)
- * - Boss & PathEcho deterministic stuck recovery rules
+ * - Boss deterministic stuck recovery rules
  * - SmoothMeshHelper unit normals & near-camera fade
  * - Single-piece neoforge:obj chakra_receiver_rod model assets
  * - Lowered/slimmed AkatsukiLeaderModel collar & removed blocky orbs
