@@ -93,7 +93,7 @@ public class ChakraReceiverRodItem extends Item {
         } else {
             target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, PVE_WEAKNESS_DURATION_TICKS, 0));
             if (target instanceof NinjaJutsuUser jutsuUser) {
-                jutsuUser.getJutsuCooldowns().disrupt(30);
+                jutsuUser.getJutsuCooldowns().setGlobalJutsuCooldown(30);
             }
         }
 

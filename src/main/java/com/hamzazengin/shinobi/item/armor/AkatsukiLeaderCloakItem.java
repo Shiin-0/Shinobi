@@ -1,7 +1,5 @@
 package com.hamzazengin.shinobi.item.armor;
 
-import com.hamzazengin.shinobi.item.ShinobiArmorItem;
-import com.hamzazengin.shinobi.item.ShinobiArmorMaterial;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
