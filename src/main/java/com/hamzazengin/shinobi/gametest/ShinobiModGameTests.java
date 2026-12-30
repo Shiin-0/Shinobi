@@ -196,10 +196,8 @@ public class ShinobiModGameTests {
     private static void testV15Phase3BossSmoke(GameTestHelper helper) {
         var bossType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
                 .getOptional(ShinobiGameTestSupport.modId("akatsuki_leader_boss")).orElse(null);
-        var echoType = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
-                .getOptional(ShinobiGameTestSupport.modId("path_echo")).orElse(null);
-        if (bossType == null || echoType == null) {
-            helper.fail("Missing akatsuki_leader_boss or path_echo entity registration");
+        if (bossType == null) {
+            helper.fail("Missing akatsuki_leader_boss entity registration");
             return;
         }
         if (!com.hamzazengin.shinobi.endgame.ValleyArenaManager.hasSummonHandler()) {

@@ -1324,7 +1324,6 @@
   "entity.shinobi.akatsuki_leader_boss.phase1": "暁の指導者 — 第1段階",
   "entity.shinobi.akatsuki_leader_boss.phase2": "暁の指導者 — 第2段階",
   "entity.shinobi.akatsuki_leader_boss.phase3": "暁の指導者 — 第3段階",
-  "entity.shinobi.path_echo": "道の残響",
   "item.shinobi.akatsuki_leader_spawn_egg": "暁の指導者のスポーンエッグ",
   "shinobi.boss.akatsuki_leader.summoned": "終末の谷が震える…暁の指導者が降臨した！",
   "shinobi.boss.akatsuki_leader.phase2_start": "[第2段階] 重力が増す——道の残響が覚醒する！",
@@ -1351,6 +1350,6 @@
   "jutsu.deva.shared_lockout": "天道共鳴中 (残り%s秒)。",
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "地爆天星",
-  "shinobi.configuration.chibakuBreakBlocks": "Chibakuブロック破壊",
-  "shinobi.configuration.chibakuBreakBlocks.tooltip": "プレイヤーのChibaku Tenseiが保護外の柔らかいブロックを最大28個引き寄せることを許可します。ボスは絶対に破壊しません。"
+  "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tenseiブロック破壊",
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "プレイヤーのChibaku Tensei Tenseiが保護外の柔らかいブロックを最大28個引き寄せることを許可します。ボスは絶対に破壊しません。"
 }

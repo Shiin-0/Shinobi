@@ -34,7 +34,7 @@ final class JutsuCommandHandlers {
             source.sendFailure(Component.translatable("shinobi.command.jutsu.unknown", loc.toString()));
             return 0;
         }
-        String displayId = loc.toString();
+        Component displayName = Component.translatable(ability.getTranslationKey());
 
         for (ServerPlayer player : players) {
             var data = player.getData(NinjaCapabilityHandler.NINJA_DATA);
@@ -43,18 +43,18 @@ final class JutsuCommandHandlers {
                 if (tracker.hasToggleAbility(ability.getRegistryName())) {
                     tracker.removeAbilityEnded(player, data, ability);
                     source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.cast.deactivated",
-                            player.getScoreboardName(), displayId).withStyle(ChatFormatting.YELLOW), true);
+                            player.getScoreboardName(), displayName).withStyle(ChatFormatting.YELLOW), true);
                 } else {
                     tracker.addAbilityStarted(player, data, ability);
                     data.addJutsuCast();
                     source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.cast.activated",
-                            player.getScoreboardName(), displayId).withStyle(ChatFormatting.GREEN), true);
+                            player.getScoreboardName(), displayName).withStyle(ChatFormatting.GREEN), true);
                 }
             } else {
                 ability.perform(player, data, 0);
                 data.addJutsuCast();
                 source.sendSuccess(() -> Component.translatable("shinobi.command.jutsu.cast.performed",
-                        player.getScoreboardName(), displayId).withStyle(ChatFormatting.GREEN), true);
+                        player.getScoreboardName(), displayName).withStyle(ChatFormatting.GREEN), true);
             }
         }
         return players.size();

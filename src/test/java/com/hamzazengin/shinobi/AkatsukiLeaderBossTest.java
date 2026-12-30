@@ -65,10 +65,6 @@ class AkatsukiLeaderBossTest {
         assertFalse(AkatsukiLeaderBossRules.isChibakuInterrupted(89.9F));
         assertTrue(AkatsukiLeaderBossRules.isChibakuInterrupted(90.0F));
 
-        assertTrue(AkatsukiLeaderBossRules.canSpawnMoreEchoes(0));
-        assertTrue(AkatsukiLeaderBossRules.canSpawnMoreEchoes(1));
-        assertFalse(AkatsukiLeaderBossRules.canSpawnMoreEchoes(2));
-
         assertFalse(AkatsukiLeaderBossRules.isEmptyArenaExpired(399));
         assertTrue(AkatsukiLeaderBossRules.isEmptyArenaExpired(400));
 
@@ -96,10 +92,6 @@ class AkatsukiLeaderBossTest {
         assertEquals(128, bossTex.getWidth());
         assertEquals(128, bossTex.getHeight());
 
-        BufferedImage echoTex = ImageIO.read(Path.of("src/main/resources/assets/shinobi/textures/entity/path_echo.png").toFile());
-        assertEquals(64, echoTex.getWidth());
-        assertEquals(64, echoTex.getHeight());
-
         BufferedImage chibakuTex = ImageIO.read(Path.of("src/main/resources/assets/shinobi/textures/entity/chibaku_core.png").toFile());
         assertEquals(256, chibakuTex.getWidth());
         assertEquals(256, chibakuTex.getHeight());
@@ -114,7 +106,6 @@ class AkatsukiLeaderBossTest {
                 "entity.shinobi.akatsuki_leader_boss.phase1",
                 "entity.shinobi.akatsuki_leader_boss.phase2",
                 "entity.shinobi.akatsuki_leader_boss.phase3",
-                "entity.shinobi.path_echo",
                 "item.shinobi.akatsuki_leader_spawn_egg",
                 "shinobi.boss.akatsuki_leader.chibaku_interrupted",
                 "shinobi.subtitle.akatsuki_leader_summon",

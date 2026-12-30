@@ -326,8 +326,6 @@ public class ShinobiRenderEvents {
         event.registerEntityRenderer(ShinobiEntities.UCHIHA_BOSS.get(), UchihaGuardianBossRenderer::new);
         event.registerEntityRenderer(ShinobiEntities.AKATSUKI_LEADER_BOSS.get(),
                 com.hamzazengin.shinobi.client.renderer.entity.AkatsukiLeaderRenderer::new);
-        event.registerEntityRenderer(ShinobiEntities.PATH_ECHO.get(),
-                com.hamzazengin.shinobi.client.renderer.entity.PathEchoRenderer::new);
         event.registerEntityRenderer(ShinobiEntities.CHAKRA_WOLF.get(), ChakraWolfRenderer::new);
 
         // Village Defenders & Villagers (11)

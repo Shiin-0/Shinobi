@@ -44,13 +44,13 @@ public class AkatsukiLeaderModel extends HumanoidModel<AkatsukiLeaderRenderState
                         .addBox(-4.5F, 10.0F, -2.5F, 9.0F, 10.0F, 5.0F, new CubeDeformation(0.3F)),
                 PartPose.ZERO);
 
-        // Slim dark metallic chakra receiver rod held in right hand (natural forward grip)
+        // Slim dark metallic chakra receiver rod held in right hand (natural forward-upward grip)
         PartDefinition rightArm = root.getChild(net.minecraft.client.model.geom.PartNames.RIGHT_ARM);
         rightArm.addOrReplaceChild("chakra_rod",
                 CubeListBuilder.create()
                         .texOffs(96, 0)
                         .addBox(-0.325F, -0.325F, -10.5F, 0.65F, 0.65F, 13.5F),
-                PartPose.offsetAndRotation(-1.0F, 10.0F, -1.0F, -0.35F, 0.0F, 0.0F));
+                PartPose.offsetAndRotation(-1.0F, 9.5F, -1.5F, -1.15F, 0.08F, 0.0F));
 
         return LayerDefinition.create(mesh, 128, 128);
     }

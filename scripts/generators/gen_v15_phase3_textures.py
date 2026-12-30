@@ -335,6 +335,5 @@ def gen_spawn_egg() -> None:
 
 if __name__ == "__main__":
     gen_akatsuki_leader_boss()
-    gen_path_echo()
     gen_chibaku_core()
     gen_spawn_egg()

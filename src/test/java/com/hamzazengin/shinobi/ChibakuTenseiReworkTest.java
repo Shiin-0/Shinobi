@@ -67,10 +67,10 @@ class ChibakuTenseiReworkTest {
         assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, true, false, false, 1.0F, 0), "Protected zones never break");
         assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, false, true, false, 1.0F, 0), "BlockEntities never break");
         assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, false, false, true, 1.0F, 0), "Liquids never break");
-        assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, 5.0F, 0), "Hard blocks (>3.0) never break");
+        assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, 6.0F, 0), "Hard blocks (>5.0) never break");
         assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, -1.0F, 0), "Unbreakable blocks never break");
-        assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, 1.0F, 28), "Cap at 28 blocks");
-        assertTrue(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, 1.5F, 27));
+        assertFalse(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, 1.5F, 180), "Cap at 180 blocks");
+        assertTrue(ChibakuTenseiRules.canBreakBlock(true, false, false, false, false, 3.0F, 179));
     }
 
     @Test
