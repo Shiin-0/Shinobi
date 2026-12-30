@@ -65,6 +65,12 @@ public class ChakraReceiverRodItem extends Item {
         return Math.min(currentChakra, PVP_CHAKRA_DRAIN);
     }
 
+    public static void clearPlayerCooldown(@javax.annotation.Nullable UUID targetId) {
+        if (targetId != null) {
+            TARGET_COOLDOWNS.remove(targetId);
+        }
+    }
+
     public static void clearCooldowns() {
         TARGET_COOLDOWNS.clear();
     }

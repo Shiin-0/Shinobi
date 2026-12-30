@@ -261,4 +261,9 @@ public class RankExamDuelManager {
             }
         }
     }
+
+    public static void clearAll() {
+        ACTIVE_DUELS.clear();
+        OPPONENT_TO_PLAYER.clear();
+    }
 }
