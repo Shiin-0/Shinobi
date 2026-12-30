@@ -224,9 +224,13 @@ class P2DojutsuAndRinneganTest {
         assertEquals("uchiha", shinra.getRequiredClanPath());
         assertTrue(JutsuUnlockRules.isClanRestrictedJutsu(RinneganAbility.RINNEGAN_ID));
         assertTrue(JutsuUnlockRules.isClanRestrictedJutsu(shinraId));
-        assertEquals(List.of(RinneganAbility.RINNEGAN_ID), shinra.getPrerequisites());
+        Identifier shinraPushId = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "shinra");
+        Identifier banshoId = Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "bansho_tenin");
+        assertEquals(List.of(shinraPushId, banshoId), shinra.getPrerequisites());
 
         NinjaData data = createAwakenedUchihaKageData();
+        data.unlockAbility(shinraPushId);
+        data.unlockAbility(banshoId);
         assertTrue(JutsuUnlockRules.checkAbilityUnlocked(data, shinra, shinraId));
         assertFalse(shinra.canActivate(null, data), "Shinra Tensei must fail when Rinnegan is not active");
 
