@@ -45,6 +45,8 @@ public class ShinobiModGameTests {
             ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase2_valley_arena_smoke"));
     private static final ResourceKey<Consumer<GameTestHelper>> FN_V15_PHASE3_BOSS_SMOKE =
             ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase3_boss_smoke"));
+    private static final ResourceKey<Consumer<GameTestHelper>> FN_V15_PHASE4_REWARDS_SMOKE =
+            ResourceKey.create(Registries.TEST_FUNCTION, ShinobiGameTestSupport.modId("v15_phase4_rewards_smoke"));
 
     public static boolean isGameTestEnabled() {
         return isGameTestEnabled(
@@ -83,6 +85,7 @@ public class ShinobiModGameTests {
             helper.register(FN_V15_PHASE1_BINGO_SMOKE, ShinobiModGameTests::testV15Phase1BingoSmoke);
             helper.register(FN_V15_PHASE2_VALLEY_ARENA_SMOKE, ShinobiModGameTests::testV15Phase2ValleyArenaSmoke);
             helper.register(FN_V15_PHASE3_BOSS_SMOKE, ShinobiModGameTests::testV15Phase3BossSmoke);
+            helper.register(FN_V15_PHASE4_REWARDS_SMOKE, ShinobiModGameTests::testV15Phase4RewardsSmoke);
         });
     }
 
@@ -130,6 +133,10 @@ public class ShinobiModGameTests {
         event.registerTest(
                 ShinobiGameTestSupport.modId("v15_phase3_boss_smoke"),
                 new FunctionGameTestInstance(FN_V15_PHASE3_BOSS_SMOKE, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
+        );
+        event.registerTest(
+                ShinobiGameTestSupport.modId("v15_phase4_rewards_smoke"),
+                new FunctionGameTestInstance(FN_V15_PHASE4_REWARDS_SMOKE, new TestData<>(env, EMPTY_STRUCTURE, 40, 0, true))
         );
     }
 
@@ -208,6 +215,18 @@ public class ShinobiModGameTests {
                 helper.fail("Missing sound event: " + soundId);
                 return;
             }
+        }
+        helper.succeed();
+    }
+
+    private static void testV15Phase4RewardsSmoke(GameTestHelper helper) {
+        var rod = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getOptional(ShinobiGameTestSupport.modId("chakra_receiver_rod")).orElse(null);
+        var cloak = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                .getOptional(ShinobiGameTestSupport.modId("akatsuki_leader_cloak")).orElse(null);
+        if (rod == null || cloak == null) {
+            helper.fail("Missing chakra_receiver_rod or akatsuki_leader_cloak item registration");
+            return;
         }
         helper.succeed();
     }

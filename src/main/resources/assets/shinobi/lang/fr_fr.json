@@ -1334,5 +1334,13 @@
   "shinobi.boss.akatsuki_leader.defeated": "Le Chef de l'Akatsuki est tombé ! La paix revient dans la Vallée de la Fin.",
   "shinobi.subtitle.akatsuki_leader_summon": "Le Chef de l'Akatsuki descend",
   "shinobi.subtitle.akatsuki_leader_gravity_pull": "Attraction gravitationnelle",
-  "shinobi.subtitle.akatsuki_leader_chibaku": "Le noyau Chibaku résonne"
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Le noyau Chibaku résonne",
+  "item.shinobi.chakra_receiver_rod": "Bâton Récepteur de Chakra",
+  "item.shinobi.chakra_receiver_rod.desc": "Bâton noir de Rang S forgé pour perturber le flux de chakra ennemi.",
+  "item.shinobi.chakra_receiver_rod.hint": "Coup (2s) : PvP -14 CP & Lenteur I | PvE Faiblesse I, Lenteur I & délai jutsu.",
+  "item.shinobi.akatsuki_leader_cloak": "Manteau du Chef de l'Akatsuki",
+  "item.shinobi.akatsuki_leader_cloak.desc": "Manteau ultime arborant les nuages cramoisis de la Vallée.",
+  "item.shinobi.akatsuki_leader_cloak.hint": "+12% Chakra max | +15% Résistance recul | -6% Coût CP jutsu.",
+  "shinobi.boss.akatsuki_leader.heroic_victory": "Chef de l'Akatsuki vaincu ! +%s réputation dans les 5 Grands Villages !",
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Contribution insuffisante (<50 dégâts) pour la réputation héroïque."
 }

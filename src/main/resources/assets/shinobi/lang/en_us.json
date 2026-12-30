@@ -1334,5 +1334,13 @@
   "shinobi.boss.akatsuki_leader.defeated": "The Akatsuki Leader has fallen! Peace returns to the Valley of the End.",
   "shinobi.subtitle.akatsuki_leader_summon": "Akatsuki Leader descends",
   "shinobi.subtitle.akatsuki_leader_gravity_pull": "Gravitational pull",
-  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku core resonates"
+  "shinobi.subtitle.akatsuki_leader_chibaku": "Chibaku core resonates",
+  "item.shinobi.chakra_receiver_rod": "Chakra Receiver Rod",
+  "item.shinobi.chakra_receiver_rod.desc": "S-Rank black rod forged to disrupt enemy chakra flow.",
+  "item.shinobi.chakra_receiver_rod.hint": "Hit (2s CD): PvP -14 CP & Slowness I | PvE Weakness I, Slowness I & jutsu delay.",
+  "item.shinobi.akatsuki_leader_cloak": "Akatsuki Leader Cloak",
+  "item.shinobi.akatsuki_leader_cloak.desc": "Endgame mantle bearing the crimson clouds of the Valley.",
+  "item.shinobi.akatsuki_leader_cloak.hint": "+12% Max Chakra | +15% Knockback Resistance | -6% Jutsu CP Cost.",
+  "shinobi.boss.akatsuki_leader.heroic_victory": "Akatsuki Leader defeated! +%s reputation in ALL 5 Great Villages!",
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "Insufficient combat contribution (<50 damage) for heroic village reputation."
 }

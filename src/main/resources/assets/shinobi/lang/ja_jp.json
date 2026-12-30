@@ -1334,5 +1334,13 @@
   "shinobi.boss.akatsuki_leader.defeated": "暁の指導者は倒れた！終末の谷に静寂が戻る。",
   "shinobi.subtitle.akatsuki_leader_summon": "暁の指導者の降臨",
   "shinobi.subtitle.akatsuki_leader_gravity_pull": "重力の引き",
-  "shinobi.subtitle.akatsuki_leader_chibaku": "地爆天星の核が共鳴"
+  "shinobi.subtitle.akatsuki_leader_chibaku": "地爆天星の核が共鳴",
+  "item.shinobi.chakra_receiver_rod": "チャクラ受信棒",
+  "item.shinobi.chakra_receiver_rod.desc": "敵のチャクラの流れを乱すために鍛えられたSランクの黒い棒。",
+  "item.shinobi.chakra_receiver_rod.hint": "命中時 (2秒CD): 対人 CP-14・移動速度低下I | 対Mob 弱体化I・術遅延。",
+  "item.shinobi.akatsuki_leader_cloak": "暁の指導者のマント",
+  "item.shinobi.akatsuki_leader_cloak.desc": "終末の谷の紅い雲を纏う究極のマント。",
+  "item.shinobi.akatsuki_leader_cloak.hint": "最大チャクラ +12% | ノックバック耐性 +15% | 術CP消費 -6%。",
+  "shinobi.boss.akatsuki_leader.heroic_victory": "暁の指導者を撃破！五大国すべての里の評判 +%s！",
+  "shinobi.boss.akatsuki_leader.insufficient_contribution": "英雄評判を得るための戦闘貢献が不足しています（50ダメージ未満）。"
 }
