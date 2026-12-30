@@ -65,7 +65,7 @@ final class ChibakuCoreVisualSubRenderer {
     private ChibakuCoreVisualSubRenderer() {
     }
 
-    static BlockState[] resolvePaletteBlocks(ChibakuTenseiRules.MeteorPalette palette) {
+    static BlockState[] resolvePaletteBlocks(ChibakuTenseiRules.BiomePalette palette) {
         return switch (palette) {
             case GRASS -> PALETTE_GRASS;
             case SAND -> PALETTE_SAND;
