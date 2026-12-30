@@ -99,8 +99,11 @@ class V15VisualAndEntityRegressionTest {
                 "Phase 1-2 boss bar title must use high-contrast GOLD formatting");
         assertTrue(bossSrc.contains("ChatFormatting.WHITE"),
                 "Phase 3 boss bar title must use high-contrast WHITE formatting");
-        assertFalse(bossSrc.contains("bossEvent.setName") && bossSrc.contains("ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD"),
-                "Boss bar title must not revert to low-contrast DARK_PURPLE");
+        int setNameIdx = bossSrc.indexOf("this.bossEvent.setName(");
+        assertTrue(setNameIdx > 0, "AkatsukiLeaderBossEntity must call this.bossEvent.setName(...)");
+        String setNameBlock = bossSrc.substring(setNameIdx, Math.min(bossSrc.length(), setNameIdx + 180));
+        assertFalse(setNameBlock.contains("ChatFormatting.DARK_PURPLE") || setNameBlock.contains("ChatFormatting.DARK_RED"),
+                "Boss bar title must not revert to low-contrast DARK_PURPLE or DARK_RED");
 
         String echoSrc = Files.readString(JAVA_SRC.resolve("entity/mob/PathEchoEntity.java"));
         assertTrue(echoSrc.contains("ShinobiWaterWalkHelper.tickWaterWalk(this)"),
