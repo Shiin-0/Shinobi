@@ -1348,5 +1348,9 @@
   "shinobi:bansho_tenin": "Bansho Ten'in",
   "jutsu.shinobi.bansho_tenin": "Bansho Ten'in",
   "jutsu.bansho_tenin.no_target": "Görüş menzilinde geçerli hedef yok.",
-  "jutsu.deva.shared_lockout": "Deva Yolu rezonansı aktif (%s sn kaldı)."
+  "jutsu.deva.shared_lockout": "Deva Yolu rezonansı aktif (%s sn kaldı).",
+  "shinobi:chibaku_tensei": "Chibaku Tensei",
+  "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
+  "shinobi.configuration.chibakuBreakBlocks": "Chibaku Blok Kırma",
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Oyuncu Chibaku Tensei kullanımının korumasız alanda en fazla 28 yumuşak yüzey bloğu çekmesine izin verir. Boss asla blok kırmaz."
 }

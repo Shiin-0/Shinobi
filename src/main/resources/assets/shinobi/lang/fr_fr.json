@@ -1348,5 +1348,9 @@
   "shinobi:bansho_tenin": "Bansho Ten'in",
   "jutsu.shinobi.bansho_tenin": "Bansho Ten'in",
   "jutsu.bansho_tenin.no_target": "Aucune cible valide à portée de vue.",
-  "jutsu.deva.shared_lockout": "Résonance de la Voie de Deva active (%ss restantes)."
+  "jutsu.deva.shared_lockout": "Résonance de la Voie de Deva active (%ss restantes).",
+  "shinobi:chibaku_tensei": "Chibaku Tensei",
+  "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
+  "shinobi.configuration.chibakuBreakBlocks": "Chibaku Destruction de Blocs",
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Autorise le Chibaku Tensei joueur à attirer jusqu'à 28 blocs souples non protégés. Le boss ne casse jamais de blocs."
 }

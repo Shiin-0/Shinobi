@@ -80,7 +80,6 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
     private static final Identifier TEX_CHIBAKU_CORE = Identifier.fromNamespaceAndPath(
             ShinobiMod.MOD_ID, "textures/entity/chibaku_core.png");
     private final BrackenDanceModel brackenDanceModel;
-    private final com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel chibakuCoreModel;
 
     public static class VisualEffectRenderState extends EntityRenderState {
         public int visualType;
@@ -92,6 +91,9 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         public double dyOrigin;
         public double dzOrigin;
         public boolean hasOriginOffset;
+        public float biomeR = 0.42F;
+        public float biomeG = 0.41F;
+        public float biomeB = 0.45F;
     }
 
     public JutsuVisualEffectRenderer(EntityRendererProvider.Context ctx) {
@@ -121,8 +123,6 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         this.shadowSewingModel = new ShadowSewingModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.ShadowSewingModel.LAYER_LOCATION));
         this.fourVioletFlamesModel = new FourVioletFlamesModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.FourVioletFlamesModel.LAYER_LOCATION));
         this.brackenDanceModel = new BrackenDanceModel(ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.BrackenDanceModel.LAYER_LOCATION));
-        this.chibakuCoreModel = new com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel(
-                ctx.bakeLayer(com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.LAYER_LOCATION));
     }
 
     @Override
@@ -141,6 +141,15 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
         state.progress = Mth.clamp(age / maxLife, 0.0F, 1.0F);
         state.visualScale = entity.getVisualScale();
         var origin = entity.getOriginPos();
+        if (state.visualType == JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE && origin.lengthSqr() > 1.0E-4D) {
+            state.biomeR = Mth.clamp((float) origin.x, 0.0F, 1.0F);
+            state.biomeG = Mth.clamp((float) origin.y, 0.0F, 1.0F);
+            state.biomeB = Mth.clamp((float) origin.z, 0.0F, 1.0F);
+        } else {
+            state.biomeR = 0.42F;
+            state.biomeG = 0.41F;
+            state.biomeB = 0.45F;
+        }
         if ((state.visualType == JutsuVisualEffectEntity.TYPE_SHADOW_SEWING
                 || state.visualType == JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL)
                 && origin.lengthSqr() > 1.0E-4D) {
@@ -477,14 +486,88 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                 case JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE -> {
                     double camDist = Math.sqrt(Math.max(0.0D, state.distanceToCameraSq));
                     float nearFade = com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.computeNearCameraAlpha(camDist);
-                    float growth = com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.computeGrowthFactor(state.progress);
-                    float fade = com.hamzazengin.shinobi.client.model.jutsu.ChibakuCoreModel.computeFadeAlpha(state.progress) * nearFade;
+                    float fade = com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.computeFadeAlpha(state.progress) * nearFade;
                     if (fade > 0.01F) {
-                        float s = 1.9F * growth;
-                        poseStack.scale(s, s, s);
-                        int tint = ColorUtil.argb(Mth.clamp(fade, 0.0F, 1.0F), 1.0F, 0.92F, 1.0F);
-                        submitNodeCollector.submitModel(this.chibakuCoreModel, visualState, poseStack,
-                                RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), fullBright, OverlayTexture.NO_OVERLAY, tint, null, state.outlineColor);
+                        float radius = com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.computeSphereRadius(state.progress);
+                        float yOff = com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.computeVerticalOffset(state.progress);
+                        float spin = state.age * 0.045F;
+                        float br = state.biomeR;
+                        float bg = state.biomeG;
+                        float bb = state.biomeB;
+
+                        // Ground meteor slam telegraph & shockwave ring at base beneath apex
+                        if (state.progress >= 0.72F) {
+                            float slamT = Mth.clamp((state.progress - 0.72F) / 0.28F, 0.0F, 1.0F);
+                            poseStack.pushPose();
+                            poseStack.translate(0.0D, -com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiRules.CORE_RISE_HEIGHT + 0.12D, 0.0D);
+                            float ringR = state.progress < 0.90F ? 5.5F * (1.0F - slamT * 0.35F) : 3.5F + slamT * 10.5F;
+                            submitNodeCollector.submitCustomGeometry(poseStack,
+                                    RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                            com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
+                                                    pose, vc, ringR, 0.18F, 36, 8, fullBright,
+                                                    0.62F, 0.24F, 0.78F, 0.65F * fade));
+                            poseStack.popPose();
+                        }
+
+                        poseStack.pushPose();
+                        poseStack.translate(0.0D, yOff, 0.0D);
+                        poseStack.rotateDegrees(Axis.YP, spin * 57.2958F);
+                        // 1. Growing smooth planetary sphere (pure dark core in Stage 1 -> biome-tinted cracked basalt in Stage 2-3)
+                        float coreMix = Mth.clamp((state.progress - 0.18F) / 0.50F, 0.0F, 1.0F);
+                        float cr = Mth.lerp(coreMix, 0.05F, br * 0.78F + 0.08F);
+                        float cg = Mth.lerp(coreMix, 0.04F, bg * 0.75F + 0.06F);
+                        float cb = Mth.lerp(coreMix, 0.09F, bb * 0.78F + 0.10F);
+                        submitNodeCollector.submitCustomGeometry(poseStack,
+                                RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) -> {
+                                    com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                            pose, vc, radius, 20, 14, fullBright, cr, cg, cb, 0.98F * fade);
+                                    // Subtle indigo-crimson outer gravity aura
+                                    com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                            pose, vc, radius * 1.10F, 16, 12, fullBright,
+                                            0.38F, 0.14F, 0.52F, 0.26F * fade);
+                                });
+
+                        // 2. Three tilted smooth orbital torus rings
+                        for (int rIdx = 0; rIdx < 3; rIdx++) {
+                            poseStack.pushPose();
+                            poseStack.rotateDegrees(Axis.XP, 28.0F + rIdx * 48.0F);
+                            poseStack.rotateDegrees(Axis.ZP, state.age * (rIdx == 1 ? -1.8F : 1.4F));
+                            float ringRadius = radius * (1.28F + rIdx * 0.18F);
+                            submitNodeCollector.submitCustomGeometry(poseStack,
+                                    RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                            com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderTorusRing(
+                                                    pose, vc, ringRadius, 0.09F, 32, 8, fullBright,
+                                                    0.56F, 0.22F, 0.78F, 0.52F * fade));
+                            poseStack.popPose();
+                        }
+
+                        // 3. 20 spiraling biome debris chunks pulled inward (explode outward on Stage 3 shatter)
+                        for (int d = 0; d < 20; d++) {
+                            float phaseOffset = d / 20.0F;
+                            float cycle = (state.progress * 1.8F + phaseOffset) % 1.0F;
+                            float angle = spin * 2.4F + d * 1.15F;
+                            float dist;
+                            float dy;
+                            if (state.progress < 0.88F) {
+                                dist = radius * 1.1F + (1.0F - cycle) * 7.5F;
+                                dy = -(1.0F - cycle) * 9.5F;
+                            } else {
+                                float blast = (state.progress - 0.88F) / 0.12F;
+                                dist = radius + blast * 11.5F;
+                                dy = (d % 3 - 1) * blast * 3.5F;
+                            }
+                            float dx = Mth.cos(angle) * dist;
+                            float dz = Mth.sin(angle) * dist;
+                            float chunkR = 0.22F + (d % 3) * 0.09F;
+                            poseStack.pushPose();
+                            poseStack.translate(dx, dy, dz);
+                            submitNodeCollector.submitCustomGeometry(poseStack,
+                                    RenderTypes.entityTranslucent(TEX_CHIBAKU_CORE), (pose, vc) ->
+                                            com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper.renderSphere(
+                                                    pose, vc, chunkR, 8, 6, fullBright, br, bg, bb, 0.92F * fade));
+                            poseStack.popPose();
+                        }
+                        poseStack.popPose();
                     }
                 }
                 case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH -> {
@@ -650,8 +733,8 @@ public class JutsuVisualEffectRenderer extends EntityRenderer<JutsuVisualEffectE
                     pos.x - 9.0D, pos.y - 1.0D, pos.z - 9.0D,
                     pos.x + 9.0D, pos.y + 5.0D, pos.z + 9.0D);
             case JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE -> new net.minecraft.world.phys.AABB(
-                    pos.x - 14.0D, pos.y - 2.0D, pos.z - 14.0D,
-                    pos.x + 14.0D, pos.y + 20.0D, pos.z + 14.0D);
+                    pos.x - 16.0D, pos.y - 2.0D, pos.z - 16.0D,
+                    pos.x + 16.0D, pos.y + 24.0D, pos.z + 16.0D);
             case JutsuVisualEffectEntity.TYPE_BOSS_SHINRA_TELEGRAPH,
                  JutsuVisualEffectEntity.TYPE_BOSS_BANSHO_TELEGRAPH -> new net.minecraft.world.phys.AABB(
                     pos.x - 10.0D, pos.y - 1.0D, pos.z - 10.0D,

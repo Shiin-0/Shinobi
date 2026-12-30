@@ -165,10 +165,10 @@ public class Stage2GameplayBalanceTest {
                 Identifier.fromNamespaceAndPath(ShinobiMod.MOD_ID, "test_clan_dummy")),
                 "ACADEMY_STUDENT rank must NOT bypass clan restriction");
 
-        // All 55 jutsu JSON files must declare requiredRank
+        // All 56 jutsu JSON files must declare requiredRank
         try (var stream = Files.list(Path.of("src/main/resources/data/shinobi/jutsus"))) {
             var jsonFiles = stream.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(55, jsonFiles.size());
+            assertEquals(56, jsonFiles.size());
             for (Path p : jsonFiles) {
                 JsonObject obj = JsonParser.parseString(Files.readString(p, StandardCharsets.UTF_8)).getAsJsonObject();
                 assertTrue(obj.has("requiredRank") && !obj.get("requiredRank").getAsString().isBlank(),

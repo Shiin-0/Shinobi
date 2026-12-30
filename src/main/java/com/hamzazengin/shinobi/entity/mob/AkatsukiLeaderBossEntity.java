@@ -685,11 +685,26 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             if (ninjaData != null) {
                 ninjaData.unlockAbility(com.hamzazengin.shinobi.abilities.jutsus.ShinraAbility.SHINRA_ID);
                 ninjaData.unlockAbility(com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility.BANSHO_TENIN_ID);
+                ninjaData.unlockAbility(com.hamzazengin.shinobi.abilities.jutsus.ChibakuTenseiAbility.CHIBAKU_TENSEI_ID);
             }
             player.sendSystemMessage(Component.translatable(
                     "shinobi.boss.akatsuki_leader.heroic_victory",
                     AkatsukiLeaderBossRules.HEROIC_REPUTATION_REWARD)
                     .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
+        }
+    }
+
+    /**
+     * Dual-target Chibaku interrupt: damage dealt to the airborne core counts toward
+     * the same 90.0f interrupt threshold as direct damage to the boss.
+     */
+    public void recordChibakuCoreDamage(ServerLevel serverLevel, float coreDamage) {
+        if (this.chibakuChannelTicks <= 0 || coreDamage <= 0.0F || !this.isAlive()) {
+            return;
+        }
+        this.chibakuInterruptDamage += coreDamage;
+        if (AkatsukiLeaderBossRules.isChibakuInterrupted(this.chibakuInterruptDamage)) {
+            interruptChibaku(serverLevel);
         }
     }
 

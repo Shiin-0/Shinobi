@@ -99,6 +99,7 @@ public class ShinobiConfig {
     public static boolean jutsuWorldDamage = true;
     public static float jutsuDamageMultiplier = 1.0F;
     public static boolean amaterasuPlaceFire = true;
+    public static boolean chibakuBreakBlocks = false;
     public static int amaterasuDurationTicks = 200;
 
     public static double kawarimiMinDistance = 4.0D;

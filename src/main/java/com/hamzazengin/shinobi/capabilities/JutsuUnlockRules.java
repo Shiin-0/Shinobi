@@ -36,6 +36,7 @@ public final class JutsuUnlockRules {
                 || path.equals("shinra_tensei")
                 || path.equals("shinra")
                 || path.equals("bansho_tenin")
+                || path.equals("chibaku_tensei")
                 || path.equals("byakugan")
                 || path.equals("hakke_kusho")
                 || path.equals("hakke_kaiten")
@@ -58,7 +59,7 @@ public final class JutsuUnlockRules {
     private static String legacyRequiredClanPath(Identifier id) {
         if (id == null) return null;
         return switch (id.getPath()) {
-            case "amaterasu", "susanoo_ribcage", "armored_susanoo", "sharingan", "tsukuyomi", "rinnegan", "shinra_tensei", "shinra", "bansho_tenin" -> "uchiha";
+            case "amaterasu", "susanoo_ribcage", "armored_susanoo", "sharingan", "tsukuyomi", "rinnegan", "shinra_tensei", "shinra", "bansho_tenin", "chibaku_tensei" -> "uchiha";
             case "byakugan", "hakke_kusho", "hakke_kaiten", "eight_trigrams_64_palms" -> "hyuga";
             case "bone_dance", "digital_shrapnel", "bracken_dance" -> "kaguya";
             case "wood_prison", "deep_forest_emergence", "wood_golem" -> "senju";
