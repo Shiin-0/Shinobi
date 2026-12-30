@@ -582,7 +582,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
                 com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility.VISUAL_LIFE_TICKS,
                 this.getYRot());
         pullFx.setCasterUUID(this.getUUID());
-        pullFx.setOriginPos(this.position().add(0.0D, 1.1D, 0.0D));
+        pullFx.setOriginPos((float) this.getX(), (float) (this.getY() + 1.1D), (float) this.getZ());
         level.addFreshEntity(pullFx);
 
         Vec3 toBoss = this.position().subtract(target.position());

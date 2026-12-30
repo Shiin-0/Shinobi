@@ -1,5 +1,8 @@
 package com.hamzazengin.shinobi.abilities;
 
+import com.hamzazengin.shinobi.abilities.jutsus.BanshoTeninAbility;
+import com.hamzazengin.shinobi.abilities.jutsus.ShinraAbility;
+
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.abilities.jutsus.AdamantineChainsAbility;
 import com.hamzazengin.shinobi.abilities.jutsus.AmaterasuAbility;

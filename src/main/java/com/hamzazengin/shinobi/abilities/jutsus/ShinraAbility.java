@@ -99,18 +99,18 @@ public class ShinraAbility extends Ability implements Ability.Cooldown {
 
         AABB area = player.getBoundingBox().inflate(radius);
 
-        // Reflect enemy projectiles outward at x1.25 speed with anti-loop tag
+        // Reflect enemy projectiles outward at x1.25 speed with anti-loop flag
         List<Projectile> projectiles = serverLevel.getEntitiesOfClass(Projectile.class, area,
                 p -> p.isAlive()
                         && p.getOwner() != player
-                        && !p.getTags().contains(DevaPathLockoutHelper.REFLECTED_TAG)
+                        && !p.getPersistentData().getBooleanOr(DevaPathLockoutHelper.REFLECTED_TAG, false)
                         && !(p.getOwner() instanceof LivingEntity owner && ShadowCloneEntity.areAllies(player, owner)));
         for (Projectile proj : projectiles) {
             Vec3 away = proj.position().subtract(center);
             double[] vel = DevaPathLockoutHelper.computeReflectedVelocity(
                     away.x, Math.max(0.15D, away.y), away.z, proj.getDeltaMovement().length());
             proj.setOwner(player);
-            proj.addTag(DevaPathLockoutHelper.REFLECTED_TAG);
+            proj.getPersistentData().putBoolean(DevaPathLockoutHelper.REFLECTED_TAG, true);
             proj.setDeltaMovement(vel[0], vel[1], vel[2]);
             proj.needsSync = true;
         }

@@ -166,7 +166,8 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
                 serverLevel, primary.getX(), primary.getY() + 0.9D, primary.getZ(),
                 JutsuVisualEffectEntity.TYPE_BANSHO_SMOOTH_PULL, VISUAL_LIFE_TICKS, player.getYRot());
         fx.setCasterUUID(player.getUUID());
-        fx.setOriginPos(player.position().add(dir.scale(1.6D)).add(0.0D, 1.0D, 0.0D));
+        Vec3 originPos = player.position().add(dir.scale(1.6D)).add(0.0D, 1.0D, 0.0D);
+        fx.setOriginPos((float) originPos.x, (float) originPos.y, (float) originPos.z);
         serverLevel.addFreshEntity(fx);
 
         for (LivingEntity victim : victims) {
