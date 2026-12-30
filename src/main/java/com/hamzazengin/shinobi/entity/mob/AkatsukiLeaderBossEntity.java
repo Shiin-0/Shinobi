@@ -4,6 +4,7 @@ import com.hamzazengin.shinobi.endgame.ValleyArenaManager;
 import com.hamzazengin.shinobi.entity.ShinobiEntities;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuAttackGoal;
 import com.hamzazengin.shinobi.entity.ai.NinjaJutsuProfile;
+import com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
@@ -96,7 +97,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
                 type,
                 level,
                 Component.translatable("entity.shinobi.akatsuki_leader_boss.phase1")
-                        .withStyle(ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD),
+                        .withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD),
                 BossEvent.BossBarColor.PURPLE,
                 BossEvent.BossBarOverlay.PROGRESS,
                 400,
@@ -173,7 +174,7 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
             default -> "entity.shinobi.akatsuki_leader_boss.phase1";
         };
         this.bossEvent.setName(Component.translatable(key).withStyle(
-                clamped == 3 ? ChatFormatting.DARK_RED : ChatFormatting.DARK_PURPLE, ChatFormatting.BOLD));
+                clamped == 3 ? ChatFormatting.WHITE : ChatFormatting.GOLD, ChatFormatting.BOLD));
         this.bossEvent.setColor(clamped == 3 ? BossEvent.BossBarColor.RED : BossEvent.BossBarColor.PURPLE);
     }
 
@@ -207,6 +208,12 @@ public class AkatsukiLeaderBossEntity extends AbstractShinobiBossEntity {
     @Override
     public boolean canWalkOnWater() {
         return true;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        ShinobiWaterWalkHelper.tickWaterWalk(this);
     }
 
     /**

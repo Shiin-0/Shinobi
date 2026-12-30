@@ -48,13 +48,13 @@ public class AkatsukiLeaderModel extends HumanoidModel<AkatsukiLeaderRenderState
                         .addBox(-4.5F, 10.0F, -2.5F, 9.0F, 10.0F, 5.0F, new CubeDeformation(0.3F)),
                 PartPose.ZERO);
 
-        // Held black chakra receiver rod on right arm
+        // Held black chakra receiver rod on right arm (natural forward grip)
         PartDefinition rightArm = root.getChild(net.minecraft.client.model.geom.PartNames.RIGHT_ARM);
         rightArm.addOrReplaceChild("chakra_rod",
                 CubeListBuilder.create()
                         .texOffs(96, 0)
-                        .addBox(-1.5F, 8.0F, -10.0F, 1.0F, 1.0F, 18.0F),
-                PartPose.ZERO);
+                        .addBox(-0.5F, -0.5F, -11.0F, 1.0F, 1.0F, 14.0F),
+                PartPose.offsetAndRotation(-1.0F, 10.0F, -1.0F, -0.35F, 0.0F, 0.0F));
 
         // 6 orbiting gravity orbs behind the boss (visible in Phases 2 & 3)
         PartDefinition orbs = root.addOrReplaceChild("orbiting_gravity_orbs",

@@ -74,6 +74,7 @@ public class ShinobiRenderer implements ResourceManagerReloadListener {
         bindArmor(chuninVestModel, ShinobiItems.CHUNIN_VEST, "textures/models/armor/chunin_vest.png");
         bindArmor(anbuArmorModel, ShinobiItems.ANBU_ARMOR, "textures/models/armor/anbu_armor.png");
         bindArmor(akatsukiCloakModel, ShinobiItems.AKATSUKI_CLOAK, "textures/models/armor/akatsuki_cloak.png");
+        bindArmor(akatsukiCloakModel, ShinobiItems.AKATSUKI_LEADER_CLOAK, "textures/models/armor/akatsuki_leader_cloak.png");
         bindArmor(joninVestModel, ShinobiItems.JONIN_VEST, "textures/models/armor/jonin_vest.png");
         bindArmor(joninVestModel, ShinobiItems.SAND_JONIN_VEST, "textures/models/armor/sand_jonin_vest.png");
         bindArmor(joninVestModel, ShinobiItems.MIST_JONIN_VEST, "textures/models/armor/mist_jonin_vest.png");

@@ -1,6 +1,7 @@
 package com.hamzazengin.shinobi.entity.mob;
 
 import com.hamzazengin.shinobi.entity.ai.ChakraWaterWalker;
+import com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkHelper;
 import com.hamzazengin.shinobi.entity.ai.ShinobiWaterWalkNavigation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -106,6 +107,7 @@ public class PathEchoEntity extends PathfinderMob implements ChakraWaterWalker {
     @Override
     public void tick() {
         super.tick();
+        ShinobiWaterWalkHelper.tickWaterWalk(this);
         if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
             this.lifeTicks++;
             if (this.lifeTicks > MAX_LIFE_TICKS) {
