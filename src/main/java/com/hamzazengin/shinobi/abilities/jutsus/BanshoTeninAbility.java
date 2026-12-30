@@ -47,9 +47,12 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
     public static final int COOLDOWN_TICKS = 160;
     public static final float BASE_DAMAGE = 14.0F;
     public static final double BASE_RANGE = 22.0D;
-    public static final double MAX_RANGE = 28.0D;
+    public static final double MAX_RANGE = 34.0D;
     public static final double SECONDARY_RADIUS = 3.0D;
+    public static final double MAX_SECONDARY_RADIUS = 5.0D;
     public static final int MAX_SECONDARY_TARGETS = 2;
+    public static final int TOP_SECONDARY_TARGETS = 4;
+    public static final int BASE_DEBUFF_TICKS = 30;
     public static final int GUIDED_PULL_TICKS = 10;
     public static final int VISUAL_LIFE_TICKS = 18;
 
@@ -173,6 +176,19 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
         return BASE_RANGE + (MAX_RANGE - BASE_RANGE) * Ability.getMasteryProgress(mastery);
     }
 
+    public static double computeSecondaryRadius(int mastery) {
+        return SECONDARY_RADIUS + (MAX_SECONDARY_RADIUS - SECONDARY_RADIUS) * Ability.getMasteryProgress(mastery);
+    }
+
+    public static int computeMaxSecondaryTargets(int mastery) {
+        return (int) Math.round(MAX_SECONDARY_TARGETS
+                + (TOP_SECONDARY_TARGETS - MAX_SECONDARY_TARGETS) * Ability.getMasteryProgress(mastery));
+    }
+
+    public static int computeDebuffTicks(int mastery) {
+        return Ability.getScaledDurationTicks(BASE_DEBUFF_TICKS, mastery, 0.60D);
+    }
+
     @Nullable
     private LivingEntity findPrimaryTarget(Player player, INinjaData ninjaData) {
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
@@ -229,15 +245,18 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
 
         int mastery = ninjaData != null ? ninjaData.getMastery(this.getRegistryName()) : 0;
         float damage = this.getDamage() * getPowerMultiplier(mastery);
+        double secRadius = computeSecondaryRadius(mastery);
+        int maxSec = computeMaxSecondaryTargets(mastery);
+        int debuffTicks = computeDebuffTicks(mastery);
 
         List<LivingEntity> victims = new ArrayList<>();
         victims.add(primary);
-        AABB secondaryBox = primary.getBoundingBox().inflate(SECONDARY_RADIUS);
+        AABB secondaryBox = primary.getBoundingBox().inflate(secRadius);
         serverLevel.getEntitiesOfClass(LivingEntity.class, secondaryBox,
                         e -> e.isAlive() && e != player && e != primary && !ShadowCloneEntity.areAllies(player, e))
                 .stream()
                 .sorted(Comparator.comparingDouble(e -> e.distanceToSqr(primary)))
-                .limit(MAX_SECONDARY_TARGETS)
+                .limit(maxSec)
                 .forEach(victims::add);
 
         Vec3 lookFlat = new Vec3(player.getLookAngle().x, 0.0D, player.getLookAngle().z);
@@ -258,8 +277,8 @@ public class BanshoTeninAbility extends Ability implements Ability.Cooldown {
         for (LivingEntity victim : victims) {
             victim.hurtServer(serverLevel, serverLevel.damageSources().indirectMagic(player, player),
                     JutsuCombatHelper.scalePvpDamage(damage, victim));
-            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1, false, true));
-            victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 30, 0, false, true));
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, debuffTicks, 1, false, true));
+            victim.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, debuffTicks, 0, false, true));
             startGuidedPull(serverLevel, player, victim, GUIDED_PULL_TICKS);
         }
 

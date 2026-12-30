@@ -202,6 +202,14 @@ public class ShadowSewingAbility extends Ability implements Ability.Cooldown {
         return isBossOrElite ? BOSS_PIN_TICKS : PIN_TICKS;
     }
 
+    public static double computeRange(int mastery) {
+        return RANGE * (1.0D + 0.40D * Ability.getMasteryProgress(mastery));
+    }
+
+    public static int computePinDuration(int mastery, boolean isBossOrElite) {
+        return Ability.getScaledDurationTicks(computePinDuration(isBossOrElite), mastery, 0.50D);
+    }
+
     /**
      * Pure helper: selects up to {@value #MAX_TARGETS} targets prioritizing the caster's aim cone,
      * then proximity within {@value #RANGE}.

@@ -173,6 +173,14 @@ public class BrackenDanceAbility extends Ability implements Ability.Cooldown {
         return baseDamage + BONE_MELEE_SYNERGY_BONUS;
     }
 
+    public static double computeRadius(int mastery) {
+        return RADIUS * (1.0D + 0.40D * Ability.getMasteryProgress(mastery));
+    }
+
+    public static int computeDurationTicks(int mastery) {
+        return Ability.getScaledDurationTicks(DURATION_TICKS, mastery, 0.40D);
+    }
+
     /**
      * Returns true if {@code player} currently stands inside their own active Bracken Dance forest.
      */

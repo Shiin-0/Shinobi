@@ -271,13 +271,13 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
         PacketHandler.sendToTrackingAndSelf(
                 new ClientCameraShakePacket(0.55F, 10, center.add(0.0D, 1.0D, 0.0D), 18.0F), player);
 
-        spawnPerimeterRing(serverLevel, center, FIELD_RADIUS, 24, BAGUA_CYAN);
+        spawnPerimeterRing(serverLevel, center, computeFieldRadius(mastery), 24, BAGUA_CYAN);
 
         JutsuVisualEffectEntity baguaVis = JutsuVisualEffectEntity.create(
                 serverLevel, center.x, center.y, center.z,
                 JutsuVisualEffectEntity.TYPE_EIGHT_TRIGRAMS_64_PALMS, VISUAL_LIFE_TICKS, player.getYRot());
         baguaVis.setCasterUUID(player.getUUID());
-        baguaVis.setVisualScale(1.0F);
+        baguaVis.setVisualScale((float) (computeFieldRadius(mastery) / FIELD_RADIUS));
         serverLevel.addFreshEntity(baguaVis);
         JutsuLightManager.updateLight(serverLevel, baguaVis, player.blockPosition().above(),
                 JutsuLightManager.LIGHT_CHAKRA, VISUAL_LIFE_TICKS);
@@ -285,6 +285,10 @@ public class EightTrigrams64PalmsAbility extends Ability implements Ability.Cool
         ActivePalmsSequence sequence = new ActivePalmsSequence(
                 player.getUUID(), serverLevel.dimension(), center, totalDamage, mastery);
         ACTIVE_SEQUENCES.add(sequence);
+    }
+
+    public static double computeFieldRadius(int mastery) {
+        return FIELD_RADIUS * (1.0D + 0.40D * Ability.getMasteryProgress(mastery));
     }
 
     private static void spawnPerimeterRing(ServerLevel serverLevel, Vec3 center, double radius,

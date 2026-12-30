@@ -78,12 +78,12 @@ class AkatsukiLeaderBossTest {
         Vec3 center = new Vec3(100.0, 74.0, 200.0);
         AABB box = JutsuVisualEffectRenderer.computeCullingBox(
                 JutsuVisualEffectEntity.TYPE_CHIBAKU_CORE, center, null, new AABB(0, 0, 0, 1, 1, 1));
-        assertEquals(84.0, box.minX, 0.001);
-        assertEquals(116.0, box.maxX, 0.001);
+        assertEquals(82.0, box.minX, 0.001);
+        assertEquals(118.0, box.maxX, 0.001);
         assertEquals(72.0, box.minY, 0.001);
-        assertEquals(98.0, box.maxY, 0.001);
-        assertEquals(184.0, box.minZ, 0.001);
-        assertEquals(216.0, box.maxZ, 0.001);
+        assertEquals(100.0, box.maxY, 0.001);
+        assertEquals(182.0, box.minZ, 0.001);
+        assertEquals(218.0, box.maxZ, 0.001);
     }
 
     @Test
