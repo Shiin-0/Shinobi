@@ -179,7 +179,7 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
                     applyPullPulse(cast, caster);
                 }
                 if (ShinobiConfig.chibakuBreakBlocks && stageTick % 3 == 0) {
-                    tryPullOneSoftBlock(cast);
+                    tryPullOneSoftBlock(cast, caster);
                 }
             } else if (cast.elapsedTicks >= ChibakuTenseiRules.TOTAL_LIFE_TICKS) {
                 executeMeteorSlam(cast, caster);
@@ -205,21 +205,22 @@ public class ChibakuTenseiAbility extends Ability implements Ability.Cooldown {
         }
     }
 
-    private static void tryPullOneSoftBlock(ActivePlayerChibaku cast) {
+    private static void tryPullOneSoftBlock(ActivePlayerChibaku cast, Player caster) {
         if (cast.brokenBlocks >= ChibakuTenseiRules.MAX_BROKEN_BLOCKS_BUDGET) {
             return;
         }
         int r = 6;
         BlockPos base = BlockPos.containing(cast.groundCenter);
+        var rand = cast.level.getRandom();
         BlockPos candidate = base.offset(
-                cast.level.random.nextInt(r * 2 + 1) - r,
-                cast.level.random.nextInt(3) - 1,
-                cast.level.random.nextInt(r * 2 + 1) - r);
+                rand.nextInt(r * 2 + 1) - r,
+                rand.nextInt(3) - 1,
+                rand.nextInt(r * 2 + 1) - r);
         BlockState state = cast.level.getBlockState(candidate);
         if (state.isAir()) {
             return;
         }
-        boolean isProtected = WorldProtectionHelper.isProtected(cast.level, candidate)
+        boolean isProtected = !WorldProtectionHelper.canModifyBlock(cast.level, candidate, caster)
                 || ValleyArenaManager.isProtectedArenaPos(cast.level, candidate);
         boolean hasBe = cast.level.getBlockEntity(candidate) != null;
         boolean isLiquid = !state.getFluidState().isEmpty();
