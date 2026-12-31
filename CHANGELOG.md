@@ -6,6 +6,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-31
+
+### Bug Fixes & Gameplay UX
+- **Chakra Paper Randomness & Elemental Feedback (#124):** Fixed `ChakraNatureLogic` so first-time Chakra Paper discovery assigns uniformly across all 5 base elements (`FIRE`, `WATER`, `WIND`, `EARTH`, `LIGHTNING`, 20% each) instead of deterministically hashing UUIDs, while preserving existing clan/re-test behavior. Added distinct vanilla particle and sound feedback for each element on server use.
+- **Shift-Collapsible Tooltips (#124):** Centralized `[Shift]` detail folding in `ShinobiTooltipHandler` for items with 3+ detail lines while leaving compact 1–2 line tooltips untouched.
+- **First-Join Onboarding Hint (#124):** Added a one-time single-line login hint using dynamic `Component.keybind` references and a save-compatible `onboardingHintShown` flag (legacy progressed saves default to `true`).
+- **Concise System Messaging & Per-Key 3s Throttle (#125):** Added `NotificationCategory` (`CRITICAL`, `ROUTINE_ACTION_BAR`, `AMBIENT_HINT`), `NotificationThrottle` (independent per-player, per-key `3000 ms` suppression with `CRITICAL` bypass), and dedicated-server-safe `ClientConfigSection` `MessageVerbosity` (`NORMAL` / `MINIMAL`, filtered client-side in `ClientPayloadHandler`). Routed routine jutsu/validation/clan-lock alerts to `ShinobiWarningHud` via `ShinobiWarningSender.sendRoutine(...)`, shortened verbose warning keys across all 8 locales (`1355 → 1356` keys, preserving all `%s` placeholders), and wired throttle cache cleanup into logout and server-stop hooks.
+
+### Performance & Stability
+- **Static Cache Lifecycle Cleanup (#119, #125):** Wired `ValleyArenaManager`, `RankExamDuelManager`, `TwinTantoLifecycleHandler`, `ChakraReceiverRodItem`, and `NotificationThrottle` static caches into centralized logout and server-stop cleanup (`PlayerEvents.clearAllPlayerCaches()` / `onPlayerLoggedOut()` / `ShinobiClientMod.onClientLoggingOut()`).
+- **Anti-Kick & Mixin Hardening (#119):** Tightened `WaterWalkAbility` and `ServerGamePacketListenerImplMixin` fly-kick reset guards against edge-case states.
+- **Modular Render Layer & Allocation Reduction (#120):** Split `JutsuVisualEffectRenderer` into 4 focused sub-renderers with O(1) dispatch (`955 → 337` lines), extracted `ShinobiModelLayers`, removed no-op `playerRenderEvent`, and eliminated redundant per-frame allocations.
+
+### Architecture, Tests & Tooling
+- **Bingo Hunt Decomposition & Deeper GameTests (#121):** Split `BingoHuntManager` into `BingoHuntState`, `BingoCompassHelper`, and `BingoEncounterHelper` (`877 → 387` lines) while keeping public API and tick interval intact; moved and deepened 4 deterministic GameTests into `EndgameAndBingoGameTests`.
+- **CI Lock & Test Coverage (#119, #121, #124, #125):** Locked `scripts/checks/check_structures.py` into `build.gradle`'s `checkAllAssets` task and added unit tests covering lifecycle cleanup, notification throttling, and localization parity.
+- **Repository Hygiene & Process Locks (#122):** Removed 11 one-off `gen_v14_*`/`gen_v15_*` generator scripts, moved `sync_lang_keys.py` into `scripts/tools/`, moved `AkatsukiLeaderModel` into `client/model/entity/`, renamed `Phase1StabilityLifecycleTest` to `StabilityLifecycleTest`, cleaned legacy `Naruto` Javadoc comments, and updated `CONTRIBUTING.md`, `SECURITY.md`, `scripts/README.md`, and `AGENTS.md`.
+- **Minimalist README Showcase (#123):** Redesigned `README.md` and `README.tr.md` with compact badges, a Mermaid architecture diagram, and collapsible `<details>` sections.
+
 ## [1.5.0] - 2026-12-31
 
 ### Added
@@ -224,7 +243,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - World generation for 5 hidden villages and 5 landmarks, plus rank-based missions and rogue shinobi/boss encounters.
 - Complete 8-language localization, clean procedural assets, and automated unit/GameTest suites.
 
-[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/Shiin-0/Shinobi/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/Shiin-0/Shinobi/compare/v1.5.0...v1.5.1
+[1.5.0]: https://github.com/Shiin-0/Shinobi/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/Shiin-0/Shinobi/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Shiin-0/Shinobi/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Shiin-0/Shinobi/compare/v1.1.1...v1.2.0

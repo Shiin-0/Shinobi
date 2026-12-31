@@ -51,7 +51,7 @@ flowchart LR
 <details>
 <summary>Kurulum, Yerel Derleme ve Doğrulama</summary>
 
-Minecraft `26.3` için [NeoForge](https://neoforged.net/) kurun, [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.5.0.jar` dosyasını indirip `.minecraft/mods/` klasörüne ekleyin. Oyun içinde **`H`** tuşuna basarak Shinobi Rehberini açabilirsiniz.
+Minecraft `26.3` için [NeoForge](https://neoforged.net/) kurun, [Releases](https://github.com/Shiin-0/Shinobi/releases) sayfasından `shinobi-1.5.1.jar` dosyasını indirip `.minecraft/mods/` klasörüne ekleyin. Oyun içinde **`H`** tuşuna basarak Shinobi Rehberini açabilirsiniz.
 
 ```bash
 # Asset, veri JSON, dil, yapı ve denge parite kontrolleri
