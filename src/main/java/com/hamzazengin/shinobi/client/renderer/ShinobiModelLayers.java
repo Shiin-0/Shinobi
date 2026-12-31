@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.client.renderer;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.client.model.AkatsukiLeaderModel;
+import com.hamzazengin.shinobi.client.model.entity.AkatsukiLeaderModel;
 import com.hamzazengin.shinobi.client.model.entity.ArmoredSusanooModel;
 import com.hamzazengin.shinobi.client.model.entity.NinkenSummonModel;
 import com.hamzazengin.shinobi.client.model.entity.SlugSummonModel;

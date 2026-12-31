@@ -8,7 +8,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Registers custom worldgen structure types for Naruto Mod.
+ * Registers custom worldgen structure types for Shinobi.
  */
 public final class ShinobiStructures {
 

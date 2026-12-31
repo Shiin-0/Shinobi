@@ -20,7 +20,7 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Data-driven Global Loot Modifier for injecting Naruto Mod items and jutsu scrolls
+ * Data-driven Global Loot Modifier for injecting Shinobi items and jutsu scrolls
  * into target loot tables with configurable drop chance and stack count range.
  */
 public class AddShinobiLootModifier extends LootModifier {

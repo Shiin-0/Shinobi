@@ -11,3 +11,7 @@ Read-only validation and reporting scripts executed by `./gradlew checkAllAssets
 ## `generators/`
 Asset generation scripts and shared helpers (`sound_dsp.py`, `foundation.py`, `pad_structure_air.py`, `render_weapon_icons.py`, `gen_*.py`).
 Only run these when intentionally regenerating textures, models, audio, advancements, or structures.
+
+## `tools/`
+Maintenance utilities run manually from the repository root:
+- `sync_lang_keys.py` — add, update, remove, or sync translation keys across all 8 `lang/*.json` files (`python3 scripts/tools/sync_lang_keys.py --help`)

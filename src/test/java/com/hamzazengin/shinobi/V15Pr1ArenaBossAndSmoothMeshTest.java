@@ -109,7 +109,7 @@ class V15Pr1ArenaBossAndSmoothMeshTest {
 
     @Test
     void akatsukiLeaderModelCollarIsLoweredAndBlockyOrbsRemoved() throws IOException {
-        String modelSrc = Files.readString(JAVA_SRC.resolve("client/model/AkatsukiLeaderModel.java"));
+        String modelSrc = Files.readString(JAVA_SRC.resolve("client/model/entity/AkatsukiLeaderModel.java"));
         assertFalse(modelSrc.contains("orbiting_gravity_orbs"),
                 "Blocky cube orbiting_gravity_orbs must be removed from AkatsukiLeaderModel");
         assertTrue(modelSrc.contains(".addBox(-4.6F, -1.5F, -3.4F, 9.2F, 3.0F, 6.8F"),

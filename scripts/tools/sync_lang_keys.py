@@ -6,16 +6,16 @@ Avoids reading and editing 8 x ~1,240-line JSON files manually.
 
 Examples:
   # Set a key with English default + Turkish override (other locales fall back to en_us):
-  python3 scripts/sync_lang_keys.py set key.shinobi.example "Example" --tr "Örnek"
+  python3 scripts/tools/sync_lang_keys.py set key.shinobi.example "Example" --tr "Örnek"
 
   # Set per-locale values from a JSON object (stdin or --json):
-  python3 scripts/sync_lang_keys.py set key.shinobi.example --json '{"en_us":"Example","tr_tr":"Örnek","de_de":"Beispiel"}'
+  python3 scripts/tools/sync_lang_keys.py set key.shinobi.example --json '{"en_us":"Example","tr_tr":"Örnek","de_de":"Beispiel"}'
 
   # Remove a key from all 8 locale files:
-  python3 scripts/sync_lang_keys.py remove key.shinobi.old_key
+  python3 scripts/tools/sync_lang_keys.py remove key.shinobi.old_key
 
   # Sync missing keys from en_us.json into all other locale files:
-  python3 scripts/sync_lang_keys.py sync-missing
+  python3 scripts/tools/sync_lang_keys.py sync-missing
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ import json
 import sys
 from pathlib import Path
 
-LANG_DIR = Path(__file__).resolve().parent.parent / "src/main/resources/assets/shinobi/lang"
+LANG_DIR = Path(__file__).resolve().parent.parent.parent / "src/main/resources/assets/shinobi/lang"
 LOCALES = ("en_us", "tr_tr", "de_de", "es_es", "fr_fr", "ja_jp", "pt_br", "ru_ru")
 
 

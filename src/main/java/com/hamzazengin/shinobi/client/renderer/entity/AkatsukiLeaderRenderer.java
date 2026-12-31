@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.client.renderer.entity;
 
 import com.hamzazengin.shinobi.ShinobiMod;
-import com.hamzazengin.shinobi.client.model.AkatsukiLeaderModel;
+import com.hamzazengin.shinobi.client.model.entity.AkatsukiLeaderModel;
 import com.hamzazengin.shinobi.client.renderer.SmoothMeshHelper;
 import com.hamzazengin.shinobi.entity.mob.AkatsukiLeaderBossEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
