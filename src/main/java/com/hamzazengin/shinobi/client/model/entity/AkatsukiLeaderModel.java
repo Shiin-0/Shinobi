@@ -1,4 +1,4 @@
-package com.hamzazengin.shinobi.client.model;
+package com.hamzazengin.shinobi.client.model.entity;
 
 import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.client.renderer.entity.AkatsukiLeaderRenderer.AkatsukiLeaderRenderState;

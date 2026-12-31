@@ -1,7 +1,7 @@
 package com.hamzazengin.shinobi.abilities;
 
 /**
- * Fundamental Chakra Nature Elements in Naruto:
+ * Fundamental Chakra Nature Elements in Shinobi:
  * Fire (Katon), Wind (Fūton), Lightning (Raiton), Earth (Doton), Water (Suiton).
  *
  * Elemental superiority cycle:

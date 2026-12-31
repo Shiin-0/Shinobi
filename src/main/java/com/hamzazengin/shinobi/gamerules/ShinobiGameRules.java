@@ -14,7 +14,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Registers custom Minecraft GameRules for Naruto Mod.
+ * Registers custom Minecraft GameRules for Shinobi.
  */
 public final class ShinobiGameRules {
 
@@ -22,7 +22,7 @@ public final class ShinobiGameRules {
             DeferredRegister.create(Registries.GAME_RULE, ShinobiMod.MOD_ID);
 
     /**
-     * Controls whether Naruto Mod jutsus and ninja explosives can break, burn, or transform blocks.
+     * Controls whether Shinobi jutsus and ninja explosives can break, burn, or transform blocks.
      * Registered as {@code shinobi:naruto_jutsu_griefing} (Minecraft Identifiers require lowercase).
      */
     public static final DeferredHolder<GameRule<?>, GameRule<Boolean>> NARUTO_JUTSU_GRIEFING =
