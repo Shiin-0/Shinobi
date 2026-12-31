@@ -4,7 +4,6 @@ import com.hamzazengin.shinobi.ShinobiMod;
 import com.hamzazengin.shinobi.block.ShinobiBlocks;
 import com.hamzazengin.shinobi.item.ShinobiItems;
 import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.Window;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -79,9 +78,8 @@ public final class ShinobiTooltipHandler {
         if (mc == null || mc.getWindow() == null) {
             return false;
         }
-        Window window = mc.getWindow();
-        return InputConstants.isKeyDown(window, InputConstants.KEY_LSHIFT)
-                || InputConstants.isKeyDown(window, InputConstants.KEY_RSHIFT);
+        return InputConstants.isKeyDown(InputConstants.KEY_LSHIFT)
+                || InputConstants.isKeyDown(InputConstants.KEY_RSHIFT);
     }
 
     @SubscribeEvent
