@@ -88,7 +88,8 @@ public class SageModeAbility extends Ability implements Ability.Channeled, Abili
         }
         if (!isExplicitlyUnlocked(ninjaData)) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.sage_mode.requires_trial")
+                com.hamzazengin.shinobi.network.ShinobiWarningSender.sendRoutine(player,
+                        Component.translatable("jutsu.sage_mode.requires_trial")
                         .withStyle(ChatFormatting.RED));
             }
             return false;
@@ -125,8 +126,9 @@ public class SageModeAbility extends Ability implements Ability.Channeled, Abili
 
         if (!SageModeHelper.isStationary(speedSqr)) {
             if (ticksChanneled % 10 == 0) {
-                player.sendOverlayMessage(Component.translatable("jutsu.sage_mode.must_stand_still")
-                        .withStyle(ChatFormatting.YELLOW));
+                com.hamzazengin.shinobi.network.ShinobiWarningSender.sendRoutine(player,
+                        Component.translatable("jutsu.sage_mode.must_stand_still")
+                                .withStyle(ChatFormatting.YELLOW));
             }
             return;
         }

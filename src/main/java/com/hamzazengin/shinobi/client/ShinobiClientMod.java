@@ -51,6 +51,7 @@ public class ShinobiClientMod {
         com.hamzazengin.shinobi.client.events.HandSealRhythmManager.clear();
         FlashOverlayManager.clear();
         ShinobiWarningHud.clear();
+        com.hamzazengin.shinobi.network.NotificationThrottle.clearAll();
         com.hamzazengin.shinobi.client.gui.ElementalComboHud.clear();
         com.hamzazengin.shinobi.client.gui.VillageEntryBannerHud.clear();
         com.hamzazengin.shinobi.client.ClientVillageReputationState.clear();

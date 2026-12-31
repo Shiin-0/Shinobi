@@ -8,6 +8,7 @@ import com.hamzazengin.shinobi.entity.ShadowCloneEntity;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
 import com.hamzazengin.shinobi.events.JutsuLightManager;
 import com.hamzazengin.shinobi.network.PacketHandler;
+import com.hamzazengin.shinobi.network.ShinobiWarningSender;
 import com.hamzazengin.shinobi.network.s2c.ClientCameraShakePacket;
 import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
@@ -70,7 +71,7 @@ public class HakkeKaitenAbility extends Ability implements Ability.Cooldown {
         if (!isExplicitlyUnlocked(ninjaData)
                 && (ninjaData.getClan() == null || !ninjaData.getClan().getPath().equalsIgnoreCase("hyuga"))) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.fail.notclan",
+                ShinobiWarningSender.sendRoutine(player, Component.translatable("jutsu.fail.notclan",
                         Component.literal("Hyuga").withStyle(ChatFormatting.AQUA)));
             }
             return false;

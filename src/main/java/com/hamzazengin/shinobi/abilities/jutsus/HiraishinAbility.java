@@ -7,6 +7,7 @@ import com.hamzazengin.shinobi.capabilities.HiraishinMarkerTracker.MarkerStatus;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaCapabilityHandler;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
+import com.hamzazengin.shinobi.network.ShinobiWarningSender;
 import com.hamzazengin.shinobi.sounds.ShinobiSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ColorParticleOption;
@@ -140,15 +141,14 @@ public class HiraishinAbility extends Ability implements Ability.Cooldown {
         if (!resolution.isUsable()) {
             if (notifyOnFail) {
                 if (resolution.status() == MarkerStatus.OUT_OF_RANGE) {
-                    serverPlayer.sendOverlayMessage(
-                            Component.translatable("jutsu.hiraishin.out_of_range")
-                                    .append(Component.literal(String.format(Locale.ROOT, " [%.0f/%.0fm]", resolution.distance(), maxRange)))
-                                    .withStyle(ChatFormatting.RED)
-                    );
+                    ShinobiWarningSender.sendRoutine(serverPlayer,
+                            Component.translatable("jutsu.hiraishin.out_of_range").withStyle(ChatFormatting.RED));
                 } else if (resolution.status() == MarkerStatus.WRONG_DIMENSION) {
-                    serverPlayer.sendOverlayMessage(Component.translatable("jutsu.hiraishin.out_of_range").withStyle(ChatFormatting.RED));
+                    ShinobiWarningSender.sendRoutine(serverPlayer,
+                            Component.translatable("jutsu.hiraishin.out_of_range").withStyle(ChatFormatting.RED));
                 } else {
-                    serverPlayer.sendOverlayMessage(Component.translatable("jutsu.hiraishin.no_marker").withStyle(ChatFormatting.RED));
+                    ShinobiWarningSender.sendRoutine(serverPlayer,
+                            Component.translatable("jutsu.hiraishin.no_marker").withStyle(ChatFormatting.RED));
                 }
             }
             return null;
@@ -156,7 +156,8 @@ public class HiraishinAbility extends Ability implements Ability.Cooldown {
         Vec3 safePos = HiraishinMarkerTracker.findSafeTeleportPos(serverLevel, resolution.kunai().position());
         if (safePos == null) {
             if (notifyOnFail) {
-                serverPlayer.sendOverlayMessage(Component.translatable("jutsu.hiraishin.blocked").withStyle(ChatFormatting.RED));
+                ShinobiWarningSender.sendRoutine(serverPlayer,
+                        Component.translatable("jutsu.hiraishin.blocked").withStyle(ChatFormatting.RED));
             }
             return null;
         }

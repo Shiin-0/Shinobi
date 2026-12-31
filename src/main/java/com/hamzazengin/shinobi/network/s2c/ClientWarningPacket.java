@@ -1,6 +1,7 @@
 package com.hamzazengin.shinobi.network.s2c;
 
 import com.hamzazengin.shinobi.ShinobiMod;
+import com.hamzazengin.shinobi.network.NotificationCategory;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
@@ -11,14 +12,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lightweight S2C payload carrying a compact translatable warning message for {@code ShinobiWarningHud}.
+ * Lightweight S2C payload carrying a compact translatable warning message and its
+ * {@link NotificationCategory} for {@code ShinobiWarningHud}.
  * Uses pure {@link FriendlyByteBuf} UTF strings so every client resolves its own locale cleanly.
  */
 public record ClientWarningPacket(
         String translationKey,
         List<String> args,
         List<Boolean> argIsTranslatable,
-        int colorArgb
+        int colorArgb,
+        NotificationCategory category
 ) implements CustomPacketPayload {
 
     public static final int DEFAULT_WARNING_COLOR = 0xFFF59E0B; // cohesive warm amber
@@ -30,10 +33,15 @@ public record ClientWarningPacket(
     public static final StreamCodec<FriendlyByteBuf, ClientWarningPacket> STREAM_CODEC =
             StreamCodec.of(ClientWarningPacket::encode, ClientWarningPacket::decode);
 
+    public ClientWarningPacket(String translationKey, List<String> args, List<Boolean> argIsTranslatable, int colorArgb) {
+        this(translationKey, args, argIsTranslatable, colorArgb, NotificationCategory.ROUTINE_ACTION_BAR);
+    }
+
     public ClientWarningPacket {
         translationKey = translationKey != null ? translationKey : "";
         args = args != null ? List.copyOf(args) : List.of();
         argIsTranslatable = argIsTranslatable != null ? List.copyOf(argIsTranslatable) : List.of();
+        category = category != null ? category : NotificationCategory.ROUTINE_ACTION_BAR;
     }
 
     @Override
@@ -67,6 +75,7 @@ public record ClientWarningPacket(
             buf.writeBoolean(isTrans);
         }
         buf.writeInt(pkt.colorArgb);
+        buf.writeByte(pkt.category.ordinal());
     }
 
     public static ClientWarningPacket decode(FriendlyByteBuf buf) {
@@ -79,6 +88,7 @@ public record ClientWarningPacket(
             flags.add(buf.readBoolean());
         }
         int color = buf.readInt();
-        return new ClientWarningPacket(key, args, flags, color);
+        NotificationCategory category = NotificationCategory.fromOrdinal(buf.readUnsignedByte());
+        return new ClientWarningPacket(key, args, flags, color, category);
     }
 }

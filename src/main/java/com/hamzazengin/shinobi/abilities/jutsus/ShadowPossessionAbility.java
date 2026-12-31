@@ -3,6 +3,7 @@ package com.hamzazengin.shinobi.abilities.jutsus;
 import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
+import com.hamzazengin.shinobi.network.ShinobiWarningSender;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
@@ -63,7 +64,7 @@ public class ShadowPossessionAbility extends Ability implements Ability.Cooldown
         if (!isExplicitlyUnlocked(ninjaData)
                 && (ninjaData == null || ninjaData.getClan() == null || !ninjaData.getClan().getPath().equalsIgnoreCase("nara"))) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.fail.notclan",
+                ShinobiWarningSender.sendRoutine(player, Component.translatable("jutsu.fail.notclan",
                         Component.literal("Nara").withStyle(ChatFormatting.DARK_GRAY)));
             }
             return false;

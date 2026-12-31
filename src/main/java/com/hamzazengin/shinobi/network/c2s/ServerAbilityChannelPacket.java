@@ -141,8 +141,9 @@ public class ServerAbilityChannelPacket implements CustomPacketPayload {
                 && channeled.canActivateBelowMinCharge();
         if (!canActivateBelow) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.channel.needed",
-                        Component.translatable(ability.getTranslationKey())).withStyle(ChatFormatting.YELLOW));
+                com.hamzazengin.shinobi.network.ShinobiWarningSender.sendRoutine(player,
+                        Component.translatable("jutsu.channel.needed",
+                                Component.translatable(ability.getTranslationKey())).withStyle(ChatFormatting.YELLOW));
             }
             ninjaData.setCurrentlyChanneledAbility(player, null);
             return false;

@@ -6,6 +6,7 @@ import com.hamzazengin.shinobi.abilities.JutsuTargetingHelper;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
 import com.hamzazengin.shinobi.entity.jutsuprojectile.JutsuVisualEffectEntity;
+import com.hamzazengin.shinobi.network.ShinobiWarningSender;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -62,7 +63,7 @@ public class AdamantineChainsAbility extends Ability implements Ability.Cooldown
         if (!isExplicitlyUnlocked(ninjaData)
                 && (ninjaData == null || ninjaData.getClan() == null || !"uzumaki".equalsIgnoreCase(ninjaData.getClan().getPath()))) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.fail.notclan",
+                ShinobiWarningSender.sendRoutine(player, Component.translatable("jutsu.fail.notclan",
                         Component.literal("Uzumaki").withStyle(ChatFormatting.RED)));
             }
             return false;

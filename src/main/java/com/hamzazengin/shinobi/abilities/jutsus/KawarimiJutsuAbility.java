@@ -208,8 +208,9 @@ public class KawarimiJutsuAbility extends Ability implements Ability.Cooldown {
         if (safePos == null) {
             // Cancel teleport and refund exact deducted chakra so player is NEVER placed inside a wall
             this.refundActualChakraCost(player, ninjaData);
-            player.sendOverlayMessage(Component.translatable("jutsu.fail.notonground",
-                    Component.translatable(this.getTranslationKey())).withStyle(ChatFormatting.GRAY));
+            com.hamzazengin.shinobi.network.ShinobiWarningSender.sendRoutine(player,
+                    Component.translatable("jutsu.fail.notonground",
+                            Component.translatable(this.getTranslationKey())).withStyle(ChatFormatting.GRAY));
             return;
         }
 

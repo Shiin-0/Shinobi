@@ -38,6 +38,11 @@ public class ShinobiConfig {
         TOP_CENTER
     }
 
+    public enum MessageVerbosity {
+        NORMAL,
+        MINIMAL
+    }
+
     private static final ModConfigSpec.Builder SERVER_BUILDER = new ModConfigSpec.Builder();
     private static final ModConfigSpec.Builder CLIENT_BUILDER = new ModConfigSpec.Builder();
 
@@ -149,6 +154,7 @@ public class ShinobiConfig {
     public static boolean showElementalComboHud = true;
     public static boolean showVillageEntryBanner = true;
     public static boolean enableHandSealRhythm = true;
+    public static volatile MessageVerbosity messageVerbosity = MessageVerbosity.NORMAL;
 
     static {
         SERVER_BUILDER.push(SERVER);
