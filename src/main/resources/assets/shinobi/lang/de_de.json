@@ -1351,5 +1351,7 @@
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
   "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tensei Blockabbau",
-  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Erlaubt Spielern, bis zu 28 ungeschützte weiche Blöcke mit Chibaku Tensei anzuziehen. Der Boss zerstört niemals Blöcke."
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Erlaubt Spielern, bis zu 28 ungeschützte weiche Blöcke mit Chibaku Tensei anzuziehen. Der Boss zerstört niemals Blöcke.",
+  "tooltip.shinobi.hold_shift": "[Shift] für Details gedrückt halten",
+  "shinobi.onboarding.first_join": "Shinobi: Drücke [%s] für das Ninja-Menü und [%s] für den Leitfaden."
 }

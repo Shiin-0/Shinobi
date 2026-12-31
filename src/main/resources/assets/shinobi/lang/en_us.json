@@ -1351,5 +1351,7 @@
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
   "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tensei Break Blocks",
-  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Allow player-cast Chibaku Tensei to pull up to 28 unprotected soft surface blocks. Boss never breaks blocks."
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Allow player-cast Chibaku Tensei to pull up to 28 unprotected soft surface blocks. Boss never breaks blocks.",
+  "tooltip.shinobi.hold_shift": "Hold [Shift] for details",
+  "shinobi.onboarding.first_join": "Shinobi: Press [%s] for the Ninja Menu and [%s] for the Guide."
 }

@@ -1351,5 +1351,7 @@
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
   "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tensei Destruction de Blocs",
-  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Autorise le Chibaku Tensei joueur à attirer jusqu'à 28 blocs souples non protégés. Le boss ne casse jamais de blocs."
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Autorise le Chibaku Tensei joueur à attirer jusqu'à 28 blocs souples non protégés. Le boss ne casse jamais de blocs.",
+  "tooltip.shinobi.hold_shift": "Maintenez [Shift] pour les détails",
+  "shinobi.onboarding.first_join": "Shinobi : Appuyez sur [%s] pour le Menu Ninja et [%s] pour le Guide."
 }

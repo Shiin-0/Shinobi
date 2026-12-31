@@ -269,6 +269,8 @@ public class NinjaData implements INinjaData {
     @Override public void setChakraNature(String nature) { this.progressionData.setChakraNature(this, nature); }
     @Override public boolean isChakraNatureDiscovered() { return this.fields.chakraNatureDiscovered; }
     @Override public void setChakraNatureDiscovered(boolean discovered) { this.fields.setRawChakraNatureDiscovered(discovered); }
+    @Override public boolean isOnboardingHintShown() { return this.fields.onboardingHintShown; }
+    @Override public void setOnboardingHintShown(boolean shown) { this.fields.onboardingHintShown = shown; }
     public long getLastRationClaimTick() { return this.fields.lastRationClaimTick; }
     public void setLastRationClaimTick(long tick) { this.fields.lastRationClaimTick = tick; }
 

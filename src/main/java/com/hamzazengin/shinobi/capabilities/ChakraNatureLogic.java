@@ -3,6 +3,7 @@ package com.hamzazengin.shinobi.capabilities;
 import com.hamzazengin.shinobi.abilities.ChakraElement;
 import net.minecraft.ChatFormatting;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
 
 import javax.annotation.Nullable;
 import java.util.Locale;
@@ -28,7 +29,25 @@ public final class ChakraNatureLogic {
     private ChakraNatureLogic() {}
 
     /**
+     * Randomly assigns a primary Chakra Nature using the supplied {@link RandomSource} while preserving
+     * Uchiha (FIRE) and Senju (50% WATER / 50% EARTH) clan lineage. All other players get an equal
+     * 20% chance across the 5 core natures.
+     */
+    public static ChakraElement assignRandomNature(@Nullable RandomSource random, @Nullable Identifier clan) {
+        RandomSource rng = random != null ? random : RandomSource.create();
+        String clanPath = clan != null ? clan.getPath() : "";
+        if ("uchiha".equalsIgnoreCase(clanPath)) {
+            return ChakraElement.FIRE;
+        }
+        if ("senju".equalsIgnoreCase(clanPath)) {
+            return rng.nextBoolean() ? ChakraElement.WATER : ChakraElement.EARTH;
+        }
+        return CORE_NATURES[rng.nextInt(CORE_NATURES.length)];
+    }
+
+    /**
      * Deterministically assigns a primary Chakra Nature for a player based on UUID and clan lineage.
+     * Retained for backward compatibility; new Chakra Paper discoveries use {@link #assignRandomNature}.
      */
     public static ChakraElement assignNatureForPlayer(@Nullable UUID playerUuid, @Nullable Identifier clan) {
         String clanPath = clan != null ? clan.getPath() : "";

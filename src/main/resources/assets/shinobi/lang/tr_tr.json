@@ -1351,5 +1351,7 @@
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
   "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tensei Blok Kırma",
-  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Oyuncu Chibaku Tensei kullanımının korumasız alanda en fazla 28 yumuşak yüzey bloğu çekmesine izin verir. Boss asla blok kırmaz."
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Oyuncu Chibaku Tensei kullanımının korumasız alanda en fazla 28 yumuşak yüzey bloğu çekmesine izin verir. Boss asla blok kırmaz.",
+  "tooltip.shinobi.hold_shift": "Detaylar için [Shift] basılı tut",
+  "shinobi.onboarding.first_join": "Shinobi: Ninja Menüsü için [%s], Rehber için [%s] tuşuna basın."
 }

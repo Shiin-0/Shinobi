@@ -1351,5 +1351,7 @@
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "Chibaku Tensei",
   "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tensei Romper Bloques",
-  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Permite que Chibaku Tensei del jugador atraiga hasta 28 bloques suaves desprotegidos. El jefe nunca rompe bloques."
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Permite que Chibaku Tensei del jugador atraiga hasta 28 bloques suaves desprotegidos. El jefe nunca rompe bloques.",
+  "tooltip.shinobi.hold_shift": "Mantén [Shift] para ver detalles",
+  "shinobi.onboarding.first_join": "Shinobi: Pulsa [%s] para el Menú Ninja y [%s] para la Guía."
 }
