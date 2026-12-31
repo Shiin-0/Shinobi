@@ -101,6 +101,7 @@ public class NinjaDataRoundTripTest {
                 reSaved.getIntOr(NinjaDataSerializer.DATA_VERSION_TAG, -1));
         java.util.Set<String> expectedKeys = new java.util.HashSet<>(legacyNbt.keySet());
         expectedKeys.add(NinjaDataSerializer.DATA_VERSION_TAG);
+        expectedKeys.add("onboardingHintShown");
         assertEquals(expectedKeys, reSaved.keySet());
         assertEquals(legacyNbt.getBooleanOr("shimonPenaltyActive", false), reSaved.getBooleanOr("shimonPenaltyActive", false));
         assertEquals(legacyNbt.getFloatOr("chakra", 0f), reSaved.getFloatOr("chakra", 0f), 0.001f);
