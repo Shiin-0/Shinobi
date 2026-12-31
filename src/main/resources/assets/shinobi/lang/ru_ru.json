@@ -1351,5 +1351,7 @@
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "Тибаку Тэнсэй",
   "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tensei Разрушение Блоков",
-  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Разрешает игроку притягивать до 28 незащищённых мягких блоков. Босс никогда не ломает блоки."
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "Разрешает игроку притягивать до 28 незащищённых мягких блоков. Босс никогда не ломает блоки.",
+  "tooltip.shinobi.hold_shift": "Удерживайте [Shift] для подробностей",
+  "shinobi.onboarding.first_join": "Shinobi: Нажмите [%s] для меню ниндзя и [%s] для руководства."
 }

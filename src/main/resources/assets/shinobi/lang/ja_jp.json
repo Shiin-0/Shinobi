@@ -1351,5 +1351,7 @@
   "shinobi:chibaku_tensei": "Chibaku Tensei",
   "jutsu.shinobi.chibaku_tensei": "地爆天星",
   "shinobi.configuration.chibakuBreakBlocks": "Chibaku Tenseiブロック破壊",
-  "shinobi.configuration.chibakuBreakBlocks.tooltip": "プレイヤーのChibaku Tensei Tenseiが保護外の柔らかいブロックを最大28個引き寄せることを許可します。ボスは絶対に破壊しません。"
+  "shinobi.configuration.chibakuBreakBlocks.tooltip": "プレイヤーのChibaku Tensei Tenseiが保護外の柔らかいブロックを最大28個引き寄せることを許可します。ボスは絶対に破壊しません。",
+  "tooltip.shinobi.hold_shift": "[Shift]キーで詳細を表示",
+  "shinobi.onboarding.first_join": "Shinobi: [%s]で忍者メニュー、[%s]でガイドを開きます。"
 }

@@ -340,6 +340,13 @@ public interface INinjaData extends ValueIOSerializable {
     default void setChakraNatureDiscovered(boolean discovered) {
     }
 
+    default boolean isOnboardingHintShown() {
+        return false;
+    }
+
+    default void setOnboardingHintShown(boolean shown) {
+    }
+
     void saveNBTData(CompoundTag compoundTag);
 
     void loadNBTData(CompoundTag compoundTag);

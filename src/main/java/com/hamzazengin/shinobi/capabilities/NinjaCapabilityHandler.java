@@ -193,6 +193,14 @@ public class NinjaCapabilityHandler {
             NinjaDataSyncManager.reconcileTransientStateOnLogin(serverPlayer, data);
             NinjaDataSyncManager.sendFullSync(serverPlayer);
             com.hamzazengin.shinobi.village.VillageReputationService.syncToPlayer(serverPlayer);
+            if (!data.isOnboardingHintShown()) {
+                data.setOnboardingHintShown(true);
+                serverPlayer.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+                        "shinobi.onboarding.first_join",
+                        net.minecraft.network.chat.Component.keybind("key.shinobi.ninja_menu"),
+                        net.minecraft.network.chat.Component.keybind("key.shinobi.guide")
+                ).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
         }
     }
 

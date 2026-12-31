@@ -53,6 +53,7 @@ final class NinjaSyncedFields {
     int sRankMissionsCompleted;
     String chakraNature = "";
     boolean chakraNatureDiscovered;
+    boolean onboardingHintShown;
     long lastRationClaimTick = -1L;
 
     NinjaSyncedFields(NinjaSyncState syncState) {

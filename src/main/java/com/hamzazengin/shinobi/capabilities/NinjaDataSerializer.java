@@ -51,6 +51,7 @@ public final class NinjaDataSerializer {
     private static final String S_RANK_MISSIONS_COMPLETED_TAG = "sRankMissionsCompleted";
     private static final String CHAKRA_NATURE_TAG = "chakraNature";
     private static final String CHAKRA_NATURE_DISCOVERED_TAG = "chakraNatureDiscovered";
+    private static final String ONBOARDING_HINT_SHOWN_TAG = "onboardingHintShown";
     private static final String LAST_RATION_CLAIM_TICK_TAG = "lastRationClaimTick";
     private static final String NINJA_DATA_WRAPPER_TAG = "ninjaData";
 
@@ -128,6 +129,9 @@ public final class NinjaDataSerializer {
         }
         if (data.isChakraNatureDiscovered()) {
             nbt.putBoolean(CHAKRA_NATURE_DISCOVERED_TAG, true);
+        }
+        if (data.isOnboardingHintShown()) {
+            nbt.putBoolean(ONBOARDING_HINT_SHOWN_TAG, true);
         }
         if (data.getLastRationClaimTick() >= 0L) {
             nbt.putLong(LAST_RATION_CLAIM_TICK_TAG, data.getLastRationClaimTick());
@@ -251,6 +255,11 @@ public final class NinjaDataSerializer {
                 : "");
         data.setChakraNatureDiscovered(compoundTag.contains(CHAKRA_NATURE_DISCOVERED_TAG)
                 && compoundTag.getBooleanOr(CHAKRA_NATURE_DISCOVERED_TAG, false));
+        if (compoundTag.contains(ONBOARDING_HINT_SHOWN_TAG)) {
+            data.setOnboardingHintShown(compoundTag.getBooleanOr(ONBOARDING_HINT_SHOWN_TAG, false));
+        } else {
+            data.setOnboardingHintShown(hasExistingProgress(data));
+        }
         data.setLastRationClaimTick(compoundTag.contains(LAST_RATION_CLAIM_TICK_TAG)
                 ? compoundTag.getLongOr(LAST_RATION_CLAIM_TICK_TAG, -1L)
                 : -1L);
@@ -279,5 +288,20 @@ public final class NinjaDataSerializer {
     public static void deserialize(NinjaData data, ValueInput input) {
         if (data == null || input == null) return;
         input.read(NINJA_DATA_WRAPPER_TAG, CompoundTag.CODEC).ifPresent(tag -> deserializeNBT(data, tag));
+    }
+
+    /**
+     * Returns true when a loaded save already shows player progression (used so legacy saves
+     * without {@code onboardingHintShown} do not re-display the first-join hint).
+     */
+    public static boolean hasExistingProgress(NinjaData data) {
+        if (data == null) {
+            return false;
+        }
+        String rank = data.getRank();
+        boolean advancedRank = rank != null && !rank.isBlank() && !"ACADEMY_STUDENT".equalsIgnoreCase(rank);
+        String unlocked = data.getUnlockedJutsusString();
+        boolean hasUnlocked = unlocked != null && !unlocked.isBlank();
+        return advancedRank || data.isClanLocked() || data.isChakraNatureDiscovered() || hasUnlocked;
     }
 }
