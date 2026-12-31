@@ -51,7 +51,7 @@ flowchart LR
 <details>
 <summary>Installation, Local Build & Validation</summary>
 
-Install [NeoForge](https://neoforged.net/) for Minecraft `26.3`, download `shinobi-1.5.0.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases), place it in `.minecraft/mods/`, and launch. Press **`H`** in-game to open the Shinobi Guide.
+Install [NeoForge](https://neoforged.net/) for Minecraft `26.3`, download `shinobi-1.5.1.jar` from [Releases](https://github.com/Shiin-0/Shinobi/releases), place it in `.minecraft/mods/`, and launch. Press **`H`** in-game to open the Shinobi Guide.
 
 ```bash
 # Asset, data JSON, lang, structure, and balance parity checks
