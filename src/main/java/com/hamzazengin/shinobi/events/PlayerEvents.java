@@ -288,6 +288,7 @@ public class PlayerEvents {
         com.hamzazengin.shinobi.abilities.jutsus.KawarimiJutsuAbility.clearTeleportGrace(id);
         com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearOwnerClones(id, true);
         com.hamzazengin.shinobi.item.weapons.ChakraReceiverRodItem.clearPlayerCooldown(id);
+        com.hamzazengin.shinobi.network.NotificationThrottle.clearPlayer(id);
         if (player instanceof ServerPlayer serverPlayer) {
             com.hamzazengin.shinobi.village.VillageDefenseManager.onPlayerLoggedOut(serverPlayer);
             com.hamzazengin.shinobi.bingo.BingoHuntManager.onPlayerLoggedOut(serverPlayer);
@@ -313,5 +314,6 @@ public class PlayerEvents {
         com.hamzazengin.shinobi.entity.ShadowCloneTracker.clearAll();
         com.hamzazengin.shinobi.item.weapons.TwinTantoLifecycleHandler.clearAll();
         com.hamzazengin.shinobi.item.weapons.ChakraReceiverRodItem.clearCooldowns();
+        com.hamzazengin.shinobi.network.NotificationThrottle.clearAll();
     }
 }

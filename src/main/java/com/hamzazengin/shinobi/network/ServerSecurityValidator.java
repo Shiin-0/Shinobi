@@ -225,7 +225,7 @@ public final class ServerSecurityValidator {
             return false;
         }
         if (!hasSufficientChakra(player, ninjaData, ability, player.isCreative())) {
-            player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughchakra",
+            ShinobiWarningSender.sendRoutine(player, Component.translatable("jutsu.fail.notenoughchakra",
                     Component.translatable(ability.getTranslationKey()).withStyle(ChatFormatting.YELLOW)));
             return false;
         }

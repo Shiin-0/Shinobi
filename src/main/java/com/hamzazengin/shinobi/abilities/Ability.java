@@ -326,8 +326,9 @@ public abstract class Ability {
         NinjaRank current = NinjaRank.fromString(ninjaData.getRank());
         if (!current.isAtLeast(required)) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.fail.rank",
-                        Component.translatable(required.getTranslationKey())).withStyle(ChatFormatting.RED));
+                com.hamzazengin.shinobi.network.ShinobiWarningSender.sendRoutine(player,
+                        Component.translatable("jutsu.fail.rank",
+                                Component.translatable(required.getTranslationKey())).withStyle(ChatFormatting.RED));
             }
             return false;
         }

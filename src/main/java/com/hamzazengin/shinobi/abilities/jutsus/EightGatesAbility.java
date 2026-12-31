@@ -5,6 +5,7 @@ import com.hamzazengin.shinobi.abilities.Ability;
 import com.hamzazengin.shinobi.abilities.JutsuCombatHelper;
 import com.hamzazengin.shinobi.capabilities.INinjaData;
 import com.hamzazengin.shinobi.capabilities.NinjaRank;
+import com.hamzazengin.shinobi.network.ShinobiWarningSender;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -146,14 +147,14 @@ public class EightGatesAbility extends Ability implements Ability.Toggled, Abili
         if (ninjaData.getStamina() < cost) {
             // Stamina exhausted: deactivate technique safely without death penalty
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.eight_gates.stamina_exhausted")
+                ShinobiWarningSender.sendRoutine(player, Component.translatable("jutsu.eight_gates.stamina_exhausted")
                         .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
             }
             return false;
         }
         if (chakraDrain > 0f && ninjaData.getChakra() < chakraDrain) {
             if (player != null) {
-                player.sendOverlayMessage(Component.translatable("jutsu.fail.notenoughchakra",
+                ShinobiWarningSender.sendRoutine(player, Component.translatable("jutsu.fail.notenoughchakra",
                         Component.translatable(this.getTranslationKey()).withStyle(ChatFormatting.YELLOW)));
             }
             return false;

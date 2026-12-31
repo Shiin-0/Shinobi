@@ -28,6 +28,7 @@ final class ClientConfigSection {
     final ModConfigSpec.BooleanValue showElementalComboHud;
     final ModConfigSpec.BooleanValue showVillageEntryBanner;
     final ModConfigSpec.BooleanValue enableHandSealRhythm;
+    final ModConfigSpec.EnumValue<ShinobiConfig.MessageVerbosity> messageVerbosity;
 
     ClientConfigSection(ModConfigSpec.Builder builder) {
         builder.push(ShinobiConfig.CATEGORY_UI);
@@ -77,6 +78,9 @@ final class ClientConfigSection {
         enableHandSealRhythm = builder.comment("Show responsive first-person chakra pulse synchronized with hand-seal rhythm")
                 .translation("shinobi.configuration.enableHandSealRhythm")
                 .define("enableHandSealRhythm", true);
+        messageVerbosity = builder.comment("Client notification verbosity: NORMAL (critical chat + throttled HUD alerts) or MINIMAL (critical only)")
+                .translation("shinobi.configuration.messageVerbosity")
+                .defineEnum("messageVerbosity", ShinobiConfig.MessageVerbosity.NORMAL);
         builder.pop();
     }
 
@@ -99,5 +103,6 @@ final class ClientConfigSection {
         ShinobiConfig.showElementalComboHud = showElementalComboHud.get();
         ShinobiConfig.showVillageEntryBanner = showVillageEntryBanner.get();
         ShinobiConfig.enableHandSealRhythm = enableHandSealRhythm.get();
+        ShinobiConfig.messageVerbosity = messageVerbosity.get();
     }
 }

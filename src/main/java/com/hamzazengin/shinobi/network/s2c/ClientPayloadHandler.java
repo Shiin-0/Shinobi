@@ -114,8 +114,14 @@ public class ClientPayloadHandler {
     }
 
     public static void handleWarning(final ClientWarningPacket msg, final IPayloadContext context) {
-        context.enqueueWork(() -> com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.show(
-                msg.resolveComponent(), msg.colorArgb()));
+        context.enqueueWork(() -> {
+            if (!com.hamzazengin.shinobi.network.NotificationThrottle.shouldDisplayOnClient(
+                    msg.category(), com.hamzazengin.shinobi.config.ShinobiConfig.messageVerbosity)) {
+                return;
+            }
+            com.hamzazengin.shinobi.client.gui.ShinobiWarningHud.show(
+                    msg.resolveComponent(), msg.colorArgb());
+        });
     }
 
     public static void handleElementalCombo(final ClientElementalComboPacket msg, final IPayloadContext context) {

@@ -12,7 +12,8 @@ import java.util.List;
 
 /**
  * Dedicated-server-safe helper that routes short gameplay warnings to {@code ShinobiWarningHud}
- * via {@link ClientWarningPacket}. Never references any client-only class.
+ * via {@link ClientWarningPacket} with per-player, per-key 3s spam protection.
+ * Never references any client-only class or {@code ClientConfigSection}.
  */
 public final class ShinobiWarningSender {
 
@@ -20,11 +21,33 @@ public final class ShinobiWarningSender {
     }
 
     public static void send(@Nullable Player player, Component message) {
-        send(player, message, resolveWarningColor(message));
+        send(player, message, resolveWarningColor(message), NotificationCategory.ROUTINE_ACTION_BAR);
     }
 
     public static void send(@Nullable Player player, Component message, int colorArgb) {
+        send(player, message, colorArgb, NotificationCategory.ROUTINE_ACTION_BAR);
+    }
+
+    public static void sendRoutine(@Nullable Player player, Component message) {
+        send(player, message, resolveWarningColor(message), NotificationCategory.ROUTINE_ACTION_BAR);
+    }
+
+    public static void sendAmbient(@Nullable Player player, Component message) {
+        send(player, message, ClientWarningPacket.DEFAULT_WARNING_COLOR, NotificationCategory.AMBIENT_HINT);
+    }
+
+    public static void sendCritical(@Nullable Player player, Component message) {
+        send(player, message, ClientWarningPacket.DEFAULT_WARNING_COLOR, NotificationCategory.CRITICAL);
+    }
+
+    public static void send(@Nullable Player player, Component message, int colorArgb, NotificationCategory category) {
         if (!(player instanceof ServerPlayer serverPlayer) || message == null) {
+            return;
+        }
+        String throttleKey = message.getContents() instanceof TranslatableContents tc
+                ? tc.getKey()
+                : message.getString();
+        if (!NotificationThrottle.shouldAllow(serverPlayer.getUUID(), throttleKey, category, System.currentTimeMillis())) {
             return;
         }
         if (message.getContents() instanceof TranslatableContents tc) {
@@ -43,9 +66,9 @@ public final class ShinobiWarningSender {
                     isTrans.add(Boolean.FALSE);
                 }
             }
-            PacketHandler.sendToPlayer(new ClientWarningPacket(tc.getKey(), args, isTrans, colorArgb), serverPlayer);
+            PacketHandler.sendToPlayer(new ClientWarningPacket(tc.getKey(), args, isTrans, colorArgb, category), serverPlayer);
         } else {
-            PacketHandler.sendToPlayer(new ClientWarningPacket(message.getString(), List.of(), List.of(), colorArgb), serverPlayer);
+            PacketHandler.sendToPlayer(new ClientWarningPacket(message.getString(), List.of(), List.of(), colorArgb, category), serverPlayer);
         }
     }
 
@@ -53,14 +76,20 @@ public final class ShinobiWarningSender {
         if (!(player instanceof ServerPlayer serverPlayer) || translationKey == null || translationKey.isEmpty()) {
             return;
         }
+        if (!NotificationThrottle.shouldAllow(serverPlayer.getUUID(), translationKey,
+                NotificationCategory.ROUTINE_ACTION_BAR, System.currentTimeMillis())) {
+            return;
+        }
         if (argTranslationKey != null && !argTranslationKey.isEmpty()) {
             PacketHandler.sendToPlayer(
-                    new ClientWarningPacket(translationKey, List.of(argTranslationKey), List.of(Boolean.TRUE), colorArgb),
+                    new ClientWarningPacket(translationKey, List.of(argTranslationKey), List.of(Boolean.TRUE),
+                            colorArgb, NotificationCategory.ROUTINE_ACTION_BAR),
                     serverPlayer
             );
         } else {
             PacketHandler.sendToPlayer(
-                    new ClientWarningPacket(translationKey, List.of(), List.of(), colorArgb),
+                    new ClientWarningPacket(translationKey, List.of(), List.of(),
+                            colorArgb, NotificationCategory.ROUTINE_ACTION_BAR),
                     serverPlayer
             );
         }
