@@ -11,7 +11,7 @@ plugins {
     id 'java-library'
     id 'eclipse'
     id 'jacoco'
-    id 'net.neoforged.moddev' version '2.0.149'
+    id 'net.neoforged.moddev' version '2.0.152'
 }
 
 def isCanary = version.toString().contains('canary')
